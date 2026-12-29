@@ -15,7 +15,7 @@ function naechster() {
 }
 function springe(n) { spiel.schritt = n; losgehen(); hudStand.ziel = null; }
 function losgehen() { var s = jetzt(); if (s && s.los) { s.los(); } if (s) { speichern(); } }
-function kapitelBanner() { var k = KAPITEL[spiel.kapitel], e = el('div.w-banner', {}, [el('span', {}, 'Kapitel ' + (spiel.kapitel + 1)), el('b', {}, k.titel)]); ui.meldungen.parentNode.appendChild(e); ton('fund'); warte(3400, function () { if (e.parentNode) { e.parentNode.removeChild(e); } }); }
+function kapitelBanner() { var k = KAPITEL[spiel.kapitel], e = el('div.w-banner', {}, [el('span', {}, 'Kapitel ' + (spiel.kapitel + 1)), el('b', {}, k.titel)]); ui.rede.parentNode.insertBefore(e, ui.rede); ton('fund'); warte(3400, function () { if (e.parentNode) { e.parentNode.removeChild(e); } }); }
 var pruefZeit = 0;
 function geschichteTick(dt) {
   var s; if (spiel.frei) { return; } pruefZeit += dt; if (pruefZeit < 0.2) { return; } pruefZeit = 0; s = jetzt();

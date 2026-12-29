@@ -73,7 +73,7 @@ function ladenZeigen(id) {
       var p = preis(w[2]), n = w[1], da = kaufen ? habe('muschel') >= p : habe(w[0]) >= n && kasse >= p, alt = kaufen && Math.round(w[2]) < p;
       return el('div.w-ware', {}, [dingBild(w[0]), el('div', {}, [el('b', {}, anzahl(w[0], n)), kaufen ? (alt ? el('small', {}, 'früher ' + w[2]) : null) : el('small', {}, 'du hast ' + habe(w[0]))]), el('span.w-preis' + (alt ? '.w-teurer' : ''), {}, [bildEl('muschel'), el('b', {}, String(p))]), el('button.w-knopf.' + (kaufen ? 'w-haupt' : 'w-hell'), { type: 'button', disabled: !da, 'aria-label': anzahl(w[0], n) + (kaufen ? ' kaufen für ' : ' verkaufen für ') + anzahl('muschel', p), klick: function () { handeln(w, p, kaufen); } }, kaufen ? 'Kaufen' : 'Verkaufen')]);
     }
-    var v = L.verkauft.filter(function (w) { return !(EINMAL[w[0]] && habe(w[0])) && !(w[0] === 'segel' && spiel.daten.segelWeg); });
+    var v = L.verkauft.filter(function (w) { return !(EINMAL[w[0]] && habe(w[0])) && !(w[0] === 'segel' && (spiel.daten.segelWeg || spiel.kapitel < 6)); });
     if (v.length) { inhalt.appendChild(el('h3', {}, 'Das kannst du kaufen')); v.forEach(function (w) { inhalt.appendChild(zeile(w, true)); }); }
     if (L.kauft.length) { inhalt.appendChild(el('h3', {}, 'Das kauft ' + LEUTE[id].name + ' dir ab')); L.kauft.forEach(function (w) { inhalt.appendChild(zeile(w, false)); }); }
   }

@@ -158,7 +158,7 @@ wuerfelblock('fass', 'Fass', 'stamm_o', 'fass_s', 'hand', ['fass', 1]);
 modell('laterne', 'Laterne', [[6, 0, 6, 10, 1.500, 10, '', '#5E3B26'], [7, 1.500, 7, 9, 6, 9, '', '#7A5036'], [4.500, 6, 4.500, 11.500, 13, 11.500, 'flamme'], [4, 13, 4, 12, 14.500, 12, '', '#5E3B26'], [6.500, 14.500, 6.500, 9.500, 16, 9.500, '', '#5E3B26']], { fest: 1, mit: 'hand', gibt: ['laterne', 1], licht: 14, hell: 1 });
 block('zaun', { name: 'Zaun', zaun: 1, fest: 1, mit: 'hand', gibt: ['zaun', 1] });
 [['rot', 'Mohnblume'], ['gelb', 'Butterblume'], ['blau', 'Kornblume']].forEach(function (f) { block('blume' + f[0], { name: f[1], kreuz: TEX['blume' + f[0]], nimm: ['blume', 1], wiegt: 1 }); });
-block('halme', { name: 'Hohes Gras', kreuz: TEX.halme, mit: 'hand', wiegt: 1, ton: 2 });
+block('halme', { name: 'Hohes Gras', kreuz: TEX.halme, mit: 'hand', gibt: ['stroh', 1], wiegt: 1, ton: 2 });
 wuerfelblock('beeren', 'Beerenbusch', 'beeren', 0, 'hand', null, { ton: 1, ernte: 'beeren' });
 modell('muschel', 'Streifenmuschel', [[5, 0, 5, 11, 1.500, 10.500, '', '#F6A877'], [4, 1, 5.500, 12, 2.600, 9.500, '', '#FFF1E2'], [5.500, 1.500, 4.500, 7, 3.200, 9.800, '', '#ED7807'], [9, 1.500, 4.500, 10.500, 3.200, 9.800, '', '#ED7807'], [6.800, 0, 9.500, 9.200, 2, 11.500, '', '#F6A877']], { nimm: ['muschel', 1] });
 modell('stock', 'Stock', [[3, 0, 7, 13, 1.600, 8.700, '', '#8C5F40'], [9, 0, 4.500, 10.500, 1.400, 7, '', '#7A5036']], { nimm: ['stock', 1] });

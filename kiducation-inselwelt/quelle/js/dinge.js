@@ -94,7 +94,7 @@ function gibWolle(n) { var k, w; for (k in tasche) { if (DING[k] && DING[k].woll
 /* ---------- Bauen an der Werkbank ----------
    [Ergebnis, Anzahl, {Zutaten}, braucht Werkbank]. „wolle“ heißt: egal welche Farbe */
 var REZEPT = [
-  ['bretter', 4, { holz: 1 }, 0], ['werkbank', 1, { bretter: 4 }, 0], ['bett', 1, { bretter: 4, wolle: 3 }, 1], ['tuer', 1, { bretter: 3 }, 1], ['zaun', 3, { bretter: 1, stock: 1 }, 1], ['tisch', 1, { bretter: 3 }, 1], ['truhe', 1, { bretter: 6 }, 1],
+  ['bretter', 4, { holz: 1 }, 0], ['werkbank', 1, { bretter: 4 }, 0], ['stock', 2, { bretter: 1 }, 0], ['bett', 1, { bretter: 4, wolle: 3 }, 1], ['tuer', 1, { bretter: 3 }, 1], ['zaun', 3, { bretter: 1, stock: 1 }, 1], ['tisch', 1, { bretter: 3 }, 1], ['truhe', 1, { bretter: 6 }, 1],
   ['dachorange', 4, { bretter: 2 }, 1], ['dachrot', 4, { bretter: 2 }, 1], ['dachsee', 4, { bretter: 2 }, 1], ['dachblau', 4, { bretter: 2 }, 1], ['dachlila', 4, { bretter: 2 }, 1],
   ['glas', 2, { sand: 2, stock: 1 }, 1], ['ziegel', 4, { lehm: 2, stock: 1 }, 1], ['putz', 4, { sand: 2, kiesel: 1 }, 1], ['rot', 4, { lehm: 1, sand: 1, blume: 1 }, 1], ['pflaster', 4, { stein: 2 }, 1], ['laterne', 2, { stock: 2, kohle: 1 }, 1],
   ['regal', 1, { bretter: 5 }, 1], ['fass', 1, { bretter: 4 }, 1], ['schild', 1, { bretter: 1, stock: 1 }, 1], ['ofen', 1, { stein: 6 }, 1],

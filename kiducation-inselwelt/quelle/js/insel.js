@@ -32,7 +32,7 @@ function inselBauen() {
     r = Math.sqrt(Math.pow((x - 49) / 13, 2) + Math.pow((z - 13) / 7.2, 2)) + (rauschen(x / 4, z / 4, 4) - 0.5) * 0.34;
     if (r < 1 && d < 1.02) { h = Math.max(h, GRUND + Math.floor((1 - r) * 15)); }
     /* Über den oberen Kammern muss genug Fels liegen */
-    KAMMERN.forEach(function (k) { var a = Math.max(0, Math.abs(x - k[0]) - k[3] - 1), b = Math.max(0, Math.abs(z - k[1]) - k[4] - 1), m = Math.max(a, b); if (k[2] + 5 > GRUND + 1 && m < 4) { h = Math.max(h, k[2] + 5 - Math.floor(m * 1.6 + rauschen(x / 2, z / 2, 17) * 1.4)); } });
+    KAMMERN.forEach(function (k) { var a = Math.max(0, Math.abs(x - k[0]) - k[3] - 1), b = Math.max(0, Math.abs(z - k[1]) - k[4] - 1), m = Math.max(a, b); if (m < 2) { h = Math.max(h, GRUND); } if (k[2] + 5 > GRUND + 1 && m < 4) { h = Math.max(h, k[2] + 5 - Math.floor(m * 1.6 + rauschen(x / 2, z / 2, 17) * 1.4)); } });
     hoehe[x + z * W] = h;
   } }
   /* Zu steile Stellen im Flachland glätten */
@@ -131,12 +131,15 @@ function inselBauen() {
   grosserBaum(76, 48);
 
   /* Steg und Boot: Das Boot baut das Kind später selbst */
-  for (z = 58; z < 69; z++) { for (x = 62; x < 65; x++) { if (hoehe[x + z * W] < 11) { setze(x, MEER, z, B.steg); for (y = 5; y < MEER; y++) { if (hol(x, y, z) === B.sand && y > 7) { setze(x, y, z, B.wasser); } } setze(x, MEER + 1, z, 0); } } }
+  for (z = 58; z < 69; z++) { for (x = 62; x < 65; x++) { if (hoehe[x + z * W] < 11) { setze(x, MEER, z, B.bretter); for (y = 5; y < MEER; y++) { if (hol(x, y, z) === B.sand && y > 7) { setze(x, y, z, B.wasser); } } setze(x, MEER + 1, z, 0); } } }
   setze(61, MEER + 1, 60, B.fass); setze(65, MEER + 1, 59, B.zaun); setze(65, MEER + 2, 59, B.laterne); besitz('Tarik', 61, 56, 66, 69);
 
   /* Museum vor der Höhle: Sockel für die Fundstücke */
   for (i = 0; i < 8; i++) { x = 51 + i; fuelle(x, g, 23, x, g + 3, 25, 0); setze(x, GRUND, 23, B.pflaster); setze(x, GRUND, 24, B.pflaster); setze(x, GRUND, 25, B.pflaster); setze(x, g, 23, B.sockel); SOCKEL.push([x, g, 23]); }
   besitz('Opa Jonte', 50, 22, 59, 25);
+
+  /* Schatzkiste auf der Sandbank: Wer eine Brücke baut, kommt hin */
+  setze(ORT.sandbank[0], 11, ORT.sandbank[1], B.truhe); baumBauen(ORT.sandbank[0] - 1, ORT.sandbank[1] - 1, 'palme', z1);
 
   zeithoehle();
 
@@ -147,7 +150,7 @@ function inselBauen() {
 
   /* 6. Bäume, Blumen, Steine */
   frei = function (x, z, r) { var a, b, k; for (a = -r; a <= r; a++) { for (b = -r; b <= r; b++) { if (!drin(x + a, 1, z + b) || geschuetzt[x + a + (z + b) * W]) { return false; } k = boden(x + a, z + b); if (Math.abs(k - boden(x, z)) > 1 || (Math.abs(a) < 2 && Math.abs(b) < 2 && hol(x + a, k - 1, z + b) !== B.gras) || BLOCK[hol(x + a, k - 1, z + b)].baum || BLOCK[hol(x + a, k - 1, z + b)].blatt || hol(x + a, k, z + b)) { return false; } } } return !(x > BAUPLATZ[0] - 3 && x < BAUPLATZ[2] + 3 && z > BAUPLATZ[1] - 3 && z < BAUPLATZ[3] + 3); };
-  [[27, 44], [31, 46], [28, 48], [32, 50], [27, 52], [31, 54]].forEach(function (q) { baumBauen(q[0], q[1], 'apfel', z1); });
+  [[27, 44], [31, 46], [28, 48], [32, 50], [27, 52], [31, 54]].forEach(function (q) { baumBauen(q[0], q[1], 'apfel', z1); }); besitz('Mila', 25, 42, 34, 56);
   for (i = 0; i < 1600; i++) {
     x = 4 + Math.floor(z1() * (W - 8)); z = 4 + Math.floor(z1() * (T - 8)); r = rauschen(x / 7, z / 7, 21);
     if (r > 0.47 && naehe(x, z) > 5 && frei(x, z, 2)) { baumBauen(x, z, 'baum', z1); }
@@ -155,7 +158,7 @@ function inselBauen() {
   /* Palmen am Strand */
   for (i = 0; i < 1500; i++) {
     x = 4 + Math.floor(z1() * (W - 8)); z = 4 + Math.floor(z1() * (T - 8)); y = boden(x, z);
-    if (y === 11 && hol(x, 10, z) === B.sand && !hol(x, 11, z) && !geschuetzt[x + z * W] && rauschen(x / 5, z / 5, 22) > 0.42 && palmenFrei(x, z)) { baumBauen(x, z, 'palme', z1); }
+    if (y === 11 && hol(x, 10, z) === B.sand && !hol(x, 11, z) && !geschuetzt[x + z * W] && rauschen(x / 5, z / 5, 22) > 0.42 && palmenFrei(x, z) && !(x < 15 && z > 59)) { baumBauen(x, z, 'palme', z1); }
   }
   /* Einzelne Felsen auf der Wiese */
   [[30, 27], [66, 27], [34, 58], [70, 30], [15, 38], [57, 48], [84, 42], [28, 21]].forEach(function (q) { var k, a, b, e = boden(q[0], q[1]); if (geschuetzt[q[0] + q[1] * W]) { return; } for (k = 0; k < 7; k++) { a = q[0] + Math.floor(z1() * 3) - 1; b = q[1] + Math.floor(z1() * 3) - 1; if (!geschuetzt[a + b * W] && hol(a, e - 1, b) && !BLOCK[hol(a, e - 1, b)].wasser && !BLOCK[hol(a, e, b)].baum) { setze(a, e, b, B.stein); if (k > 4 && istFest(a, e, b)) { setze(a, e + 1, b, B.stein); } } } });
@@ -196,7 +199,8 @@ function zeithoehle() {
   function schale(x0, y0, z0, x1, y1, z1) { fuelle(x0 - 1, y0 - 1, z0 - 1, x1 + 1, y1 + 1, z1 + 1, B.tief); }
   function gang(a, b) { /* von Kammer a nach b, erst waagerecht, dann in Stufen hinunter */
     var x0 = a[0], z0 = a[1], y0 = a[2], x1 = b[0], z1 = b[1], y1 = b[2], w = [], s, t, q = y0, i; s = x1 > x0 ? 1 : -1; t = z1 > z0 ? 1 : -1;
-    if (Math.abs(x1 - x0) > Math.abs(z1 - z0)) { for (x = x0; x !== x1; x += s) { w.push([x, z0]); } for (z = z0; z !== z1; z += t) { w.push([x1, z]); } } else { for (z = z0; z !== z1; z += t) { w.push([x0, z]); } for (x = x0; x !== x1; x += s) { w.push([x, z1]); } }
+    /* In der Mitte abknicken, damit der Gang mitten in die nächste Kammer führt und nicht in ihre Ecke */
+    if (Math.abs(x1 - x0) > Math.abs(z1 - z0)) { i = Math.round((x0 + s * a[3] + x1 - s * b[3]) / 2); for (x = x0; x !== i; x += s) { w.push([x, z0]); } for (z = z0; z !== z1; z += t) { w.push([i, z]); } for (x = i; x !== x1; x += s) { w.push([x, z1]); } } else { i = Math.round((z0 + t * a[4] + z1 - t * b[4]) / 2); for (z = z0; z !== i; z += t) { w.push([x0, z]); } for (x = x0; x !== x1; x += s) { w.push([x, i]); } for (z = i; z !== z1; z += t) { w.push([x1, z]); } }
     w.push([x1, z1]);
     w.forEach(function (p, i) { var in1 = Math.abs(p[0] - a[0]) <= a[3] && Math.abs(p[1] - a[1]) <= a[4], in2 = Math.abs(p[0] - b[0]) <= b[3] && Math.abs(p[1] - b[1]) <= b[4]; if (!in1 && q > y1 && !in2) { q--; } if (in2) { q = y1; } p[2] = q; p[3] = in1 || in2; });
     return w;

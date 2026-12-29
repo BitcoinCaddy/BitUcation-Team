@@ -57,19 +57,21 @@ function hudTick() {
   if (taschenNeu) { taschenNeu = false; leisteMalen(); if (fensterOffen && fensterOffen.neu) { fensterOffen.neu(); } hudStand.geld = null; }
   n = geldAnzeige(); if (hudStand.geld !== n) { hudStand.geld = n; leer(ui.muscheln); ui.muscheln.style.display = n ? '' : 'none'; if (n) { ui.muscheln.appendChild(dingBild(n.split('|')[0])); ui.muscheln.appendChild(el('b', {}, n.split('|')[1])); } }
   h = Math.floor(spiel.uhr); s = spiel.tag + '|' + (istNacht() ? 'n' : h < 11 ? 'm' : h < 17 ? 't' : 'a'); if (hudStand.uhr !== s) { hudStand.uhr = s; leer(ui.uhr); ui.uhr.appendChild(bildEl(istNacht() ? 'mond' : 'sonne')); ui.uhr.appendChild(el('b', {}, 'Tag ' + spiel.tag)); }
+  i = spielSteht() ? 'w-ruhig' : ''; if (hudStand.ruhig !== i) { hudStand.ruhig = i; document.getElementById('welt').classList.toggle('w-ruhig', !!i); }
+  if (fensterOffen || redeOffen) { return; }
   z = zielJetzt(); ui.ziel.style.display = z ? '' : 'none';
   if (z) { t = z.text + '|' + (z.bild || ''); if (hudStand.ziel !== t) { hudStand.ziel = t; ui.zielText.textContent = z.text; leer(ui.zielBild); ui.zielBild.innerHTML = LEUTE[z.bild] || z.bild === 'zwick' ? gesicht(z.bild) : ''; if (!ui.zielBild.innerHTML) { ui.zielBild.appendChild(dingBild(z.bild || 'stern')); } ui.ziel.classList.remove('w-neu'); void ui.ziel.offsetWidth; ui.ziel.classList.add('w-neu'); }
     t = z.stand ? Math.min(z.stand[0], z.stand[1]) + ' von ' + z.stand[1] : ''; if (hudStand.stand !== t) { hudStand.stand = t; ui.zielStand.textContent = t; ui.zielStand.style.display = t ? '' : 'none'; } }
   v = spielSteht() ? null : vorneWas(); t = v ? v.text + '|' + v.bild : ''; if (hudStand.tun !== t) { hudStand.tun = t; ui.tun.style.display = v ? '' : 'none'; if (v) { leer(ui.tun.firstChild).appendChild(dingBild(v.bild)); ui.tun.lastChild.textContent = v.text; } }
-  i = spielSteht() ? 'w-ruhig' : ''; if (hudStand.ruhig !== i) { hudStand.ruhig = i; document.getElementById('welt').classList.toggle('w-ruhig', !!i); }
 }
 function leisteMalen() {
-  var l = spiel.frei ? FREILISTE : leiste.filter(function (id) { return habe(id); });
+  var l = spiel.frei ? freiListe() : leiste.filter(function (id) { return habe(id); });
   leer(ui.leiste); ui.leiste.style.display = l.length ? '' : 'none'; if (!l.length) { return; }
   ui.leiste.appendChild(el('button.w-fach' + (gewaehlt ? '' : '.w-an'), { type: 'button', 'aria-pressed': String(!gewaehlt), 'aria-label': 'Hand: laufen und sammeln', klick: function () { ton('tipp'); waehle(null); } }, bildEl('hand')));
   l.forEach(function (id) {
     ui.leiste.appendChild(el('button.w-fach' + (gewaehlt === id ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(gewaehlt === id), 'aria-label': DING[id].m + (spiel.frei ? '' : ', ' + habe(id)), title: DING[id].m, klick: function () { ton('tipp'); waehle(gewaehlt === id ? null : id); } }, [dingBild(id), spiel.frei ? null : el('b', {}, String(habe(id)))]));
   });
+  if (spiel.frei) { ui.leiste.appendChild(el('button.w-fach.w-mehr', { type: 'button', 'aria-label': 'Alle Blöcke zeigen', klick: function () { ton('tipp'); alleBloecke(); } }, [bildEl('kisteoffen')])); }
 }
 function waehle(id) { gewaehlt = id; if (id && !spiel.daten.bauhilfe) { spiel.daten.bauhilfe = 1; melde('Tippe dorthin, wo der Block hin soll. Lange drücken baut ihn wieder ab.', 'hammer'); } leisteMalen(); }
 
@@ -77,7 +79,7 @@ function waehle(id) { gewaehlt = id; if (id && !spiel.daten.bauhilfe) { spiel.da
 function melde(text, bild) {
   var e, l = ui.meldungen.children, i; for (i = 0; i < l.length; i++) { if (l[i].getAttribute('data-t') === text) { return; } }
   e = el('div.w-meldung', { 'data-t': text }, [bild ? dingBild(bild) : null, el('span', {}, text)]); ui.meldungen.appendChild(e); if (l.length > 3) { ui.meldungen.removeChild(l[0]); }
-  setTimeout(function () { e.classList.add('w-weg'); setTimeout(function () { if (e.parentNode) { e.parentNode.removeChild(e); } }, 400); }, 2600 + text.length * 45);
+  warte(2600 + text.length * 45, function () { e.classList.add('w-weg'); warte(400, function () { if (e.parentNode) { e.parentNode.removeChild(e); } }); });
 }
 var plusListe = [];
 function plus(id, n) { var i, p; for (i = 0; i < plusListe.length; i++) { p = plusListe[i]; if (p.id === id && p.t < 0.8) { p.n += n; p.t = 0; p.e.lastChild.textContent = '+' + p.n; return; } } p = { id: id, n: n, t: 0, e: el('div.w-plus', {}, [dingBild(id), el('b', {}, '+' + n)]) }; ui.schilder.appendChild(p.e); plusListe.push(p); }

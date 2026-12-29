@@ -54,7 +54,7 @@ var WERKZEUG = { axt: 'eine Axt', hacke: 'eine Spitzhacke', schaufel: 'eine Scha
 function gehoert(x, z) { return drin(x, 0, z) ? geschuetzt[x + z * W] : 0; }
 function darfHier(x, y, z, laut) {
   var n = gehoert(x, z); if (spiel.frei || !n) { return true; }
-  if (laut) { melde(BESITZER[n] === 'Dorf' ? 'Das gehört allen im Dorf. Bau lieber woanders!' : 'Das gehört ' + BESITZER[n] + '. Bau lieber woanders!', 'haus'); ton('nein'); } return false;
+  if (laut) { melde(laut === 'baum' ? 'Dieser Baum gehört ' + BESITZER[n] + '. Fäll lieber einen anderen!' : BESITZER[n] === 'Dorf' ? 'Das gehört allen im Dorf. Bau lieber woanders!' : 'Das gehört ' + BESITZER[n] + '. Bau lieber woanders!', 'haus'); ton('nein'); } return false;
 }
 function aufheben(x, y, z) {
   var d = info(x, y, z), n; if (!d.nimm) { return false; }
@@ -85,7 +85,7 @@ function baumSammeln(x, y, z) {
 }
 function faellen(x, y, z) {
   var b, nr = hol(x, y, z), art = nr === B.palme ? 'palme' : 'baum', schlaege = 0, unten;
-  if (!darfHier(x, y, z, true)) { return; } if (!spiel.frei && !habe('axt')) { melde('Zum Fällen brauchst du eine Axt.', 'axt'); ton('nein'); return; }
+  if (!darfHier(x, y, z, 'baum')) { return; } if (!spiel.frei && !habe('axt')) { melde('Zum Fällen brauchst du eine Axt.', 'axt'); ton('nein'); return; }
   schauZu(ich, x + 0.5, z + 0.5); ich.hand = 'axt';
   function hau() {
     arbeite('hackt', 0.36, function () { ton('holz'); funken(x + 0.5, y + 0.6, z + 0.5, '#C99A6B', 6, 2); schlaege++; }, function () {
@@ -141,15 +141,15 @@ function hinsetzen(x, y, z, id) {
 }
 
 /* ---------- Zeit ---------- */
-var LICHTPLAN = [[0, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0], [5, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0], [6.5, [0.46, 0.42, 0.50], [0.42, 0.26, 0.14], 0.6], [8, [0.56, 0.60, 0.70], [0.44, 0.39, 0.27], 1], [17.5, [0.56, 0.60, 0.70], [0.44, 0.39, 0.27], 1], [19.5, [0.50, 0.42, 0.48], [0.46, 0.25, 0.10], 0.6], [21, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0], [24, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0]];
+var LICHTPLAN = [[0, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0], [5, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0], [6.5, [0.46, 0.44, 0.54], [0.44, 0.30, 0.20], 0.6], [8, [0.56, 0.60, 0.70], [0.44, 0.39, 0.27], 1], [17.5, [0.56, 0.60, 0.70], [0.44, 0.39, 0.27], 1], [19.5, [0.49, 0.45, 0.56], [0.47, 0.29, 0.17], 0.6], [21, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0], [24, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0]];
 var TAGLANG = 24, wetter = { sturm: 0, ziel: 0, blitz: 0 };
 function istNacht() { return spiel.uhr >= 20.5 || spiel.uhr < 5.5; }
 function lichtTick() {
   var i = 0, a, b, t, k, w = wetter.sturm; while (i < LICHTPLAN.length - 2 && LICHTPLAN[i + 1][0] <= spiel.uhr) { i++; } a = LICHTPLAN[i]; b = LICHTPLAN[i + 1]; t = klemme((spiel.uhr - a[0]) / (b[0] - a[0]), 0, 1);
-  for (k = 0; k < 3; k++) { licht.grund[k] = mitte(a[1][k], b[1][k], t) * (1 - w * 0.25) + wetter.blitz * 0.9; licht.sonne[k] = mitte(a[2][k], b[2][k], t) * (1 - w * 0.9); }
-  licht.tag = mitte(a[3], b[3], t) * (1 - w * 0.5); licht.wolken = 1 - w * 0.5;
+  for (k = 0; k < 3; k++) { licht.grund[k] = mitte(mitte(a[1][k], b[1][k], t), [0.25, 0.31, 0.44][k], w * 0.85) + wetter.blitz * 0.8; licht.sonne[k] = mitte(a[2][k], b[2][k], t) * (1 - w); }
+  licht.tag = mitte(a[3], b[3], t) * (1 - w * 0.8); licht.wolken = 1 - w * 0.5;
   licht.innen[0] = 0.86; licht.innen[1] = 0.82; licht.innen[2] = 0.76;
-  licht.traeger[0] = ich.px; licht.traeger[1] = ich.py + 1; licht.traeger[2] = ich.pz; licht.traeger[3] = habe('laterne') || spiel.frei ? 1.05 : schnitt.modus === 2 ? 0.34 : 0.22;
+  licht.traeger[0] = ich.px; licht.traeger[1] = ich.py + 1; licht.traeger[2] = ich.pz; licht.traeger[3] = habe('laterne') || spiel.frei ? 1.35 : schnitt.modus === 2 ? 0.4 : 0.22;
 }
 function uhrTick(dt) {
   if (spiel.uhrSteht) { return; } spiel.uhr += dt / 20;                  /* eine Stunde dauert 20 Sekunden */

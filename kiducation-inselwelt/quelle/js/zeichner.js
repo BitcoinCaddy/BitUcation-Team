@@ -15,16 +15,16 @@ var KOPF = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\npr
 var LAND_PROG = KOPF + 'uniform sampler2D uAtlas; uniform sampler2D uMaske; uniform vec3 uGrund; uniform vec3 uSonne; uniform vec3 uLampe; uniform vec3 uInnen; uniform vec4 uTraeger; uniform vec4 uLoch; uniform float uLochY; uniform float uSchnitt; uniform float uModus; uniform float uZeit; uniform float uWolken; uniform float uDeck; uniform float uKante; uniform float uTag;' +
   'varying vec2 vBild; varying vec4 vFarbe; varying vec4 vLicht; varying vec3 vOrt; varying vec2 vSaeule; varying float vTief;' +
   'void main() { float m = texture2D(uMaske, vSaeule).a;' +
-  'if (uModus > 1.5) { if (m < .2 || vOrt.y > uSchnitt) discard; } else if (uModus > .5 && m > .2 && vOrt.y > uSchnitt) discard;' +
+  'if (uModus > 1.5) { if (m < .2 || vOrt.y > uSchnitt + .01) discard; } else if (uModus > .5 && m > .2 && vOrt.y > uSchnitt + .01) discard;' +
   'if (uLoch.z > 1. && vTief < uLoch.w && vOrt.y > uLochY) { float d = distance(gl_FragCoord.xy, uLoch.xy) / uLoch.z; if (d < 1. && (d < .62 || mod(floor(gl_FragCoord.x * .5) + floor(gl_FragCoord.y * .5), 2.) < 1.)) discard; }' +
   'vec4 t = texture2D(uAtlas, vBild); if (t.a < uKante) discard;' +
   'float wo = 1. - uWolken * .3 * smoothstep(.25, .75, .5 + .25 * sin(vOrt.x * .13 + uZeit * .16 + 1.7 * sin(vOrt.z * .11 + uZeit * .05)) + .25 * sin(vOrt.z * .17 - uZeit * .07 + 1.3 * sin(vOrt.x * .09)));' +
-  'float e = max(0., 1. - distance(vOrt, uTraeger.xyz) / 9.); float hi = vLicht.w;' +
+  'float e = max(0., 1. - distance(vOrt, uTraeger.xyz) / 10.); float hi = vLicht.w;' +
   'vec3 l = uGrund * vLicht.x * (.10 + .90 * hi * hi) + uSonne * vLicht.y * wo + uLampe * vLicht.x * (vLicht.z * vLicht.z * 1.15 + e * e * uTraeger.w) * (1. - .86 * uTag * hi);' +
-  'if (uModus > .5 && uModus < 1.5 && m > .2) l = max(l, uInnen * vLicht.x);' +
+  'if (uModus > .5 && uModus < 1.5 && m > .7) l = max(l, uInnen * vLicht.x);' +
   'gl_FragColor = vec4(t.rgb * vFarbe.rgb * l, t.a * uDeck); }';
 var MEER_ECKEN = 'attribute vec3 aOrt; attribute vec4 aFarbe; attribute vec4 aLicht; uniform mat4 uMatrix; uniform float uZeit; varying vec2 vMeer; varying vec4 vLicht; varying vec3 vOrt;' +
-  'void main() { vec3 p = aOrt; p.y += .05 * sin(uZeit * 1.2 + p.x * .8 + p.z * .6) + .04 * sin(uZeit * .9 + p.z * 1.1); vMeer = aFarbe.xy; vLicht = aLicht; vOrt = aOrt; gl_Position = uMatrix * vec4(p, 1.); }';
+  'void main() { vec3 p = aOrt; float r = clamp(min(min(p.x, 96. - p.x), min(p.z, 72. - p.z)) / 5., 0., 1.); p.y += r * (.05 * sin(uZeit * 1.2 + p.x * .8 + p.z * .6) + .04 * sin(uZeit * .9 + p.z * 1.1)); vMeer = aFarbe.xy; vLicht = aLicht; vOrt = aOrt; gl_Position = uMatrix * vec4(p, 1.); }';
 var MEER_PROG = KOPF + 'uniform vec3 uGrund; uniform vec3 uSonne; uniform vec3 uLampe; uniform vec4 uTraeger; uniform float uZeit; uniform float uTag; varying vec2 vMeer; varying vec4 vLicht; varying vec3 vOrt;' +
   'void main() { vec2 p = floor(vOrt.xz * 8.) / 8.; float t = uZeit;' +
   'float w = sin(p.x * 1.3 + t * .9 + 1.6 * sin(p.y * 1.1 + t * .5)) * sin(p.y * 1.5 - t * .7 + 1.4 * sin(p.x * .9 - t * .3));' +
@@ -71,7 +71,7 @@ function zeichnerStart(c) {
 /* Beweglich: Figuren und lose Dinge. Durchsichtig: Schatten, Vorschau beim Bauen */
 var lebend = { p: new Puffer(24000), gl: null }, durch = { p: new Puffer(6000), gl: null }, weitMeer = null;
 function weitMeerBauen() {
-  var p = new Puffer(16), r = 260, y = MEER + 0.8;
+  var p = new Puffer(16), r = 260, y = MEER + 0.82;
   [[-r, -r, W + r, 0], [-r, T, W + r, T + r], [-r, 0, 0, T], [W, 0, W + r, T]].forEach(function (q) {
     p.ecke(q[0], y, q[3], 0, 0, 255, 0, 0, 0, 255, 255, 0, 255, 0, 0); p.ecke(q[2], y, q[3], 0, 0, 255, 0, 0, 0, 255, 255, 0, 255, 0, 0);
     p.ecke(q[2], y, q[1], 0, 0, 255, 0, 0, 0, 255, 255, 0, 255, 0, 0); p.ecke(q[0], y, q[1], 0, 0, 255, 0, 0, 0, 255, 255, 0, 255, 0, 0);
@@ -140,9 +140,15 @@ function zeichne() {
 
 /* ---------- Dach und Berg aufschneiden ---------- */
 function dachUeber(x, y, z) { for (var i = y + 2; i < H; i++) { var d = info(x, i, z); if (d.dicht && !d.blatt && !d.baum) { return d; } } return null; }
+/* Unter einem Dachvorsprung bleibt das Haus zu: Drinnen ist nur, wer in mindestens drei Richtungen vor einer Wand steht */
+function schnittDach(x, y, z) {
+  var d = dachUeber(x, y, z), i, k, a, b, n = 0; if (!d || d.ton || d.id === 'tief') { return d; }
+  for (i = 0; i < 4; i++) { for (k = 1; k < 12; k++) { a = x + [1, -1, 0, 0][i] * k; b = z + [0, 0, 1, -1][i] * k; if (istFest(a, y, b) && istFest(a, y + 1, b) || info(a, y, b).tuer) { n++; break; } if (!dachUeber(a, y, b)) { break; } } }
+  return n > 2 ? d : null;
+}
 var schnittStand = '';
 function schnittPruefen(px, py, pz, sofort) {
-  var d = dachUeber(px, py, pz), modus = d ? (d.ton || d.id === 'tief' || d.id === 'kohle' || d.id === 'glitzer' || d.id === 'geroell' ? 2 : 1) : 0, stand = modus ? modus + '/' + px + '/' + py + '/' + pz : '', liste, gesehen, i, j, x, y, z, a, b, c, m = schnitt.maske, grenze;
+  var d = schnittDach(px, py, pz), modus = d ? (d.ton || d.id === 'tief' || d.id === 'kohle' || d.id === 'glitzer' || d.id === 'geroell' ? 2 : 1) : 0, stand = modus ? modus + '/' + px + '/' + py + '/' + pz : '', liste, gesehen, i, j, x, y, z, a, b, c, m = schnitt.maske, grenze;
   if (stand === schnittStand && !sofort) { return; } schnittStand = stand;
   if (!modus) { if (schnitt.modus) { schnitt.modus = 0; schnitt.hoehe = 99; } return; }
   for (i = 0; i < m.length; i++) { m[i] = 0; }
@@ -157,7 +163,10 @@ function schnittPruefen(px, py, pz, sofort) {
       gesehen[a + b * W] = 1; liste.push([a, c, b]);
     }
   }
-  liste.forEach(function (l) { var r = modus === 1 ? 2 : 1, e, f; for (e = -r; e <= r; e++) { for (f = -r; f <= r; f++) { if (drin(l[0] + e, 1, l[2] + f)) { m[l[0] + e + (l[2] + f) * W] = 255; } } } });
+  /* Drinnen und die Wände (255) bekommen Zimmerlicht, beim Dachüberstand (128) wird nur geschnitten, was gebaut ist */
+  function gebaut(a, b) { var q, i2; for (q = py + 2; q < py + 9; q++) { i2 = info(a, q, b); if (!i2.leer && !i2.ton && !i2.blatt && !i2.baum) { return true; } } return false; }
+  liste.forEach(function (l) { m[l[0] + l[2] * W] = 255; });
+  liste.forEach(function (l) { var r = modus === 1 ? 2 : 1, e, f, k; for (e = -r; e <= r; e++) { for (f = -r; f <= r; f++) { if (!drin(l[0] + e, 1, l[2] + f)) { continue; } k = l[0] + e + (l[2] + f) * W; if (m[k] === 255) { continue; } if (modus === 2) { m[k] = 255; } else if (Math.abs(e) < 2 && Math.abs(f) < 2 && istFest(l[0] + e, py, l[2] + f) && !info(l[0] + e, py, l[2] + f).ton) { m[k] = 255; } else if (gebaut(l[0] + e, l[2] + f)) { m[k] = 128; } } } });
   schnitt.modus = modus; schnitt.hoehe = py + 2;
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, maskenBild); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.ALPHA, W, T, 0, gl.ALPHA, gl.UNSIGNED_BYTE, m);
   deckelBauen();
@@ -190,7 +199,8 @@ function blockTreffer(s) {
   /* bis knapp über die Welt springen */
   if (s.y > H && s.dy < 0) { t = (H - s.y) / s.dy; }
   x = s.x + s.dx * t; y = s.y + s.dy * t; z = s.z + s.dz * t; ix = Math.floor(x); iy = Math.floor(y - 1e-4); iz = Math.floor(z);
-  tx = t + (ix + (sx > 0 ? 1 : 0) - x) / s.dx; ty = t + (iy + (sy > 0 ? 1 : 0) - y) / s.dy; tz = t + (iz + (sz > 0 ? 1 : 0) - z) / s.dz;
+  /* Läuft der Strahl genau entlang einer Achse, wird diese Richtung nie weitergezählt */
+  tx = Math.abs(s.dx) < 1e-7 ? 1e9 : t + (ix + (sx > 0 ? 1 : 0) - x) / s.dx; ty = Math.abs(s.dy) < 1e-7 ? 1e9 : t + (iy + (sy > 0 ? 1 : 0) - y) / s.dy; tz = Math.abs(s.dz) < 1e-7 ? 1e9 : t + (iz + (sz > 0 ? 1 : 0) - z) / s.dz;
   for (n = 0; n < 400 && iy >= 0; n++) {
     if (drin(ix, iy, iz) && !weggeschnitten(ix, iy, iz)) {
       d = BLOCK[welt[platz(ix, iy, iz)]];

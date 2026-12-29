@@ -36,7 +36,7 @@ function tasteRunter(e) {
   if (document.activeElement && document.activeElement !== bild && document.activeElement !== document.body && (k === 32 || k === 13)) { return false; }
   if (k === 32 || k === 13 || k === 69) { if (!e.repeat || !arbeit) { vorneTun(); } return true; } if (k === 88 || k === 46 || k === 8) { vorneWeg(); return true; }
   if (k === 82 || k === 73) { rucksackZeigen('rucksack'); return true; } if (k === 66) { rucksackZeigen('werkstatt'); return true; } if (k === 77) { karteUm(); return true; } if (k === 81) { kameraDrehen(1); return true; }
-  if (k >= 48 && k <= 57) { f = spiel.frei ? FREILISTE : leiste.filter(function (id) { return habe(id); }); if (k === 48) { waehle(null); } else if (f[k - 49]) { waehle(f[k - 49]); } return true; }
+  if (k >= 48 && k <= 57) { f = spiel.frei ? freiListe() : leiste.filter(function (id) { return habe(id); }); if (k === 48) { waehle(null); } else if (f[k - 49]) { waehle(f[k - 49]); } return true; }
   if (k === 187 || k === 107) { zoomen(kamera.zielWeit * 0.88); return true; } if (k === 189 || k === 109) { zoomen(kamera.zielWeit * 1.13); return true; } return false;
 }
 function tastenLauf() { var x = 0, z = 0, k; for (k in tasten) { x += LAUFTASTEN[k][0]; z += LAUFTASTEN[k][1]; } x = klemme(x, -1, 1); z = klemme(z, -1, 1); laufRichtung = (x || z) && !spielSteht() ? gedreht(x, z) : null; }
@@ -45,7 +45,7 @@ function druckTick(dt) {
   var p, w, a, b, h; if (!druck) { return; } if (spielSteht()) { druck = null; laufRichtung = null; ringZeigen(0); return; } druck.t += dt;
   if (!druck.art && druck.t > HALTEN) { b = blockTreffer(strahl(druck.x, druck.y)); h = b ? hindernis(b.x, b.y, b.z) : 'nichts'; druck.art = b && b.d.mit && h !== 'gehoert' && h !== 'nichts' && !(WERKZEUG[h] && b.seite[1]) && h !== 'fest' && Math.max(Math.abs(b.x - ich.x), Math.abs(b.z - ich.z)) <= 5 ? 'abbau' : 'lauf'; }
   if (druck.art === 'lauf') { p = aufSchirm(ich.px, ich.py + 0.6, ich.pz); a = druck.x - p[0]; b = druck.y - p[1]; if (Math.sqrt(a * a + b * b) < 26) { laufRichtung = null; return; } w = Math.round(Math.atan2(b * 1.25, a) / (Math.PI / 4)); laufRichtung = gedreht(Math.round(Math.cos(w * Math.PI / 4)), Math.round(Math.sin(w * Math.PI / 4))); }
-  if (druck.art === 'abbau') { if (arbeit) { ringZeigen(klemme(arbeit.t / arbeit.dauer, 0, 1)); return; } ringZeigen(0.02); if (ich.t < 1) { return; } b = blockTreffer(strahl(druck.x, druck.y)); if (b && Math.max(Math.abs(b.x - ich.x), Math.abs(b.z - ich.z)) <= 5 && !hindernis(b.x, b.y, b.z)) { abbauen(b.x, b.y, b.z); } else if (b && WERKZEUG[hindernis(b.x, b.y, b.z)]) { abbauen(b.x, b.y, b.z); druck.art = 'aus'; ringZeigen(0); } }
+  if (druck.art === 'abbau') { if (arbeit) { druck.pause = 0.2; ringZeigen(klemme(arbeit.t / arbeit.dauer, 0, 1)); return; } if (druck.pause > 0) { druck.pause -= dt; return; } ringZeigen(0.02); if (ich.t < 1) { return; } b = blockTreffer(strahl(druck.x, druck.y)); if (b && Math.max(Math.abs(b.x - ich.x), Math.abs(b.z - ich.z)) <= 5 && !hindernis(b.x, b.y, b.z)) { abbauen(b.x, b.y, b.z); } else if (b && WERKZEUG[hindernis(b.x, b.y, b.z)]) { abbauen(b.x, b.y, b.z); druck.art = 'aus'; ringZeigen(0); } }
 }
 function ringZeigen(a) { var s = ui.ring.style; if (!a || !druck) { s.display = 'none'; return; } s.display = 'block'; s.left = druck.x + 'px'; s.top = druck.y + 'px'; s.background = 'conic-gradient(#ED7807 ' + Math.round(a * 360) + 'deg, rgba(255,251,243,.75) 0)'; }
 

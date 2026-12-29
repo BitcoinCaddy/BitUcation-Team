@@ -1,6 +1,9 @@
 /* ---------- Kamera, Karte, Startbildschirm und die Schleife, die alles antreibt ---------- */
-var bild, karteAn = false, startAn = true, startSchritt = '', FREILISTE = [], vorKarte = null;
-FREILISTE = ['bretter', 'holz', 'stein', 'ziegel', 'putz', 'rot', 'glas', 'tuer', 'dachrot', 'dachorange', 'dachsee', 'dachblau', 'dachlila', 'erde', 'sand', 'weg', 'pflaster', 'lehm', 'stroh', 'zaun', 'laterne', 'tisch', 'bett', 'truhe', 'regal', 'fass', 'ofen', 'werkbank', 'schild', 'glitzer', 'wolleweiss', 'wollerot', 'wolleorange', 'wollegelb', 'wollegruen', 'wolleblau', 'wollelila', 'wollerosa'];
+var bild, karteAn = false, startAn = true, startSchritt = '', vorKarte = null;
+/* Frei bauen: acht Lieblinge in der Leiste, alle Blöcke im Fenster */
+var FREIGRUPPEN = [['Wände', ['bretter', 'holz', 'stein', 'ziegel', 'putz', 'rot', 'glas', 'tuer']], ['Dächer', ['dachrot', 'dachorange', 'dachsee', 'dachblau', 'dachlila', 'stroh']], ['Boden', ['erde', 'sand', 'weg', 'pflaster', 'lehm', 'glitzer']], ['Möbel und Garten', ['zaun', 'laterne', 'tisch', 'bett', 'truhe', 'regal', 'fass', 'ofen', 'werkbank', 'schild']], ['Bunte Wolle', ['wolleweiss', 'wollerot', 'wolleorange', 'wollegelb', 'wollegruen', 'wolleblau', 'wollelila', 'wollerosa']]];
+function freiListe() { return spiel.daten.lieblinge || (spiel.daten.lieblinge = ['bretter', 'stein', 'ziegel', 'putz', 'dachrot', 'glas', 'tuer', 'laterne']); }
+function alleBloecke() { fenster('Alle Blöcke', FREIGRUPPEN.map(function (g) { return el('div', {}, [el('h3', {}, g[0]), el('div.w-raster', {}, g[1].map(function (id) { return el('button.w-ding' + (gewaehlt === id ? '.w-an' : ''), { type: 'button', 'aria-label': DING[id].m, klick: function () { var l = freiListe(), i = l.indexOf(id); ton('tipp'); if (i < 0) { l.unshift(id); l.pop(); } fensterZu(); waehle(id); } }, [dingBild(id), el('span', {}, DING[id].m)]); }))]); }), { breit: 1 }); }
 
 function groesse() { var r = Math.min(schaerfe, window.devicePixelRatio || 1), b = Math.max(1, Math.round(bild.clientWidth * r)), h = Math.max(1, Math.round(bild.clientHeight * r)); if (bild.width !== b || bild.height !== h) { bild.width = b; bild.height = h; } }
 var schaerfe = 2, bildZeit = 0, bildZahl = 0;
@@ -12,7 +15,7 @@ function kartenWeite() { var s = bild.clientWidth / bild.clientHeight; return kl
 function karteUm() { if (karteAn) { karteAn = false; ui.kn.karte.classList.remove('w-an'); bild.focus({ preventScroll: true }); } else { karteAn = true; laufRichtung = null; ich.weg = null; ui.kn.karte.classList.add('w-an'); passiert('schaut', 'karte', 1); } hudStand.karte = null; }
 function kameraTick(dt) {
   var x, y, z, w, n, s = 1 - Math.exp(-dt * 6), eng = bild.clientWidth / bild.clientHeight < 0.8, w0;
-  if (karteAn) { x = 48; y = 7; z = 37; w = kartenWeite(); n = 1.02; s = 1 - Math.exp(-dt * 5); } else if (startAn) { if (startSchritt === 'figur') { x = ich.px + (eng ? 0 : 1.5); y = ich.py + (eng ? 0.1 : 0.9); z = ich.pz + (eng ? 0.6 : 0); w = 8.5; n = 0.42; } else { x = 48 + Math.sin(zeit * 0.05) * 5; y = 9; z = 38; w = kartenWeite() * 0.86; n = 0.86; } }
+  if (karteAn) { x = 48; y = 7; z = 37; w = kartenWeite(); n = 1.02; s = 1 - Math.exp(-dt * 5); } else if (startAn) { if (startSchritt === 'figur') { x = ich.px + (eng ? 0 : 1.5); y = ich.py + (eng ? 0.1 : 0.9); z = ich.pz + (eng ? 0.6 : 0); w = 8.5; n = 0.42; } else { w = eng ? 190 : kartenWeite() * 0.9; x = 48 + Math.sin(zeit * 0.05) * 5 - (eng ? 0 : w * 0.16); y = 9; z = 38 + (eng ? 38 : 0); n = 0.86; } }
   else { x = ich.px; y = ich.py + 0.9; z = ich.pz + 0.4; w = kamera.zielWeit * (eng ? 1.12 : 1); n = 0.92 + (kamera.zielWeit < 18 ? (18 - kamera.zielWeit) * -0.03 : 0); if (kamera.fahrt) { x = kamera.fahrt[0]; y = kamera.fahrt[1]; z = kamera.fahrt[2]; w = kamera.fahrt[3] || w; s = 1 - Math.exp(-dt * 2.4); } }
   w0 = schnell(kamera.weit - w) > 25 ? s : s * 1.1; if (sofortBild) { s = w0 = 1; sofortBild = false; }
   kamera.x += (x - kamera.x) * s; kamera.y += (y - kamera.y) * s * 0.8; kamera.z += (z - kamera.z) * s; kamera.weit += (w - kamera.weit) * w0; kamera.neigung += (n - kamera.neigung) * w0; kamera.dreh += ((karteAn || startAn ? Math.round(kamera.zielDreh / 6.2831853) * 6.2831853 + (startAn && startSchritt !== 'figur' ? Math.sin(zeit * 0.07) * 0.3 : 0) : kamera.zielDreh) - kamera.dreh) * s;
@@ -36,7 +39,7 @@ function schilderTick(dt) {
   for (k in tafeln) { tafeln[k].neu = false; }
   if (z && z.wo && !startAn) { ort = zielOrt(z.wo); }
   if (offen) {
-    if (karteAn) { if (Math.abs(kamera.weit - kartenWeite()) < 22) { KARTENNAMEN.forEach(function (n) { stellTafel(tafel('k' + n[0], 'w-ortsname'), n[1], n[0] === 'Leuchtturm' ? 25 : 16, n[2] - 1, n[0]); }); stellTafel(tafel('ich', 'w-bisthier'), ich.px, ich.py + 2, ich.pz, 'Du bist hier'); } }
+    if (karteAn) { if (Math.abs(kamera.weit - kartenWeite()) < 22) { KARTENNAMEN.forEach(function (n) { if (!n[3] && (aufBauplatz(4) || spiel.frei)) { return; } stellTafel(tafel('k' + n[0], 'w-ortsname'), n[1], n[0] === 'Leuchtturm' ? 13 : 16, n[2] + (n[0] === 'Leuchtturm' ? 4 : -1), n[0]); }); stellTafel(tafel('ich', 'w-bisthier'), ich.px, ich.py + 2, ich.pz, 'Du bist hier'); } }
     else { leute.forEach(function (l) { if (Math.abs(l.px - ich.px) < 8 && Math.abs(l.pz - ich.pz) < 7 && !redeOffen && !(schnitt.modus === 2)) { stellTafel(tafel('n' + l.id, 'w-namensschild'), l.px, l.py + (l.wer.gross ? 2.35 : 2.1), l.pz, l.wer.name); } }); }
     if (ort && !redeOffen) { p = aufSchirm(ort[0], ort[1], ort[2]); if (karteAn || (p[0] > 30 && p[0] < b - 30 && p[1] > 60 && p[1] < h - 60)) { stellTafel(tafel('ziel', 'w-hier'), ort[0], ort[1], ort[2], '<i></i>'); } }
   }
@@ -86,12 +89,12 @@ function wetterTick(dt) {
 function weltNeu() { weltFertig = false; geaendert = {}; inselBauen(); weltFertig = true; tuerenSuchen(); }
 function weltLicht() { leeren(sonnig); lichtOffen = null; lichtRechnen(0, W - 1, 0, T - 1); netzMerken(0, W - 1, 0, T - 1); netzeNachbauen(true); }
 function spielNeu() {
-  weltNeu(); tasche = {}; leiste = []; gewaehlt = null; truhen = {}; wecker = []; teilchen = []; arbeit = null; vorhaben = null; flott = 0; geld.art = null; geld.kassen = {}; geld.stufe = 1; geld.verlauf = []; geld.glas = 0; geld.buch = 0; wetter.ziel = wetter.sturm = 0;
+  weltNeu(); tasche = {}; leiste = []; gewaehlt = null; truhen = {}; truhen[platz(ORT.sandbank[0], 11, ORT.sandbank[1])] = { glitzer: 6, wollerosa: 4, laterne: 2 }; wecker = []; teilchen = []; arbeit = null; vorhaben = null; flott = 0; geld.art = null; geld.kassen = {}; geld.stufe = 1; geld.verlauf = []; geld.glas = 0; geld.buch = 0; wetter.ziel = wetter.sturm = 0;
   spiel.tag = 1; spiel.uhr = 8.5; spiel.frei = false; spiel.kapitel = 0; spiel.schritt = 0; spiel.daten = {}; spiel.schritte = 0; spiel.wegschritte = 0; spiel.tausche = 0; spiel.kaeufe = 0; spiel.gesetzt = 0; spiel.wuchs = []; spiel.nachwuchs = []; spiel.gelernt = []; spiel.uhrSteht = false; spiel.nachMitternacht = false;
   hinstellen(ich, 15, 51); ich.dreh = ich.zielDreh = 0; ich.hand = ''; schnitt.modus = 0; schnittStand = ''; taschenNeu = true;
 }
 function losSpielen(neu) {
-  startAn = false; startSchritt = ''; spiel.an = true; spiel.pause = false; document.getElementById('welt').classList.remove('w-amstart'); leer(ui.start); ui.start.style.display = 'none'; leuteBauen(); weltLicht(); kamera.zielDreh = 0; hudStand = {}; taschenNeu = true; schnittPruefen(ich.x, ich.y, ich.z, true); bild.focus({ preventScroll: true }); geschichteLos(neu); if (neu && !spiel.frei) { speichern(); }
+  startAn = false; startSchritt = ''; spiel.an = true; document.getElementById('welt').classList.toggle('w-frei', !!spiel.frei); spiel.pause = false; document.getElementById('welt').classList.remove('w-amstart'); leer(ui.start); ui.start.style.display = 'none'; leuteBauen(); if (!neu) { leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); } weltLicht(); kamera.zielDreh = 0; hudStand = {}; taschenNeu = true; schnittPruefen(ich.x, ich.y, ich.z, true); bild.focus({ preventScroll: true }); geschichteLos(neu); if (neu && !spiel.frei) { speichern(); }
 }
 function zumAnfang() { fensterZu(true); redeZu(); spiel.an = false; startAn = true; karteAn = false; schnitt.modus = 0; schnittStand = ''; spielNeu(); leuteBauen(); weltLicht(); startZeigen(); }
 function startZeigen() {
@@ -125,7 +128,7 @@ function erwachseneZeigen() {
 }
 
 function start() {
-  var w = document.getElementById('welt'); bild = document.getElementById('bild'); hudBauen(); ui.start = el('div.w-start'); w.insertBefore(ui.start, ui.fenster); 
+  var w = document.getElementById('welt'); bild = document.getElementById('bild'); w.removeChild(document.getElementById('lade')); hudBauen(); ui.start = el('div.w-start'); w.insertBefore(ui.start, ui.fenster); 
   spielNeu(); if (!zeichnerStart(bild)) { leer(w); w.appendChild(el('div.w-geht-nicht', {}, [el('h1', {}, 'Oje!'), el('p', {}, 'Dieses Gerät kann leider keine 3D-Welt zeichnen. Probiere es mit einem anderen Browser oder Gerät.')])); return; }
   bild.addEventListener('webglcontextlost', function (e) { e.preventDefault(); }); bild.addEventListener('webglcontextrestored', function () { zeichnerStart(bild); schnittStand = ''; netzMerken(0, W - 1, 0, T - 1); });
   leuteBauen(); weltLicht(); eingabeStart(); startZeigen(); window.addEventListener('pagehide', function () { if (spiel.an) { speichern(); } }); document.addEventListener('visibilitychange', function () { if (document.hidden && spiel.an) { speichern(); } });
