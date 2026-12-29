@@ -423,7 +423,7 @@ SPIEL[21] = function (wo, fertig) {
   }
   function ende(satz) {
     schlussbild(wo, FERTIGBILD.kristall(), 'quibu', 'Klick, klack, gefunden! Meine Roboter und ich sind stolz auf dich.',
-      [satz + ' Frag auch einmal andere, wie sie das sehen!', gross() ? 'Du kennst jetzt den Trick von Bitcoin: Neue Bitcoin gibt es nur fürs Suchen, und die Menge steht von Anfang an fest.' : 'Du weißt jetzt: Neues Sternengeld gibt es nur fürs Suchen. Und es wird immer weniger.'],
+      [satz + ' Frag auch einmal andere, wie sie das sehen!', gross() ? 'Du kennst jetzt den Trick von Bitcoin: Neue Bitcoin gibt es nur fürs Suchen, und die Menge steht von Anfang an fest.' : 'Du weißt jetzt: Neues Sternengeld gibt es nur fürs Suchen. Und es kommt immer weniger neues dazu.'],
       [['Noch einmal suchen', eins]], fertig);
   }
   eins();

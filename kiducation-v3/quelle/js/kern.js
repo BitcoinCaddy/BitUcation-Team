@@ -222,14 +222,18 @@ function antwort(art, texte) {
 }
 /* Arbeitsauftrag mit Vorlese-Knopf. Der Text steht in lastChild und darf sich ändern */
 function aufgabe(text) { var p = x('p.kid-aufgabe', {}, text || ''); return x('div.kid-auftrag', {}, [hoerknopf(function () { return p.textContent; }), p]); }
-/* Fragen nacheinander, richtige Antwort steht in den Daten immer vorn. beim(nr, sofort) meldet jede gelöste Frage */
+/* Fragen nacheinander, richtige Antwort steht in den Daten immer vorn. beim(nr, sofort) meldet jede gelöste Frage.
+   Die Schatzkiste nutzt auch q[3] (Art der Frage), q[4] (kleine Bilder) und Antworten mit Bild ('muschel|Muschel') */
 function fragerunde(wo, fragen, schlusstext, ende, beim) {
   var nr = 0;
+  function ohneBild(a) { return a.slice(a.indexOf('|') + 1); }
   function male() {
     leer(wo);
-    var q = fragen[nr], richtig = q[1][0], wahl = misch(q[1]), liste = x('div.kid-wahl'), unten = x('div'), versuche = 0;
-    wo.appendChild(x('p.kid-aufgabe', {}, 'Frage ' + (nr + 1) + ' von ' + fragen.length));
-    wo.appendChild(x('div.kid-text', {}, [hoerknopf(q[0] + ' ' + wahl.map(function (a) { return a.replace(/[.!]$/, ''); }).join('? Oder: ') + '?'), x('p.kid-frage', {}, q[0])]));
+    var q = fragen[nr], richtig = q[1][0], art = q[3], bilder = art === WERBIN ? ['fragekiste'] : q[4], wahl = art === STIMMT ? STIMMT_JA : misch(q[1]), mitBild = richtig.indexOf('|') > 0, unten = x('div'), versuche = 0;
+    var liste = x('div.kid-wahl' + (mitBild ? '.kid-bildwahl.kid-zu' + wahl.length : art === STIMMT ? '.kid-janein' : ''));
+    wo.appendChild(x('p.kid-aufgabe', {}, ['Frage ' + (nr + 1) + ' von ' + fragen.length, art ? x('span.kid-art', {}, [b(ARTBILD[art]), art]) : null]));
+    if (bilder) { wo.appendChild(x('div.kid-fragebilder', { 'aria-hidden': 'true' }, bilder.map(function (n) { return b(n); }))); }
+    wo.appendChild(x('div.kid-text', {}, [hoerknopf((art === STIMMT ? art + ' ' : '') + q[0] + ' ' + wahl.map(function (a) { return ohneBild(a).replace(/[.!]$/, ''); }).join('? Oder: ') + '?'), x('p.kid-frage', { tabindex: '-1' }, q[0])]));
     wahl.forEach(function (a) {
       var kn = x('button', { klick: function () {
         if (a === richtig) {
@@ -242,10 +246,11 @@ function fragerunde(wo, fragen, schlusstext, ende, beim) {
           versuche++; kn.disabled = true; kn.classList.add('kid-daneben'); ton('fast'); leer(unten);
           unten.appendChild(antwort('hinweis', versuche === 1 ? 'Fast! Überleg noch einmal.' : 'Noch nicht. Du bist ganz nah dran.'));
         }
-      } }, a);
+      } }, mitBild ? [b(a.split('|')[0]), x('span', {}, ohneBild(a))] : a);
       liste.appendChild(kn);
     });
     wo.appendChild(liste); wo.appendChild(unten);
+    if (nr) { wo.querySelector('.kid-frage').focus({ preventScroll: true }); }
   }
   male();
 }

@@ -170,7 +170,7 @@
 #bitu-kid-wrap .kid-gebiet-name > span { font-size: 0.88rem !important }
 }
 @media (min-width: 701px) {
-#bitu-kid-wrap .kid-gebiet3 .kid-bisthier { left: 43% !important; transform: translate(-50%, 0) !important }
+#bitu-kid-wrap .kid-gebiet3 .kid-bisthier { top: 13% !important; left: 44.5% !important; transform: translate(-50%, 0) !important }
 }
 /* Handy im Querformat: kleinere Schilder auf der Gesamtkarte */
 @media (min-width: 701px) and (max-height: 560px) {
@@ -326,3 +326,25 @@
 #bitu-kid-wrap .kid-planet .kid-ic { width: 34px !important; height: 34px !important }
 #bitu-kid-wrap .kid-fahrten { grid-template-columns: repeat(5, minmax(0, 1fr)) !important }
 }
+
+/* Schatzkiste: Fragen mit Art, kleinen Bildern und Bildantworten */
+#bitu-kid-wrap .kid-art { display: inline-flex !important; align-items: center !important; gap: 0.35rem !important; margin-left: 0.8rem !important; padding: 0.2rem 0.85rem 0.2rem 0.5rem !important; border-radius: 99px !important; background: #FFE27A !important; color: #12303A !important; font-size: 1.05rem !important; font-weight: 700 !important; vertical-align: middle !important }
+#bitu-kid-wrap .kid-art .kid-ic { width: 30px !important; height: 30px !important }
+#bitu-kid-wrap .kid-fragebilder { display: flex !important; flex-wrap: wrap !important; gap: 0.5rem !important; margin: 0 0 0.9rem !important }
+#bitu-kid-wrap .kid-fragebilder .kid-ic { width: 76px !important; height: 76px !important }
+#bitu-kid-wrap .kid-bildwahl { grid-template-columns: repeat(3, minmax(0, 1fr)) !important }
+#bitu-kid-wrap .kid-bildwahl.kid-zu4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important }
+#bitu-kid-wrap .kid-bildwahl button { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 0.4rem !important; min-height: 150px !important; padding: 0.8rem 0.6rem !important; text-align: center !important }
+#bitu-kid-wrap .kid-bildwahl .kid-ic { flex: 0 0 auto !important; width: 84px !important; height: 84px !important }
+#bitu-kid-wrap .kid-bildwahl button.kid-daneben .kid-ic { opacity: 0.45 !important }
+#bitu-kid-wrap .kid-janein { grid-template-columns: repeat(2, minmax(0, 1fr)) !important }
+#bitu-kid-wrap .kid-janein button { text-align: center !important }
+@media (max-width: 700px) {
+#bitu-kid-wrap .kid-art { font-size: 0.98rem !important; margin-left: 0.6rem !important }
+#bitu-kid-wrap .kid-fragebilder { gap: 0.3rem !important }
+#bitu-kid-wrap .kid-fragebilder .kid-ic { width: 56px !important; height: 56px !important }
+#bitu-kid-wrap .kid-bildwahl, #bitu-kid-wrap .kid-bildwahl.kid-zu4 { grid-template-columns: minmax(0, 1fr) !important }
+#bitu-kid-wrap .kid-bildwahl button { flex-direction: row !important; justify-content: flex-start !important; gap: 0.9rem !important; min-height: 68px !important; padding: 0.45rem 0.9rem !important; text-align: left !important }
+#bitu-kid-wrap .kid-bildwahl .kid-ic { width: 52px !important; height: 52px !important }
+}
+#bitu-kid-wrap .kid-frage:focus { outline: none !important }
