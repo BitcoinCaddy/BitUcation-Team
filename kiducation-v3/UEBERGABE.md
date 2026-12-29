@@ -1,6 +1,8 @@
 # KidUcation v3.0: Übergabe
 
-Stand: 29.12.2026. **Noch nichts davon ist live.**
+> **Erledigt:** Der andere Account hat diesen Ordner übernommen, weiter verbessert und am 29.12.2026 als v3.1 live gestellt. Maßgeblich sind jetzt die Quellen im Repo `BitUcation/BitUcation`. Das hier ist nur noch der alte Stand v3.0. Das neue Spiel liegt in `kiducation-inselwelt`.
+
+Stand: 29.12.2026, damals noch nicht live.
 
 Grundlage war die Vorschau v2.0 mit der Papageieninsel. Auf das eigentliche Repo `BitUcation/BitUcation` gab es hier keinen Zugriff. Deshalb liegt alles in diesem Ordner und muss einmal dorthin übernommen werden. Wie das geht, steht unter „In euer Repo übernehmen“.
 
