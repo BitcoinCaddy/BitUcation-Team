@@ -1,0 +1,90 @@
+/* ---------- Finger, Maus und Tasten ---------- */
+var finger = false, druck = null, tasten = {}, zwei = null, mausOrt = null;
+var HALTEN = 0.34, WEIT = 14;
+function stelle(e) { var r = bild.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function runter(p, knopfNr) {
+  ton('an'); if (karteAn) { karteUm(); return; } if (spielSteht()) { return; }
+  if (knopfNr === 2) { tippen(p[0], p[1], true); return; } druck = { x: p[0], y: p[1], sx: p[0], sy: p[1], t: 0, art: '' };
+}
+function zieh(p) { if (!druck) { return; } druck.x = p[0]; druck.y = p[1]; if (!druck.art && Math.abs(p[0] - druck.sx) + Math.abs(p[1] - druck.sy) > WEIT) { druck.art = 'lauf'; } }
+function hoch() { var d = druck; druck = null; laufRichtung = null; ringZeigen(0); if (d && !d.art && !spielSteht()) { tippen(d.x, d.y); } }
+function eingabeStart() {
+  bild.addEventListener('mousedown', function (e) { finger = false; e.preventDefault(); bild.focus({ preventScroll: true }); runter(stelle(e), e.button); });
+  window.addEventListener('mousemove', function (e) { mausOrt = e.target === bild ? stelle(e) : null; zieh(stelle(e)); }); window.addEventListener('mouseup', hoch); bild.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  bild.addEventListener('touchstart', function (e) {
+    finger = true; e.preventDefault(); if (e.touches.length === 2) { druck = null; laufRichtung = null; ringZeigen(0); zwei = { a: abst(e), w: kamera.zielWeit }; return; } if (e.touches.length === 1) { runter(stelle(e.touches[0]), 0); }
+  }, { passive: false });
+  bild.addEventListener('touchmove', function (e) { e.preventDefault(); if (zwei && e.touches.length === 2) { zoomen(zwei.w * zwei.a / Math.max(20, abst(e))); return; } if (e.touches.length === 1) { zieh(stelle(e.touches[0])); } }, { passive: false });
+  bild.addEventListener('touchend', function (e) { e.preventDefault(); if (e.touches.length < 2) { zwei = null; } if (!e.touches.length) { hoch(); } }, { passive: false });
+  bild.addEventListener('touchcancel', function () { druck = null; zwei = null; laufRichtung = null; ringZeigen(0); });
+  bild.addEventListener('wheel', function (e) { e.preventDefault(); if (karteAn) { karteUm(); return; } zoomen(kamera.zielWeit * (e.deltaY > 0 ? 1.1 : 0.91)); }, { passive: false });
+  window.addEventListener('keydown', function (e) { if (tasteRunter(e)) { e.preventDefault(); } }); window.addEventListener('keyup', function (e) { delete tasten[e.keyCode]; tastenLauf(); });
+  window.addEventListener('blur', function () { tasten = {}; laufRichtung = null; druck = null; });
+}
+function abst(e) { var a = e.touches[0], b = e.touches[1]; return Math.sqrt(Math.pow(a.clientX - b.clientX, 2) + Math.pow(a.clientY - b.clientY, 2)); }
+function zoomen(w) { kamera.zielWeit = klemme(w, 13, 44); }
+var LAUFTASTEN = { 37: [-1, 0], 65: [-1, 0], 38: [0, -1], 87: [0, -1], 39: [1, 0], 68: [1, 0], 40: [0, 1], 83: [0, 1] };
+function tasteRunter(e) {
+  var k = e.keyCode, f, tippt = /^(INPUT|TEXTAREA)$/.test(e.target.tagName || ''); if (e.ctrlKey || e.metaKey || e.altKey || tippt || !spiel.an) { return false; } finger = false;
+  if (k === 27) { if (karteAn) { karteUm(); } else if (fensterOffen && !fensterOffen.fest) { fensterZu(); } else if (redeOffen) { if (redeOffen.antworten.length === 1) { redeOffen.antworten[0][1](); } } else if (gewaehlt) { waehle(null); } else { menueZeigen(); } return true; }
+  if (karteAn) { if (k === 77 || k === 32 || k === 13) { karteUm(); return true; } return false; }
+  if (spielSteht()) { /* Im Gespräch wählen Pfeile und Zahlen die Antwort */
+    f = redeOffen ? Array.prototype.slice.call(ui.rede.querySelectorAll('.w-antworten button')) : []; if (redeOffen && k >= 49 && k < 49 + f.length && !e.repeat) { f[k - 49].click(); return true; }
+    if (redeOffen && f.length > 1 && (k === 40 || k === 39 || k === 38 || k === 37)) { f[(f.indexOf(document.activeElement) + (k > 38 ? 1 : f.length - 1)) % f.length].focus(); return true; } return false;
+  }
+  if (LAUFTASTEN[k]) { tasten[k] = 1; tastenLauf(); return true; }
+  if (document.activeElement && document.activeElement !== bild && document.activeElement !== document.body && (k === 32 || k === 13)) { return false; }
+  if (k === 32 || k === 13 || k === 69) { if (!e.repeat || !arbeit) { vorneTun(); } return true; } if (k === 88 || k === 46 || k === 8) { vorneWeg(); return true; }
+  if (k === 82 || k === 73) { rucksackZeigen('rucksack'); return true; } if (k === 66) { rucksackZeigen('werkstatt'); return true; } if (k === 77) { karteUm(); return true; } if (k === 81) { kameraDrehen(1); return true; }
+  if (k >= 48 && k <= 57) { f = spiel.frei ? FREILISTE : leiste.filter(function (id) { return habe(id); }); if (k === 48) { waehle(null); } else if (f[k - 49]) { waehle(f[k - 49]); } return true; }
+  if (k === 187 || k === 107) { zoomen(kamera.zielWeit * 0.88); return true; } if (k === 189 || k === 109) { zoomen(kamera.zielWeit * 1.13); return true; } return false;
+}
+function tastenLauf() { var x = 0, z = 0, k; for (k in tasten) { x += LAUFTASTEN[k][0]; z += LAUFTASTEN[k][1]; } x = klemme(x, -1, 1); z = klemme(z, -1, 1); laufRichtung = (x || z) && !spielSteht() ? gedreht(x, z) : null; }
+/* Finger oder Maus gedrückt: ziehen heißt laufen, still halten heißt abbauen */
+function druckTick(dt) {
+  var p, w, a, b, h; if (!druck) { return; } if (spielSteht()) { druck = null; laufRichtung = null; ringZeigen(0); return; } druck.t += dt;
+  if (!druck.art && druck.t > HALTEN) { b = blockTreffer(strahl(druck.x, druck.y)); h = b ? hindernis(b.x, b.y, b.z) : 'nichts'; druck.art = b && b.d.mit && h !== 'gehoert' && h !== 'nichts' && !(WERKZEUG[h] && b.seite[1]) && h !== 'fest' && Math.max(Math.abs(b.x - ich.x), Math.abs(b.z - ich.z)) <= 5 ? 'abbau' : 'lauf'; }
+  if (druck.art === 'lauf') { p = aufSchirm(ich.px, ich.py + 0.6, ich.pz); a = druck.x - p[0]; b = druck.y - p[1]; if (Math.sqrt(a * a + b * b) < 26) { laufRichtung = null; return; } w = Math.round(Math.atan2(b * 1.25, a) / (Math.PI / 4)); laufRichtung = gedreht(Math.round(Math.cos(w * Math.PI / 4)), Math.round(Math.sin(w * Math.PI / 4))); }
+  if (druck.art === 'abbau') { if (arbeit) { ringZeigen(klemme(arbeit.t / arbeit.dauer, 0, 1)); return; } ringZeigen(0.02); if (ich.t < 1) { return; } b = blockTreffer(strahl(druck.x, druck.y)); if (b && Math.max(Math.abs(b.x - ich.x), Math.abs(b.z - ich.z)) <= 5 && !hindernis(b.x, b.y, b.z)) { abbauen(b.x, b.y, b.z); } else if (b && WERKZEUG[hindernis(b.x, b.y, b.z)]) { abbauen(b.x, b.y, b.z); druck.art = 'aus'; ringZeigen(0); } }
+}
+function ringZeigen(a) { var s = ui.ring.style; if (!a || !druck) { s.display = 'none'; return; } s.display = 'block'; s.left = druck.x + 'px'; s.top = druck.y + 'px'; s.background = 'conic-gradient(#ED7807 ' + Math.round(a * 360) + 'deg, rgba(255,251,243,.75) 0)'; }
+
+function tippen(px, py, rechts) {
+  var s = strahl(px, py), b = blockTreffer(s), w = wesenTreffer(s), d, t; void rechts;
+  if (w && (!b || w.t < b.t + 0.7)) { ansprechen(w.wer); return; }
+  if (!b) { t = (MEER - s.y) / s.dy; laufeZu(Math.floor(s.x + s.dx * t), Math.floor(s.z + s.dz * t)); return; } d = b.d;
+  if (gewaehlt && !d.tun) { setzeAn(b); return; }
+  if (d.nimm && !spiel.frei) { geheZu(b.x, b.y, b.z, 1, function () { if (info(b.x, b.y, b.z).nimm) { aufheben(b.x, b.y, b.z); } }); return; }
+  if (d.ernte && !spiel.frei) { geheZu(b.x, b.y, b.z, 2, function () { ernten(b.x, b.y, b.z); }); return; }
+  if (d.baum && !spiel.frei) { geheZu(b.x, b.y, b.z, 2, function () { faellen(b.x, b.y, b.z); }); return; }
+  if (d.tun) { geheZu(b.x, b.y, b.z, 1, function () { schauZu(ich, b.x + 0.5, b.z + 0.5); benutze(b.x, b.y, b.z); }); return; }
+  if (d.mit === 'hacke' && (!b.seite[1] || b.y >= ich.y) && (habe('hacke') || d.id === 'geroell' || d.id === 'fund') && !spiel.frei && !gehoertAnderen(b.x, b.z, d)) { geheZu(b.x, b.y, b.z, 1, function () { abbauen(b.x, b.y, b.z); }); return; }
+  laufeZu(b.x + (b.seite[1] ? 0 : b.seite[0]), b.z + (b.seite[1] ? 0 : b.seite[2]));
+}
+function gehoertAnderen(x, z, d) { return gehoert(x, z) && d.id !== 'geroell' && d.id !== 'fund'; }
+function laufeZu(x, z) { zielFleck = { x: x, z: z, t: 0.5 }; geheNach(function (a, b, c) { return a === x && c === z; }, x, z, null); if (!spiel.daten.laufhilfe && ++laufversuche > 3) { spiel.daten.laufhilfe = 1; } }
+var zielFleck = null, laufversuche = 0;
+/* Den gewählten Block an die getroffene Seite setzen */
+function setzeAn(b) {
+  var x = b.x + b.seite[0], y = b.y + b.seite[1], z = b.z + b.seite[2], id = gewaehlt; if (ersetzbar(b.x, b.y, b.z) && !b.d.wasser) { x = b.x; y = b.y; z = b.z; } if (b.d.wasser) { x = b.x; y = b.y; z = b.z; }
+  if (Math.max(Math.abs(x - ich.x), Math.abs(z - ich.z)) > 6) { geheZu(x, y, z, 5, function () { hinsetzen(x, y, z, id); }); return; } if (ich.t < 1) { return; } hinsetzen(x, y, z, id);
+}
+
+/* Was ist direkt vor dem Kind? Für die Leertaste und den Knopf unten rechts */
+function vorne() { var a = Math.round(ich.zielDreh / (Math.PI / 4)); return [Math.round(Math.sin(a * Math.PI / 4)), Math.round(Math.cos(a * Math.PI / 4))]; }
+function vorneWas() {
+  var best = null, d = 9, v = vorne(), i, x, y, z, b, q, r; if (planAn() && aufBauplatz(2)) { return { text: 'Nach Plan bauen', bild: 'bauplan', tun: planBauen }; } leute.forEach(function (l) { q = Math.max(Math.abs(l.px - ich.px), Math.abs(l.pz - ich.pz)); if (q < 2.1 && Math.abs(l.py - ich.py) < 2 && q < d) { d = q; best = l; } }); if (best) { r = best; return { text: 'Reden', bild: 'sprechblase', tun: function () { ansprechen(r); } }; }
+  for (i = 0; i < 6; i++) { x = ich.x + (i < 3 ? v[0] : 0); z = ich.z + (i < 3 ? v[1] : 0); y = ich.y + [0, 1, -1, 0, 1, -1][i]; b = info(x, y, z); if (i === 5 || (i === 2 && !b.nimm)) { continue; } r = dranTun(x, y, z, b); if (r) { return r; } }
+  if (!spiel.frei) { for (y = 0; y < 6; y++) { for (i = 0; i < 25; i++) { x = ich.x + (i % 5) - 2; z = ich.z + Math.floor(i / 5) - 2; b = info(x, ich.y + y, z); if (b.ernte || b.nimm && Math.abs(x - ich.x) < 2 && Math.abs(z - ich.z) < 2 && y < 1) { return dranTun(x, ich.y + y, z, b); } } } }
+  if (gewaehlt) { x = ich.x + v[0]; z = ich.z + v[1]; for (y = ich.y - 1; y < ich.y + 3; y++) { if (ersetzbar(x, y, z) && istFest(x, y - 1, z)) { q = y; return { text: 'Bauen', bild: gewaehlt, tun: function () { hinsetzen(x, q, z, gewaehlt); } }; } } }
+  return null;
+}
+function dranTun(x, y, z, b) {
+  if (spiel.frei && !b.tun) { return null; }
+  if (b.nimm) { return { text: 'Nehmen', bild: b.id === 'flasche' ? 'zettel' : b.nimm[0], tun: function () { aufheben(x, y, z); } }; } if (b.ernte) { return { text: 'Pflücken', bild: b.ernte, tun: function () { ernten(x, y, z); } }; } if (b.baum) { return { text: 'Fällen', bild: 'axt', tun: function () { faellen(x, y, z); } }; }
+  if (b.tun && TUNNAME[b.tun]) { return { text: TUNNAME[b.tun][0], bild: TUNNAME[b.tun][1], tun: function () { benutze(x, y, z); } }; }
+  if (b.mit === 'hacke' && (habe('hacke') || b.id === 'geroell' || b.id === 'fund') && !gehoertAnderen(x, z, b)) { return { text: 'Hacken', bild: 'hacke', tun: function () { abbauen(x, y, z); } }; } return null;
+}
+var TUNNAME = { bett: ['Schlafen', 'bett'], werkbank: ['Werkbank', 'werkbank'], truhe: ['Öffnen', 'kiste'], sockel: ['Ausstellen', 'fragekiste'], buch: ['Lesen', 'buch'], tafel: ['Lesen', 'zettel'], glocke: ['Läuten', 'stern'], schild: ['Lesen', 'zettel'] };
+function vorneTun() { var v; if (arbeit || ich.t < 1 || spielSteht() || sperre > 0) { return; } v = vorneWas(); if (v) { ich.weg = null; vorhaben = null; v.tun(); } }
+function vorneWeg() { var v = vorne(), i, x, y, z, d; if (arbeit || ich.t < 1 || spielSteht()) { return; } for (i = 0; i < 4; i++) { x = ich.x + v[0]; z = ich.z + v[1]; y = ich.y + [1, 0, -1, 2][i]; d = info(x, y, z); if (d.mit) { abbauen(x, y, z); return; } } }

@@ -1,0 +1,134 @@
+/* ---------- Kamera, Karte, Startbildschirm und die Schleife, die alles antreibt ---------- */
+var bild, karteAn = false, startAn = true, startSchritt = '', FREILISTE = [], vorKarte = null;
+FREILISTE = ['bretter', 'holz', 'stein', 'ziegel', 'putz', 'rot', 'glas', 'tuer', 'dachrot', 'dachorange', 'dachsee', 'dachblau', 'dachlila', 'erde', 'sand', 'weg', 'pflaster', 'lehm', 'stroh', 'zaun', 'laterne', 'tisch', 'bett', 'truhe', 'regal', 'fass', 'ofen', 'werkbank', 'schild', 'glitzer', 'wolleweiss', 'wollerot', 'wolleorange', 'wollegelb', 'wollegruen', 'wolleblau', 'wollelila', 'wollerosa'];
+
+function groesse() { var r = Math.min(schaerfe, window.devicePixelRatio || 1), b = Math.max(1, Math.round(bild.clientWidth * r)), h = Math.max(1, Math.round(bild.clientHeight * r)); if (bild.width !== b || bild.height !== h) { bild.width = b; bild.height = h; } }
+var schaerfe = 2, bildZeit = 0, bildZahl = 0;
+/* Läuft es zu langsam, wird das Bild etwas gröber statt ruckelig */
+function schaerfeTick(dt) { bildZeit += dt; bildZahl++; if (bildZeit < 2.5) { return; } var f = bildZahl / bildZeit; bildZeit = 0; bildZahl = 0; if (f < 27 && schaerfe > 0.75) { schaerfe = Math.max(0.75, Math.min(schaerfe, window.devicePixelRatio || 1) * 0.8); } }
+
+function kameraDrehen(r) { kamera.zielDreh += r * Math.PI / 2; }
+function kartenWeite() { var s = bild.clientWidth / bild.clientHeight; return klemme(Math.max(92, 172 / s), 92, 260); }
+function karteUm() { if (karteAn) { karteAn = false; ui.kn.karte.classList.remove('w-an'); bild.focus({ preventScroll: true }); } else { karteAn = true; laufRichtung = null; ich.weg = null; ui.kn.karte.classList.add('w-an'); passiert('schaut', 'karte', 1); } hudStand.karte = null; }
+function kameraTick(dt) {
+  var x, y, z, w, n, s = 1 - Math.exp(-dt * 6), eng = bild.clientWidth / bild.clientHeight < 0.8, w0;
+  if (karteAn) { x = 48; y = 7; z = 37; w = kartenWeite(); n = 1.02; s = 1 - Math.exp(-dt * 5); } else if (startAn) { if (startSchritt === 'figur') { x = ich.px + (eng ? 0 : 1.5); y = ich.py + (eng ? 0.1 : 0.9); z = ich.pz + (eng ? 0.6 : 0); w = 8.5; n = 0.42; } else { x = 48 + Math.sin(zeit * 0.05) * 5; y = 9; z = 38; w = kartenWeite() * 0.86; n = 0.86; } }
+  else { x = ich.px; y = ich.py + 0.9; z = ich.pz + 0.4; w = kamera.zielWeit * (eng ? 1.12 : 1); n = 0.92 + (kamera.zielWeit < 18 ? (18 - kamera.zielWeit) * -0.03 : 0); if (kamera.fahrt) { x = kamera.fahrt[0]; y = kamera.fahrt[1]; z = kamera.fahrt[2]; w = kamera.fahrt[3] || w; s = 1 - Math.exp(-dt * 2.4); } }
+  w0 = schnell(kamera.weit - w) > 25 ? s : s * 1.1; if (sofortBild) { s = w0 = 1; sofortBild = false; }
+  kamera.x += (x - kamera.x) * s; kamera.y += (y - kamera.y) * s * 0.8; kamera.z += (z - kamera.z) * s; kamera.weit += (w - kamera.weit) * w0; kamera.neigung += (n - kamera.neigung) * w0; kamera.dreh += ((karteAn || startAn ? Math.round(kamera.zielDreh / 6.2831853) * 6.2831853 + (startAn && startSchritt !== 'figur' ? Math.sin(zeit * 0.07) * 0.3 : 0) : kamera.zielDreh) - kamera.dreh) * s;
+  if (ruettel > 0) { ruettel -= dt; kamera.x += (Math.random() - 0.5) * ruettel * 0.4; kamera.y += (Math.random() - 0.5) * ruettel * 0.4; }
+}
+var sofortBild = true; function schnell(v) { return Math.abs(v); }
+/* Verdeckt etwas das Kind, öffnet sich davor ein Guckloch */
+function lochTick(dt) {
+  var p, i, dx, dy, dz, l, b, zu = 0, h; if (karteAn || startAn) { loch.r = 0; return; }
+  for (i = 0; i < 2 && !zu; i++) { h = ich.py + 0.5 + i * 1; dx = ich.px - kamera.ax; dy = h - kamera.ay; dz = ich.pz - kamera.az; l = Math.sqrt(dx * dx + dy * dy + dz * dz); b = blockTreffer({ x: kamera.ax, y: kamera.ay, z: kamera.az, dx: dx / l, dy: dy / l, dz: dz / l }); if (b && b.d.dicht && b.t < l - 0.9) { zu = 1; } }
+  p = aufSchirm(ich.px, ich.py + 0.8, ich.pz); l = bild.width / bild.clientWidth; loch.ziel = zu; loch.staerke = (loch.staerke || 0) + (zu - (loch.staerke || 0)) * Math.min(1, dt * 7);
+  loch.x = p[0] * l; loch.y = bild.height - p[1] * l; loch.r = loch.staerke < 0.03 ? 0 : loch.staerke * bild.height * 0.17 * klemme(24 / kamera.weit, 0.7, 1.4); loch.tief = p[2] - 0.7; loch.hoch = ich.py + 0.15;
+}
+
+/* ---------- Schilder über den Köpfen, Ausrufezeichen, Wegweiser ---------- */
+var tafeln = {}, KARTENNAMEN = [['Mila', 22, 42, 'mila'], ['Bens Werkstatt', 23, 28, 'ben'], ['Adas Bäckerei', 44, 30, 'ada'], ['Frau Wolle', 58, 30, 'wolle'], ['Zeithöhle', 47, 17, 'jonte'], ['Leuchtturm', 80, 20, 'klunker'], ['Baumhaus', 77, 49, 'lin'], ['Steg', 63, 61, 'tarik'], ['Dein Bauplatz', 41, 57, '']];
+function tafel(k, kl) { var t = tafeln[k]; if (!t) { t = tafeln[k] = { e: el('div.' + kl), an: true, x: 0, y: 0 }; ui.schilder.appendChild(t.e); } t.neu = true; return t; }
+function stellTafel(t, x, y, z, inhalt) { var p = aufSchirm(x, y, z), s = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; if (t.pos !== s) { t.pos = s; t.e.style.transform = s; } if (t.inhalt !== inhalt) { t.inhalt = inhalt; t.e.innerHTML = inhalt; } }
+function schilderTick(dt) {
+  var k, t, z = zielJetzt(), ort = null, p, i, b = bild.clientWidth, h = bild.clientHeight, a, r, offen = !fensterOffen && !startAn;
+  for (k in tafeln) { tafeln[k].neu = false; }
+  if (z && z.wo && !startAn) { ort = zielOrt(z.wo); }
+  if (offen) {
+    if (karteAn) { if (Math.abs(kamera.weit - kartenWeite()) < 22) { KARTENNAMEN.forEach(function (n) { stellTafel(tafel('k' + n[0], 'w-ortsname'), n[1], n[0] === 'Leuchtturm' ? 25 : 16, n[2] - 1, n[0]); }); stellTafel(tafel('ich', 'w-bisthier'), ich.px, ich.py + 2, ich.pz, 'Du bist hier'); } }
+    else { leute.forEach(function (l) { if (Math.abs(l.px - ich.px) < 8 && Math.abs(l.pz - ich.pz) < 7 && !redeOffen && !(schnitt.modus === 2)) { stellTafel(tafel('n' + l.id, 'w-namensschild'), l.px, l.py + (l.wer.gross ? 2.35 : 2.1), l.pz, l.wer.name); } }); }
+    if (ort && !redeOffen) { p = aufSchirm(ort[0], ort[1], ort[2]); if (karteAn || (p[0] > 30 && p[0] < b - 30 && p[1] > 60 && p[1] < h - 60)) { stellTafel(tafel('ziel', 'w-hier'), ort[0], ort[1], ort[2], '<i></i>'); } }
+  }
+  a = ui.wegweiser.style; p = ort && offen && !karteAn && !redeOffen ? aufSchirm(ort[0], ort[1] - 1, ort[2]) : null;
+  if (p && (p[0] < 30 || p[0] > b - 30 || p[1] < 60 || p[1] > h - 60)) { t = Math.atan2(p[1] - h / 2, p[0] - b / 2); r = Math.min((b / 2 - 46) / Math.max(0.001, Math.abs(Math.cos(t))), (h / 2 - 96) / Math.max(0.001, Math.abs(Math.sin(t)))); a.display = 'block'; a.transform = 'translate(' + (b / 2 + Math.cos(t) * r - 24) + 'px,' + (h / 2 + Math.sin(t) * r - 24) + 'px) rotate(' + (t + Math.PI / 2) + 'rad)'; } else { a.display = 'none'; }
+  for (k in tafeln) { t = tafeln[k]; if (t.an !== t.neu) { t.an = t.neu; t.e.style.display = t.neu ? '' : 'none'; } }
+  for (i = plusListe.length - 1; i >= 0; i--) { t = plusListe[i]; t.t += dt; if (t.t > 1.5 || startAn) { ui.schilder.removeChild(t.e); plusListe.splice(i, 1); continue; } p = aufSchirm(ich.px, ich.py + 2.1 + t.t * 0.7 + i * 0.75, ich.pz); t.e.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; t.e.style.opacity = t.t > 1.1 ? (1.5 - t.t) / 0.4 : 1; }
+}
+
+/* ---------- Alles Bewegliche in den Puffer malen ---------- */
+function beweglichesMalen() {
+  var i, t, d, r, f; lebend.p.n = 0; durch.p.n = 0;
+  if (!(startAn && startSchritt !== 'figur')) { figurLicht(ich, ich.px, ich.py, ich.pz); ich.rucksack = !aussehen.rolli; if (!ich.hand && !arbeit && habe('laterne') && (istNacht() || schnitt.modus === 2)) { ich.hand = 'laterne'; ich.leuchtet = 1; } else if (ich.leuchtet && ich.hand === 'laterne' && !(istNacht() || schnitt.modus === 2)) { ich.hand = ''; ich.leuchtet = 0; } menschMalen(aussehen, ich, ich.px, ich.py, ich.pz); schattenFleck(ich.px, ich.py + 0.03, ich.pz, 0.52); }
+  wesenMalen();
+  /* Türen gehen auf, wenn jemand davorsteht */
+  for (i = 0; i < tuerListe.length; i++) {
+    t = tuerListe[i]; if (Math.abs(t.x - kamera.x) > 60) { continue; } d = Math.abs(ich.px - t.x - 0.5) + Math.abs(ich.pz - t.z - 0.5) < 1.7; leute.forEach(function (l) { if (Math.abs(l.px - t.x - 0.5) + Math.abs(l.pz - t.z - 0.5) < 1.5 && Math.abs(l.py - t.y) < 2) { d = true; } });
+    t.auf += ((d ? 1 : 0) - t.auf) * 0.16; r = { lso: undefined }; figurLicht(r, t.x + 0.5, t.y, t.z + 0.5); tl.so = t.quer ? inSonne(t.x, t.y, t.z + 1) : inSonne(t.x, t.y, t.z); tl.hi = Math.max(tl.hi, 11);
+    if (t.quer) { figurSetzen(t.x, t.y, t.z + 0.72, 0, 1); teil(0, 0, 0, 0, 0, -t.auf * 1.5); } else { figurSetzen(t.x + 0.42, t.y, t.z, 0, 1); teil(0, 0, 0, 0, 0, -1.5708 + t.auf * 1.5); } f = t.farbe;
+    kiste(0, 0, -1, 16, 31, 1, f, TEX.bretter); kiste(2, 18, 0.9, 7, 27, 1.300, heller(f, 0.35)); kiste(9, 18, 0.9, 14, 27, 1.300, heller(f, 0.35)); kiste(12, 13, 0.9, 13.800, 15, 2, '#FFC93C');
+  }
+  bootMalen();
+  for (i = 0; i < teilchen.length; i++) { t = teilchen[i]; tl.so = 0.8; tl.hi = 14; tl.la = 0; tl.sx = klemme(Math.floor(t.x), 0, W - 1); tl.sz = klemme(Math.floor(t.z), 0, T - 1); r = t.r * (t.schwebt ? 1 : 1 - t.alt / t.t * 0.6) * 16; figurSetzen(t.x, t.y, t.z, t.alt * 4, 1); kiste(-r, -r, -r, r, r, r, t.f); }
+  if (zielFleck) { zielFleck.t -= 0.016; if (zielFleck.t <= 0) { zielFleck = null; } else { d = boden(klemme(zielFleck.x, 0, W - 1), klemme(zielFleck.z, 0, T - 1), Math.min(H - 1, ich.y + 5)); tl.so = 1; tl.hi = 15; tl.la = 15; figurSetzen(zielFleck.x + 0.5, d + 0.05, zielFleck.z + 0.5, 0, 1); r = 4 + zielFleck.t * 8; kiste(-r, 0, -r, r, 0.6, -r + 1.2, '#FFFFFF'); kiste(-r, 0, r - 1.2, r, 0.6, r, '#FFFFFF'); kiste(-r, 0, -r, -r + 1.2, 0.6, r, '#FFFFFF'); kiste(r - 1.2, 0, -r, r, 0.6, r, '#FFFFFF'); } }
+  if (LEUCHTFEUER && licht.tag < 0.55 && !schnitt.modus) { ziel = durch.p; tl.so = 1; tl.hi = 15; tl.la = 15; for (i = 0; i < 2; i++) { figurSetzen(LEUCHTFEUER[0] + 0.5, LEUCHTFEUER[1] + 0.5, LEUCHTFEUER[2] + 0.5, zeit * 0.5 + i * Math.PI, 1); teil(0, 0, 0, 0.09); kiste(-7, -7, 24, 7, 7, 420, '#FFF2C0', TEX.strahl); } ziel = null; }
+  fundeFunkeln();
+  planMalen(); vorschauMalen();
+}
+
+/* ---------- Die Schleife ---------- */
+var letzteZeit = 0;
+function simuliere(dt) {
+  zeit += dt; weckerTick(dt); wetterTick(dt); funkenTick(dt);
+  if (!startAn) { if (!spielSteht()) { uhrTick(dt); druckTick(dt); geldTick(dt); } if (!spiel.pause) { spielerTick(dt); leuteTick(dt); if (!schlaeft) { geschichteTick(dt); } } schnittPruefen(ich.vx !== ich.x && ich.t < 0.5 ? ich.vx : ich.x, ich.t < 0.5 ? ich.vy : ich.y, ich.vz !== ich.z && ich.t < 0.5 ? ich.vz : ich.z); } else { bewege(ich, dt); leuteTick(dt); }
+  if (karteAn && schnitt.modus) { schnitt.modus = 0; schnittStand = ''; }
+}
+function zeige(dt) { lichtTick(); lichtNachholen(); netzeNachbauen(false); kameraTick(dt); groesse(); kameraRechnen(); lochTick(dt); beweglichesMalen(); zeichne(); schilderTick(dt); if (!startAn) { hudTick(); } }
+function schleife(t) {
+  var dt = klemme((t - letzteZeit) / 1000, 0, 0.1); letzteZeit = t; if (!gl.isContextLost()) { simuliere(dt); zeige(dt); schaerfeTick(dt); } window.requestAnimationFrame(schleife);
+}
+function wetterTick(dt) {
+  var w = wetter, r = ui.regen.style; w.sturm += (w.ziel - w.sturm) * Math.min(1, dt * 0.9); w.blitz = Math.max(0, w.blitz - dt * 3.5); if (w.ziel && Math.random() < dt * 0.4) { w.blitz = 1; w.donner = 0.5; } if (w.donner > 0) { w.donner -= dt; if (w.donner <= 0) { ton('donner'); wackeln(0.3); } }
+  if (w.sturm > 0.05) { r.display = 'block'; r.opacity = w.sturm * 0.8; r.backgroundPosition = (zeit * -340 % 400) + 'px ' + (zeit * 1400 % 400) + 'px, ' + (zeit * -240 % 300) + 'px ' + (zeit * 1000 % 300) + 'px'; } else if (w.an !== 0) { r.display = 'none'; }
+}
+
+/* ---------- Startbildschirm ---------- */
+function weltNeu() { weltFertig = false; geaendert = {}; inselBauen(); weltFertig = true; tuerenSuchen(); }
+function weltLicht() { leeren(sonnig); lichtOffen = null; lichtRechnen(0, W - 1, 0, T - 1); netzMerken(0, W - 1, 0, T - 1); netzeNachbauen(true); }
+function spielNeu() {
+  weltNeu(); tasche = {}; leiste = []; gewaehlt = null; truhen = {}; wecker = []; teilchen = []; arbeit = null; vorhaben = null; flott = 0; geld.art = null; geld.kassen = {}; geld.stufe = 1; geld.verlauf = []; geld.glas = 0; geld.buch = 0; wetter.ziel = wetter.sturm = 0;
+  spiel.tag = 1; spiel.uhr = 8.5; spiel.frei = false; spiel.kapitel = 0; spiel.schritt = 0; spiel.daten = {}; spiel.schritte = 0; spiel.wegschritte = 0; spiel.tausche = 0; spiel.kaeufe = 0; spiel.gesetzt = 0; spiel.wuchs = []; spiel.nachwuchs = []; spiel.gelernt = []; spiel.uhrSteht = false; spiel.nachMitternacht = false;
+  hinstellen(ich, 15, 51); ich.dreh = ich.zielDreh = 0; ich.hand = ''; schnitt.modus = 0; schnittStand = ''; taschenNeu = true;
+}
+function losSpielen(neu) {
+  startAn = false; startSchritt = ''; spiel.an = true; spiel.pause = false; document.getElementById('welt').classList.remove('w-amstart'); leer(ui.start); ui.start.style.display = 'none'; leuteBauen(); weltLicht(); kamera.zielDreh = 0; hudStand = {}; taschenNeu = true; schnittPruefen(ich.x, ich.y, ich.z, true); bild.focus({ preventScroll: true }); geschichteLos(neu); if (neu && !spiel.frei) { speichern(); }
+}
+function zumAnfang() { fensterZu(true); redeZu(); spiel.an = false; startAn = true; karteAn = false; schnitt.modus = 0; schnittStand = ''; spielNeu(); leuteBauen(); weltLicht(); startZeigen(); }
+function startZeigen() {
+  var s = staende(), k; startSchritt = ''; document.getElementById('welt').classList.add('w-amstart'); leer(ui.start); ui.start.style.display = '';
+  k = el('div.w-startkasten', {}, [el('div.w-logo', { html: LOGO_KID }), el('h1', {}, 'Die Insel ohne Geld'), el('p.w-unter', {}, 'Bauen, tauschen, entdecken: Hilf der Muschelinsel, ihr eigenes Geld zu erfinden!')]);
+  s.slice(0, 3).forEach(function (a, i) { k.appendChild(el('div.w-stand', {}, [knopf('Weiterspielen: Tag ' + a.spiel.tag + (a.spiel.frei ? ', frei gebaut' : ', Kapitel ' + (a.spiel.kapitel + 1)), function () { tonWunsch(); laden2(a); losSpielen(false); }, i ? 'hell' : 'haupt', 'floss'), el('button.w-schliessen', { type: 'button', 'aria-label': 'Spielstand Tag ' + a.spiel.tag + ' löschen', klick: function () { fenster('Löschen?', [el('p', {}, 'Soll der Spielstand von Tag ' + a.spiel.tag + ' wirklich weg?'), el('div.w-reihe', {}, [knopf('Ja, löschen', function () { loeschen(a.nr); fensterZu(true); startZeigen(); }, 'hell'), knopf('Nein, behalten', function () { fensterZu(true); }, 'haupt')])]); } }, bildEl('zu'))])); });
+  k.appendChild(knopf('Neues Abenteuer', function () { neuFragen(false); }, s.length ? 'hell' : 'haupt', 'schatzkarte')); k.appendChild(knopf('Frei bauen', function () { neuFragen(true); }, 'hell', 'hammer'));
+  k.appendChild(el('div.w-reihe.w-klein', {}, [el('button.w-link', { type: 'button', klick: erwachseneZeigen }, 'Für Erwachsene')])); ui.start.appendChild(k); k.querySelector('button').focus({ preventScroll: true });
+}
+function tonWunsch() { var l = lager(); tonAn(l ? l.getItem(SPEICHER + '-ton') === '1' : laut); }
+function neuFragen(frei) {
+  platzNr = freierPlatz(); if (!platzNr) { fenster('Kein Platz mehr', [el('p', {}, 'Auf diesem Gerät sind schon drei Spielstände. Lösche zuerst einen davon.'), knopf('Alles klar!', function () { fensterZu(true); }, 'haupt')]); return; }
+  leer(ui.start); ui.start.appendChild(el('div.w-startkasten', {}, [el('h1', {}, 'Wie alt bist du?'), el('div.w-alter', {}, [['k', '6 bis 9', 'ben'], ['g', '10 bis 14', 'lin']].map(function (a) { return el('button.w-alterknopf.w-alter-' + a[0], { type: 'button', klick: function () { ton('tipp'); spiel.stufe = a[0]; spielNeu(); spiel.stufe = a[0]; spiel.frei = frei; figurFragen(); } }, [el('span', { html: gesicht(a[2]) }), el('strong', {}, a[1]), el('span', {}, 'Jahre')]); })), knopf('Zurück', startZeigen, 'hell')])); ui.start.querySelector('button').focus({ preventScroll: true });
+}
+var WAHL = { haut: ['#F6D7B8', '#EDBE9A', '#D9A077', '#B97A4E', '#8A5636', '#5E3A26'], art: ['kurz', 'strubbel', 'pony', 'zoepfe', 'locken', 'dutt', 'kappe', 'tuch'], haar: ['#1F1512', '#5B3420', '#A5552A', '#E0B04A', '#C9672C', '#8C979B'], kleid: ['#FFC93C', '#ED7807', '#D9534F', '#F2A9C8', '#8B6FC0', '#3F92C4', '#1C8C94', '#5BAE52'] };
+var ARTNAME = { kurz: 'Kurze Haare', strubbel: 'Strubbelhaare', pony: 'Lange Haare', zoepfe: 'Zöpfe', locken: 'Locken', dutt: 'Dutt', kappe: 'Kappe', tuch: 'Kopftuch' };
+function figurFragen() {
+  startSchritt = 'figur'; hinstellen(ich, 15, 51); ich.zielDreh = ich.dreh = 0.25; leuteBauen(); hinstellen(zwick, 16, 52); weltLicht(); var k = el('div.w-startkasten.w-figurwahl');
+  function zufall() { var w; for (w in WAHL) { aussehen[w] = WAHL[w][Math.floor(Math.random() * WAHL[w].length)]; } aussehen.rand = heller(aussehen.kleid, -0.18); aussehen.kappe = WAHL.kleid[Math.floor(Math.random() * 8)]; aussehen.hose = ['#2C6FA8', '#3F5560', '#8A5A3C', '#2F6B4F'][Math.floor(Math.random() * 4)]; }
+  function male() {
+    leer(k); k.appendChild(el('h1', {}, 'Wer bist du?'));
+    function reihe(name, feld, inhalt) { k.appendChild(el('div.w-wahlreihe', { role: 'group', 'aria-label': name }, WAHL[feld].map(function (w, i) { return el('button.w-wahlknopf' + (aussehen[feld] === w ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(aussehen[feld] === w), 'aria-label': feld === 'art' ? ARTNAME[w] : name + ' ' + (i + 1), klick: function () { ton('tipp'); aussehen[feld] = w; if (feld === 'kleid') { aussehen.rand = heller(w, -0.18); } ich.jubelt = 1; male(); } }, inhalt(w)); }))); }
+    reihe('Hautfarbe', 'haut', function (w) { return el('i', { style: 'background:' + w }); }); reihe('Frisur', 'art', function (w) { return el('span.w-frisur', {}, ARTNAME[w]); }); reihe(aussehen.art === 'tuch' || aussehen.art === 'kappe' ? 'Haarfarbe' : 'Haarfarbe', 'haar', function (w) { return el('i', { style: 'background:' + w }); }); reihe('Kleidung', 'kleid', function (w) { return el('i.w-eckig', { style: 'background:' + w }); });
+    k.appendChild(el('div.w-wahlreihe', {}, [el('button.w-wahlknopf' + (aussehen.rolli ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(!!aussehen.rolli), klick: function () { ton('tipp'); if (aussehen.rolli) { delete aussehen.rolli; } else { aussehen.rolli = 1; } male(); } }, el('span.w-frisur', {}, 'Mit Rollstuhl')), el('button.w-wahlknopf', { type: 'button', klick: function () { ton('tipp'); zufall(); male(); } }, el('span.w-frisur', {}, 'Überrasch mich!'))]));
+    k.appendChild(el('div.w-reihe', {}, [knopf('Zurück', function () { neuFragen(spiel.frei); }, 'hell'), knopf('Los geht’s!', function () { tonWunsch(); losSpielen(true); }, 'haupt')]));
+  }
+  male(); leer(ui.start); ui.start.appendChild(k);
+}
+function erwachseneZeigen() {
+  fenster('Für Erwachsene', [el('p', {}, 'Dieses Spiel gehört zu KidUcation. Kinder von 6 bis 14 Jahren erleben hier selbst, warum Menschen Geld erfunden haben: Sie tauschen, prüfen verschiedene Arten von Geld, graben altes Geld aus, sehen Preise steigen und sparen auf ein Boot.'), el('p', {}, 'Keine Werbung, keine Käufe, kein Chat, keine anderen Spieler. Es wird nichts ins Internet übertragen. Der Spielstand liegt nur im Browser dieses Geräts und lässt sich auf dem Startbildschirm löschen.'), el('p', {}, 'Die Geschichte dauert ungefähr ein bis zwei Stunden und lässt sich jederzeit unterbrechen. Danach kann man einfach weiterbauen.'), el('p.w-leise', { html: 'Lernspiel mit vereinfachten Modellen, keine Anlageberatung. Stand: Dezember 2026.<br><a href="https://bitucation.com/kiducation/" target="_blank" rel="noopener noreferrer">Mehr über KidUcation</a> · <a href="https://bitucation.com/impressum/" target="_blank" rel="noopener noreferrer">Impressum</a> · <a href="https://bitucation.com/datenschutz/" target="_blank" rel="noopener noreferrer">Datenschutz</a>' })]);
+}
+
+function start() {
+  var w = document.getElementById('welt'); bild = document.getElementById('bild'); hudBauen(); ui.start = el('div.w-start'); w.insertBefore(ui.start, ui.fenster); 
+  spielNeu(); if (!zeichnerStart(bild)) { leer(w); w.appendChild(el('div.w-geht-nicht', {}, [el('h1', {}, 'Oje!'), el('p', {}, 'Dieses Gerät kann leider keine 3D-Welt zeichnen. Probiere es mit einem anderen Browser oder Gerät.')])); return; }
+  bild.addEventListener('webglcontextlost', function (e) { e.preventDefault(); }); bild.addEventListener('webglcontextrestored', function () { zeichnerStart(bild); schnittStand = ''; netzMerken(0, W - 1, 0, T - 1); });
+  leuteBauen(); weltLicht(); eingabeStart(); startZeigen(); window.addEventListener('pagehide', function () { if (spiel.an) { speichern(); } }); document.addEventListener('visibilitychange', function () { if (document.hidden && spiel.an) { speichern(); } });
+  if (!window.__stumm) { window.requestAnimationFrame(schleife); }
+}
+start();

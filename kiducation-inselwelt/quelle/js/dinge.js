@@ -1,0 +1,106 @@
+/* ---------- Dinge, die man tragen kann ----------
+   n: Einzahl, m: Mehrzahl, der: Artikel, kg: Gewicht, tage: so lange hält es (fehlt: ewig), block: lässt sich hinstellen, bild: Zeichnung.
+   werkzeug: wird von selbst benutzt, wenn man es hat. Neues nur hinten anhängen ist hier nicht nötig, Spielstände merken sich die Namen. */
+var DING = {
+  apfel: { n: 'Apfel', m: 'Äpfel', der: 'der', kg: 0.3, tage: 2, bild: 'apfel' },
+  beeren: { n: 'Beere', m: 'Beeren', der: 'die', kg: 0.1, tage: 2, bild: 'beeren' },
+  brot: { n: 'Brot', m: 'Brote', der: 'das', kg: 1, tage: 4, bild: 'brot' },
+  fisch: { n: 'Fisch', m: 'Fische', der: 'der', kg: 1, tage: 2, bild: 'fisch' },
+  muetze: { n: 'Mütze', m: 'Mützen', der: 'die', kg: 0.3, bild: 'muetze' },
+  seil: { n: 'Seil', m: 'Seile', der: 'das', kg: 2, bild: 'seil' },
+  topf: { n: 'Topf', m: 'Töpfe', der: 'der', kg: 3, bild: 'topf' },
+  axt: { n: 'Axt', m: 'Äxte', der: 'die', kg: 2, bild: 'axt', werkzeug: 1 },
+  hacke: { n: 'Spitzhacke', m: 'Spitzhacken', der: 'die', kg: 3, bild: 'hacke', werkzeug: 1 },
+  schaufel: { n: 'Schaufel', m: 'Schaufeln', der: 'die', kg: 2, bild: 'schaufel', werkzeug: 1 },
+  muschel: { n: 'Streifenmuschel', m: 'Streifenmuscheln', der: 'die', kg: 0.05, bild: 'muschel' },
+  palmblatt: { n: 'Palmblatt', m: 'Palmblätter', der: 'das', kg: 0.05, bild: 'palmblatt' },
+  brocken: { n: 'dicker Stein', m: 'dicke Steine', der: 'der', kg: 9, bild: 'stein' },
+  holz: { n: 'Baumstamm', m: 'Baumstämme', der: 'der', kg: 2, block: 'stamm' },
+  bretter: { n: 'Brett', m: 'Bretter', der: 'das', kg: 0.3, block: 'bretter' },
+  stock: { n: 'Stock', m: 'Stöcke', der: 'der', kg: 0.2, bild: 'stock' },
+  stein: { n: 'Stein', m: 'Steine', der: 'der', kg: 1, block: 'stein' },
+  kiesel: { n: 'Kieselstein', m: 'Kieselsteine', der: 'der', kg: 0.3, bild: 'kiesel' },
+  erde: { n: 'Erde', m: 'Erde', der: 'die', kg: 0.8, block: 'erde' },
+  sand: { n: 'Sand', m: 'Sand', der: 'der', kg: 0.8, block: 'sand' },
+  lehm: { n: 'Lehm', m: 'Lehm', der: 'der', kg: 0.8, block: 'lehm' },
+  kohle: { n: 'Kohle', m: 'Kohle', der: 'die', kg: 0.3, bild: 'kohle' },
+  glitzer: { n: 'Glitzerstein', m: 'Glitzersteine', der: 'der', kg: 0.8, block: 'glitzer' },
+  blume: { n: 'Blume', m: 'Blumen', der: 'die', kg: 0.05, bild: 'blume' },
+  seestern: { n: 'Seestern', m: 'Seesterne', der: 'der', kg: 0.1, bild: 'seestern' },
+  stroh: { n: 'Stroh', m: 'Stroh', der: 'das', kg: 0.2, block: 'stroh' },
+  ziegel: { n: 'Ziegel', m: 'Ziegel', der: 'der', kg: 0.6, block: 'ziegel' },
+  glas: { n: 'Fenster', m: 'Fenster', der: 'das', kg: 0.4, block: 'glas' },
+  putz: { n: 'weiße Wand', m: 'weiße Wände', der: 'die', kg: 0.5, block: 'putz' },
+  rot: { n: 'rote Wand', m: 'rote Wände', der: 'die', kg: 0.5, block: 'rot' },
+  pflaster: { n: 'Pflasterstein', m: 'Pflastersteine', der: 'der', kg: 0.6, block: 'pflaster' },
+  weg: { n: 'Wegstück', m: 'Wegstücke', der: 'das', kg: 0.6, block: 'weg' },
+  zaun: { n: 'Zaun', m: 'Zäune', der: 'der', kg: 0.3, block: 'zaun' },
+  laterne: { n: 'Laterne', m: 'Laternen', der: 'die', kg: 0.5, block: 'laterne' },
+  tisch: { n: 'Tisch', m: 'Tische', der: 'der', kg: 1, block: 'tisch' },
+  truhe: { n: 'Truhe', m: 'Truhen', der: 'die', kg: 2, block: 'truhe' },
+  werkbank: { n: 'Werkbank', m: 'Werkbänke', der: 'die', kg: 2, block: 'werkbank' },
+  regal: { n: 'Bücherregal', m: 'Bücherregale', der: 'das', kg: 1.5, block: 'regal' },
+  fass: { n: 'Fass', m: 'Fässer', der: 'das', kg: 1.5, block: 'fass' },
+  schild: { n: 'Schild', m: 'Schilder', der: 'das', kg: 0.4, block: 'schild' },
+  bett: { n: 'Bett', m: 'Betten', der: 'das', kg: 3, block: 'bettkopf' },
+  tuer: { n: 'Tür', m: 'Türen', der: 'die', kg: 0.8, block: 'tuer' },
+  ofen: { n: 'Ofen', m: 'Öfen', der: 'der', kg: 4, block: 'ofen' },
+  buch: { n: 'Inselbuch', m: 'Inselbücher', der: 'das', kg: 0.4, bild: 'buch' },
+  segel: { n: 'Segel', m: 'Segel', der: 'das', kg: 3, bild: 'segel' },
+  bauplan: { n: 'Bauplan', m: 'Baupläne', der: 'der', kg: 0, bild: 'bauplan' },
+  wunschglas: { n: 'Wunschglas', m: 'Wunschgläser', der: 'das', kg: 0.5, bild: 'glas' },
+  f_muschel: { n: 'Kaurimuschel', m: 'Kaurimuscheln', der: 'die', kg: 0.1, bild: 'kauri', fund: 1 },
+  f_gold: { n: 'alte Münze', m: 'alte Münzen', der: 'die', kg: 0.1, bild: 'gold', fund: 1 },
+  f_schein: { n: 'alter Geldschein', m: 'alte Geldscheine', der: 'der', kg: 0.1, bild: 'schein', fund: 1 },
+  f_barren: { n: 'Goldbarren', m: 'Goldbarren', der: 'der', kg: 0.1, bild: 'barren', fund: 1 },
+  f_karte: { n: 'Bezahlkarte', m: 'Bezahlkarten', der: 'die', kg: 0.1, bild: 'karte', fund: 1 },
+  f_goldweg: { n: 'alte Zeitung', m: 'alte Zeitungen', der: 'die', kg: 0.1, bild: 'goldweg', fund: 1 },
+  f_euro: { n: 'Euro-Münze', m: 'Euro-Münzen', der: 'die', kg: 0.1, bild: 'euro', fund: 1 },
+  f_bitcoin: { n: 'Bitcoin-Zettel', m: 'Bitcoin-Zettel', der: 'der', kg: 0.1, bild: 'bitcoin', fund: 1 },
+  f_handy: { n: 'Handy', m: 'Handys', der: 'das', kg: 0.1, bild: 'handy', fund: 1 }
+};
+[['rot', 'rotes', 'rote'], ['see', 'türkises', 'türkise'], ['lila', 'lila', 'lila'], ['orange', 'oranges', 'orange'], ['blau', 'blaues', 'blaue']].forEach(function (d) { DING['dach' + d[0]] = { n: d[1] + ' Dach', m: d[2] + ' Dächer', der: 'das', kg: 0.4, block: 'dach' + d[0] }; });
+[['weiss', 'weiße'], ['rot', 'rote'], ['orange', 'orange'], ['gelb', 'gelbe'], ['gruen', 'grüne'], ['blau', 'blaue'], ['lila', 'lila'], ['rosa', 'rosa']].forEach(function (d) { DING['wolle' + d[0]] = { n: d[1] + ' Wolle', m: d[1] + ' Wolle', der: 'die', kg: 0.2, block: 'wolle' + d[0], wolle: 1 }; });
+
+var ZAHLWORT = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
+function tausend(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+/* „3 Äpfel“, „1 Apfel“ */
+function anzahl(id, n) { var d = DING[id]; return tausend(n) + ' ' + (n === 1 ? d.n : d.m); }
+
+/* ---------- Rucksack ----------
+   Verderbliches liegt nach Alter getrennt: tasche[id] = [[Anzahl, Tag], ...], alles andere hat nur einen Eintrag */
+var TRAGEN = 30;                            /* so viel Kilo gehen leicht */
+var tasche = {}, leiste = [], gewaehlt = null;
+function habe(id) { var l = tasche[id], n = 0, i; if (!l) { return 0; } for (i = 0; i < l.length; i++) { n += l[i][0]; } return n; }
+function gewicht() { var k, s = 0; for (k in tasche) { s += habe(k) * DING[k].kg; } return s; }
+function nimmAuf(id, n, tag) {
+  var l = tasche[id] || (tasche[id] = []), t = DING[id].tage ? (tag === undefined ? spiel.tag : tag) : 0, i;
+  for (i = 0; i < l.length; i++) { if (l[i][1] === t) { l[i][0] += n; break; } }
+  if (i === l.length) { l.push([n, t]); l.sort(function (a, b) { return a[1] - b[1]; }); }
+  if (DING[id].block && leiste.indexOf(id) < 0) { leiste.push(id); }
+  taschenNeu = true;
+}
+function gibWeg(id, n) { /* das Älteste zuerst */
+  var l = tasche[id], w; if (habe(id) < n) { return false; }
+  while (n > 0) { w = Math.min(n, l[0][0]); l[0][0] -= w; n -= w; if (!l[0][0]) { l.shift(); } }
+  if (!l.length) { delete tasche[id]; if (leiste.indexOf(id) >= 0) { leiste.splice(leiste.indexOf(id), 1); } if (gewaehlt === id) { gewaehlt = null; } }
+  taschenNeu = true; return true;
+}
+var taschenNeu = true;
+/* Wolle zählt in jeder Farbe */
+function wolleGesamt() { var k, n = 0; for (k in tasche) { if (DING[k].wolle) { n += habe(k); } } return n; }
+function gibWolle(n) { var k, w; for (k in tasche) { if (DING[k] && DING[k].wolle && n > 0) { w = Math.min(n, habe(k)); gibWeg(k, w); n -= w; } } }
+
+/* ---------- Bauen an der Werkbank ----------
+   [Ergebnis, Anzahl, {Zutaten}, braucht Werkbank]. „wolle“ heißt: egal welche Farbe */
+var REZEPT = [
+  ['bretter', 4, { holz: 1 }, 0], ['werkbank', 1, { bretter: 4 }, 0], ['bett', 1, { bretter: 4, wolle: 3 }, 1], ['tuer', 1, { bretter: 3 }, 1], ['zaun', 3, { bretter: 1, stock: 1 }, 1], ['tisch', 1, { bretter: 3 }, 1], ['truhe', 1, { bretter: 6 }, 1],
+  ['dachorange', 4, { bretter: 2 }, 1], ['dachrot', 4, { bretter: 2 }, 1], ['dachsee', 4, { bretter: 2 }, 1], ['dachblau', 4, { bretter: 2 }, 1], ['dachlila', 4, { bretter: 2 }, 1],
+  ['glas', 2, { sand: 2, stock: 1 }, 1], ['ziegel', 4, { lehm: 2, stock: 1 }, 1], ['putz', 4, { sand: 2, kiesel: 1 }, 1], ['rot', 4, { lehm: 1, sand: 1, blume: 1 }, 1], ['pflaster', 4, { stein: 2 }, 1], ['laterne', 2, { stock: 2, kohle: 1 }, 1],
+  ['regal', 1, { bretter: 5 }, 1], ['fass', 1, { bretter: 4 }, 1], ['schild', 1, { bretter: 1, stock: 1 }, 1], ['ofen', 1, { stein: 6 }, 1],
+  ['wollerot', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollegelb', 2, { wolleweiss: 2, blume: 1 }, 1], ['wolleblau', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollegruen', 2, { wolleweiss: 2, blume: 1 }, 1], ['wolleorange', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollelila', 2, { wolleweiss: 2, beeren: 2 }, 1], ['wollerosa', 2, { wolleweiss: 2, beeren: 1 }, 1]
+];
+function zutatDa(k, n) { return k === 'wolle' ? wolleGesamt() >= n : habe(k) >= n; }
+function kannBauen(r) { var k; for (k in r[2]) { if (!zutatDa(k, r[2][k])) { return false; } } return !r[3] || werkbankNah(); }
+function werkbankNah() { var a, b, c; for (a = -4; a <= 4; a++) { for (b = -4; b <= 4; b++) { for (c = -1; c < 3; c++) { if (hol(ich.x + a, ich.y + c, ich.z + b) === B.werkbank) { return true; } } } } return false; }
+function rezeptBauen(r) { var k; if (!kannBauen(r)) { return false; } for (k in r[2]) { if (k === 'wolle') { gibWolle(r[2][k]); } else { gibWeg(k, r[2][k]); } } nimmAuf(r[0], r[1]); return true; }
