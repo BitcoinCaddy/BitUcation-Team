@@ -76,16 +76,16 @@ function ernten(x, y, z) {
 /* Ein ganzer Baum: Stamm und alle Blätter, die an keinem anderen Stamm hängen */
 function baumSammeln(x, y, z) {
   var st = [[x, y, z]], ge = {}, i, a, b, c, p, bl = [], fremd = {}, nr = hol(x, y, z); ge[platz(x, y, z)] = 1;
-  for (i = 0; i < st.length && st.length < 24; i++) { for (a = -1; a <= 1; a++) { for (b = -1; b <= 1; b++) { for (c = -1; c <= 1; c++) { p = [st[i][0] + a, st[i][1] + b, st[i][2] + c]; if (drin(p[0], p[1], p[2]) && hol(p[0], p[1], p[2]) === nr && !ge[platz(p[0], p[1], p[2])]) { ge[platz(p[0], p[1], p[2])] = 1; st.push(p); } } } } }
+  for (i = 0; i < st.length && st.length < 24; i++) { for (a = -1; a <= 1; a++) { for (b = -1; b <= 1; b++) { for (c = -1; c <= 1; c++) { p = [st[i][0] + a, st[i][1] + b, st[i][2] + c]; if (drin(p[0], p[1], p[2]) && hol(p[0], p[1], p[2]) === nr && !ge[platz(p[0], p[1], p[2])] && (spiel.frei || !gehoert(p[0], p[2]))) { ge[platz(p[0], p[1], p[2])] = 1; st.push(p); } } } } }
   for (a = -7; a <= 7; a++) { for (b = -7; b <= 7; b++) { for (c = -3; c < 9; c++) { p = info(x + a, y + c, z + b); if (p.baum && !ge[platz(x + a, y + c, z + b)]) { fremd[x + a + ',' + (z + b)] = [x + a, z + b]; } } } }
   function naeher(q, w) { var k, m = 99; for (k = 0; k < w.length; k++) { m = Math.min(m, Math.pow(w[k][0] - q[0], 2) + Math.pow(w[k][w[k].length - 1] - q[2], 2)); } return m; }
   fremd = Object.keys(fremd).map(function (k) { return fremd[k]; });
-  for (a = -5; a <= 5; a++) { for (b = -5; b <= 5; b++) { for (c = 0; c < 10; c++) { p = [x + a, y + c, z + b]; if (drin(p[0], p[1], p[2]) && info(p[0], p[1], p[2]).blatt && naeher(p, st) <= 19 && naeher(p, st) <= naeher(p, fremd)) { bl.push(p); } } } }
+  for (a = -5; a <= 5; a++) { for (b = -5; b <= 5; b++) { for (c = 0; c < 10; c++) { p = [x + a, y + c, z + b]; if (drin(p[0], p[1], p[2]) && info(p[0], p[1], p[2]).blatt && (spiel.frei || !gehoert(p[0], p[2])) && naeher(p, st) <= 19 && naeher(p, st) <= naeher(p, fremd)) { bl.push(p); } } } }
   return { stamm: st, laub: bl };
 }
 function faellen(x, y, z) {
   var b, nr = hol(x, y, z), art = nr === B.palme ? 'palme' : 'baum', schlaege = 0, unten;
-  if (!darfHier(x, y, z, 'baum')) { return; } if (!spiel.frei && !habe('axt')) { melde('Zum Fällen brauchst du eine Axt.', 'axt'); ton('nein'); return; }
+  if (!info(x, y, z).baum) { return; } if (!darfHier(x, y, z, 'baum')) { return; } if (!spiel.frei && !habe('axt')) { melde('Zum Fällen brauchst du eine Axt.', 'axt'); ton('nein'); return; }
   schauZu(ich, x + 0.5, z + 0.5); ich.hand = 'axt';
   function hau() {
     arbeite('hackt', 0.36, function () { ton('holz'); funken(x + 0.5, y + 0.6, z + 0.5, '#C99A6B', 6, 2); schlaege++; }, function () {

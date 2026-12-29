@@ -9,6 +9,7 @@
      insel       Kommt man überall hin, ist die Höhle verschlossen, sind alle Leute erreichbar?
      geschichte  Ein Roboter spielt alle sieben Kapitel in beiden Altersstufen durch, in zufälliger Reihenfolge und mit falschen Antworten
      speichern   Wie geschichte, aber nach jedem Schritt wird gespeichert, neu geladen und von dort weitergespielt
+     affe        Ein Affe tippt, gräbt, baut, verkauft und wirft weg, wie er will. Danach muss die Geschichte noch zu schaffen sein
      hausbau     Ein Haus nur durch Antippen, ohne Bauplan: Wird es erst mit Dach anerkannt?
      bedienung   Echte Mausklicks, Tasten und Finger bei laufendem Spiel
      groessen    Alle Fenster auf fünf Bildschirmgrößen: Ragt etwas hinaus? Ist ein Knopf zu klein?
@@ -24,6 +25,7 @@ let browser;
 /* still: ohne eigene Schleife, die Zeit läuft nur, wenn das Prüfprogramm sie weiterdreht */
 async function seite(breite, hoehe, o) {
   o = o || {}; const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: !!o.finger, reducedMotion: o.ruhig ? 'reduce' : 'no-preference' }), p = await c.newPage(); p.setDefaultTimeout(8000);
+  if (o.saat) { await p.addInitScript((s) => { Math.random = () => { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }, o.saat); } /* gleicher Zufall, damit sich ein Fehler wiederholen lässt */
   p.on('pageerror', (e) => melde('Skriptfehler: ' + String(e.stack || e).slice(0, 400))); p.on('console', (m) => { if (m.type() === 'error') { melde('Konsole: ' + m.text().slice(0, 300)); } }); p.on('request', (r) => { if (!/^(file|data|about|blob):/.test(r.url())) { melde('Externe Anfrage: ' + r.url()); } });
   if (!o.laeuft) { await p.addInitScript(() => { window.__stumm = true; }); } await p.goto('file://' + PROBE); return p;
 }
@@ -37,6 +39,8 @@ const ROBOTER = String.raw`(function () {
   function sag(t) { R.log.push('Kapitel ' + (spiel.kapitel + 1) + ', Tag ' + spiel.tag + ', ' + (zeit / 60).toFixed(1) + ' min: ' + t); }
   function machRezept(id) { var r = REZEPT.concat(extraRezepte()).filter(function (q) { return q[0] === id; })[0]; if (kannBauen(r)) { rezeptBauen(r); passiert('stellt_her', r[0], r[1]); return true; } return false; }
   function hin(o) { var d = info(o[0], o[1], o[2]); if (d.nimm) { geheZu(o[0], o[1], o[2], 1, function () { if (info(o[0], o[1], o[2]).nimm) { aufheben(o[0], o[1], o[2]); } }); } else if (d.ernte) { geheZu(o[0], o[1], o[2], 2, function () { ernten(o[0], o[1], o[2]); }); } else if (d.baum) { geheZu(o[0], o[1], o[2], 2, function () { faellen(o[0], o[1], o[2]); }); } else if (d.tun) { geheZu(o[0], o[1], o[2], 1, function () { benutze(o[0], o[1], o[2]); }); } else if (d.id === 'fund') { graben(o); } else { geheNach(function (a, b, c) { return Math.max(Math.abs(a - o[0]), Math.abs(c - o[2])) <= 1; }, o[0], o[2], null); } }
+  /* Selbst eingemauert? Dann räumt der Roboter Blöcke weg, wie es ein Kind auch täte */
+  function raeumen(x, z) { var l = [], a, b, c; for (a = -1; a < 2; a++) { for (b = -1; b < 2; b++) { for (c = 0; c < 2; c++) { if ((a || b) && istFest(ich.x + a, ich.y + c, ich.z + b) && !hindernis(ich.x + a, ich.y + c, ich.z + b) && !info(ich.x + a, ich.y + c, ich.z + b).tun) { l.push([Math.abs(ich.x + a - x) + Math.abs(ich.z + b - z) + Math.random(), ich.x + a, ich.y + c, ich.z + b]); } } } } l.sort(function (p, q) { return p[0] - q[0]; }); if (l.length) { abbauen(l[0][1], l[0][2], l[0][3]); } }
   function graben(o) { if (schnitt.modus !== 2 && !(ich.x > 44 && ich.x < 48 && ich.z < 20 && ich.z > 13)) { geheNach(function (a, b, c) { return a === 46 && c === 17; }, 46, 17, null); return; } var w = wegSuchen(ich.x, ich.y, ich.z, o[0], o[2], function (a, b, c) { return Math.max(Math.abs(a - o[0]), Math.abs(c - o[2])) <= 1 && Math.abs(b - o[1]) < 2; }); if (w && w.da) { geheZu(o[0], o[1], o[2], 1, function () { abbauen(o[0], o[1], o[2]); }); } else { geroellSuchen(); } }
   function geroellSuchen() { var x, y, z, b = null, m = 1e9, d, w; for (y = 1; y < 16; y++) { for (z = 8; z < 34; z++) { for (x = 38; x < 74; x++) { if (hol(x, y, z) === B.geroell) { d = Math.abs(x - ich.x) + Math.abs(z - ich.z) + Math.abs(y - ich.y) * 2; if (d < m) { w = wegSuchen(ich.x, ich.y, ich.z, x, z, function (a, q, c) { return Math.max(Math.abs(a - x), Math.abs(c - z)) <= 1 && Math.abs(q - y) < 3; }, 900); if (w && w.da) { m = d; b = [x, y, z]; } } } } } } if (b) { geheZu(b[0], b[1], b[2], 1, function () { abbauen(b[0], b[1], b[2]); }); } else { if (!R.sagte) { R.sagte = 1; sag('kein Geröll erreichbar von ' + [ich.x, ich.y, ich.z]); } } }
   R.takt = function () {
@@ -56,9 +60,13 @@ const ROBOTER = String.raw`(function () {
       if (w.querySelector('.w-ware')) { fensterZu(); return; } a = [].slice.call(w.querySelectorAll('.w-haupt, .w-antworten button')).filter(function (b) { return !b.disabled; }); if (a.length) { klick(a[Math.floor(Math.random() * a.length)]); } else { fensterZu(); } return;
     }
     if (arbeit || ich.t < 1 || (ich.weg && ich.weg.length) || !z) { return; }
+    if (R.still > 60 && R.still % 3 === 0 && (o = zielOrt(z.wo))) { raeumen(Math.floor(o[0]), Math.floor(o[2])); if (arbeit) { return; } }
+    if (R.still > 260 && R.still % 200 === 0) { menueZeigen(); klick([].slice.call(ui.fenster.querySelectorAll('button')).filter(function (b) { return /stecke fest/.test(b.textContent); })[0]); return; }
+    if (/^Stell dein Bett wieder/.test(z.text)) { if (ich.x !== 44 || ich.z !== 60) { geheNach(function (a, b, c) { return a === 44 && c === 60; }, 44, 60, null); if (ich.weg && ich.weg.length) { return; } } for (i = 0; i < 16 && habe('bett'); i++) { hinsetzen(ich.x - 2 + i % 4, ich.y, ich.z - 2 + Math.floor(i / 4), 'bett'); } return; }
     /* Aufgaben, die mehr brauchen als hingehen */
     if (/^Steig in dein Boot/.test(z.text)) { geheNach(function (a, b, c) { return a === 64 && c === 64; }, 64, 64, null); return; }
     if (/^Säge/.test(z.text)) { machRezept('bretter'); return; }
+    if (/^Bau dein Haus/.test(z.text) && D().bauart && !D().nachPlan) { zwickFragen(); return; }
     if (/^Bau dein Haus/.test(z.text)) { if (!aufBauplatz(1)) { hin([40, 12, 59]); } else if (planAn()) { if (!habe('bretter')) { if (habe('holz')) { machRezept('bretter'); } else { hin(baumNah()); } } else { planBauen(); } } return; }
     if (/^Besorge drei Knäuel/.test(z.text) && typeof z.wo !== 'string') { hin(z.wo); return; }
     if (/^Bau dir ein Bett/.test(z.text)) { if (habe('bretter') < 4 && habe('holz')) { machRezept('bretter'); return; } if (werkbankNah()) { if (habe('bretter') < 4) { hin(baumNah()); return; } machRezept('bett'); return; } if (habe('werkbank')) { if (ich.x !== 41 || ich.z !== 60) { hin([41, 12, 60]); if (ich.weg && ich.weg.length) { return; } } for (i = 0; i < 9; i++) { if (hinsetzen(ich.x - 1 + i % 3, ich.y, ich.z - 1 + Math.floor(i / 3), 'werkbank')) { break; } } return; } if (habe('bretter') < 4) { hin(baumNah()); return; } machRezept('werkbank'); return; }
@@ -73,10 +81,10 @@ const ROBOTER = String.raw`(function () {
     if (typeof z.wo === 'string') { ansprechen(leuteFinden(z.wo)); return; } if (z.wo) { o = z.wo; if (/Höhle$/.test(z.text) && z.bild === 'lupe') { var f = fundListe().filter(function (q) { return (D().funde || []).indexOf(q[0]) < 0; })[0]; if (f) { graben(fundOrt(f)); } return; } if (/Sockel|Funde vor/.test(z.text)) { hin([54, 12, 23]); return; } hin(o); }
   };
   function kaufe(id, d, kaufen) { ladenZeigen(id); var n = 0, b; do { b = [].slice.call(ui.fenster.querySelectorAll('.w-ware .w-knopf')).filter(function (q) { return q.getAttribute('aria-label').indexOf(kaufen ? 'kaufen' : 'verkaufen') >= 0 && !(kaufen && /verkaufen/.test(q.getAttribute('aria-label'))) && new RegExp('(^| )' + '(' + DING[d].n + '|' + DING[d].m + ')').test(q.getAttribute('aria-label')); })[0]; } while (klick(b) && ++n < (kaufen ? 1 : 9)); fensterZu(); }
-  function verdienen() { var ada = leuteFinden('ada'), w = leuteFinden('wolle'); if (habe('apfel') >= 12) { if (abstand(ada.x, ada.z) < 3) { kaufe('ada', 'apfel', false); if (habe('apfel') >= 12) { gibWeg('apfel', habe('apfel')); } } else { ansprechen(ada); } return; } if (habe('blume') >= 10) { if (abstand(w.x, w.z) < 3) { kaufe('wolle', 'blume', false); if (habe('blume') >= 10) { gibWeg('blume', habe('blume')); } } else { ansprechen(w); } return; } if (apfelbaum()) { hin(apfelbaum()); return; } if (blumeNah()) { hin(blumeNah()); return; } hin(bettOrt()); }
+  function verdienen() { var ada = leuteFinden('ada'), w = leuteFinden('wolle'); if (habe('apfel') >= 12) { if (abstand(ada.x, ada.z) < 3) { kaufe('ada', 'apfel', false); if (habe('apfel') >= 12) { gibWeg('apfel', habe('apfel')); } } else { ansprechen(ada); } return; } if (habe('blume') >= 10) { if (abstand(w.x, w.z) < 3) { kaufe('wolle', 'blume', false); if (habe('blume') >= 10) { gibWeg('blume', habe('blume')); } } else { ansprechen(w); } return; } if (apfelbaum()) { hin(apfelbaum()); return; } if (blumeNah()) { hin(blumeNah()); return; } R.muede = 1; hin(bettOrt() || [44, 12, 60]); }
   R.spiele = function (sek) { var n = Math.round(sek * 30), i; for (i = 0; i < n; i++) { simuliere(1 / 30); if (i % 5 === 0) { R.takt(); lichtNachholen(); } if (R.stop && R.stop()) { break; } } return R.log.splice(0); };
 })();`;
-const ANTWORTEN = "window.__robot.wahl = function (t, a) { var i = a.map(function (b) { return b.textContent; }); return /Bens Plan/.test(t) ? i.indexOf('Nach Bens Plan') : /Willst du ablegen/.test(t) ? i.indexOf('Leinen los!') : /trotzdem schlafen/.test(t) ? i.indexOf('Nein, noch nicht') : -1; }";
+const ANTWORTEN = "window.__robot.wahl = function (t, a) { var i = a.map(function (b) { return b.textContent; }); return /Bens Plan/.test(t) && i.indexOf('Nach Bens Plan') >= 0 ? i.indexOf('Nach Bens Plan') : i.indexOf('Zeig mir doch Bens Plan') >= 0 ? i.indexOf('Zeig mir doch Bens Plan') : i.indexOf('Weiter nach Bens Plan') >= 0 ? 0 : /Willst du ablegen/.test(t) ? i.indexOf('Leinen los!') : /trotzdem schlafen/.test(t) ? i.indexOf(window.__robot.muede ? 'Ja, gute Nacht!' : 'Nein, noch nicht') : -1; }";
 async function durchspielen(stufe, reihe, laden) {
   const p = await seite(900, 640), wer = (stufe === 'k' ? '6 bis 9' : '10 bis 14') + (laden ? ' mit Laden' : ''), anfang = Date.now(); let alt = '', gleich = 0, schritte = 0, geladen = 0, letzter = '';
   await neuesSpiel(p, stufe); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, 'window.__robot.probe = ' + JSON.stringify(reihe));
@@ -97,6 +105,32 @@ async function durchspielen(stufe, reihe, laden) {
 const mische = (l) => l.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 async function geschichte() { await Promise.all([durchspielen('k', ['muschel']), durchspielen('g', mische(['palmblatt', 'apfel', 'brocken']).concat('muschel'))]); }
 async function speichern() { await Promise.all([durchspielen('k', mische(['palmblatt', 'apfel', 'brocken']).concat('muschel'), true), durchspielen('g', mische(['palmblatt', 'apfel', 'brocken']).slice(0, 1).concat('muschel'), true)]); }
+
+/* ---------- affe ---------- */
+const AFFE = `window.__affe = function (sek) {
+  var n = Math.round(sek * 30), i, r, k, b, x = function (m) { return Math.floor(Math.random() * m); };
+  for (i = 0; i < n; i++) {
+    simuliere(1 / 30); if (i % 3 === 0) { lichtNachholen(); } if (i % 6 || schlaeft) { continue; } kameraTick(1); kameraRechnen(); r = Math.random();
+    b = [].slice.call(document.querySelectorAll('.w-rede button, .w-fensterplatz button')).filter(function (q) { return !q.disabled && q.getClientRects().length && !/Zum Anfang|Löschen/.test(q.textContent); });
+    if (b.length) { b[x(b.length)].click(); continue; } if (redeOffen || fensterOffen) { throw new Error('Fenster ohne Knopf: ' + (ui.rede.textContent || ui.fenster.textContent).slice(0, 90)); }
+    if (karteAn) { karteUm(); continue; }
+    if (r < 0.5) { tippen(x(bild.clientWidth), x(bild.clientHeight)); } else if (r < 0.62) { vorneTun(); } else if (r < 0.74) { vorneWeg(); } else if (r < 0.82) { k = leiste.filter(function (q) { return habe(q); }); waehle(Math.random() < 0.3 ? null : k[x(k.length)] || null); }
+    else if (r < 0.9) { laufRichtung = [x(3) - 1, x(3) - 1]; if (!laufRichtung[0] && !laufRichtung[1]) { laufRichtung = null; } } else if (r < 0.93) { laufRichtung = null; } else if (r < 0.96) { rucksackZeigen(['rucksack', 'werkstatt', 'notizen'][x(3)]); } else if (r < 0.965) { kameraDrehen(1); } else if (r < 0.97) { menueZeigen(); } else if (r < 0.98) { ansprechen(leute[x(leute.length)]); }
+    if (!(ich.px > 0 && ich.px < W && ich.pz > 0 && ich.pz < T && ich.y > 0 && ich.y < H) || isNaN(gewicht()) || isNaN(geldmenge()) || geldmenge() < 0) { throw new Error('Unmöglicher Zustand: ' + [ich.px, ich.y, ich.pz, gewicht(), geldmenge()]); }
+  }
+  laufRichtung = null; waehle(null); kamera.zielDreh = 0; if (karteAn) { karteUm(); } return 1;
+};`;
+async function affe() {
+  await Promise.all(['k', 'g', 'k', 'g'].map(async (stufe) => {
+    const saat = +(process.env.SAAT || 0) || 1 + Math.floor(Math.random() * 1e6), p = await seite(900, 640, { saat }), wer = 'Affe ' + saat + ' (' + (stufe === 'k' ? '6 bis 9' : '10 bis 14') + ')'; let alt = '', gleich = 0, tobt = 0, letztes = -1; await neuesSpiel(p, stufe); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, AFFE); await ev(p, "window.__robot.probe=['apfel','brocken','palmblatt','muschel']");
+    for (let i = 0; i < 700; i++) {
+      const k = await ev(p, 'spiel.kapitel*20+spiel.schritt'); if (k !== letztes && !(await ev(p, '!!D().abfahrt'))) { letztes = k; try { await p.evaluate((s) => window.__affe(s), 25); } catch (e) { melde(wer + ' bei Schritt ' + k + ': ' + String(e.message).split('\n')[0]); break; } tobt++; await ev(p, 'if(redeOffen&&redeOffen.antworten.length===1){}'); }
+      await p.evaluate(() => window.__robot.spiele(6)); const s = await ev(p, 'spiel.kapitel+"."+spiel.schritt+"|"+Object.keys(tasche).map(function(k){return k+habe(k)}).join()+"|"+geld.verlauf.length');
+      if (s === alt) { if (++gleich > 40) { melde(wer + ': Nach dem Toben geht es nicht weiter bei ' + s + ' ' + await ev(p, 'JSON.stringify({ich:[ich.x,ich.y,ich.z],ziel:zielJetzt()&&zielJetzt().text,wo:zielJetzt()&&zielJetzt().wo,rede:ui.rede.textContent.slice(0,90),fenster:ui.fenster.textContent.slice(0,90)})')); break; } } else { gleich = 0; alt = s; } if (await ev(p, '!!D().urkunde')) { break; }
+    }
+    const e = await ev(p, 'JSON.stringify([!!D().urkunde,(zeit/60).toFixed(0),spiel.gesetzt,Object.keys(geaendert).length])').then(JSON.parse); console.log(`affe ${wer}: ${tobt}-mal getobt, ${e[0] ? 'Geschichte trotzdem geschafft' : 'Geschichte NICHT geschafft'}, ${e[1]} Spielminuten, ${e[3]} Blöcke verändert`); await zu(p);
+  }));
+}
 
 /* ---------- daten ---------- */
 async function daten() {
@@ -133,6 +167,8 @@ async function insel() {
     s = 0; for (x = 10; x < 22; x++) { for (z = 55; z < 66; z++) { if (hol(x, 10, z) === B.wasser && hol(x, 9, z) === B.wasser) { s++; } } } if (s < 5) { m.push('Um die Sandbank ist kein tiefes Wasser'); }
     /* Wer sich den Boden unter den Füßen weggräbt, fällt und kommt wieder heraus */
     hinstellen(ich, 41, 57); setze(41, 11, 57, 0); setze(41, 10, 57, 0); startAn = false; for (k = 0; k < 40; k++) { spielerTick(1 / 30); } if (ich.y !== 10) { m.push('Kind schwebt über dem Loch auf Höhe ' + ich.y); } startAn = true;
+    /* Holz gibt es nur von Bäumen, nicht aus der Luft */
+    tasche = {}; nimmAuf('axt', 1); startAn = false; arbeit = null; faellen(41, 14, 55); for (k = 0; k < 90; k++) { spielerTick(1 / 30); } if (habe('holz')) { m.push('Holz aus der Luft: ' + habe('holz')); } startAn = true;
     /* Die Höhle ist zu, bis man das Geröll weghaut. Danach kommt man an jeden Fund */
     w = wegSuchen(15, 11, 51, 55, 14, function (a, b, c) { return b < 10 && Math.abs(a - 55) < 3 && Math.abs(c - 14) < 3; }, 9000); if (w && w.da) { m.push('Man kommt ohne Spitzhacke in die zweite Kammer'); }
     ['k', 'g'].forEach(function (s) { spiel.stufe = s; fundListe().forEach(function (f) { var q = fundOrt(f); if (info(q[0], q[1], q[2]).dicht && hol(q[0], q[1], q[2]) !== B.tief && hol(q[0], q[1], q[2]) !== B.fels) { m.push('Fundstelle belegt: ' + f[0]); } }); });
@@ -214,7 +250,7 @@ async function groessen() {
 }
 
 (async () => {
-  const teile = { daten, insel, geschichte, speichern, hausbau, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
+  const teile = { daten, insel, geschichte, speichern, affe, hausbau, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
   execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); browser = await chromium.launch();
   const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { melde(t + ' abgebrochen: ' + String(e.message).split('\n')[0]); } };

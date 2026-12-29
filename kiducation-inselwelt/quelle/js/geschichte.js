@@ -14,6 +14,8 @@ function naechster() {
   losgehen(); hudStand.ziel = null;
 }
 function springe(n) { spiel.schritt = n; losgehen(); hudStand.ziel = null; }
+/* Fehlt plötzlich etwas, das schon da war (verbaut, verkauft, weggeworfen), geht es still einen Schritt zurück */
+function zurueckZu(n) { spiel.schritt = n; hudStand.ziel = null; speichern(); }
 function losgehen() { var s = jetzt(); if (s && s.los) { s.los(); } if (s) { speichern(); } }
 function kapitelBanner() { var k = KAPITEL[spiel.kapitel], e = el('div.w-banner', {}, [el('span', {}, 'Kapitel ' + (spiel.kapitel + 1)), el('b', {}, k.titel)]); ui.rede.parentNode.insertBefore(e, ui.rede); ton('fund'); warte(3400, function () { if (e.parentNode) { e.parentNode.removeChild(e); } }); }
 var pruefZeit = 0;
@@ -36,7 +38,7 @@ function sprich(id) {
 }
 var erzaehlt = {};
 function erzaehl(id) { var l = ERZAEHL[id], i = erzaehlt[id] === undefined ? spiel.tag % l.length : (erzaehlt[id] + 1) % l.length; erzaehlt[id] = i; rede([[id, l[i][1] || 'froh', l[i][0]]]); }
-function zwickFragen() { var s = jetzt(), t = s && wert(s.tipp); if (!t) { t = spiel.frei ? 'Bau, was dir gefällt!' : 'Schau dich um! Am Strand findest du manchmal eine Flaschenpost.'; } if (spielSteht()) { return; } zwick.redet = true; zwick.redetBis = zeit + 2; rede([['zwick', 'froh', t]]); }
+function zwickFragen() { var s = jetzt(), t = s && wert(s.tipp); if (!t) { t = spiel.frei ? 'Bau, was dir gefällt!' : 'Schau dich um! Am Strand findest du manchmal eine Flaschenpost.'; } if (spielSteht()) { return; } zwick.redet = true; zwick.redetBis = zeit + 2; if (s && s.zwick && s.zwick(t)) { return; } rede([['zwick', 'froh', t]]); }
 
 /* ---------- Lernkarten ---------- */
 function lernen(i, danach) {
@@ -56,7 +58,11 @@ function blumeNah() { return naechsterBlock('blume', function (d) { return d.nim
 function palmeNah() { return naechsterBlock('palmblatt', function (d, x, y) { return d.ernte === 'palmblatt' && y < 18; }); }
 function stockNah() { return naechsterBlock('stock', function (d) { return d.id === 'stock'; }); }
 function muschelNah() { return naechsterBlock('muschel', function (d) { return d.id === 'muschel'; }); }
-function baumNah() { return naechsterBlock('baum', function (d, x, y, z) { return (d.id === 'stamm' || d.id === 'palme') && !gehoert(x, z); }); }
+function baumNah() { return naechsterBlock('baum', function (d, x, y, z) { return (d.id === 'stamm' || d.id === 'palme') && !gehoert(x, z) && !!info(x, y - 1, z).ton && !info(x, y - 1, z).blatt; }); }
+/* Wer sein Bett eingepackt hat, muss es erst wieder aufstellen */
+function bettZiel(t) { return bettOrt() ? t : 'Stell dein Bett wieder auf'; }
+function bettWo() { return bettOrt() || [40, 12, 57, 2]; }
+function bettTipp(t) { return bettOrt() ? t : 'Dein Bett steckt im Rucksack. Stell es in dein Haus, dann kannst du schlafen.'; }
 function bettOrt() { return naechsterBlock('bett', function (d, x, y, z) { return d.id === 'bettkopf' && !gehoert(x, z); }); }
 
 /* ---------- Flaschenpost ---------- */

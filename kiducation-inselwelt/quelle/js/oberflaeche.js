@@ -129,7 +129,7 @@ function rucksackZeigen(reiter) {
     if (!spiel.frei) { inhalt.appendChild(el('div.w-last' + (g > TRAGEN ? '.w-schwer' : ''), {}, [el('div.w-lastbalken', {}, el('i', { style: 'width:' + anteil + '%' })), el('span', {}, g + ' Kilo. ' + (g > TRAGEN * 2 ? 'Viel zu schwer! Du kannst kaum laufen.' : g > TRAGEN ? 'Uff, ganz schön schwer. Du läufst langsam.' : 'Das trägst du leicht.'))])); }
     if (!k.length) { inhalt.appendChild(el('p.w-leise', {}, 'Dein Rucksack ist leer.')); return; }
     inhalt.appendChild(el('div.w-raster', {}, k.map(function (id) { return el('button.w-ding' + (detail === id ? '.w-an' : ''), { type: 'button', 'aria-label': anzahl(id, habe(id)), klick: function () { ton('tipp'); detail = detail === id ? null : id; male(); } }, [dingBild(id), el('b', {}, String(habe(id))), el('span', {}, habe(id) === 1 ? DING[id].n : DING[id].m)]); })));
-    if (detail && habe(detail)) { d = DING[detail]; inhalt.appendChild(el('div.w-detail', {}, [el('p', {}, dingText(detail)), el('div.w-reihe', {}, [d.block ? knopf('Zum Bauen nehmen', function () { waehle(detail); fensterZu(); }, 'haupt') : null, d.fund || d.werkzeug || detail === 'bauplan' ? null : knopf('Eins weglegen', function () { gibWeg(detail, 1); }, 'hell')])])); }
+    if (detail && habe(detail)) { d = DING[detail]; inhalt.appendChild(el('div.w-detail', {}, [el('p', {}, dingText(detail)), el('div.w-reihe', {}, [d.block ? knopf('Zum Bauen nehmen', function () { waehle(detail); fensterZu(); }, 'haupt') : null, d.fund || d.werkzeug || /^(bauplan|segel|wunschglas|bett|buch)$/.test(detail) ? null : knopf('Eins weglegen', function () { gibWeg(detail, 1); }, 'hell')])])); }
   }
   male(); fenster('Dein Rucksack', [reihe, inhalt], { breit: 1, neu: male });
 }
@@ -157,9 +157,12 @@ function menueZeigen() {
   l.appendChild(knopf('Speichern', function () { var ok = speichern(); fensterZu(); melde(ok ? 'Gespeichert, nur auf diesem Gerät.' : 'Speichern geht hier leider nicht.', 'buch'); }, 'hell', 'buch'));
   l.appendChild(knopf('Kamera drehen', function () { fensterZu(); kameraDrehen(1); }, 'hell', 'dreh'));
   l.appendChild(knopf('So wird gespielt', hilfeZeigen, 'hell', 'fragekiste'));
-  l.appendChild(knopf('Ich stecke fest!', function () { fensterZu(); var o = spiel.daten.heim || ORT.strand, frei = o[2] && !istFest(o[0], o[2], o[1]) && !istFest(o[0], o[2] + 1, o[1]) && istFest(o[0], o[2] - 1, o[1]); hinstellen(ich, o[0], o[1], frei ? o[2] : undefined); schnittPruefen(ich.x, ich.y, ich.z, true); melde('Zwick hat dich befreit.', 'krebs'); }, 'hell', 'krebs'));
+  l.appendChild(knopf('Ich stecke fest!', function () { fensterZu(); befreien(); }, 'hell', 'krebs'));
   l.appendChild(knopf('Zum Anfang', function () { speichern(); zumAnfang(); }, 'hell', 'floss'));
   fenster('Pause', [l]);
+}
+function befreien() {
+  var o = spiel.daten.heim || ORT.strand, frei = o[2] && !istFest(o[0], o[2], o[1]) && !istFest(o[0], o[2] + 1, o[1]) && istFest(o[0], o[2] - 1, o[1]); hinstellen(ich, o[0], o[1], frei ? o[2] : undefined); ich.weg = null; vorhaben = null; schnittPruefen(ich.x, ich.y, ich.z, true); melde('Zwick hat dich befreit.', 'krebs');
 }
 function hilfeZeigen() {
   fenster('So wird gespielt', [el('div.w-hilfe', {}, [
