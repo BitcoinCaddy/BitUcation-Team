@@ -43,7 +43,7 @@ function laeufer(x, z, o) {
   var y = o && o.y !== undefined ? o.y : boden(x, z), l = { x: x, y: y, z: z, px: x + 0.5, py: y, pz: z + 0.5, vx: x, vy: y, vz: z, t: 1, dauer: 0.2, dreh: 0, zielDreh: 0, lauf: 0, takt: 0, weg: null, tut: '', schlag: 0, eigen: Math.random() * 9 }, k;
   for (k in o || {}) { l[k] = o[k]; } return l;
 }
-function hinstellen(l, x, z, y) { l.x = l.vx = x; l.z = l.vz = z; l.y = l.vy = y === undefined ? boden(x, z) : y; l.px = x + 0.5; l.py = l.y; l.pz = z + 0.5; l.t = 1; l.weg = null; }
+function hinstellen(l, x, z, y) { l.x = l.vx = x; l.z = l.vz = z; l.y = l.vy = y === undefined || y === null ? boden(x, z) : y; l.px = x + 0.5; l.py = l.y; l.pz = z + 0.5; l.t = 1; l.weg = null; }
 function schauZu(l, x, z) { if (Math.abs(x - l.px) + Math.abs(z - l.pz) > 0.05) { l.zielDreh = Math.atan2(x - l.px, z - l.pz); } }
 function schritt(l, dx, dz, tempo) {
   var c = nachbar(l.x, l.y, l.z, dx, dz), s;

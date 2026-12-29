@@ -4,7 +4,7 @@ var HALTEN = 0.34, WEIT = 14;
 function stelle(e) { var r = bild.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 function runter(p, knopfNr) {
   ton('an'); if (karteAn) { karteUm(); return; } if (spielSteht()) { return; }
-  if (knopfNr === 2) { tippen(p[0], p[1], true); return; } druck = { x: p[0], y: p[1], sx: p[0], sy: p[1], t: 0, art: '' };
+  if (knopfNr === 2) { tippen(p[0], p[1]); return; } druck = { x: p[0], y: p[1], sx: p[0], sy: p[1], t: 0, art: '' };
 }
 function zieh(p) { if (!druck) { return; } druck.x = p[0]; druck.y = p[1]; if (!druck.art && Math.abs(p[0] - druck.sx) + Math.abs(p[1] - druck.sy) > WEIT) { druck.art = 'lauf'; } }
 function hoch() { var d = druck; druck = null; laufRichtung = null; ringZeigen(0); if (d && !d.art && !spielSteht()) { tippen(d.x, d.y); } }
@@ -49,12 +49,14 @@ function druckTick(dt) {
 }
 function ringZeigen(a) { var s = ui.ring.style; if (!a || !druck) { s.display = 'none'; return; } s.display = 'block'; s.left = druck.x + 'px'; s.top = druck.y + 'px'; s.background = 'conic-gradient(#ED7807 ' + Math.round(a * 360) + 'deg, rgba(255,251,243,.75) 0)'; }
 
-function tippen(px, py, rechts) {
-  var s = strahl(px, py), b = blockTreffer(s), w = wesenTreffer(s), d, t; void rechts;
+function tippen(px, py) {
+  var s = strahl(px, py), b = blockTreffer(s), w = wesenTreffer(s), d, t, q, x, y, z, r;
   if (w && (!b || w.t < b.t + 0.7)) { ansprechen(w.wer); return; }
   if (!b) { t = (MEER - s.y) / s.dy; laufeZu(Math.floor(s.x + s.dx * t), Math.floor(s.z + s.dz * t)); return; } d = b.d;
   if (gewaehlt && !d.tun) { setzeAn(b); return; }
   if (d.nimm && !spiel.frei) { geheZu(b.x, b.y, b.z, 1, function () { if (info(b.x, b.y, b.z).nimm) { aufheben(b.x, b.y, b.z); } }); return; }
+  /* Kinder zielen nicht genau: Ein Tipp auf die Blätter daneben pflückt den nächsten Apfel in der Nähe */
+  if (d.blatt && !d.ernte && !spiel.frei) { t = null; w = 9; for (q = 0; q < 125; q++) { x = b.x + q % 5 - 2; y = b.y + Math.floor(q / 5) % 5 - 2; z = b.z + Math.floor(q / 25) - 2; if (info(x, y, z).ernte === 'apfel') { r = Math.abs(x - b.x) + Math.abs(y - b.y) + Math.abs(z - b.z); if (r < w) { w = r; t = [x, y, z]; } } } if (t) { b = { x: t[0], y: t[1], z: t[2] }; d = info(t[0], t[1], t[2]); } }
   if (d.ernte && !spiel.frei) { geheZu(b.x, b.y, b.z, 2, function () { ernten(b.x, b.y, b.z); }); return; }
   if (d.baum && !spiel.frei) { geheZu(b.x, b.y, b.z, 2, function () { faellen(b.x, b.y, b.z); }); return; }
   if (d.tun) { geheZu(b.x, b.y, b.z, 1, function () { schauZu(ich, b.x + 0.5, b.z + 0.5); benutze(b.x, b.y, b.z); }); return; }

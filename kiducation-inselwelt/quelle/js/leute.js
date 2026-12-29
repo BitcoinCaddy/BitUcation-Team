@@ -21,7 +21,7 @@ function leuteTick(dt) {
     d = Math.max(Math.abs(p[0] - l.x), Math.abs(p[1] - l.z));
     if (l.weg && l.weg.length) { w = l.weg.shift(); if (!schritt(l, w[0] - l.x, w[2] - l.z, l.eile ? 5.5 : 3.1)) { l.weg = null; l.pause = 0.5; } return; }
     l.lauf = Math.max(0, l.lauf - dt * 6); l.pause -= dt; if (l.pause > 0) { if (abstand(l.x, l.z) < 3 && !istNacht()) { schauZu(l, ich.px, ich.pz); } return; }
-    n = p[2]; if (d > 3 || (n !== undefined && Math.abs(n - l.y) > 2)) {
+    n = p[2] === null ? undefined : p[2]; if (d > 3 || (n !== undefined && Math.abs(n - l.y) > 2)) {
       w = wegSuchen(l.x, l.y, l.z, p[0], p[1], function (x, y, z) { return x === p[0] && z === p[1] && (n === undefined || y === n); }, 3500); l.versuch = (l.versuch || 0) + 1;
       if (w && w.da) { l.weg = w.weg; l.versuch = 0; } else if (w && w.weg.length > 2 && l.versuch < 3) { l.weg = w.weg; } else { if (Math.abs(l.x - ich.x) > 13 || Math.abs(l.z - ich.z) > 11 || l.versuch > 5) { hinstellen(l, p[0], p[1], n); l.versuch = 0; } }
       l.pause = 0.4; return;
