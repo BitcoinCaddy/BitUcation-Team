@@ -1,0 +1,168 @@
+/* Seit v3.0: dritte Insel, Sternenwelt, Gesamtkarte */
+#bitu-kid-wrap .kid-spruch > div, #bitu-kid-wrap .kid-spruch > p { min-width: 0 !important }
+#bitu-kid-wrap .kid-seite small { display: block !important; margin-top: 0.4rem !important; font-size: 0.9rem !important; line-height: 1.35 !important }
+#bitu-kid-wrap .kid-tafel { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 0.6rem 1.6rem !important; padding: 0.7rem 1rem !important; border-radius: 16px !important; background: #12303A !important; color: #fff !important }
+#bitu-kid-wrap .kid-tafel span { display: inline-flex !important; align-items: center !important; gap: 0.35rem !important; font-size: 1.5rem !important; font-weight: 700 !important; line-height: 1.1 !important }
+#bitu-kid-wrap .kid-tafel strong { color: #FFE27A !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-tafel i { font-style: normal !important; padding: 0 0.15rem !important }
+#bitu-kid-wrap .kid-tafel .kid-ic { width: 38px !important; height: 38px !important }
+#bitu-kid-wrap .kid-pakete { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; gap: 0.6rem !important; margin-top: 1rem !important }
+#bitu-kid-wrap .kid-paket { display: flex !important; flex-direction: column !important; gap: 0.4rem !important; min-width: 0 !important; padding: 0.5rem !important; border-radius: 14px !important; background: #EAF1F2 !important }
+#bitu-kid-wrap .kid-paket.kid-an { background: #CFE9C2 !important }
+#bitu-kid-wrap .kid-paket.kid-zuviel { background: #F8D5CC !important; justify-content: flex-end !important }
+#bitu-kid-wrap .kid-paket.kid-lose { grid-column: 1 / -1 !important }
+#bitu-kid-wrap .kid-paket span { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 2px !important; min-height: 34px !important }
+#bitu-kid-wrap .kid-paket .kid-ic { width: 30px !important; height: 30px !important }
+#bitu-kid-wrap .kid-paket .kid-dafuer { min-height: 38px !important; padding: 2px !important; border-radius: 10px !important; background: #fff !important; align-items: center !important }
+#bitu-kid-wrap .kid-paket .kid-frei { width: 26px !important; height: 26px !important; margin: 2px !important; border: 2px dashed #A9B9BD !important; border-radius: 50% !important }
+#bitu-kid-wrap .kid-wechseln .kid-haufen { padding: 0.8rem 1.1rem !important }
+#bitu-kid-wrap .kid-wechseln { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: center !important; gap: 1rem 1.4rem !important; margin-top: 1rem !important }
+#bitu-kid-wrap .kid-leine { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 0.2rem !important; margin: 0.4rem 0 1rem !important }
+#bitu-kid-wrap .kid-leine span { width: 46px !important; opacity: 0.16 !important; transition: opacity 0.4s ease !important }
+#bitu-kid-wrap .kid-leine span.kid-an { opacity: 1 !important }
+#bitu-kid-wrap .kid-leine .kid-ic { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-stationen { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important; gap: 0.7rem !important }
+#bitu-kid-wrap .kid-stationen.kid-von4 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important }
+#bitu-kid-wrap .kid-ereignis .kid-menge { min-height: 70px !important }
+#bitu-kid-wrap .kid-ereignis .kid-menge .kid-ic { width: 30px !important; height: 30px !important }
+#bitu-kid-wrap .kid-station { min-width: 0 !important; padding: 0.7rem !important; border: 3px solid transparent !important; border-radius: 18px !important; background: #FCE9CE !important; color: #12303A !important; font-size: 1rem !important; text-align: left !important; text-transform: none !important; letter-spacing: normal !important; line-height: 1.2 !important }
+#bitu-kid-wrap .kid-station.kid-stau { border-color: #CD550F !important }
+#bitu-kid-wrap .kid-stationname { display: flex !important; align-items: center !important; gap: 0.5rem !important; margin-bottom: 0.5rem !important }
+#bitu-kid-wrap .kid-stationname .kid-ic { width: 40px !important; height: 40px !important }
+#bitu-kid-wrap .kid-stationname b { font-size: 1.12rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-stationname i { margin-left: auto !important; padding: 0.15rem 0.6rem !important; border-radius: 8px !important; background: #A8321F !important; color: #fff !important; font-style: normal !important; font-size: 0.92rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-gesichter { display: flex !important; gap: 0.4rem !important }
+#bitu-kid-wrap .kid-gesicht { display: flex !important; flex-direction: column !important; align-items: center !important; flex: 1 1 0 !important; min-width: 0 !important; max-width: 96px !important; padding: 0.4rem 0.2rem !important; border: 3px solid transparent !important; border-radius: 14px !important; background: #fff !important; color: #12303A !important; cursor: pointer !important; box-shadow: none !important; line-height: 1.15 !important }
+#bitu-kid-wrap button.kid-gesicht:hover { background: #FFF1D6 !important; color: #12303A !important }
+#bitu-kid-wrap .kid-gesicht .kid-figur { width: 74% !important; max-width: 54px !important; height: auto !important }
+#bitu-kid-wrap .kid-gesicht strong { font-size: 1.25rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-gesicht[aria-pressed="true"], #bitu-kid-wrap .kid-gesicht.kid-an { border-color: #4E8F3A !important; background: #E2F2DA !important }
+#bitu-kid-wrap .kid-gesicht:disabled { cursor: default !important }
+#bitu-kid-wrap .kid-gesicht[aria-pressed="false"]:disabled { opacity: 0.4 !important }
+#bitu-kid-wrap .kid-waehlbar { cursor: pointer !important; box-shadow: 0 4px 0 #E3C79A !important }
+#bitu-kid-wrap .kid-waehlbar:hover { background: #FFDFB3 !important; color: #12303A !important }
+#bitu-kid-wrap .kid-waehlbar .kid-gesicht { flex-direction: row !important; justify-content: center !important; gap: 0.8rem !important; max-width: none !important }
+#bitu-kid-wrap .kid-waehlbar:disabled { cursor: default !important; box-shadow: none !important; opacity: 0.55 !important }
+#bitu-kid-wrap .kid-waehlbar.kid-gewaehlt:disabled { opacity: 1 !important; border-color: #4E8F3A !important }
+#bitu-kid-wrap .kid-rat.kid-fuenf { grid-template-columns: repeat(5, minmax(0, 1fr)) !important }
+#bitu-kid-wrap .kid-bankstand { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.7rem !important }
+#bitu-kid-wrap .kid-kachel { min-width: 0 !important; padding: 0.7rem 0.8rem !important; border-radius: 16px !important; background: #DDE9EC !important }
+#bitu-kid-wrap .kid-kachelkopf { display: flex !important; align-items: center !important; gap: 0.5rem !important }
+#bitu-kid-wrap .kid-kachelkopf .kid-ic { width: 36px !important; height: 36px !important; flex: 0 0 auto !important }
+#bitu-kid-wrap .kid-kachelkopf b { font-weight: 700 !important; line-height: 1.15 !important }
+#bitu-kid-wrap .kid-kachel > strong { display: block !important; font-size: 2rem !important; line-height: 1.25 !important; font-weight: 700 !important; color: #A8420A !important; font-variant-numeric: tabular-nums !important }
+#bitu-kid-wrap .kid-kachel p { font-size: 0.95rem !important; line-height: 1.3 !important }
+#bitu-kid-wrap .kid-kachel .kid-menge { min-height: 44px !important }
+#bitu-kid-wrap .kid-beete { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.6rem !important; margin-top: 1rem !important; padding: 0.8rem !important; border-radius: 18px !important; background: #A6D58F !important }
+#bitu-kid-wrap .kid-beet { display: flex !important; align-items: center !important; justify-content: center !important; flex-wrap: wrap !important; gap: 0.2rem !important; min-width: 0 !important; min-height: 92px !important; padding: 0.5rem !important; border: 0 !important; border-radius: 14px !important; background: #7A4E33 !important; color: #fff !important; font-size: 1.05rem !important; font-weight: 700 !important; line-height: 1.2 !important; text-transform: none !important; letter-spacing: normal !important; box-shadow: inset 0 4px 0 #5F3B26 !important }
+#bitu-kid-wrap button.kid-beet { cursor: pointer !important }
+#bitu-kid-wrap button.kid-beet:hover { background: #8A5A3C !important; color: #fff !important }
+#bitu-kid-wrap .kid-beet .kid-ic { width: 27% !important; max-width: 48px !important; height: auto !important }
+#bitu-kid-wrap .kid-ernte .kid-beet .kid-ic { width: 46px !important }
+#bitu-kid-wrap .kid-ernte .kid-beet strong { padding: 0.1rem 0.5rem !important; border-radius: 10px !important; background: #FFE27A !important; color: #12303A !important; font-size: 1.3rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-beet.kid-kahl .kid-ic { filter: grayscale(1) !important; opacity: 0.45 !important }
+#bitu-kid-wrap .kid-beet.kid-kahl strong { background: #F8D5CC !important }
+#bitu-kid-wrap .kid-saat .kid-ding { flex: 1 1 0 !important; min-height: 92px !important }
+#bitu-kid-wrap .kid-wetterkopf .kid-ic { display: block !important; width: 34px !important; height: 34px !important; margin: 0 auto 0.1rem !important }
+#bitu-kid-wrap .kid-dorf { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 0.5rem !important; padding: 0.8rem 0.6rem !important; border-radius: 18px !important; background: #A6D58F !important }
+#bitu-kid-wrap .kid-hausplatz { display: flex !important; flex-direction: column !important; align-items: center !important; min-width: 0 !important; padding: 0.4rem 0.2rem 0.5rem !important; border-radius: 14px !important; background: #EAF6D8 !important; font-size: 0.95rem !important; font-weight: 600 !important; line-height: 1.2 !important; text-align: center !important }
+#bitu-kid-wrap .kid-hausplatz.kid-kaputt { background: #F8D5CC !important }
+#bitu-kid-wrap .kid-hausplatz.kid-geheilt { background: #FFE27A !important }
+#bitu-kid-wrap .kid-hausplatz > .kid-ic { width: 66px !important; max-width: 90% !important; height: auto !important }
+#bitu-kid-wrap .kid-hausplatz b { font-weight: 700 !important }
+#bitu-kid-wrap .kid-hausplatz span { display: inline-flex !important; align-items: center !important; gap: 0.25rem !important; font-size: 1.15rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-hausplatz span .kid-ic { width: 24px !important; height: 24px !important }
+#bitu-kid-wrap .kid-topf { display: flex !important; align-items: center !important; gap: 0.8rem !important; min-height: 64px !important; margin-bottom: 0.8rem !important; padding: 0.5rem 1rem !important; border-radius: 16px !important; background: #FFF1D6 !important }
+#bitu-kid-wrap .kid-topf > .kid-ic { width: 52px !important; height: 52px !important; flex: 0 0 auto !important }
+#bitu-kid-wrap .kid-topf > b { flex: 0 0 auto !important; font-size: 1.12rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-topf .kid-menge { min-height: 0 !important }
+#bitu-kid-wrap .kid-jahre { display: flex !important; align-items: flex-end !important; gap: 0.35rem !important; height: 210px !important; margin-top: 1rem !important; padding: 0.7rem !important; border-radius: 16px !important; background: #E9F3F3 !important }
+#bitu-kid-wrap .kid-jahre > div { display: flex !important; flex: 1 1 0 !important; flex-direction: column !important; justify-content: flex-end !important; align-items: center !important; min-width: 0 !important; height: 100% !important }
+#bitu-kid-wrap .kid-jahre b { font-size: 1rem !important; font-weight: 700 !important; line-height: 1.2 !important }
+#bitu-kid-wrap .kid-jahre i { display: block !important; width: 100% !important; max-height: 120px !important; border-radius: 6px 6px 0 0 !important; background: #1C8C94 !important }
+#bitu-kid-wrap .kid-jahre span { min-height: 2.5em !important; padding-top: 0.2rem !important; font-size: 0.8rem !important; font-weight: 600 !important; line-height: 1.15 !important; text-align: center !important }
+#bitu-kid-wrap .kid-jahre .kid-leer b { color: #A8321F !important }
+#bitu-kid-wrap .kid-jahre .kid-leer i { background: #D9412F !important }
+#bitu-kid-wrap .kid-turmfeld { display: grid !important; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) !important; gap: 1.2rem !important; align-items: start !important }
+#bitu-kid-wrap .kid-uhr { position: sticky !important; top: 0.5rem !important; padding: 0.6rem !important; border-radius: 20px !important; background: #E9E0F2 !important }
+#bitu-kid-wrap .kid-uhr svg { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-hebel { margin-top: 0.9rem !important }
+#bitu-kid-wrap .kid-hebel button { background: #E9E0F2 !important; border-color: #C9B8DE !important }
+#bitu-kid-wrap .kid-hebel button:hover { background: #DCCFEC !important; border-color: #7564AB !important }
+#bitu-kid-wrap .kid-ereignis.kid-vorschau { margin-top: 0.8rem !important; background: #E9E0F2 !important; font-size: 1rem !important }
+#bitu-kid-wrap .kid-ereignis.kid-vorschau b { color: #5B4B8A !important }
+#bitu-kid-wrap .kid-verlauf { position: relative !important; display: flex !important; gap: 0.3rem !important; height: 190px !important; margin-top: 1rem !important; padding: 0 0.6rem !important; border-radius: 16px !important; background: linear-gradient(#F8D5CC 0 34%, #CFE9C2 34% 63%, #BDE6EC 63% 100%) !important }
+#bitu-kid-wrap .kid-verlauf > div { position: relative !important; flex: 1 1 0 !important; min-width: 0 !important }
+#bitu-kid-wrap .kid-verlauf i { position: absolute !important; left: 50% !important; width: 22px !important; height: 22px !important; margin-left: -11px !important; border-radius: 50% !important; background: #A8321F !important }
+#bitu-kid-wrap .kid-verlauf i.kid-an { background: #2F6B22 !important }
+#bitu-kid-wrap .kid-verlauf span { position: absolute !important; bottom: 0.2rem !important; left: 0 !important; right: 0 !important; text-align: center !important; font-size: 0.85rem !important; font-weight: 700 !important }
+/* Gesamtkarte zum Rauszoomen */
+#bitu-kid-wrap .kid-lupenknopf { position: absolute !important; top: 10px !important; right: 10px !important; display: inline-flex !important; align-items: center !important; gap: 0.4rem !important; min-height: 48px !important; padding: 0.3rem 0.9rem 0.3rem 0.4rem !important; border: 3px solid #12303A !important; border-radius: 16px !important; background: #FFFBF3 !important; color: #12303A !important; font-size: 1rem !important; font-weight: 700 !important; line-height: 1.1 !important; text-transform: none !important; letter-spacing: normal !important; cursor: pointer !important; transition: transform 0.18s ease !important }
+#bitu-kid-wrap .kid-lupenknopf:hover { background: #FFE27A !important; color: #12303A !important; transform: scale(1.05) !important }
+#bitu-kid-wrap .kid-lupenknopf .kid-ic { width: 36px !important; height: 36px !important }
+#bitu-kid-wrap .kid-welt { overflow: hidden !important; background: #14204A !important }
+#bitu-kid-wrap .kid-weltbild { position: relative !important; width: 100% !important; max-width: max(320px, calc((100vh - 20px) * 1.612)) !important; margin: 0 auto !important }
+#bitu-kid-wrap .kid-welthimmel svg { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-gebiet { position: absolute !important; transform: translate(-50%, -50%) !important; display: flex !important; flex-direction: column !important; align-items: center !important; padding: 0 !important; border: 0 !important; border-radius: 24px !important; background: transparent !important; color: #12303A !important; font-size: 1rem !important; text-transform: none !important; letter-spacing: normal !important; line-height: 1.15 !important; cursor: pointer !important }
+#bitu-kid-wrap .kid-gebiet:hover, #bitu-kid-wrap .kid-gebiet:focus { background: transparent !important; color: #12303A !important }
+#bitu-kid-wrap .kid-gebiet-bild { display: block !important; width: 100% !important; transition: transform 0.2s ease !important }
+#bitu-kid-wrap .kid-gebiet-bild svg { display: block !important; width: 100% !important; height: auto !important; overflow: visible !important }
+#bitu-kid-wrap .kid-gebiet:hover .kid-gebiet-bild, #bitu-kid-wrap .kid-gebiet:focus-visible .kid-gebiet-bild { transform: scale(1.06) !important }
+#bitu-kid-wrap .kid-gebiet-name { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.1rem !important; margin-top: -0.9rem !important; padding: 0.35rem 0.8rem !important; border-radius: 14px !important; background: #FFFBF3 !important; position: relative !important }
+#bitu-kid-wrap .kid-gebiet-name strong { font-size: 1.08rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-gebiet-name > span { display: inline-flex !important; align-items: center !important; gap: 0.3rem !important; font-size: 0.95rem !important; font-weight: 600 !important }
+#bitu-kid-wrap .kid-gebiet-name .kid-ic { width: 24px !important; height: 24px !important }
+#bitu-kid-wrap .kid-hier .kid-gebiet-name { background: #FFE27A !important }
+#bitu-kid-wrap .kid-bisthier { position: absolute !important; top: 0 !important; left: 50% !important; transform: translate(-50%, -30%) !important; padding: 0.25rem 0.7rem !important; border-radius: 10px !important; background: #12303A !important; color: #fff !important; font-size: 0.88rem !important; font-weight: 700 !important; white-space: nowrap !important }
+#bitu-kid-wrap .kid-flieger { position: absolute !important; width: 9% !important; min-width: 52px !important; transform: translate(-50%, -50%) !important; transition: left 1.3s ease-in-out, top 1.3s ease-in-out !important }
+#bitu-kid-wrap .kid-flieger .kid-ic { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-weltbild.kid-raus { animation: kid-rauszoomen 0.6s ease-out both !important }
+#bitu-kid-wrap .kid-weltbild.kid-rein { animation: kid-reinzoomen 0.48s ease-in both !important }
+@keyframes kid-rauszoomen { from { transform: scale(3); opacity: 0.2; } to { transform: none; opacity: 1; } }
+@keyframes kid-reinzoomen { from { transform: none; opacity: 1; } to { transform: scale(3.1); opacity: 0; } }
+@media (max-width: 700px) {
+#bitu-kid-wrap .kid-ereignis.kid-spruch { flex-direction: row !important; align-items: center !important; gap: 0.7rem !important }
+#bitu-kid-wrap .kid-paket .kid-frei { width: 20px !important; height: 20px !important }
+#bitu-kid-wrap .kid-tafel span { font-size: 1.25rem !important }
+#bitu-kid-wrap .kid-tafel .kid-ic { width: 32px !important; height: 32px !important }
+#bitu-kid-wrap .kid-pakete { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)) !important; gap: 0.4rem !important }
+#bitu-kid-wrap .kid-paket .kid-ic { width: 24px !important; height: 24px !important }
+#bitu-kid-wrap .kid-leine span { width: 34px !important }
+#bitu-kid-wrap .kid-stationen.kid-von4 { grid-template-columns: 1fr !important }
+#bitu-kid-wrap .kid-ereignis .kid-menge .kid-ic { width: 22px !important; height: 22px !important }
+#bitu-kid-wrap .kid-stationen { grid-template-columns: 1fr !important; gap: 0.5rem !important }
+#bitu-kid-wrap .kid-station { display: flex !important; flex-direction: column !important; padding: 0.5rem 0.6rem !important }
+#bitu-kid-wrap .kid-gesicht .kid-figur { max-width: 38px !important }
+#bitu-kid-wrap .kid-bankstand { gap: 0.4rem !important }
+#bitu-kid-wrap .kid-kachel { padding: 0.5rem !important }
+#bitu-kid-wrap .kid-kachelkopf { flex-direction: column !important; align-items: flex-start !important; gap: 0.2rem !important; min-height: 4.4rem !important }
+#bitu-kid-wrap .kid-kachelkopf b { font-size: 0.92rem !important }
+#bitu-kid-wrap .kid-kachel > strong { font-size: 1.6rem !important }
+#bitu-kid-wrap .kid-kachel p { font-size: 0.85rem !important }
+#bitu-kid-wrap .kid-kachel .kid-menge .kid-ic { width: 13px !important; height: 13px !important }
+#bitu-kid-wrap .kid-beete { gap: 0.4rem !important; padding: 0.5rem !important }
+#bitu-kid-wrap .kid-beet { min-height: 74px !important; padding: 0.3rem !important }
+#bitu-kid-wrap .kid-ernte .kid-beet .kid-ic { width: 34px !important }
+#bitu-kid-wrap .kid-saat .kid-ding { font-size: 0.86rem !important; padding: 0.4rem 0.2rem !important }
+#bitu-kid-wrap .kid-saat .kid-ding .kid-ic { width: 44px !important; height: 44px !important }
+#bitu-kid-wrap .kid-saat.kid-von4 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important }
+#bitu-kid-wrap .kid-saat.kid-von4 .kid-ding { flex-direction: row !important; min-height: 56px !important; font-size: 0.95rem !important; gap: 0.3rem !important }
+#bitu-kid-wrap .kid-saat.kid-von4 .kid-ding .kid-ic { width: 36px !important; height: 36px !important }
+#bitu-kid-wrap .kid-wetterkopf span { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important }
+#bitu-kid-wrap .kid-rolle table th, #bitu-kid-wrap .kid-rolle table td { padding: 0.5rem 0.3rem !important }
+#bitu-kid-wrap .kid-dorf { grid-template-columns: repeat(3, minmax(0, 1fr)) !important }
+#bitu-kid-wrap .kid-topf { flex-wrap: wrap !important; padding: 0.5rem 0.8rem !important }
+#bitu-kid-wrap .kid-jahre { gap: 0.15rem !important; padding: 0.5rem 0.3rem !important }
+#bitu-kid-wrap .kid-jahre b { font-size: 0.86rem !important }
+#bitu-kid-wrap .kid-jahre span { font-size: 0.68rem !important }
+#bitu-kid-wrap .kid-turmfeld { grid-template-columns: 1fr !important; gap: 0.8rem !important }
+#bitu-kid-wrap .kid-uhr { position: static !important; max-width: 230px !important; margin: 0 auto !important }
+#bitu-kid-wrap .kid-rat.kid-fuenf { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 0.3rem !important }
+#bitu-kid-wrap .kid-fuenf .kid-kopfkarte { font-size: 0.8rem !important; padding: 0.4rem 0.1rem !important }
+#bitu-kid-wrap .kid-lupenknopf { min-height: 46px !important; font-size: 0.95rem !important }
+#bitu-kid-wrap .kid-lupenknopf.kid-lupelinks { right: auto !important; left: 10px !important }
+#bitu-kid-wrap .kid-weltbild { max-width: max(300px, calc((100vh - 20px) * 0.597)) !important }
+#bitu-kid-wrap .kid-gebiet-name { margin-top: -0.5rem !important; padding: 0.3rem 0.6rem !important }
+#bitu-kid-wrap .kid-gebiet-name strong { font-size: 0.98rem !important }
+#bitu-kid-wrap .kid-gebiet-name > span { font-size: 0.88rem !important }
+}

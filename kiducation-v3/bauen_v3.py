@@ -13,19 +13,23 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 QUELLE = os.path.join(HIER, 'quelle')
 
 # Reihenfolge ist wichtig: Daten müssen da sein, bevor sie benutzt werden.
-STILE = ['stil.css']
+STILE = ['stil.css', 'stil-v3.css']
 SKRIPTE = [
     'bilder.js',
     'logos.js',
     'bilder-insel2.js',
+    'bilder-insel3.js',
     'inhalte-insel1.js',
     'inhalte-insel2.js',
+    'inhalte-insel3.js',
     'blaetter.js',
     'kern.js',
+    'gesamtkarte.js',
     'spiele-insel1.js',
     'codes-pass-druck.js',
     'helfer.js',
     'spiele-insel2.js',
+    'spiele-insel3.js',
     'kiste.js',
     'start.js',
 ]

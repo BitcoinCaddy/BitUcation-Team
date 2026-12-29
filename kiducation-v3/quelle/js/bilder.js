@@ -68,7 +68,7 @@ var WER = {
   klunker: { name: 'Käpt’n Klunker', haut: '#EFBE98', haar: '#5B3420', kleid: '#2C3E70', rand: '#1C2A52', art: 'hut', hose: '#5E3B26', schnurr: 1, gross: 1 },
   noa: { name: 'Noa', haut: '#E8B48C', haar: '#7A3B1E', kleid: '#7564AB', rand: '#5B4B8A', art: 'locken', hose: '#2F6B4F', rolli: 1 },
   rosa: { name: 'Rosa', haut: '#C98A5B', haar: '#3A2A25', kleid: '#ED7807', rand: '#CD550F', art: 'helm', hose: '#3F5560', weste: 1, gross: 1 },
-  plapper: { name: 'Plapper' },
+  plapper: { name: 'Plapper', tier: 'papagei', lage: 'translate(-4 58) scale(1.780)' },
   /* Gäste am Saftstand */
   g1: { name: 'Gast', haut: '#8A5636', haar: '#1F1512', kleid: '#5BB3D0', rand: '#3E8FB0', art: 'kurz', hose: '#6B4029' },
   g2: { name: 'Gast', haut: '#F6D7B8', haar: '#E0B04A', kleid: '#4E8F3A', rand: '#2F6B22', art: 'pony' },
@@ -76,26 +76,26 @@ var WER = {
   g4: { name: 'Gast', haut: '#6B4029', haar: '#1F1512', kleid: '#D9534F', rand: '#A93430', art: 'zoepfe' }
 };
 function figurInhalt(id, laune, arme) {
-  if (id === 'plapper') { return '<ellipse cx="50" cy="164" rx="24" ry="5" fill="#12303A" opacity=".16"/><g transform="translate(-4 58) scale(1.780)">' + BILD.papagei + '</g>'; }
   var w = WER[id], s = '', mund, y = 0;
+  if (w.tier) { return '<ellipse cx="50" cy="164" rx="' + (w.schatten || 24) + '" ry="5" fill="#12303A" opacity=".16"/><g transform="' + w.lage + '">' + BILD[w.tier] + '</g>'; }
   s += '<ellipse cx="50" cy="166" rx="' + (w.rolli ? 36 : 26) + '" ry="5" fill="#12303A" opacity=".16"/>';
   if (w.rolli) {
     s += '<g fill="none"><ellipse cx="20" cy="130" rx="7" ry="33" stroke="#3A2A25" stroke-width="5"/><ellipse cx="80" cy="130" rx="7" ry="33" stroke="#3A2A25" stroke-width="5"/><ellipse cx="20" cy="130" rx="3" ry="24" stroke="#B7C3C7" stroke-width="2.500"/><ellipse cx="80" cy="130" rx="3" ry="24" stroke="#B7C3C7" stroke-width="2.500"/></g><rect x="27" y="92" width="46" height="42" rx="7" fill="#3F5560"/><path d="M20 130h60" stroke="#6E7F86" stroke-width="4"/>' +
       '<path d="M38 136v20M62 136v20" stroke="' + w.hose + '" stroke-width="12"/><path d="M29 163h17v-8h-9c-5 0-8 3-8 8zM71 163H54v-8h9c5 0 8 3 8 8z" fill="#3A2A25"/><path d="M27 165h46" stroke="#6E7F86" stroke-width="4" stroke-linecap="round"/><path d="M32 122h36c5 0 7 5 7 10l-1 9H26l-1-9c0-5 2-10 7-10z" fill="' + w.hose + '"/><g transform="translate(0 13)">';
-  } else { s += '<path d="M42 130v30M58 130v30" stroke="' + w.haut + '" stroke-width="9"/><path d="M34 164h14v-6h-8c-4 0-6 3-6 6zM66 164H52v-6h8c4 0 6 3 6 6z" fill="#3A2A25"/>'; }
+  } else { s += '<path d="M42 130v30M58 130v30" stroke="' + (w.anzug || w.haut) + '" stroke-width="9"/><path d="M34 164h14v-6h-8c-4 0-6 3-6 6zM66 164H52v-6h8c4 0 6 3 6 6z" fill="#3A2A25"/>'; }
   if (w.art === 'zoepfe') { s += '<circle cx="22" cy="36" r="13" fill="' + w.haar + '"/><circle cx="78" cy="36" r="13" fill="' + w.haar + '"/>'; }
   if (w.art === 'pony') { s += '<path d="M20 48c0-40 60-40 60 0v34H20z" fill="' + w.haar + '"/>'; }
   if (w.art === 'dutt') { s += '<circle cx="50" cy="14" r="12" fill="' + w.haar + '"/>'; }
   if (w.art === 'locken') { s += '<g fill="' + w.haar + '"><circle cx="21" cy="44" r="12"/><circle cx="20" cy="62" r="11"/><circle cx="79" cy="44" r="12"/><circle cx="80" cy="62" r="11"/><circle cx="30" cy="28" r="13"/><circle cx="70" cy="28" r="13"/><circle cx="50" cy="21" r="14"/></g>'; }
   if (w.art === 'helm') { s += '<path d="M21 44h12v34c-9 0-12-8-12-34zM79 44H67v34c9 0 12-8 12-34z" fill="' + w.haar + '"/>'; }
   if (arme === 'hoch') {
-    s += '<path d="M34 92L16 66M66 92l18-26" stroke="' + w.haut + '" stroke-width="9" stroke-linecap="round"/>';
+    s += '<path d="M34 92L16 66M66 92l18-26" stroke="' + (w.anzug || w.haut) + '" stroke-width="9" stroke-linecap="round"/>';
   } else if (arme === 'stolz') { /* eine Hand in der Hüfte, die andere hält etwas hoch */
-    s += '<path d="M34 92L15 104l15 13M66 92l20-30" stroke="' + w.haut + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+    s += '<path d="M34 92L15 104l15 13M66 92l20-30" stroke="' + (w.anzug || w.haut) + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
   } else if (arme === 'zeigt') {
-    s += '<path d="M34 92L20 116M66 92l24-8" stroke="' + w.haut + '" stroke-width="9" stroke-linecap="round"/>';
+    s += '<path d="M34 92L20 116M66 92l24-8" stroke="' + (w.anzug || w.haut) + '" stroke-width="9" stroke-linecap="round"/>';
   } else {
-    s += '<path d="M34 92L20 116M66 92l14 24" stroke="' + w.haut + '" stroke-width="9" stroke-linecap="round"/>';
+    s += '<path d="M34 92L20 116M66 92l14 24" stroke="' + (w.anzug || w.haut) + '" stroke-width="9" stroke-linecap="round"/>';
   }
   if (w.hose) {
     s += (w.rolli ? '' : '<path d="M31 114h38l1 40H53l-3-26-3 26H30z" fill="' + w.hose + '"/>') + '<path d="M34 82q16-8 32 0l5 38q-21 7-42 0z" fill="' + w.kleid + '"/><path d="M29.600 115l-.600 5q21 7 42 0l-.600-5q-20 7-40.800 0z" fill="' + w.rand + '"/>';
@@ -129,6 +129,8 @@ function figurInhalt(id, laune, arme) {
   else if (laune === 'strahlt') { mund = '<path d="M38 61q12 17 24 0z" fill="#7E1F12"/><path d="M40.500 62.500h19l-1.500 2.500h-16z" fill="#fff"/>'; }
   else { mund = '<path d="M41 64q9 10 18 0z" fill="#7E1F12"/>'; }
   if (w.schnurr) { s += '<path d="M50 60c-8-4-16 0-18 6 8-1 12 0 18-3 6 3 10 2 18 3-2-6-10-10-18-6z" fill="' + w.haar + '"/>'; mund = mund.replace(/cy="67"/, 'cy="72"'); if (laune !== 'staunt') { mund = '<path d="M44 70q6 4 12 0" stroke="#7E1F12" stroke-width="2.600" fill="none" stroke-linecap="round"/>' + (laune === 'frech' ? '<path d="M35 42l9 3M65 42l-9 3" stroke="#12303A" stroke-width="2.600" stroke-linecap="round"/>' : ''); } }
+  /* Raumhelm */
+  if (w.anzug) { mund += '<circle cx="50" cy="47" r="45" fill="#BFE8F5" opacity=".2"/><circle cx="50" cy="47" r="45" fill="none" stroke="#E4F6FB" stroke-width="3" opacity=".9"/><path d="M17 33q7-15 21-22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/><path d="M30 84q20 9 40 0" stroke="#C7D5DA" stroke-width="7" fill="none" stroke-linecap="round"/>'; }
   return s + mund + (w.rolli ? '</g>' : '');
 }
 function figur(id, laune, arme) {

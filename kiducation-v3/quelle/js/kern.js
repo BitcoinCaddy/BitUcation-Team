@@ -79,12 +79,12 @@ APP.appendChild(leiste); APP.appendChild(buehne);
 
 function zeichneLeiste() {
   leer(leiste);
-  WURZEL.classList.toggle('kid-drin', S.blick !== 'karte' && S.blick !== 'start');
+  WURZEL.classList.toggle('kid-drin', S.blick !== 'karte' && S.blick !== 'start' && S.blick !== 'welt');
   WURZEL.classList.toggle('kid-amstart', S.blick === 'start');
-  if (S.blick !== 'karte') { leiste.appendChild(x('button.kid-klein', { klick: function () { zeige('karte'); } }, '← Zur Insel')); }
+  if (S.blick !== 'karte') { leiste.appendChild(x('button.kid-klein', { klick: function () { zeige('karte'); } }, '← ' + (S.blick === 'welt' ? 'Zur ' + INSELN[S.insel].name : INSELN[S.insel].zurueck))); }
   if (S.gewaehlt) { leiste.appendChild(x('button.kid-klein', { 'aria-label': 'Alter ändern, jetzt ' + (gross() ? '10 bis 14' : '6 bis 9') + ' Jahre', klick: function () { zeige('start'); } }, 'Alter: ' + (gross() ? '10 bis 14' : '6 bis 9'))); }
   leiste.appendChild(x('span.kid-leiste-luft'));
-  leiste.appendChild(x('button.kid-klein', { klick: function () { zeige('pass'); } }, 'Entdeckerpass ' + anzahl() + '/6'));
+  leiste.appendChild(x('button.kid-klein', { klick: function () { zeige('pass'); } }, 'Entdeckerpass ' + (S.blick === 'welt' ? alle() + '/' + E.length : anzahl() + '/6')));
   leiste.appendChild(x('button.kid-klein', { klick: function () { zeige('woerter'); } }, 'Geldwörter'));
   leiste.appendChild(x('button.kid-klein', { 'aria-pressed': String(S.ton), klick: function () { S.ton = !S.ton; ton('gut'); zeichneLeiste(); } }, S.ton ? 'Töne an' : 'Töne aus'));
 }
@@ -108,8 +108,10 @@ function start() {
     x('div.kid-reihe', { style: 'justify-content:center' }, knopf('Ich habe schon einen Bildercode', function () { zeige('pass'); }, true, 'muschel'))
   ]);
 }
-/* Orte 0 bis 5 liegen auf der Muschelinsel, 6 bis 11 auf der Papageieninsel */
-function inselVon(i) { return i < 6 ? 0 : 1; }
+/* Je Gebiet sechs Orte: 0 bis 5 Muschelinsel, 6 bis 11 Papageieninsel und so weiter, in der Reihenfolge von INSELN */
+function inselVon(i) { return Math.floor(i / 6); }
+/* Wie viele Orte überall zusammen geschafft sind */
+function alle() { return S.fertig.filter(Boolean).length; }
 function anzahl(ins) { var n = 0, i, a = (ins == null ? S.insel : ins) * 6; for (i = a; i < a + 6; i++) { n += S.fertig[i] ? 1 : 0; } return n; }
 function nachOben(e) {
   var o = WURZEL.getBoundingClientRect().top; geklickt = 0;
@@ -132,7 +134,7 @@ if (window.MutationObserver) {
 function zeige(blick) {
   if (blick === 'karte' && !S.gewaehlt) { blick = 'start'; }
   still(); S.blick = blick; S.offen = -1; zeichneLeiste(); leer(buehne);
-  var k = blick === 'start' ? start() : blick === 'karte' ? karte() : blick === 'pass' ? pass() : blick === 'kiste' ? kiste() : woerter();
+  var k = blick === 'start' ? start() : blick === 'karte' ? karte() : blick === 'welt' ? welt() : blick === 'pass' ? pass() : blick === 'kiste' ? kiste() : woerter();
   buehne.appendChild(k); nachOben(k.querySelector('.kid-fokus'));
 }
 
@@ -150,20 +152,14 @@ function karte() {
     ]);
   }
   function extra(klasse, bild, name, klick) { return x('button.kid-ort.kid-extra.' + klasse, { klick: klick }, [x('span.kid-ort-bild', {}, b(bild)), x('span.kid-ort-name', {}, x('span', {}, name))]); }
-  var feld = x('div.kid-karte.kid-insel' + ins, {}, x('div.kid-karte-bild', { svg: ins ? insel2Breit() + insel2Hoch() : inselBreit(1) + inselHoch(1) }));
+  var feld = x('div.kid-karte.kid-insel' + ins, {}, x('div.kid-karte-bild', { svg: I.bild() }));
   for (i = ab; i < ab + 6; i++) { orte.push(ort(i)); feld.appendChild(orte[orte.length - 1]); }
-  feld.appendChild(extra('kid-faehre', 'boot', 'Zur ' + INSELN[1 - ins].name, function () { S.insel = 1 - ins; ton('gut'); zeige('karte'); buehne.querySelector('.kid-karte').classList.add(ins ? 'kid-vonrechts' : 'kid-vonlinks'); }));
+  I.wege.forEach(function (w) { feld.appendChild(extra('kid-faehre', w[1], 'Zur ' + INSELN[w[0]].name, function () { reise(w[0]); })); });
   if (n > 1) { feld.appendChild(extra('kid-truhe', 'kiste', 'Schatzkiste', function () { zeige('kiste'); })); }
+  feld.appendChild(lupenknopf());
   lege(feld);
-  if (ins) {
-    tipp = n === 0 ? 'Krah! Ich bin Plapper! Hier lernst du, was man mit Geld alles machen kann. Tippe auf den Saftstand.' :
-      n === 6 ? 'Krah! Du hast die ganze Papageieninsel entdeckt! Hol dir deine Urkunde im Entdeckerpass.' :
-      (n === 2 ? 'Krah! Eine Schatzkiste ist aufgetaucht! ' : 'Krah! Schon ' + n + (n === 1 ? ' Feder' : ' Federn') + '! ') + 'Als Nächstes: ' + E[naechster].ort + '. Du darfst aber gehen, wohin du willst.';
-  } else {
-    tipp = n === 0 ? 'Hallo, ich bin Zwick! Tippe auf den Strand. Dort wartet Mila auf dich.' :
-      n === 6 ? 'Du hast die ganze Muschelinsel entdeckt! Hol dir deine Urkunde. Und dann steig ins Boot: Auf der Papageieninsel wartet Plapper.' :
-      (n === 2 ? 'Oh, eine Schatzkiste ist aufgetaucht! ' : 'Super, schon ' + n + (n === 1 ? ' Muschel' : ' Muscheln') + ' gesammelt! ') + 'Als Nächstes: ' + E[naechster].ort + '. Du darfst aber gehen, wohin du willst.';
-  }
+  tipp = n === 0 ? I.tipp.start : n === 6 ? I.tipp.ganz :
+    (n === 2 ? I.tipp.truhe : I.tipp.lob + n + ' ' + (n === 1 ? I.einer : I.viele) + I.tipp.lobende) + 'Als Nächstes: ' + E[naechster].ort + '. Du darfst aber gehen, wohin du willst.';
   return x('div', {}, [
     x('div.kid-tipp.kid-fokus', { tabindex: '-1' }, [b(I.tier), x('p', {}, tipp), hoerknopf(tipp)]), feld,
     n === 6 ? x('div.kid-seite', {}, knopf('Urkunde holen', function () { zeige('pass'); }, false, 'stern')) : null
@@ -175,7 +171,7 @@ function lege(feld) {
   function hin(e, q) { e.style.setProperty('left', q[0] + '%', 'important'); e.style.setProperty('top', q[1] + '%', 'important'); }
   orte = feld.querySelectorAll('.kid-ort:not(.kid-extra)');
   for (i = 0; i < orte.length; i++) { hin(orte[i], p[i]); }
-  e = feld.querySelector('.kid-faehre'); if (e) { hin(e, I.boot[nr]); }
+  e = feld.querySelectorAll('.kid-faehre'); for (i = 0; i < e.length; i++) { hin(e[i], I.wege[i][2 + nr]); }
   e = feld.querySelector('.kid-truhe'); if (e) { hin(e, I.kiste[nr]); }
 }
 window.addEventListener('resize', function () { if (S.blick === 'karte') { lege(); } });
@@ -258,13 +254,13 @@ function raetsel(wo, i) {
 }
 function mitmachen(wo, i) {
   var e = E[i], n = anzahl(), I = INSELN[S.insel];
-  if (S.fertig[i]) { wo.appendChild(x('div.kid-stempel', {}, [b(I.schatz), x('p', {}, n === 6 ? 'Das war die letzte ' + I.einer + '! Du hast die ganze ' + I.name + ' entdeckt.' : 'Geschafft! Diese ' + (S.insel ? 'Papageienfeder' : 'Streifenmuschel') + ' gehört dir. Du hast jetzt ' + n + ' von 6.')])); }
+  if (S.fertig[i]) { wo.appendChild(x('div.kid-stempel', {}, [b(I.schatz), x('p', {}, n === 6 ? 'Das war die letzte ' + I.einer + '! Du hast die ganze ' + I.name + ' entdeckt.' : 'Geschafft! Diese ' + I.diese + ' gehört dir. Du hast jetzt ' + n + ' von 6.')])); }
   var ul = x('ul', {}, e.fragen.map(function (t) { return x('li', {}, t); }));
   wo.appendChild(x('div.kid-zwei', { style: 'margin-top:1.1rem' }, [
     x('div.kid-feld', {}, [x('h4', {}, 'Zum Weiterdenken'), ul, x('div.kid-reihe', {}, hoerknopf(e.fragen.join(' ')))]),
     x('div.kid-feld.kid-sand', {}, [x('h4', {}, 'Mach mit, ganz ohne Bildschirm'), x('p', {}, e.mach), x('div.kid-reihe', {}, [hoerknopf(e.mach), knopf('Arbeitsblatt drucken', function () { arbeitsblatt(i); }, true)])])
   ]));
-  wo.appendChild(x('div.kid-reihe', {}, n === 6 ? knopf('Urkunde holen', function () { zeige('pass'); }, false, 'stern') : knopf('Zurück zur Insel', function () { zeige('karte'); })));
+  wo.appendChild(x('div.kid-reihe', {}, n === 6 ? knopf('Urkunde holen', function () { zeige('pass'); }, false, 'stern') : knopf('Zurück ' + I.zurueck.replace('Zur', 'zur'), function () { zeige('karte'); })));
 }
 
 function sortiere(wo, karten, toepfe, fertig) {

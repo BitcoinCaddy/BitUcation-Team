@@ -1,24 +1,38 @@
-var CODE = ['muschel', 'apfel', 'fisch', 'stern', 'boot', 'palme', 'krebs', 'sonne', 'schluessel', 'krone', 'eis', 'ball', 'haus', 'hammer', 'wolke', 'brief'];
-var CODENAME = ['Muschel', 'Apfel', 'Fisch', 'Stern', 'Boot', 'Palme', 'Krebs', 'Sonne', 'Schlüssel', 'Krone', 'Eis', 'Ball', 'Haus', 'Hammer', 'Wolke', 'Brief'];
+/* Bildercode: Je weiter die Reise geht, desto länger wird er. Vier Bilder für die erste Insel, fünf mit der zweiten,
+   sechs mit der dritten, sieben mit der Sternenwelt. Das erste Bild verrät die Länge.
+   Vier und fünf Bilder rechnen genau wie in v2.0, alte Codes bleiben also gültig.
+   Sechs und sieben Bilder sind eine Zahl im 24er-System, die immer durch 25 teilbar ist. So fällt jedes einzelne falsche
+   Bild auf und jedes Mal, wenn zwei Nachbarn vertauscht sind. Reihenfolge in CODE nie ändern, sonst gelten alte Codes nicht mehr. */
+var CODE = ['muschel', 'apfel', 'fisch', 'stern', 'boot', 'palme', 'krebs', 'sonne', 'schluessel', 'krone', 'eis', 'ball', 'haus', 'hammer', 'wolke', 'brief', 'rakete', 'blitz', 'mond', 'herz', 'pilz', 'kaktus', 'schirm', 'drachen'];
+var CODENAME = ['Muschel', 'Apfel', 'Fisch', 'Stern', 'Boot', 'Palme', 'Krebs', 'Sonne', 'Schlüssel', 'Krone', 'Eis', 'Ball', 'Haus', 'Hammer', 'Wolke', 'Brief', 'Rakete', 'Blitz', 'Mond', 'Herz', 'Pilz', 'Kaktus', 'Schirm', 'Drachen'];
+/* Länge: [Basis, erstes Bild ab, Anzahl Orte] */
+var CODEART = { 4: [8, 0, 6], 5: [16, 8, 12], 6: [24, 16, 18], 7: [24, 19, 24] };
+var ZAHLWORT = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben'];
 function pruefzahl(n) { return (n * 11 + 7) % 32; }
 function pruefzahl2(n) { return (n * 2 + 17) % 61; }
 function bits(ab, bis) { var n = 0, i; for (i = ab; i < bis; i++) { if (S.fertig[i]) { n += 1 << (i - ab); } } return n; }
+/* Kleinste durch 25 teilbare Zahl, deren erstes Bild die Länge l anzeigt */
+function codeStart(l) { return Math.ceil(CODEART[l][1] * Math.pow(24, l - 1) / 25) * 25; }
 function macheCode() {
-  var alt = gross() ? 1 : 0, n, v;
-  if (!anzahl(1)) { n = alt * 64 + bits(0, 6); v = n * 32 + pruefzahl(n); return [v >> 9 & 7, v >> 6 & 7, v >> 3 & 7, v & 7]; }
-  n = alt * 4096 + bits(0, 12); v = 524288 + n * 64 + pruefzahl2(n); return [v >> 16 & 15, v >> 12 & 15, v >> 8 & 15, v >> 4 & 15, v & 15];
+  var alt = gross() ? 1 : 0, l = anzahl(3) ? 7 : anzahl(2) ? 6 : anzahl(1) ? 5 : 4, a = CODEART[l], n = alt * Math.pow(2, a[2]) + bits(0, a[2]), v, c = [], i;
+  v = l === 4 ? n * 32 + pruefzahl(n) : l === 5 ? 524288 + n * 64 + pruefzahl2(n) : codeStart(l) + n * 25;
+  for (i = 0; i < l; i++) { c.unshift(v % a[0]); v = Math.floor(v / a[0]); }
+  return c;
 }
-function codeLaenge(c) { return c.length && c[0] > 7 ? 5 : 4; }
+function codeLaenge(c) { return !c.length || c[0] < 8 ? 4 : c[0] < 16 ? 5 : c[0] < 19 ? 6 : 7; }
 function leseCode(c) {
-  var lang = codeLaenge(c) === 5, v = 0, n, i;
-  for (i = 0; i < c.length; i++) { if (!lang && c[i] > 7) { return false; } v = v * (lang ? 16 : 8) + c[i]; }
-  if (lang) { v -= 524288; n = v >> 6; if ((v & 63) !== pruefzahl2(n)) { return false; } } else { n = v >> 5; if ((v & 31) !== pruefzahl(n)) { return false; } }
-  S.stufe = n & (lang ? 4096 : 64) ? 'g' : 'k'; S.gewaehlt = true; S.fertig = nullen(); S.weit = nullen();
-  for (i = 0; i < (lang ? 12 : 6); i++) { S.fertig[i] = n >> i & 1; }
-  S.insel = anzahl(1) ? 1 : 0; return true;
+  var l = codeLaenge(c), a = CODEART[l], v = 0, n, i;
+  if (c.length !== l) { return false; }
+  for (i = 0; i < l; i++) { if (c[i] >= a[0]) { return false; } v = v * a[0] + c[i]; }
+  if (l === 4) { n = v >> 5; if ((v & 31) !== pruefzahl(n)) { return false; } }
+  else if (l === 5) { v -= 524288; n = v >> 6; if ((v & 63) !== pruefzahl2(n)) { return false; } }
+  else { v -= codeStart(l); n = v / 25; if (v < 0 || v % 25 || n >= Math.pow(2, a[2] + 1)) { return false; } }
+  S.stufe = Math.floor(n / Math.pow(2, a[2])) % 2 ? 'g' : 'k'; S.gewaehlt = true; S.fertig = nullen(); S.weit = nullen(); S.insel = 0;
+  for (i = 0; i < a[2]; i++) { S.fertig[i] = n >> i & 1; if (S.fertig[i]) { S.insel = inselVon(i); } }
+  return true;
 }
 function pass() {
-  var n = anzahl(0) + anzahl(1), k = x('div.kid-seite'), c = macheCode(), ein = [], platz = x('div.kid-code'), melde = x('div'), voll = [0, 1].filter(function (i) { return anzahl(i) === 6; });
+  var n = alle(), k = x('div.kid-seite'), c = macheCode(), ein = [], platz = x('div.kid-code'), melde = x('div'), voll = INSELN.map(function (I, i) { return i; }).filter(function (i) { return anzahl(i) === 6; });
   k.appendChild(x('h3.kid-fokus', { tabindex: '-1' }, 'Dein Entdeckerpass'));
   INSELN.forEach(function (I, ins) {
     var stempel = x('div.kid-pass'), i;
@@ -28,14 +42,15 @@ function pass() {
   if (voll.length) {
     var name = x('input.kid-eingabe', { type: 'text', maxlength: '30', id: 'bitu-kid-name', autocomplete: 'off', placeholder: 'Dein Vorname' });
     k.appendChild(x('div.kid-feld.kid-sand', { style: 'margin-bottom:1rem' }, [x('h4', {}, voll.length > 1 ? 'Deine Urkunden sind fertig!' : 'Deine Urkunde ist fertig!'), x('label', { 'for': 'bitu-kid-name', style: 'display:block;margin-bottom:.4rem' }, 'Schreib deinen Vornamen hinein. Er bleibt auf diesem Gerät und wird nirgendwohin geschickt.'), name,
-      x('div.kid-reihe', {}, voll.map(function (i) { return knopf(voll.length > 1 ? 'Urkunde ' + INSELN[i].name + ' drucken' : 'Urkunde drucken', function () { urkunde(name.value, i); }, false, INSELN[i].schatz); }))]));
+      x('div.kid-reihe', {}, voll.map(function (i) { return knopf(voll.length > 1 ? 'Urkunde ' + INSELN[i].name + ' drucken' : 'Urkunde drucken', function () { urkunde(name.value, i); }, false, INSELN[i].schatz); })
+        .concat(voll.length === INSELN.length ? knopf('Große Urkunde drucken', function () { urkunde(name.value, -1); }, false, 'krone') : []))]));
   }
   function maleEin() {
     leer(platz); var j, l = codeLaenge(ein); for (j = 0; j < l; j++) { platz.appendChild(ein[j] != null ? b(CODE[ein[j]]) : x('span.kid-platz')); }
   }
   maleEin();
   k.appendChild(x('div.kid-zwei', {}, [
-    x('div.kid-feld', {}, [x('h4', {}, 'Später weitermachen'), x('p', {}, n ? 'Diese Seite merkt sich nichts. Mal dir deshalb diese ' + (c.length === 5 ? 'fünf' : 'vier') + ' Bilder ab. Damit geht es beim nächsten Mal weiter.' : 'Wenn du die erste Muschel oder Feder hast, bekommst du hier deinen Bildercode.'),
+    x('div.kid-feld', {}, [x('h4', {}, 'Später weitermachen'), x('p', {}, n ? 'Diese Seite merkt sich nichts. Mal dir deshalb diese ' + ZAHLWORT[c.length] + ' Bilder ab. Damit geht es beim nächsten Mal weiter.' : 'Wenn du den ersten Ort geschafft hast, bekommst du hier deinen Bildercode.'),
       n ? x('div.kid-code', { role: 'img', 'aria-label': 'Bildercode: ' + c.map(function (q) { return CODENAME[q]; }).join(', ') }, c.map(function (q) { return b(CODE[q]); })) : null,
       n ? x('p', {}, c.map(function (q) { return CODENAME[q]; }).join(', ')) : null]),
     x('div.kid-feld', {}, [x('h4', {}, 'Bildercode eingeben'), platz, x('div.kid-code.kid-tasten', {}, CODE.map(function (q, j) {
@@ -70,13 +85,16 @@ function arbeitsblatt(i) {
     k.innerHTML = blatt(i); d.body.appendChild(k);
   });
 }
+var GROSSE_URKUNDE = { wer: [['klunker', 150], ['mila', 130], ['tilda', 140], ['ben', 130], ['plapper', 130], ['blip', 140]],
+  k: 'hat alle 24 Orte entdeckt und ist jetzt ein echter Geld-Entdecker!',
+  g: 'hat alle 24 Orte entdeckt und kann jetzt bei Geld mitreden: vom Tauschen bis zu den Sternen.' };
+/* ins -1 ist die große Urkunde für alle Gebiete zusammen */
 function urkunde(name, ins) {
   druckfenster('KidUcation Urkunde', true, function (d) {
-    var wer = ins ? [['noa', 134], ['rosa', 150], ['mila', 130], ['tarik', 150], ['ben', 130], ['plapper', 150]] : [['mila', 130], ['ada', 150], ['ben', 130], ['jonte', 150], ['lin', 130], ['wolle', 150]];
-    var u = dx(d, 'div', 'u'), r = dx(d, 'div', 'r', null, wer.map(function (w) { return druckFigur(w[0], w[1]); }).join(''));
-    u.appendChild(dx(d, 'div', 'logo', null, LOGO_KID)); u.appendChild(dx(d, 'h1', '', 'Urkunde')); u.appendChild(dx(d, 'p', '', 'Die ganze ' + INSELN[ins].name + ' gratuliert')); u.appendChild(dx(d, 'div', 'n', (name || '').trim() || '____________________'));
-    u.appendChild(r); u.appendChild(dx(d, 'p', '', ins ? (gross() ? 'hat alle sechs Orte entdeckt und kennt sich jetzt aus mit Gewinn, Geheimnissen, Werbetricks, Steuern, Falschgeld und Schulden.' : 'hat alle sechs Orte entdeckt und lässt sich von Käpt’n Klunker nicht mehr hereinlegen!') :
-      gross() ? 'hat alle sechs Orte entdeckt und weiß jetzt, was gutes Geld ausmacht, warum Preise steigen und wer auf die Listen aufpasst.' : 'hat alle sechs Orte entdeckt und weiß jetzt richtig viel über Geld!'));
+    var U = ins < 0 ? GROSSE_URKUNDE : INSELN[ins].urkunde;
+    var u = dx(d, 'div', 'u'), r = dx(d, 'div', 'r', null, U.wer.map(function (w) { return druckFigur(w[0], w[1]); }).join(''));
+    u.appendChild(dx(d, 'div', 'logo', null, LOGO_KID)); u.appendChild(dx(d, 'h1', '', ins < 0 ? 'Große Urkunde' : 'Urkunde')); u.appendChild(dx(d, 'p', '', ins < 0 ? 'Alle Inseln und alle Sterne gratulieren' : 'Die ganze ' + INSELN[ins].name + ' gratuliert')); u.appendChild(dx(d, 'div', 'n', (name || '').trim() || '____________________'));
+    u.appendChild(r); u.appendChild(dx(d, 'p', '', gross() ? U.g : U.k));
     u.appendChild(dx(d, 'p', '', new Date().toLocaleDateString('de-DE'))); d.body.appendChild(u);
   });
 }

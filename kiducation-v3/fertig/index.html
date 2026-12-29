@@ -485,6 +485,174 @@ body { margin: 0; padding: 8px; background: #BDE6EC; }
 @media (prefers-reduced-motion: reduce) {
 #bitu-kid-wrap, #bitu-kid-wrap * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important }
 }
+/* Seit v3.0: dritte Insel, Sternenwelt, Gesamtkarte */
+#bitu-kid-wrap .kid-spruch > div, #bitu-kid-wrap .kid-spruch > p { min-width: 0 !important }
+#bitu-kid-wrap .kid-seite small { display: block !important; margin-top: 0.4rem !important; font-size: 0.9rem !important; line-height: 1.35 !important }
+#bitu-kid-wrap .kid-tafel { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 0.6rem 1.6rem !important; padding: 0.7rem 1rem !important; border-radius: 16px !important; background: #12303A !important; color: #fff !important }
+#bitu-kid-wrap .kid-tafel span { display: inline-flex !important; align-items: center !important; gap: 0.35rem !important; font-size: 1.5rem !important; font-weight: 700 !important; line-height: 1.1 !important }
+#bitu-kid-wrap .kid-tafel strong { color: #FFE27A !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-tafel i { font-style: normal !important; padding: 0 0.15rem !important }
+#bitu-kid-wrap .kid-tafel .kid-ic { width: 38px !important; height: 38px !important }
+#bitu-kid-wrap .kid-pakete { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; gap: 0.6rem !important; margin-top: 1rem !important }
+#bitu-kid-wrap .kid-paket { display: flex !important; flex-direction: column !important; gap: 0.4rem !important; min-width: 0 !important; padding: 0.5rem !important; border-radius: 14px !important; background: #EAF1F2 !important }
+#bitu-kid-wrap .kid-paket.kid-an { background: #CFE9C2 !important }
+#bitu-kid-wrap .kid-paket.kid-zuviel { background: #F8D5CC !important; justify-content: flex-end !important }
+#bitu-kid-wrap .kid-paket.kid-lose { grid-column: 1 / -1 !important }
+#bitu-kid-wrap .kid-paket span { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 2px !important; min-height: 34px !important }
+#bitu-kid-wrap .kid-paket .kid-ic { width: 30px !important; height: 30px !important }
+#bitu-kid-wrap .kid-paket .kid-dafuer { min-height: 38px !important; padding: 2px !important; border-radius: 10px !important; background: #fff !important; align-items: center !important }
+#bitu-kid-wrap .kid-paket .kid-frei { width: 26px !important; height: 26px !important; margin: 2px !important; border: 2px dashed #A9B9BD !important; border-radius: 50% !important }
+#bitu-kid-wrap .kid-wechseln .kid-haufen { padding: 0.8rem 1.1rem !important }
+#bitu-kid-wrap .kid-wechseln { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: center !important; gap: 1rem 1.4rem !important; margin-top: 1rem !important }
+#bitu-kid-wrap .kid-leine { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 0.2rem !important; margin: 0.4rem 0 1rem !important }
+#bitu-kid-wrap .kid-leine span { width: 46px !important; opacity: 0.16 !important; transition: opacity 0.4s ease !important }
+#bitu-kid-wrap .kid-leine span.kid-an { opacity: 1 !important }
+#bitu-kid-wrap .kid-leine .kid-ic { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-stationen { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important; gap: 0.7rem !important }
+#bitu-kid-wrap .kid-stationen.kid-von4 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important }
+#bitu-kid-wrap .kid-ereignis .kid-menge { min-height: 70px !important }
+#bitu-kid-wrap .kid-ereignis .kid-menge .kid-ic { width: 30px !important; height: 30px !important }
+#bitu-kid-wrap .kid-station { min-width: 0 !important; padding: 0.7rem !important; border: 3px solid transparent !important; border-radius: 18px !important; background: #FCE9CE !important; color: #12303A !important; font-size: 1rem !important; text-align: left !important; text-transform: none !important; letter-spacing: normal !important; line-height: 1.2 !important }
+#bitu-kid-wrap .kid-station.kid-stau { border-color: #CD550F !important }
+#bitu-kid-wrap .kid-stationname { display: flex !important; align-items: center !important; gap: 0.5rem !important; margin-bottom: 0.5rem !important }
+#bitu-kid-wrap .kid-stationname .kid-ic { width: 40px !important; height: 40px !important }
+#bitu-kid-wrap .kid-stationname b { font-size: 1.12rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-stationname i { margin-left: auto !important; padding: 0.15rem 0.6rem !important; border-radius: 8px !important; background: #A8321F !important; color: #fff !important; font-style: normal !important; font-size: 0.92rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-gesichter { display: flex !important; gap: 0.4rem !important }
+#bitu-kid-wrap .kid-gesicht { display: flex !important; flex-direction: column !important; align-items: center !important; flex: 1 1 0 !important; min-width: 0 !important; max-width: 96px !important; padding: 0.4rem 0.2rem !important; border: 3px solid transparent !important; border-radius: 14px !important; background: #fff !important; color: #12303A !important; cursor: pointer !important; box-shadow: none !important; line-height: 1.15 !important }
+#bitu-kid-wrap button.kid-gesicht:hover { background: #FFF1D6 !important; color: #12303A !important }
+#bitu-kid-wrap .kid-gesicht .kid-figur { width: 74% !important; max-width: 54px !important; height: auto !important }
+#bitu-kid-wrap .kid-gesicht strong { font-size: 1.25rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-gesicht[aria-pressed="true"], #bitu-kid-wrap .kid-gesicht.kid-an { border-color: #4E8F3A !important; background: #E2F2DA !important }
+#bitu-kid-wrap .kid-gesicht:disabled { cursor: default !important }
+#bitu-kid-wrap .kid-gesicht[aria-pressed="false"]:disabled { opacity: 0.4 !important }
+#bitu-kid-wrap .kid-waehlbar { cursor: pointer !important; box-shadow: 0 4px 0 #E3C79A !important }
+#bitu-kid-wrap .kid-waehlbar:hover { background: #FFDFB3 !important; color: #12303A !important }
+#bitu-kid-wrap .kid-waehlbar .kid-gesicht { flex-direction: row !important; justify-content: center !important; gap: 0.8rem !important; max-width: none !important }
+#bitu-kid-wrap .kid-waehlbar:disabled { cursor: default !important; box-shadow: none !important; opacity: 0.55 !important }
+#bitu-kid-wrap .kid-waehlbar.kid-gewaehlt:disabled { opacity: 1 !important; border-color: #4E8F3A !important }
+#bitu-kid-wrap .kid-rat.kid-fuenf { grid-template-columns: repeat(5, minmax(0, 1fr)) !important }
+#bitu-kid-wrap .kid-bankstand { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.7rem !important }
+#bitu-kid-wrap .kid-kachel { min-width: 0 !important; padding: 0.7rem 0.8rem !important; border-radius: 16px !important; background: #DDE9EC !important }
+#bitu-kid-wrap .kid-kachelkopf { display: flex !important; align-items: center !important; gap: 0.5rem !important }
+#bitu-kid-wrap .kid-kachelkopf .kid-ic { width: 36px !important; height: 36px !important; flex: 0 0 auto !important }
+#bitu-kid-wrap .kid-kachelkopf b { font-weight: 700 !important; line-height: 1.15 !important }
+#bitu-kid-wrap .kid-kachel > strong { display: block !important; font-size: 2rem !important; line-height: 1.25 !important; font-weight: 700 !important; color: #A8420A !important; font-variant-numeric: tabular-nums !important }
+#bitu-kid-wrap .kid-kachel p { font-size: 0.95rem !important; line-height: 1.3 !important }
+#bitu-kid-wrap .kid-kachel .kid-menge { min-height: 44px !important }
+#bitu-kid-wrap .kid-beete { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.6rem !important; margin-top: 1rem !important; padding: 0.8rem !important; border-radius: 18px !important; background: #A6D58F !important }
+#bitu-kid-wrap .kid-beet { display: flex !important; align-items: center !important; justify-content: center !important; flex-wrap: wrap !important; gap: 0.2rem !important; min-width: 0 !important; min-height: 92px !important; padding: 0.5rem !important; border: 0 !important; border-radius: 14px !important; background: #7A4E33 !important; color: #fff !important; font-size: 1.05rem !important; font-weight: 700 !important; line-height: 1.2 !important; text-transform: none !important; letter-spacing: normal !important; box-shadow: inset 0 4px 0 #5F3B26 !important }
+#bitu-kid-wrap button.kid-beet { cursor: pointer !important }
+#bitu-kid-wrap button.kid-beet:hover { background: #8A5A3C !important; color: #fff !important }
+#bitu-kid-wrap .kid-beet .kid-ic { width: 27% !important; max-width: 48px !important; height: auto !important }
+#bitu-kid-wrap .kid-ernte .kid-beet .kid-ic { width: 46px !important }
+#bitu-kid-wrap .kid-ernte .kid-beet strong { padding: 0.1rem 0.5rem !important; border-radius: 10px !important; background: #FFE27A !important; color: #12303A !important; font-size: 1.3rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-beet.kid-kahl .kid-ic { filter: grayscale(1) !important; opacity: 0.45 !important }
+#bitu-kid-wrap .kid-beet.kid-kahl strong { background: #F8D5CC !important }
+#bitu-kid-wrap .kid-saat .kid-ding { flex: 1 1 0 !important; min-height: 92px !important }
+#bitu-kid-wrap .kid-wetterkopf .kid-ic { display: block !important; width: 34px !important; height: 34px !important; margin: 0 auto 0.1rem !important }
+#bitu-kid-wrap .kid-dorf { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 0.5rem !important; padding: 0.8rem 0.6rem !important; border-radius: 18px !important; background: #A6D58F !important }
+#bitu-kid-wrap .kid-hausplatz { display: flex !important; flex-direction: column !important; align-items: center !important; min-width: 0 !important; padding: 0.4rem 0.2rem 0.5rem !important; border-radius: 14px !important; background: #EAF6D8 !important; font-size: 0.95rem !important; font-weight: 600 !important; line-height: 1.2 !important; text-align: center !important }
+#bitu-kid-wrap .kid-hausplatz.kid-kaputt { background: #F8D5CC !important }
+#bitu-kid-wrap .kid-hausplatz.kid-geheilt { background: #FFE27A !important }
+#bitu-kid-wrap .kid-hausplatz > .kid-ic { width: 66px !important; max-width: 90% !important; height: auto !important }
+#bitu-kid-wrap .kid-hausplatz b { font-weight: 700 !important }
+#bitu-kid-wrap .kid-hausplatz span { display: inline-flex !important; align-items: center !important; gap: 0.25rem !important; font-size: 1.15rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-hausplatz span .kid-ic { width: 24px !important; height: 24px !important }
+#bitu-kid-wrap .kid-topf { display: flex !important; align-items: center !important; gap: 0.8rem !important; min-height: 64px !important; margin-bottom: 0.8rem !important; padding: 0.5rem 1rem !important; border-radius: 16px !important; background: #FFF1D6 !important }
+#bitu-kid-wrap .kid-topf > .kid-ic { width: 52px !important; height: 52px !important; flex: 0 0 auto !important }
+#bitu-kid-wrap .kid-topf > b { flex: 0 0 auto !important; font-size: 1.12rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-topf .kid-menge { min-height: 0 !important }
+#bitu-kid-wrap .kid-jahre { display: flex !important; align-items: flex-end !important; gap: 0.35rem !important; height: 210px !important; margin-top: 1rem !important; padding: 0.7rem !important; border-radius: 16px !important; background: #E9F3F3 !important }
+#bitu-kid-wrap .kid-jahre > div { display: flex !important; flex: 1 1 0 !important; flex-direction: column !important; justify-content: flex-end !important; align-items: center !important; min-width: 0 !important; height: 100% !important }
+#bitu-kid-wrap .kid-jahre b { font-size: 1rem !important; font-weight: 700 !important; line-height: 1.2 !important }
+#bitu-kid-wrap .kid-jahre i { display: block !important; width: 100% !important; max-height: 120px !important; border-radius: 6px 6px 0 0 !important; background: #1C8C94 !important }
+#bitu-kid-wrap .kid-jahre span { min-height: 2.5em !important; padding-top: 0.2rem !important; font-size: 0.8rem !important; font-weight: 600 !important; line-height: 1.15 !important; text-align: center !important }
+#bitu-kid-wrap .kid-jahre .kid-leer b { color: #A8321F !important }
+#bitu-kid-wrap .kid-jahre .kid-leer i { background: #D9412F !important }
+#bitu-kid-wrap .kid-turmfeld { display: grid !important; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) !important; gap: 1.2rem !important; align-items: start !important }
+#bitu-kid-wrap .kid-uhr { position: sticky !important; top: 0.5rem !important; padding: 0.6rem !important; border-radius: 20px !important; background: #E9E0F2 !important }
+#bitu-kid-wrap .kid-uhr svg { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-hebel { margin-top: 0.9rem !important }
+#bitu-kid-wrap .kid-hebel button { background: #E9E0F2 !important; border-color: #C9B8DE !important }
+#bitu-kid-wrap .kid-hebel button:hover { background: #DCCFEC !important; border-color: #7564AB !important }
+#bitu-kid-wrap .kid-ereignis.kid-vorschau { margin-top: 0.8rem !important; background: #E9E0F2 !important; font-size: 1rem !important }
+#bitu-kid-wrap .kid-ereignis.kid-vorschau b { color: #5B4B8A !important }
+#bitu-kid-wrap .kid-verlauf { position: relative !important; display: flex !important; gap: 0.3rem !important; height: 190px !important; margin-top: 1rem !important; padding: 0 0.6rem !important; border-radius: 16px !important; background: linear-gradient(#F8D5CC 0 34%, #CFE9C2 34% 63%, #BDE6EC 63% 100%) !important }
+#bitu-kid-wrap .kid-verlauf > div { position: relative !important; flex: 1 1 0 !important; min-width: 0 !important }
+#bitu-kid-wrap .kid-verlauf i { position: absolute !important; left: 50% !important; width: 22px !important; height: 22px !important; margin-left: -11px !important; border-radius: 50% !important; background: #A8321F !important }
+#bitu-kid-wrap .kid-verlauf i.kid-an { background: #2F6B22 !important }
+#bitu-kid-wrap .kid-verlauf span { position: absolute !important; bottom: 0.2rem !important; left: 0 !important; right: 0 !important; text-align: center !important; font-size: 0.85rem !important; font-weight: 700 !important }
+/* Gesamtkarte zum Rauszoomen */
+#bitu-kid-wrap .kid-lupenknopf { position: absolute !important; top: 10px !important; right: 10px !important; display: inline-flex !important; align-items: center !important; gap: 0.4rem !important; min-height: 48px !important; padding: 0.3rem 0.9rem 0.3rem 0.4rem !important; border: 3px solid #12303A !important; border-radius: 16px !important; background: #FFFBF3 !important; color: #12303A !important; font-size: 1rem !important; font-weight: 700 !important; line-height: 1.1 !important; text-transform: none !important; letter-spacing: normal !important; cursor: pointer !important; transition: transform 0.18s ease !important }
+#bitu-kid-wrap .kid-lupenknopf:hover { background: #FFE27A !important; color: #12303A !important; transform: scale(1.05) !important }
+#bitu-kid-wrap .kid-lupenknopf .kid-ic { width: 36px !important; height: 36px !important }
+#bitu-kid-wrap .kid-welt { overflow: hidden !important; background: #14204A !important }
+#bitu-kid-wrap .kid-weltbild { position: relative !important; width: 100% !important; max-width: max(320px, calc((100vh - 20px) * 1.612)) !important; margin: 0 auto !important }
+#bitu-kid-wrap .kid-welthimmel svg { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-gebiet { position: absolute !important; transform: translate(-50%, -50%) !important; display: flex !important; flex-direction: column !important; align-items: center !important; padding: 0 !important; border: 0 !important; border-radius: 24px !important; background: transparent !important; color: #12303A !important; font-size: 1rem !important; text-transform: none !important; letter-spacing: normal !important; line-height: 1.15 !important; cursor: pointer !important }
+#bitu-kid-wrap .kid-gebiet:hover, #bitu-kid-wrap .kid-gebiet:focus { background: transparent !important; color: #12303A !important }
+#bitu-kid-wrap .kid-gebiet-bild { display: block !important; width: 100% !important; transition: transform 0.2s ease !important }
+#bitu-kid-wrap .kid-gebiet-bild svg { display: block !important; width: 100% !important; height: auto !important; overflow: visible !important }
+#bitu-kid-wrap .kid-gebiet:hover .kid-gebiet-bild, #bitu-kid-wrap .kid-gebiet:focus-visible .kid-gebiet-bild { transform: scale(1.06) !important }
+#bitu-kid-wrap .kid-gebiet-name { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.1rem !important; margin-top: -0.9rem !important; padding: 0.35rem 0.8rem !important; border-radius: 14px !important; background: #FFFBF3 !important; position: relative !important }
+#bitu-kid-wrap .kid-gebiet-name strong { font-size: 1.08rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-gebiet-name > span { display: inline-flex !important; align-items: center !important; gap: 0.3rem !important; font-size: 0.95rem !important; font-weight: 600 !important }
+#bitu-kid-wrap .kid-gebiet-name .kid-ic { width: 24px !important; height: 24px !important }
+#bitu-kid-wrap .kid-hier .kid-gebiet-name { background: #FFE27A !important }
+#bitu-kid-wrap .kid-bisthier { position: absolute !important; top: 0 !important; left: 50% !important; transform: translate(-50%, -30%) !important; padding: 0.25rem 0.7rem !important; border-radius: 10px !important; background: #12303A !important; color: #fff !important; font-size: 0.88rem !important; font-weight: 700 !important; white-space: nowrap !important }
+#bitu-kid-wrap .kid-flieger { position: absolute !important; width: 9% !important; min-width: 52px !important; transform: translate(-50%, -50%) !important; transition: left 1.3s ease-in-out, top 1.3s ease-in-out !important }
+#bitu-kid-wrap .kid-flieger .kid-ic { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-weltbild.kid-raus { animation: kid-rauszoomen 0.6s ease-out both !important }
+#bitu-kid-wrap .kid-weltbild.kid-rein { animation: kid-reinzoomen 0.48s ease-in both !important }
+@keyframes kid-rauszoomen { from { transform: scale(3); opacity: 0.2; } to { transform: none; opacity: 1; } }
+@keyframes kid-reinzoomen { from { transform: none; opacity: 1; } to { transform: scale(3.1); opacity: 0; } }
+@media (max-width: 700px) {
+#bitu-kid-wrap .kid-ereignis.kid-spruch { flex-direction: row !important; align-items: center !important; gap: 0.7rem !important }
+#bitu-kid-wrap .kid-paket .kid-frei { width: 20px !important; height: 20px !important }
+#bitu-kid-wrap .kid-tafel span { font-size: 1.25rem !important }
+#bitu-kid-wrap .kid-tafel .kid-ic { width: 32px !important; height: 32px !important }
+#bitu-kid-wrap .kid-pakete { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)) !important; gap: 0.4rem !important }
+#bitu-kid-wrap .kid-paket .kid-ic { width: 24px !important; height: 24px !important }
+#bitu-kid-wrap .kid-leine span { width: 34px !important }
+#bitu-kid-wrap .kid-stationen.kid-von4 { grid-template-columns: 1fr !important }
+#bitu-kid-wrap .kid-ereignis .kid-menge .kid-ic { width: 22px !important; height: 22px !important }
+#bitu-kid-wrap .kid-stationen { grid-template-columns: 1fr !important; gap: 0.5rem !important }
+#bitu-kid-wrap .kid-station { display: flex !important; flex-direction: column !important; padding: 0.5rem 0.6rem !important }
+#bitu-kid-wrap .kid-gesicht .kid-figur { max-width: 38px !important }
+#bitu-kid-wrap .kid-bankstand { gap: 0.4rem !important }
+#bitu-kid-wrap .kid-kachel { padding: 0.5rem !important }
+#bitu-kid-wrap .kid-kachelkopf { flex-direction: column !important; align-items: flex-start !important; gap: 0.2rem !important; min-height: 4.4rem !important }
+#bitu-kid-wrap .kid-kachelkopf b { font-size: 0.92rem !important }
+#bitu-kid-wrap .kid-kachel > strong { font-size: 1.6rem !important }
+#bitu-kid-wrap .kid-kachel p { font-size: 0.85rem !important }
+#bitu-kid-wrap .kid-kachel .kid-menge .kid-ic { width: 13px !important; height: 13px !important }
+#bitu-kid-wrap .kid-beete { gap: 0.4rem !important; padding: 0.5rem !important }
+#bitu-kid-wrap .kid-beet { min-height: 74px !important; padding: 0.3rem !important }
+#bitu-kid-wrap .kid-ernte .kid-beet .kid-ic { width: 34px !important }
+#bitu-kid-wrap .kid-saat .kid-ding { font-size: 0.86rem !important; padding: 0.4rem 0.2rem !important }
+#bitu-kid-wrap .kid-saat .kid-ding .kid-ic { width: 44px !important; height: 44px !important }
+#bitu-kid-wrap .kid-saat.kid-von4 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important }
+#bitu-kid-wrap .kid-saat.kid-von4 .kid-ding { flex-direction: row !important; min-height: 56px !important; font-size: 0.95rem !important; gap: 0.3rem !important }
+#bitu-kid-wrap .kid-saat.kid-von4 .kid-ding .kid-ic { width: 36px !important; height: 36px !important }
+#bitu-kid-wrap .kid-wetterkopf span { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important }
+#bitu-kid-wrap .kid-rolle table th, #bitu-kid-wrap .kid-rolle table td { padding: 0.5rem 0.3rem !important }
+#bitu-kid-wrap .kid-dorf { grid-template-columns: repeat(3, minmax(0, 1fr)) !important }
+#bitu-kid-wrap .kid-topf { flex-wrap: wrap !important; padding: 0.5rem 0.8rem !important }
+#bitu-kid-wrap .kid-jahre { gap: 0.15rem !important; padding: 0.5rem 0.3rem !important }
+#bitu-kid-wrap .kid-jahre b { font-size: 0.86rem !important }
+#bitu-kid-wrap .kid-jahre span { font-size: 0.68rem !important }
+#bitu-kid-wrap .kid-turmfeld { grid-template-columns: 1fr !important; gap: 0.8rem !important }
+#bitu-kid-wrap .kid-uhr { position: static !important; max-width: 230px !important; margin: 0 auto !important }
+#bitu-kid-wrap .kid-rat.kid-fuenf { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 0.3rem !important }
+#bitu-kid-wrap .kid-fuenf .kid-kopfkarte { font-size: 0.8rem !important; padding: 0.4rem 0.1rem !important }
+#bitu-kid-wrap .kid-lupenknopf { min-height: 46px !important; font-size: 0.95rem !important }
+#bitu-kid-wrap .kid-lupenknopf.kid-lupelinks { right: auto !important; left: 10px !important }
+#bitu-kid-wrap .kid-weltbild { max-width: max(300px, calc((100vh - 20px) * 0.597)) !important }
+#bitu-kid-wrap .kid-gebiet-name { margin-top: -0.5rem !important; padding: 0.3rem 0.6rem !important }
+#bitu-kid-wrap .kid-gebiet-name strong { font-size: 0.98rem !important }
+#bitu-kid-wrap .kid-gebiet-name > span { font-size: 0.88rem !important }
+}
 </style>
 <div class="kid-kopf">
 <h2><span class="kid-nurvorlesen">Kids plus BitUcation gleich KidUcation: </span><span class="kid-formel" aria-hidden="true"><span class="kid-f-kids">Kids</span><i>+</i><span class="kid-f-bit"><svg class="logo-bit" viewBox="44.60 45 479.40 90" aria-hidden="true" focusable="false"><path fill="currentColor" d="M46.15,132.4v-10.17h8.06v-41.01h-8.06v-10.17h31.55c3.74,0,7,.63,9.77,1.88s4.94,3.04,6.48,5.35c1.55,2.31,2.32,5.07,2.32,8.28v.88c0,2.8-.52,5.1-1.58,6.88-1.05,1.78-2.29,3.15-3.72,4.12-1.43.96-2.79,1.65-4.08,2.06v1.58c1.28.35,2.69,1.01,4.21,1.97s2.82,2.35,3.9,4.16c1.08,1.81,1.62,4.18,1.62,7.1v.88c0,3.39-.79,6.3-2.37,8.72-1.58,2.43-3.75,4.28-6.53,5.57-2.77,1.28-6,1.93-9.68,1.93h-31.9ZM65.78,96.3h10.69c2.39,0,4.37-.61,5.91-1.84,1.55-1.23,2.32-2.92,2.32-5.08v-.88c0-2.22-.76-3.93-2.28-5.13-1.52-1.2-3.5-1.8-5.96-1.8h-10.69v14.72ZM65.78,121.89h10.87c2.51,0,4.54-.61,6.09-1.84,1.55-1.23,2.32-2.98,2.32-5.26v-.88c0-2.28-.76-4.03-2.28-5.26-1.52-1.23-3.57-1.84-6.13-1.84h-10.87v15.07ZM111.96,83.85c-1.98,0-3.66-.64-5.04-1.93-1.37-1.28-2.06-2.98-2.06-5.08s.69-3.8,2.06-5.08c1.37-1.28,3.05-1.93,5.04-1.93s3.74.64,5.08,1.93c1.34,1.28,2.01,2.98,2.01,5.08s-.67,3.8-2.01,5.08c-1.34,1.28-3.04,1.93-5.08,1.93ZM106.44,132.4v-43.46h11.04v43.46h-11.04ZM146.4,132.4c-2.86,0-5.18-.89-6.97-2.67-1.78-1.78-2.67-4.16-2.67-7.14v-24.54h-10.86v-9.11h10.86v-13.5h11.04v13.5h11.92v9.11h-11.92v22.61c0,1.75.82,2.63,2.46,2.63h8.41v9.11h-12.27ZM278.72,133.63c-4.21,0-8.02-.88-11.43-2.63-3.42-1.75-6.12-4.29-8.11-7.62s-2.98-7.36-2.98-12.09v-1.23c0-4.73.99-8.76,2.98-12.09,1.99-3.33,4.69-5.87,8.11-7.63,3.42-1.75,7.23-2.63,11.43-2.63s7.71.73,10.69,2.19c2.98,1.46,5.39,3.46,7.23,6,1.84,2.54,3.05,5.42,3.64,8.63l-10.69,2.28c-.23-1.75-.76-3.33-1.58-4.73-.82-1.4-1.97-2.51-3.46-3.33-1.49-.82-3.34-1.23-5.56-1.23s-4.22.48-6,1.45c-1.79.96-3.19,2.39-4.21,4.29s-1.53,4.22-1.53,6.97v.88c0,2.75.51,5.07,1.53,6.97,1.02,1.9,2.42,3.33,4.21,4.29,1.78.96,3.78,1.45,6,1.45,3.33,0,5.86-.86,7.58-2.58,1.72-1.72,2.82-3.99,3.29-6.79l10.69,2.54c-.76,3.1-2.06,5.92-3.9,8.46-1.84,2.54-4.25,4.54-7.23,6-2.98,1.46-6.54,2.19-10.69,2.19ZM323.15,133.63c-3.1,0-5.87-.54-8.32-1.62-2.46-1.08-4.4-2.66-5.83-4.73-1.43-2.07-2.15-4.6-2.15-7.58s.72-5.48,2.15-7.49c1.43-2.01,3.42-3.53,5.96-4.56,2.54-1.02,5.45-1.53,8.72-1.53h11.92v-2.45c0-2.04-.64-3.72-1.93-5.04-1.28-1.31-3.33-1.97-6.13-1.97s-4.79.63-6.13,1.88-2.22,2.88-2.63,4.86l-10.17-3.42c.7-2.22,1.83-4.25,3.37-6.09,1.55-1.84,3.62-3.33,6.22-4.47,2.6-1.14,5.77-1.71,9.51-1.71,5.73,0,10.25,1.43,13.58,4.29,3.33,2.86,4.99,7.01,4.99,12.44v16.21c0,1.75.82,2.63,2.46,2.63h3.5v9.11h-7.36c-2.16,0-3.94-.52-5.34-1.58-1.4-1.05-2.1-2.45-2.1-4.21v-.09h-1.66c-.23.7-.76,1.62-1.58,2.76-.82,1.14-2.1,2.15-3.86,3.02-1.75.88-4.15,1.32-7.19,1.32ZM325.08,124.69c3.09,0,5.62-.86,7.58-2.59,1.96-1.72,2.94-4.02,2.94-6.88v-.88h-11.13c-2.04,0-3.65.44-4.82,1.31s-1.75,2.1-1.75,3.68.61,2.86,1.84,3.86,3.01,1.49,5.35,1.49ZM376.96,132.4c-2.86,0-5.18-.89-6.97-2.67-1.78-1.78-2.67-4.16-2.67-7.14v-24.54h-10.86v-9.11h10.86v-13.5h11.04v13.5h11.92v9.11h-11.92v22.61c0,1.75.82,2.63,2.46,2.63h8.41v9.11h-12.27ZM405.79,83.85c-1.99,0-3.67-.64-5.04-1.93-1.37-1.28-2.06-2.98-2.06-5.08s.68-3.8,2.06-5.08c1.37-1.28,3.05-1.93,5.04-1.93s3.74.64,5.08,1.93c1.34,1.28,2.02,2.98,2.02,5.08s-.67,3.8-2.02,5.08c-1.35,1.28-3.04,1.93-5.08,1.93ZM400.27,132.4v-43.46h11.04v43.46h-11.04ZM444.26,133.63c-4.32,0-8.21-.88-11.65-2.63-3.45-1.75-6.17-4.29-8.15-7.62-1.99-3.33-2.98-7.33-2.98-12.01v-1.4c0-4.67.99-8.68,2.98-12.01,1.98-3.33,4.7-5.87,8.15-7.63,3.45-1.75,7.33-2.63,11.65-2.63s8.21.88,11.66,2.63c3.45,1.75,6.16,4.3,8.15,7.63,1.98,3.33,2.98,7.33,2.98,12.01v1.4c0,4.67-1,8.68-2.98,12.01-1.99,3.33-4.7,5.87-8.15,7.62-3.45,1.75-7.33,2.63-11.66,2.63ZM444.26,123.81c3.39,0,6.19-1.09,8.42-3.28,2.22-2.19,3.33-5.33,3.33-9.42v-.88c0-4.09-1.1-7.23-3.29-9.42s-5.01-3.29-8.46-3.29-6.19,1.1-8.41,3.29-3.33,5.33-3.33,9.42v.88c0,4.09,1.11,7.23,3.33,9.42s5.03,3.28,8.41,3.28ZM477.21,132.4v-43.46h10.87v5.7h1.58c.7-1.52,2.02-2.97,3.94-4.34,1.93-1.37,4.85-2.06,8.76-2.06,3.39,0,6.35.77,8.9,2.32,2.54,1.55,4.51,3.68,5.91,6.4,1.4,2.72,2.1,5.89,2.1,9.51v25.94h-11.04v-25.06c0-3.27-.8-5.73-2.41-7.36-1.61-1.63-3.9-2.45-6.88-2.45-3.39,0-6.02,1.13-7.89,3.37-1.87,2.25-2.81,5.39-2.81,9.42v22.08h-11.04ZM241.97,87.97v22.87c0,4.69-.97,8.73-2.85,12.14-1.91,3.41-4.64,6.05-8.25,7.89-3.57,1.83-7.88,2.75-12.87,2.75v.02h-25.16v-.02c-4.94-.02-9.19-.93-12.75-2.75-3.6-1.84-6.33-4.47-8.25-7.89-1.88-3.41-2.85-7.45-2.85-12.14v-22.15l11.58,4.78v17.73c0,3.73,1.07,6.68,3.19,8.86,2.11,2.12,5.14,3.2,9.08,3.24v-.04h25.16v.04c4,0,7.07-1.09,9.2-3.24,2.12-2.18,3.19-5.13,3.19-8.86v-18.36l11.58-4.88Z"/><polygon fill="#ED7908" points="156.06 75.19 146.27 71.16 204.8 46.53 263.5 70.75 204.97 95.38 160.95 77.21 161.35 119.99 156.42 119.24 156.06 75.19"/></svg></span><span class="kid-gleich"><i>=</i><span class="kid-f-kid"><svg class="logo-kid" viewBox="23.13 45 500.87 90" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24.63 132.4V71.05H36.19V95.41H37.77L57.67 71.05H72.48L46.89 101.29L73.36 132.4H58.11L37.77 107.51H36.19V132.4ZM78.64 132.4V88.93H89.68V132.4ZM84.16 83.85Q81.18 83.85 79.12 81.92Q77.06 79.99 77.06 76.83Q77.06 73.68 79.12 71.75Q81.18 69.82 84.16 69.82Q87.23 69.82 89.25 71.75Q91.26 73.68 91.26 76.83Q91.26 79.99 89.25 81.92Q87.23 83.85 84.16 83.85ZM119.48 133.63Q114.31 133.63 109.8 131.04Q105.28 128.46 102.57 123.46Q99.85 118.46 99.85 111.37V109.96Q99.85 102.86 102.57 97.87Q105.28 92.87 109.75 90.29Q114.22 87.7 119.48 87.7Q123.43 87.7 126.1 88.62Q128.77 89.54 130.44 90.94Q132.1 92.35 132.98 93.92H134.56V71.05H145.6V132.4H134.73V127.14H133.15Q131.66 129.6 128.55 131.61Q125.44 133.63 119.48 133.63ZM122.81 123.99Q127.9 123.99 131.31 120.7Q134.73 117.41 134.73 111.1V110.23Q134.73 103.92 131.36 100.63Q127.98 97.34 122.81 97.34Q117.73 97.34 114.31 100.63Q110.89 103.92 110.89 110.23V111.1Q110.89 117.41 114.31 120.7Q117.73 123.99 122.81 123.99ZM278.72,133.63c-4.21,0-8.02-.88-11.43-2.63-3.42-1.75-6.12-4.29-8.11-7.62s-2.98-7.36-2.98-12.09v-1.23c0-4.73.99-8.76,2.98-12.09,1.99-3.33,4.69-5.87,8.11-7.63,3.42-1.75,7.23-2.63,11.43-2.63s7.71.73,10.69,2.19c2.98,1.46,5.39,3.46,7.23,6,1.84,2.54,3.05,5.42,3.64,8.63l-10.69,2.28c-.23-1.75-.76-3.33-1.58-4.73-.82-1.4-1.97-2.51-3.46-3.33-1.49-.82-3.34-1.23-5.56-1.23s-4.22.48-6,1.45c-1.79.96-3.19,2.39-4.21,4.29s-1.53,4.22-1.53,6.97v.88c0,2.75.51,5.07,1.53,6.97,1.02,1.9,2.42,3.33,4.21,4.29,1.78.96,3.78,1.45,6,1.45,3.33,0,5.86-.86,7.58-2.58,1.72-1.72,2.82-3.99,3.29-6.79l10.69,2.54c-.76,3.1-2.06,5.92-3.9,8.46-1.84,2.54-4.25,4.54-7.23,6-2.98,1.46-6.54,2.19-10.69,2.19ZM323.15,133.63c-3.1,0-5.87-.54-8.32-1.62-2.46-1.08-4.4-2.66-5.83-4.73-1.43-2.07-2.15-4.6-2.15-7.58s.72-5.48,2.15-7.49c1.43-2.01,3.42-3.53,5.96-4.56,2.54-1.02,5.45-1.53,8.72-1.53h11.92v-2.45c0-2.04-.64-3.72-1.93-5.04-1.28-1.31-3.33-1.97-6.13-1.97s-4.79.63-6.13,1.88-2.22,2.88-2.63,4.86l-10.17-3.42c.7-2.22,1.83-4.25,3.37-6.09,1.55-1.84,3.62-3.33,6.22-4.47,2.6-1.14,5.77-1.71,9.51-1.71,5.73,0,10.25,1.43,13.58,4.29,3.33,2.86,4.99,7.01,4.99,12.44v16.21c0,1.75.82,2.63,2.46,2.63h3.5v9.11h-7.36c-2.16,0-3.94-.52-5.34-1.58-1.4-1.05-2.1-2.45-2.1-4.21v-.09h-1.66c-.23.7-.76,1.62-1.58,2.76-.82,1.14-2.1,2.15-3.86,3.02-1.75.88-4.15,1.32-7.19,1.32ZM325.08,124.69c3.09,0,5.62-.86,7.58-2.59,1.96-1.72,2.94-4.02,2.94-6.88v-.88h-11.13c-2.04,0-3.65.44-4.82,1.31s-1.75,2.1-1.75,3.68.61,2.86,1.84,3.86,3.01,1.49,5.35,1.49ZM376.96,132.4c-2.86,0-5.18-.89-6.97-2.67-1.78-1.78-2.67-4.16-2.67-7.14v-24.54h-10.86v-9.11h10.86v-13.5h11.04v13.5h11.92v9.11h-11.92v22.61c0,1.75.82,2.63,2.46,2.63h8.41v9.11h-12.27ZM405.79,83.85c-1.99,0-3.67-.64-5.04-1.93-1.37-1.28-2.06-2.98-2.06-5.08s.68-3.8,2.06-5.08c1.37-1.28,3.05-1.93,5.04-1.93s3.74.64,5.08,1.93c1.34,1.28,2.02,2.98,2.02,5.08s-.67,3.8-2.02,5.08c-1.35,1.28-3.04,1.93-5.08,1.93ZM400.27,132.4v-43.46h11.04v43.46h-11.04ZM444.26,133.63c-4.32,0-8.21-.88-11.65-2.63-3.45-1.75-6.17-4.29-8.15-7.62-1.99-3.33-2.98-7.33-2.98-12.01v-1.4c0-4.67.99-8.68,2.98-12.01,1.98-3.33,4.7-5.87,8.15-7.63,3.45-1.75,7.33-2.63,11.65-2.63s8.21.88,11.66,2.63c3.45,1.75,6.16,4.3,8.15,7.63,1.98,3.33,2.98,7.33,2.98,12.01v1.4c0,4.67-1,8.68-2.98,12.01-1.99,3.33-4.7,5.87-8.15,7.62-3.45,1.75-7.33,2.63-11.66,2.63ZM444.26,123.81c3.39,0,6.19-1.09,8.42-3.28,2.22-2.19,3.33-5.33,3.33-9.42v-.88c0-4.09-1.1-7.23-3.29-9.42s-5.01-3.29-8.46-3.29-6.19,1.1-8.41,3.29-3.33,5.33-3.33,9.42v.88c0,4.09,1.11,7.23,3.33,9.42s5.03,3.28,8.41,3.28ZM477.21,132.4v-43.46h10.87v5.7h1.58c.7-1.52,2.02-2.97,3.94-4.34,1.93-1.37,4.85-2.06,8.76-2.06,3.39,0,6.35.77,8.9,2.32,2.54,1.55,4.51,3.68,5.91,6.4,1.4,2.72,2.1,5.89,2.1,9.51v25.94h-11.04v-25.06c0-3.27-.8-5.73-2.41-7.36-1.61-1.63-3.9-2.45-6.88-2.45-3.39,0-6.02,1.13-7.89,3.37-1.87,2.25-2.81,5.39-2.81,9.42v22.08h-11.04ZM241.97,87.97v22.87c0,4.69-.97,8.73-2.85,12.14-1.91,3.41-4.64,6.05-8.25,7.89-3.57,1.83-7.88,2.75-12.87,2.75v.02h-25.16v-.02c-4.94-.02-9.19-.93-12.75-2.75-3.6-1.84-6.33-4.47-8.25-7.89-1.88-3.41-2.85-7.45-2.85-12.14v-22.15l11.58,4.78v17.73c0,3.73,1.07,6.68,3.19,8.86,2.11,2.12,5.14,3.2,9.08,3.24v-.04h25.16v.04c4,0,7.07-1.09,9.2-3.24,2.12-2.18,3.19-5.13,3.19-8.86v-18.36l11.58-4.88Z"/><polygon fill="#ED7908" points="156.06 75.19 146.27 71.16 204.8 46.53 263.5 70.75 204.97 95.38 160.95 77.21 161.35 119.99 156.42 119.24 156.06 75.19"/></svg></span></span></span><span class="kid-titel">Geld verstehen für kleine Entdecker</span></h2>
@@ -570,7 +738,7 @@ var WER = {
   klunker: { name: 'K\u00e4pt\u2019n Klunker', haut: '#EFBE98', haar: '#5B3420', kleid: '#2C3E70', rand: '#1C2A52', art: 'hut', hose: '#5E3B26', schnurr: 1, gross: 1 },
   noa: { name: 'Noa', haut: '#E8B48C', haar: '#7A3B1E', kleid: '#7564AB', rand: '#5B4B8A', art: 'locken', hose: '#2F6B4F', rolli: 1 },
   rosa: { name: 'Rosa', haut: '#C98A5B', haar: '#3A2A25', kleid: '#ED7807', rand: '#CD550F', art: 'helm', hose: '#3F5560', weste: 1, gross: 1 },
-  plapper: { name: 'Plapper' },
+  plapper: { name: 'Plapper', tier: 'papagei', lage: 'translate(-4 58) scale(1.780)' },
   /* G\u00e4ste am Saftstand */
   g1: { name: 'Gast', haut: '#8A5636', haar: '#1F1512', kleid: '#5BB3D0', rand: '#3E8FB0', art: 'kurz', hose: '#6B4029' },
   g2: { name: 'Gast', haut: '#F6D7B8', haar: '#E0B04A', kleid: '#4E8F3A', rand: '#2F6B22', art: 'pony' },
@@ -578,26 +746,26 @@ var WER = {
   g4: { name: 'Gast', haut: '#6B4029', haar: '#1F1512', kleid: '#D9534F', rand: '#A93430', art: 'zoepfe' }
 };
 function figurInhalt(id, laune, arme) {
-  if (id === 'plapper') { return '<ellipse cx="50" cy="164" rx="24" ry="5" fill="#12303A" opacity=".16"/><g transform="translate(-4 58) scale(1.780)">' + BILD.papagei + '</g>'; }
   var w = WER[id], s = '', mund, y = 0;
+  if (w.tier) { return '<ellipse cx="50" cy="164" rx="' + (w.schatten || 24) + '" ry="5" fill="#12303A" opacity=".16"/><g transform="' + w.lage + '">' + BILD[w.tier] + '</g>'; }
   s += '<ellipse cx="50" cy="166" rx="' + (w.rolli ? 36 : 26) + '" ry="5" fill="#12303A" opacity=".16"/>';
   if (w.rolli) {
     s += '<g fill="none"><ellipse cx="20" cy="130" rx="7" ry="33" stroke="#3A2A25" stroke-width="5"/><ellipse cx="80" cy="130" rx="7" ry="33" stroke="#3A2A25" stroke-width="5"/><ellipse cx="20" cy="130" rx="3" ry="24" stroke="#B7C3C7" stroke-width="2.500"/><ellipse cx="80" cy="130" rx="3" ry="24" stroke="#B7C3C7" stroke-width="2.500"/></g><rect x="27" y="92" width="46" height="42" rx="7" fill="#3F5560"/><path d="M20 130h60" stroke="#6E7F86" stroke-width="4"/>' +
       '<path d="M38 136v20M62 136v20" stroke="' + w.hose + '" stroke-width="12"/><path d="M29 163h17v-8h-9c-5 0-8 3-8 8zM71 163H54v-8h9c5 0 8 3 8 8z" fill="#3A2A25"/><path d="M27 165h46" stroke="#6E7F86" stroke-width="4" stroke-linecap="round"/><path d="M32 122h36c5 0 7 5 7 10l-1 9H26l-1-9c0-5 2-10 7-10z" fill="' + w.hose + '"/><g transform="translate(0 13)">';
-  } else { s += '<path d="M42 130v30M58 130v30" stroke="' + w.haut + '" stroke-width="9"/><path d="M34 164h14v-6h-8c-4 0-6 3-6 6zM66 164H52v-6h8c4 0 6 3 6 6z" fill="#3A2A25"/>'; }
+  } else { s += '<path d="M42 130v30M58 130v30" stroke="' + (w.anzug || w.haut) + '" stroke-width="9"/><path d="M34 164h14v-6h-8c-4 0-6 3-6 6zM66 164H52v-6h8c4 0 6 3 6 6z" fill="#3A2A25"/>'; }
   if (w.art === 'zoepfe') { s += '<circle cx="22" cy="36" r="13" fill="' + w.haar + '"/><circle cx="78" cy="36" r="13" fill="' + w.haar + '"/>'; }
   if (w.art === 'pony') { s += '<path d="M20 48c0-40 60-40 60 0v34H20z" fill="' + w.haar + '"/>'; }
   if (w.art === 'dutt') { s += '<circle cx="50" cy="14" r="12" fill="' + w.haar + '"/>'; }
   if (w.art === 'locken') { s += '<g fill="' + w.haar + '"><circle cx="21" cy="44" r="12"/><circle cx="20" cy="62" r="11"/><circle cx="79" cy="44" r="12"/><circle cx="80" cy="62" r="11"/><circle cx="30" cy="28" r="13"/><circle cx="70" cy="28" r="13"/><circle cx="50" cy="21" r="14"/></g>'; }
   if (w.art === 'helm') { s += '<path d="M21 44h12v34c-9 0-12-8-12-34zM79 44H67v34c9 0 12-8 12-34z" fill="' + w.haar + '"/>'; }
   if (arme === 'hoch') {
-    s += '<path d="M34 92L16 66M66 92l18-26" stroke="' + w.haut + '" stroke-width="9" stroke-linecap="round"/>';
+    s += '<path d="M34 92L16 66M66 92l18-26" stroke="' + (w.anzug || w.haut) + '" stroke-width="9" stroke-linecap="round"/>';
   } else if (arme === 'stolz') { /* eine Hand in der H\u00fcfte, die andere h\u00e4lt etwas hoch */
-    s += '<path d="M34 92L15 104l15 13M66 92l20-30" stroke="' + w.haut + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+    s += '<path d="M34 92L15 104l15 13M66 92l20-30" stroke="' + (w.anzug || w.haut) + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
   } else if (arme === 'zeigt') {
-    s += '<path d="M34 92L20 116M66 92l24-8" stroke="' + w.haut + '" stroke-width="9" stroke-linecap="round"/>';
+    s += '<path d="M34 92L20 116M66 92l24-8" stroke="' + (w.anzug || w.haut) + '" stroke-width="9" stroke-linecap="round"/>';
   } else {
-    s += '<path d="M34 92L20 116M66 92l14 24" stroke="' + w.haut + '" stroke-width="9" stroke-linecap="round"/>';
+    s += '<path d="M34 92L20 116M66 92l14 24" stroke="' + (w.anzug || w.haut) + '" stroke-width="9" stroke-linecap="round"/>';
   }
   if (w.hose) {
     s += (w.rolli ? '' : '<path d="M31 114h38l1 40H53l-3-26-3 26H30z" fill="' + w.hose + '"/>') + '<path d="M34 82q16-8 32 0l5 38q-21 7-42 0z" fill="' + w.kleid + '"/><path d="M29.600 115l-.600 5q21 7 42 0l-.600-5q-20 7-40.800 0z" fill="' + w.rand + '"/>';
@@ -631,6 +799,8 @@ function figurInhalt(id, laune, arme) {
   else if (laune === 'strahlt') { mund = '<path d="M38 61q12 17 24 0z" fill="#7E1F12"/><path d="M40.500 62.500h19l-1.500 2.500h-16z" fill="#fff"/>'; }
   else { mund = '<path d="M41 64q9 10 18 0z" fill="#7E1F12"/>'; }
   if (w.schnurr) { s += '<path d="M50 60c-8-4-16 0-18 6 8-1 12 0 18-3 6 3 10 2 18 3-2-6-10-10-18-6z" fill="' + w.haar + '"/>'; mund = mund.replace(/cy="67"/, 'cy="72"'); if (laune !== 'staunt') { mund = '<path d="M44 70q6 4 12 0" stroke="#7E1F12" stroke-width="2.600" fill="none" stroke-linecap="round"/>' + (laune === 'frech' ? '<path d="M35 42l9 3M65 42l-9 3" stroke="#12303A" stroke-width="2.600" stroke-linecap="round"/>' : ''); } }
+  /* Raumhelm */
+  if (w.anzug) { mund += '<circle cx="50" cy="47" r="45" fill="#BFE8F5" opacity=".2"/><circle cx="50" cy="47" r="45" fill="none" stroke="#E4F6FB" stroke-width="3" opacity=".9"/><path d="M17 33q7-15 21-22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/><path d="M30 84q20 9 40 0" stroke="#C7D5DA" stroke-width="7" fill="none" stroke-linecap="round"/>'; }
   return s + mund + (w.rolli ? '</g>' : '');
 }
 function figur(id, laune, arme) {
@@ -888,10 +1058,20 @@ LANDMARKE.push(
   /* Druckerei */ '<path d="M16 50h88v58H16z" fill="#E6EEF0"/><path d="M16 50V28l29 22V28l29 22V28l30 22z" fill="#1C8C94"/><path d="M84 12h12v26H84z" fill="#8A5A3C"/><path d="M90 8c-6-6 4-8 0-14" stroke="#B9C7CB" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 62h22v18H26z" fill="#FFE27A"/><path d="M37 62v18M26 71h22" stroke="#1C8C94" stroke-width="2.500"/><path d="M60 64h34v44H60z" fill="#5B7780"/><path d="M60 64h34v8H60z" fill="#12303A"/><g transform="translate(58 74) rotate(8)"><rect width="42" height="22" rx="3" fill="#FFE27A" stroke="#D99A00" stroke-width="1.500"/><g transform="translate(12 2) scale(.290)">' + BILD.papagei + '</g></g><g transform="translate(24 88) rotate(-10)"><rect width="28" height="15" rx="2" fill="#DDF1E6" stroke="#6FAF8E" stroke-width="1.500"/><circle cx="14" cy="7.500" r="4" fill="#6FAF8E"/></g>',
   /* Werft */ '<path d="M0 90h120v22H0z" fill="#2FA3A8"/><path d="M0 102q10-6 20 0t20 0 20 0 20 0 20 0 20 0" stroke="#8FDCDC" stroke-width="3" fill="none"/><path d="M106 88V14H58" stroke="#CD550F" stroke-width="6" fill="none" stroke-linejoin="round"/><path d="M90 14l16 18" stroke="#CD550F" stroke-width="4"/><path d="M62 14v12" stroke="#12303A" stroke-width="2.500"/><g transform="translate(20 20) scale(1.150)">' + BILD.boot.replace(/<path d="M4 58[^>]*>/, '') + '</g><path d="M2 84h116v9H2z" fill="#A9744F"/><path d="M14 93v16M48 93v16M82 93v16M110 93v16" stroke="#8A5A3C" stroke-width="5"/>'
 );
-/* je Insel: [links, oben] in Prozent */
+/* Je Gebiet sechs Orte. breit und hoch: Orte als [links, oben] in Prozent, einmal f\u00fcr breite und einmal f\u00fcr schmale Schirme.
+   wege: [Ziel, Bild, Platz breit, Platz hoch]. lupe: in welcher Ecke auf schmalen Schirmen der Knopf zur Gesamtkarte sitzt. kiste: Platz der Schatzkiste. tipp: was das Tier auf der Karte sagt.
+   urkunde: wer darauf steht und was das Kind jetzt kann. Neue Gebiete einfach mit INSELN.push anh\u00e4ngen, der Kern z\u00e4hlt selbst mit. */
 var INSELN = [
-  { name: 'Muschelinsel', schatz: 'muschel', einer: 'Muschel', viele: 'Muscheln', tier: 'krebs', breit: PLATZ_BREIT, hoch: PLATZ_HOCH, boot: [[10, 33], [77, 91]], kiste: [[62, 87], [77, 58]] },
-  { name: 'Papageieninsel', schatz: 'feder', einer: 'Feder', viele: 'Federn', tier: 'papagei', breit: [[15, 68], [29, 32], [44, 68], [59, 45], [75, 25], [86, 66]], hoch: [[30, 12], [71, 26], [29, 40], [66, 54], [30, 68], [70, 82]], boot: [[10, 22], [24, 92]], kiste: [[68, 88], [73, 40]] }
+  { name: 'Muschelinsel', zurueck: 'Zur Insel', schatz: 'muschel', einer: 'Muschel', viele: 'Muscheln', diese: 'Streifenmuschel', tier: 'krebs', lupe: 'links', breit: PLATZ_BREIT, hoch: PLATZ_HOCH, kiste: [[62, 87], [77, 58]],
+    wege: [[1, 'boot', [10, 33], [77, 91]]], bild: function () { return inselBreit(1) + inselHoch(1); },
+    tipp: { start: 'Hallo, ich bin Zwick! Tippe auf den Strand. Dort wartet Mila auf dich.', truhe: 'Oh, eine Schatzkiste ist aufgetaucht! ', lob: 'Super, schon ', lobende: ' gesammelt! ',
+      ganz: 'Du hast die ganze Muschelinsel entdeckt! Hol dir deine Urkunde. Und dann steig ins Boot: Auf der Papageieninsel wartet Plapper.' },
+    urkunde: { wer: [['mila', 130], ['ada', 150], ['ben', 130], ['jonte', 150], ['lin', 130], ['wolle', 150]], k: 'hat alle sechs Orte entdeckt und wei\u00df jetzt richtig viel \u00fcber Geld!', g: 'hat alle sechs Orte entdeckt und wei\u00df jetzt, was gutes Geld ausmacht, warum Preise steigen und wer auf die Listen aufpasst.' } },
+  { name: 'Papageieninsel', zurueck: 'Zur Insel', schatz: 'feder', einer: 'Feder', viele: 'Federn', diese: 'Papageienfeder', tier: 'papagei', breit: [[15, 68], [29, 32], [44, 68], [59, 45], [75, 25], [86, 66]], hoch: [[30, 12], [71, 26], [29, 40], [66, 53], [30, 67], [68, 78]], kiste: [[68, 88], [73, 40]],
+    wege: [[0, 'boot', [10, 22], [24, 92]], [2, 'boot', [90, 88], [77, 92]]], bild: function () { return insel2Breit() + insel2Hoch(); },
+    tipp: { start: 'Krah! Ich bin Plapper! Hier lernst du, was man mit Geld alles machen kann. Tippe auf den Saftstand.', truhe: 'Krah! Eine Schatzkiste ist aufgetaucht! ', lob: 'Krah! Schon ', lobende: '! ',
+      ganz: 'Krah! Du hast die ganze Papageieninsel entdeckt! Hol dir deine Urkunde. Und dann ab ins Boot: Die alte Tilda wartet auf der Schildkr\u00f6teninsel.' },
+    urkunde: { wer: [['noa', 134], ['rosa', 150], ['mila', 130], ['tarik', 150], ['ben', 130], ['plapper', 150]], k: 'hat alle sechs Orte entdeckt und l\u00e4sst sich von K\u00e4pt\u2019n Klunker nicht mehr hereinlegen!', g: 'hat alle sechs Orte entdeckt und kennt sich jetzt aus mit Gewinn, Geheimnissen, Werbetricks, Steuern, Falschgeld und Schulden.' } }
 ];
 function insel2Breit() {
   return '<svg class="kid-breit" viewBox="0 0 1000 620" aria-hidden="true"><rect width="1000" height="620" fill="#4AAFB8"/><g stroke="#86D0D4" stroke-width="5" fill="none" stroke-linecap="round"><path d="M40 330q14-10 28 0t28 0M880 70q14-10 28 0t28 0M300 36q14-10 28 0t28 0M36 586q14-10 28 0t28 0M900 590q12-10 24 0t24 0"/></g>' +
@@ -909,6 +1089,127 @@ function insel2Hoch() {
     '<path d="M120 130C180 120 260 170 280 230S120 300 116 370 280 410 270 480 110 540 116 610 260 640 280 710" fill="none" stroke="#FFF3DC" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 21"/>' + setz('palme', 180, 60, 0.8) + setz('palme', 60, 250, 0.8) + setz('palme', 180, 640, 0.8) + setz('palme', 300, 590, 0.8) + setz('papagei', 268, 74, 0.8) + '</svg>';
 }
 
+/* Bilder f\u00fcr die Schildkr\u00f6teninsel (Orte 13 bis 18) und die acht neuen Bilder f\u00fcr den Bildercode */
+BILD.rakete = '<path d="M20 35L8 47v9l15-7zM44 35l12 12v9l-15-7z" fill="#D9412F"/><path d="M27 53c0 6 3 8 5 10 2-2 5-4 5-10z" fill="#FFC93C"/><path d="M32 3c10 8 14 19 14 31l-4 15H22l-4-15C18 22 22 11 32 3z" fill="#F4F7F8" stroke="#A9BCC4" stroke-width="2"/><path d="M32 3c6 5 9 10 11.500 16h-23C23 13 26 8 32 3z" fill="#D9412F"/><circle cx="32" cy="29" r="6.500" fill="#5BB3D0" stroke="#12303A" stroke-width="3"/><path d="M25 49h14l-2 5H27z" fill="#8C979B"/>';
+BILD.blitz = '<path d="M37 4L11 36h16l-6 24 32-35H35z" fill="#FFC93C" stroke="#D99A00" stroke-width="2.500" stroke-linejoin="round"/>';
+BILD.mond = '<path d="M43 6C25 5 11 17 11 33s13 27 31 25c6-1 10-3 13-6-16 1-27-8-27-21S36 12 49 8c-2-1-4-2-6-2z" fill="#FFE27A" stroke="#D9B133" stroke-width="2.500" stroke-linejoin="round"/><circle cx="21" cy="28" r="3" fill="#D9B133" opacity=".55"/><circle cx="24" cy="41" r="4" fill="#D9B133" opacity=".55"/>';
+BILD.herz = '<path d="M32 57C14 45 5 35 5 23 5 8 24 5 32 18 40 5 59 8 59 23c0 12-9 22-27 34z" fill="#D9412F"/><path d="M14 24c0-6 3-9 8-10" stroke="#fff" stroke-width="4.500" fill="none" stroke-linecap="round" opacity=".65"/>';
+BILD.pilz = '<path d="M22 33h20l4 21c0 7-28 7-28 0z" fill="#FFF3DC" stroke="#E3CFA6" stroke-width="2"/><path d="M4 36C4 18 18 7 32 7s28 11 28 29c-8 5-48 5-56 0z" fill="#D9412F"/><g fill="#fff"><circle cx="19" cy="24" r="5"/><circle cx="37" cy="17" r="5"/><circle cx="48" cy="29" r="4.500"/><circle cx="31" cy="31" r="3.500"/></g>';
+BILD.kaktus = '<path d="M20 53h24l-4 9H24z" fill="#CD550F"/><path d="M25 54V17c0-10 14-10 14 0v37z" fill="#3E9A4A"/><path d="M26 43h-6c-7 0-9-4-9-11v-4c0-6 8-6 8 0v4c0 2 1 3 3 3h4zM38 37h4c3 0 4-1 4-4v-5c0-6 8-6 8 0v6c0 7-4 11-10 11h-6z" fill="#3E9A4A"/><path d="M32 17v32M15 28v4M50 28v5" stroke="#8CC47A" stroke-width="2.500" stroke-linecap="round" stroke-dasharray="4 5"/><circle cx="32" cy="8" r="5" fill="#E3A9C8"/><circle cx="32" cy="8" r="2" fill="#FFC93C"/>';
+BILD.schirm = '<path d="M32 30v21c0 9-12 9-12 1" stroke="#6B4029" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M32 3v7" stroke="#6B4029" stroke-width="4" stroke-linecap="round"/><path d="M5 34C7 15 19 8 32 8s25 7 27 26c-4-5-10-5-14 0-3-5-10-5-13 0-3-5-10-5-13 0-4-5-10-5-14 0z" fill="#D9412F"/><path d="M32 8c-8 6-12 15-13 26 3-5 10-5 13 0 3-5 10-5 13 0-1-11-5-20-13-26z" fill="#FFE27A"/>';
+
+BILD.schildkroete = '<path d="M9 44l-7 6 9 1z" fill="#79B567"/><path d="M12 46h11v11c0 3-11 3-11 0zM35 46h11v11c0 3-11 3-11 0z" fill="#79B567"/><path d="M43 46c0-14 5-20 11-20 7 0 9 6 8 11-1 6-6 9-10 9z" fill="#8CC47A"/><path d="M4 45C4 26 15 15 27 15s23 11 23 30z" fill="#8A5A3C"/><path d="M27 20l9 7-4 11H22l-4-11z" fill="#E3BD74"/><path d="M12 26l5 3 3 9-5 5H8c0-7 1-12 4-17zM42 26l-5 3-3 9 5 5h7c0-7-1-12-4-17z" fill="#C98645"/><path d="M3 42h48c3 0 3 7 0 7H3c-3 0-3-7 0-7z" fill="#EFCF8C"/><path d="M53 41q4 2 7-2" stroke="#2F6B22" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="56" cy="33" r="2.200" fill="#12303A"/><circle cx="56" cy="33" r="5" fill="none" stroke="#12303A" stroke-width="1.700"/><path d="M51 32l-4-1" stroke="#12303A" stroke-width="1.700" stroke-linecap="round"/>';
+BILD.perle = '<circle cx="32" cy="32" r="23" fill="#F6F0F8" stroke="#A98BB8" stroke-width="3.500"/><path d="M11.500 38c8 13 29 17 41 1-3 10-11 16-21 16s-17-7-20-17z" fill="#D9C5E2"/><path d="M18 27c2-6 6-9 12-10" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>';
+BILD.tresor = '<path d="M11 53h9v7h-9zM44 53h9v7h-9z" fill="#3F5560"/><rect x="5" y="6" width="54" height="49" rx="7" fill="#6E7F86"/><rect x="11" y="12" width="42" height="37" rx="4" fill="#A9BCC4"/><circle cx="32" cy="30" r="13" fill="#3F5560"/><path d="M32 13v8M32 39v8M15 30h8M41 30h8" stroke="#3F5560" stroke-width="4.500" stroke-linecap="round"/><circle cx="32" cy="30" r="7" fill="#FFC93C"/><circle cx="32" cy="30" r="2.500" fill="#8F6A00"/>';
+BILD.bank = '<path d="M9 31h46v20H9z" fill="#C6D8DA"/><path d="M4 25L32 6l28 19v5H4z" fill="#F4F7F8" stroke="#8C979B" stroke-width="2.500" stroke-linejoin="round"/><circle cx="32" cy="19" r="5.500" fill="#FFC93C"/><path d="M11 31h8v20h-8zM23 31h7v20h-7zM34 31h7v20h-7zM45 31h8v20h-8z" fill="#F4F7F8" stroke="#8C979B" stroke-width="1.500"/><path d="M5 51h54v8H5z" fill="#8C979B"/>';
+BILD.schere = '<path d="M18 5l20 36M46 5L26 41" stroke="#8C979B" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="30" r="3" fill="#3F5560"/><circle cx="19" cy="50" r="8.500" fill="none" stroke="#D9412F" stroke-width="6"/><circle cx="45" cy="50" r="8.500" fill="none" stroke="#D9412F" stroke-width="6"/>';
+BILD.leim = '<path d="M27 4h10l4 14H23z" fill="#ED7807"/><path d="M19 17h26c5 3 7 7 7 12v26c0 4-2 6-6 6H18c-4 0-6-2-6-6V29c0-5 2-9 7-12z" fill="#fff" stroke="#A9BCC4" stroke-width="2.500"/><path d="M12 33h40v17H12z" fill="#1C8C94"/><path d="M21 41.500h22" stroke="#fff" stroke-width="5" stroke-linecap="round"/>';
+BILD.pinsel = '<path d="M56 7L35 29" stroke="#A9744F" stroke-width="8" stroke-linecap="round"/><path d="M38 21l7 7-9 11-11-11z" fill="#A9BCC4"/><path d="M25 27c-10 2-8 14-19 27 16 5 31-1 30-16z" fill="#D9412F"/><path d="M15 50c5-1 9-4 11-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>';
+BILD.ofen = '<rect x="7" y="8" width="50" height="49" rx="6" fill="#D9412F"/><path d="M7 14c0-4 2-6 6-6h38c4 0 6 2 6 6v7H7z" fill="#A93430"/><circle cx="17" cy="14.500" r="3" fill="#FFE27A"/><circle cx="27" cy="14.500" r="3" fill="#FFE27A"/><rect x="13" y="26" width="38" height="25" rx="4" fill="#342737"/><path d="M19 51c-2-9 6-10 6-18 6 4 4 9 8 9 1-4 3-5 5-7 4 5 8 9 6 16z" fill="#FFC93C"/><path d="M26 51c0-5 4-6 5-10 3 3 7 5 6 10z" fill="#ED7807"/>';
+BILD.schatzkarte = '<path d="M5 13l17-6 20 6 17-6v44l-17 6-20-6-17 6z" fill="#F7E0AC"/><path d="M22 7l20 6v44l-20-6z" fill="#EFCF8C"/><path d="M12 45c6-12 10 2 16-8s4-14 12-16" stroke="#8A5A3C" stroke-width="3" fill="none" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M42 15l10 10M52 15L42 25" stroke="#D9412F" stroke-width="5" stroke-linecap="round"/>';
+BILD.melone = '<path d="M3 20h58c0 21-13 35-29 35S3 41 3 20z" fill="#3E9A4A"/><path d="M8 20h48c0 18-11 29-24 29S8 38 8 20z" fill="#EAF6D8"/><path d="M12 20h40c0 15-9 25-20 25S12 35 12 20z" fill="#E4573D"/><g fill="#3A2A25"><ellipse cx="22" cy="27" rx="2" ry="3"/><ellipse cx="32" cy="29" rx="2" ry="3"/><ellipse cx="42" cy="27" rx="2" ry="3"/><ellipse cx="27" cy="37" rx="2" ry="3"/><ellipse cx="37" cy="37" rx="2" ry="3"/></g>';
+BILD.karotte = '<path d="M41 21c-3-8 0-14 5-18 2 4 3 8 1 13 4-4 9-6 14-5-1 6-6 10-11 11 4 0 7 1 9 4-5 4-11 3-16 0z" fill="#3E9A4A"/><path d="M31 20c9-6 20 5 14 14L13 61c-4 2-9-3-7-7z" fill="#ED7807"/><path d="M28 29l7 5M21 39l6 5M37 37l-3 4" stroke="#B9500B" stroke-width="3" stroke-linecap="round"/>';
+BILD.erdbeere = '<path d="M32 60C17 51 6 37 10 25c3-9 15-9 22-3 7-6 19-6 22 3 4 12-7 26-22 35z" fill="#D9412F"/><path d="M32 23c-9 3-16 0-19-7 7-2 12-2 16 1 0-6 1-9 3-13 2 4 3 7 3 13 4-3 9-3 16-1-3 7-10 10-19 7z" fill="#3E9A4A"/><g fill="#FFE27A"><circle cx="21" cy="33" r="1.800"/><circle cx="32" cy="32" r="1.800"/><circle cx="43" cy="33" r="1.800"/><circle cx="26" cy="42" r="1.800"/><circle cx="38" cy="42" r="1.800"/><circle cx="32" cy="50" r="1.800"/></g>';
+BILD.giesskanne = '<path d="M15 24h28v29c0 3-2 5-5 5H20c-3 0-5-2-5-5z" fill="#5BB3D0"/><path d="M18 24c0-15 22-15 22 0" stroke="#3E8FB0" stroke-width="5" fill="none"/><path d="M43 46l12-22" stroke="#5BB3D0" stroke-width="7"/><path d="M48 18l13 7-3 5-13-7z" fill="#3E8FB0"/><path d="M57 35v5M62 32v5M52 39v4" stroke="#2C6FA8" stroke-width="3.500" stroke-linecap="round"/>';
+BILD.samen = '<path d="M14 10h36l4 46c0 3-2 5-5 5H15c-3 0-5-2-5-5z" fill="#E3BD74"/><path d="M14 10h36l1 9H13z" fill="#C98645"/><rect x="18" y="27" width="28" height="25" rx="5" fill="#FFFBF3"/><path d="M32 49V37" stroke="#4E8F3A" stroke-width="3.500" stroke-linecap="round"/><path d="M32 40c-8 0-9-6-9-9 6 0 9 3 9 9zM32 38c0-7 4-9 9-9 0 6-3 9-9 9z" fill="#4E8F3A"/>';
+BILD.korb = '<path d="M14 28C14 4 50 4 50 28" stroke="#8A5A3C" stroke-width="5" fill="none"/><path d="M5 28h54l-7 29c-1 2-2 3-4 3H16c-2 0-3-1-4-3z" fill="#D9A05B"/><path d="M9 39h46M12 49h40M22 28l3 32M42 28l-3 32M32 28v32" stroke="#A9744F" stroke-width="3"/><rect x="3" y="25" width="58" height="8" rx="4" fill="#A9744F"/>';
+BILD.schnecke = '<path d="M6 54c0-6 6-8 14-8h26c4 0 3-8 4-14 1-8 11-8 11 0 0 8-2 22-12 22z" fill="#E3BD74"/><path d="M53 27l-3-10M59 27l3-9" stroke="#E3BD74" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="33" r="2" fill="#12303A"/><circle cx="27" cy="32" r="18" fill="#C98645"/><path d="M27 32c0-5 7-4 7 1s-6 9-12 7-9-9-6-15 13-9 19-4" stroke="#8A5A3C" stroke-width="3.500" fill="none" stroke-linecap="round"/>';
+BILD.hauskaputt = '<path d="M10 30h44v26H10z" fill="#F8E1AC"/><path d="M10 30l6 5 5-6 7 6 6-6 6 6 6-6 8 5v-8l-7 4-6-6-7 6-7-5-7 4-10-5z" fill="#E3CFA6"/><path d="M6 20l14 10M58 16L46 30" stroke="#8A5A3C" stroke-width="5" stroke-linecap="round"/><rect x="27" y="38" width="11" height="18" rx="2" fill="#6B4029"/><rect x="15" y="40" width="8" height="8" fill="#5BB3D0"/><rect x="42" y="40" width="8" height="8" fill="#5BB3D0"/><path d="M15 40l8 8M50 40l-8 8" stroke="#fff" stroke-width="2"/>';
+BILD.dach = '<path d="M4 40L32 12l28 28-6 5-22-21-22 21z" fill="#CD550F"/><path d="M14 40l18-17 18 17v10H14z" fill="#E9803C"/><path d="M20 41h24M17 47h30M26 35h12" stroke="#CD550F" stroke-width="3"/>';
+BILD.turmuhr = '<path d="M16 14h32v46H16z" fill="#E3BD74"/><path d="M10 16L32 2l22 14z" fill="#7564AB"/><circle cx="32" cy="31" r="11" fill="#fff" stroke="#6B4029" stroke-width="3"/><path d="M32 24v7l5 3" stroke="#12303A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M26 60V48h12v12z" fill="#6B4029"/>';
+BILD.sprechblase = '<path d="M8 8h48c3 0 5 2 5 5v26c0 3-2 5-5 5H30L17 57V44H8c-3 0-5-2-5-5V13c0-3 2-5 5-5z" fill="#fff" stroke="#12303A" stroke-width="3.500" stroke-linejoin="round"/><path d="M15 20h34M15 31h22" stroke="#8A9BA1" stroke-width="4" stroke-linecap="round"/>';
+BILD.kochtopf = '<path d="M22 12c-4-4 4-5 0-9M33 12c-4-4 4-5 0-9M44 12c-4-4 4-5 0-9" stroke="#A9BCC4" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M2 30h10v7H2zM52 30h10v7H52z" fill="#3F5560"/><path d="M10 24h44v26c0 6-4 9-9 9H19c-5 0-9-3-9-9z" fill="#5B8EA3"/><path d="M7 19h50c3 0 3 8 0 8H7c-3 0-3-8 0-8z" fill="#8FB9D1"/><path d="M18 36v12" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>';
+BILD.stift = '<g transform="rotate(45 32 32)"><rect x="26" y="2" width="12" height="8" rx="3" fill="#E8837A"/><path d="M26 9h12v4H26z" fill="#A9BCC4"/><path d="M26 13h12v32H26z" fill="#FFC93C"/><path d="M30 13h4v32h-4z" fill="#E5A91F"/><path d="M26 45h12l-6 15z" fill="#F6D3A8"/><path d="M30 55h4l-2 5z" fill="#12303A"/></g>';
+BILD.hut = '<path d="M3 45c0-8 7-10 14-10C16 18 22 8 32 8s16 10 15 27c7 0 14 2 14 10 0 9-58 9-58 0z" fill="#1B2A52"/><path d="M17 34c8 5 22 5 30 0l1 7c-9 5-23 5-32 0z" fill="#FFC93C"/><path d="M4 47c4 7 52 7 56 0" stroke="#FFC93C" stroke-width="3.500" fill="none" stroke-linecap="round"/><circle cx="32" cy="22" r="5" fill="#FFC93C"/>';
+BILD.zahnrad = '<path d="M28 4h8l1 8 6 2 6-5 6 6-5 6 2 6 8 1v8l-8 1-2 6 5 6-6 6-6-5-6 2-1 8h-8l-1-8-6-2-6 5-6-6 5-6-2-6-8-1v-8l8-1 2-6-5-6 6-6 6 5 6-2z" fill="#8C979B"/><circle cx="32" cy="32" r="9" fill="#3F5560"/>';
+
+/* Leute auf der Schildkr\u00f6teninsel. tier: gezeichnet als Tier statt als Mensch */
+WER.tilda = { name: 'Tilda', tier: 'schildkroete', lage: 'translate(2 77) scale(1.500)', schatten: 40 };
+WER.sami = { name: 'Sami', haut: '#B97A4E', haar: '#241612', kleid: '#2F6B4F', rand: '#24543E', art: 'kurz', hose: '#5E3B26', bart: 1, gross: 1 };
+WER.taler = { name: 'Frau Taler', haut: '#F3CFA5', haar: '#8F6A00', kleid: '#2C6FA8', rand: '#1B4B75', art: 'dutt', brille: 1, gross: 1 };
+WER.yara = { name: 'Yara', haut: '#8A5636', haar: '#1F1512', kleid: '#4E8F3A', rand: '#2F6B22', art: 'locken', hose: '#8A5A3C', gross: 1 };
+WER.ota = { name: 'Turmwart Ota', haut: '#EDBE9A', haar: '#8C979B', kleid: '#7564AB', rand: '#5B4B8A', art: 'kappe', hose: '#3F5560', schnurr: 1, gross: 1 };
+
+/* ---------- Szenen, 800 x 400 ---------- */
+var WECHSELSCHILD = '<rect x="44" y="-22" width="152" height="40" rx="10" fill="#12303A"/><text x="120" y="6" text-anchor="middle" font-size="22" font-weight="700" fill="#FFE27A">Geldwechsel</text>';
+ORT.hafen = himmel('#C9E9F2', [104, 70, '#FFD766']) + '<g transform="translate(230 30)">' + WOLKE + '</g><path d="M0 186h800v120H0z" fill="#3FA3BD"/><path d="M0 206c60-12 90 12 150 0s90 12 150 0 90 12 150 0 90 12 150 0 130 12 200 0" stroke="#9ADBE8" stroke-width="5" fill="none"/><path d="M0 292h800v108H0z" fill="#B98455"/><path d="M0 318h800M0 350h800M0 382h800" stroke="#8A5A3C" stroke-width="4"/><path d="M60 292v26M210 318v32M370 292v26M520 350v32M650 318v32M750 292v26" stroke="#8A5A3C" stroke-width="4"/>' +
+  '<g transform="translate(548 74)"><path d="M8 62h224v168H8z" fill="#E3BD74"/><path d="M22 100h196v64H22z" fill="#5E3B26"/><path d="M8 164h224v66H8z" fill="#2F6B4F"/><path d="M8 164h224v14H8z" fill="#24543E"/><path d="M-6 62h252l-24-44H18z" fill="#2F6B4F"/><path d="M36 18h30l-16 44H12zM100 18h32v44H98zM168 18h30l22 44h-36z" fill="#F7E0AC"/>' + WECHSELSCHILD +
+  '<g transform="translate(34 184) scale(.560)">' + BILD.muschel + '</g><g transform="translate(102 184) scale(.560)">' + BILD.feder + '</g><g transform="translate(170 184) scale(.560)">' + BILD.perle + '</g></g>';
+ORT.drachenwerk = '<rect width="800" height="400" fill="#F6E7C8"/><path d="M0 70h800M0 140h800M0 210h800M0 280h800" stroke="#E8D3A6" stroke-width="4"/><rect x="316" y="36" width="168" height="112" rx="10" fill="#BDE6EC"/><path d="M316 120c50-24 110-20 168-6v24c0 6-4 10-10 10H326c-6 0-10-4-10-10z" fill="#8CC47A"/><path d="M400 36v112" stroke="#A9744F" stroke-width="7"/><rect x="316" y="36" width="168" height="112" rx="10" fill="none" stroke="#A9744F" stroke-width="10"/><path d="M0 14q400 60 800 0" stroke="#8A5A3C" stroke-width="4" fill="none"/>' +
+  '<g transform="translate(70 24) scale(1.500)">' + BILD.drachen + '</g><g transform="translate(192 40) scale(1.200)">' + BILD.drachen + '</g><g transform="translate(540 40) scale(1.300)">' + BILD.drachen + '</g><g transform="translate(656 22) scale(1.500)">' + BILD.drachen + '</g><rect y="306" width="800" height="94" fill="#A9744F"/><path d="M0 334h800M0 368h800" stroke="#8A5A3C" stroke-width="4"/>';
+ORT.bankhaus = '<rect width="800" height="400" fill="#DDE9EC"/><path d="M0 0h800v34H0z" fill="#8C979B"/><path d="M0 34h800v10H0z" fill="#6E7F86"/><path d="M40 44h44v256H40zM716 44h44v256h-44z" fill="#F4F7F8"/><path d="M34 44h56v16H34zM710 44h56v16h-56zM34 284h56v16H34zM710 284h56v16h-56z" fill="#C6D8DA"/><path d="M54 60v224M70 60v224M730 60v224M746 60v224" stroke="#C6D8DA" stroke-width="4"/>' +
+  '<g transform="translate(400 172)"><circle r="122" fill="#6E7F86"/><circle r="106" fill="#A9BCC4"/><circle r="84" fill="#8C979B"/><g fill="#3F5560"><circle cy="-95" r="6"/><circle cy="95" r="6"/><circle cx="-95" r="6"/><circle cx="95" r="6"/><circle cx="67" cy="67" r="6"/><circle cx="-67" cy="67" r="6"/><circle cx="67" cy="-67" r="6"/><circle cx="-67" cy="-67" r="6"/></g><path d="M0-58V58M-58 0H58M-41-41l82 82M41-41l-82 82" stroke="#3F5560" stroke-width="10" stroke-linecap="round"/><circle r="26" fill="#FFC93C"/><circle r="10" fill="#8F6A00"/></g><rect y="300" width="800" height="100" fill="#4F7F93"/><path d="M0 300h400l-60 100H0zM460 400l40-100h180l80 100z" fill="#5B8EA3"/>';
+ORT.garten = himmel('#C9ECE4', [702, 70, '#FFD766']) + '<g transform="translate(300 36)">' + WOLKE + '</g><g transform="translate(90 78) scale(.800)">' + WOLKE + '</g><path d="M0 214c140-52 320-40 460-12s250-20 340-24v222H0z" fill="#A6D58F"/><g transform="translate(40 116)"><path d="M0 40L70 0l70 40v98H0z" fill="#E4F4F7" stroke="#8FBFC9" stroke-width="5" stroke-linejoin="round"/><path d="M35 20v118M70 0v138M105 20v118M0 40h140M0 88h140" stroke="#8FBFC9" stroke-width="4"/></g>' +
+  '<path d="M250 236h200l-26 40H222zM500 236h200l30 40H476z" fill="#8A5A3C"/><path d="M200 292h240l-34 56H158zM486 292h256l40 56H458z" fill="#7A4E33"/><g fill="#4E8F3A"><path d="M276 246c-10-18 0-24 4-30 6 8 12 14 4 30zM326 246c-10-18 0-24 4-30 6 8 12 14 4 30zM376 246c-10-18 0-24 4-30 6 8 12 14 4 30zM546 246c-10-18 0-24 4-30 6 8 12 14 4 30zM602 246c-10-18 0-24 4-30 6 8 12 14 4 30zM658 246c-10-18 0-24 4-30 6 8 12 14 4 30z"/></g><path d="M0 352c200-22 520-16 800-4v52H0z" fill="#7DBB66"/>';
+ORT.gartendurst = ORT.garten.replace('#C9ECE4', '#FCE3C4').replace('#FFD766', '#ED7807').replace('#A6D58F', '#DCC987').replace('#7DBB66', '#C9B26A').replace('fill="#4E8F3A"><path d="M276', 'fill="#B79A4E"><path d="M276');
+ORT.sturmnacht = '<rect width="800" height="400" fill="#33475C"/><g fill="#4B6178"><circle cx="90" cy="50" r="60"/><circle cx="180" cy="30" r="70"/><circle cx="300" cy="44" r="62"/><circle cx="420" cy="24" r="74"/><circle cx="540" cy="46" r="62"/><circle cx="650" cy="28" r="72"/><circle cx="750" cy="52" r="60"/></g><path d="M0 250c120-60 260-50 400-20s280-30 400-6v176H0z" fill="#3C6B4A"/>' +
+  '<g transform="translate(96 130) scale(2.400)">' + BILD.haus + '</g><g transform="translate(560 136) scale(2.400)">' + BILD.hauskaputt + '</g><g transform="translate(610 60) rotate(24 32 32) scale(1.900)">' + BILD.dach + '</g><path d="M300 330c-6-60 10-110 70-140-30 44-40 90-34 140z" fill="#8A5A3C"/><path d="M366 192c30-30 80-30 104-8-34-2-60 2-90 18 34-6 66 4 84 30-34-14-60-18-92-14 26 10 40 30 42 56-20-28-40-44-60-52z" fill="#2F6B3A"/>' +
+  '<path d="M20 150q90-40 180 0t180-4M250 96q100-40 200 0t190-6M420 260q90-36 170 0t190-8" stroke="#A9BCC4" stroke-width="7" fill="none" stroke-linecap="round" opacity=".7"/><g stroke="#8FB9D1" stroke-width="4" stroke-linecap="round" opacity=".75"><path d="M60 180l-20 40M150 220l-20 40M240 150l-20 40M330 90l-20 40M430 300l-20 40M520 120l-20 40M610 230l-20 40M700 160l-20 40M770 260l-20 40M40 300l-20 40M200 310l-20 40M480 200l-20 40"/></g><path d="M0 340c200-26 540-20 800-6v66H0z" fill="#2F5B3D"/>';
+ORT.sturmmorgen = himmel('#D9E9EC', [120, 84, '#FFE27A']) + '<g transform="translate(330 30)">' + WOLKE + '</g><path d="M0 240c130-60 270-50 400-20s280-34 400-10v190H0z" fill="#8CC47A"/><g transform="translate(150 118) scale(2.300)">' + BILD.haus + '</g><g transform="translate(330 126) scale(2.500)">' + BILD.hauskaputt + '</g><g transform="translate(560 252) rotate(-14 32 32) scale(1.700)">' + BILD.dach + '</g><path d="M0 330c200-26 540-20 800-6v76H0z" fill="#6FAE5F"/><path d="M90 356l34-10M620 366l40-8M700 340l26 12" stroke="#8A5A3C" stroke-width="8" stroke-linecap="round"/>';
+ORT.turmzimmer = '<rect width="800" height="400" fill="#E9E0F2"/><path d="M0 0h800v24H0z" fill="#5B4B8A"/><path d="M0 90h800M0 170h800M0 250h800" stroke="#D8CDEC" stroke-width="4"/><path d="M40 250V120c0-70 120-70 120 0v130z" fill="#BDE6EC"/><path d="M40 206c40-18 80-14 120-4v48H40z" fill="#5FBAC0"/><path d="M62 214c24-16 54-14 76 0v10H62z" fill="#8CC47A"/><path d="M40 250V120c0-70 120-70 120 0v130z" fill="none" stroke="#7564AB" stroke-width="10"/><path d="M100 72v178" stroke="#7564AB" stroke-width="6"/>' +
+  '<g transform="translate(590 40)"><rect width="190" height="230" rx="16" fill="#8A5A3C"/><rect x="12" y="12" width="166" height="206" rx="10" fill="#6B4029"/></g><g transform="translate(604 58) scale(1.150)">' + BILD.zahnrad + '</g><g transform="translate(670 104) scale(1.450)">' + BILD.zahnrad + '</g><g transform="translate(606 166) scale(1.050)">' + BILD.zahnrad + '</g><rect y="300" width="800" height="100" fill="#A98BB8"/><path d="M0 300h800v12H0z" fill="#8D6FA0"/><path d="M100 400l60-88M300 400l20-88M500 400l-20-88M700 400l-60-88" stroke="#8D6FA0" stroke-width="4"/>';
+
+/* ---------- Orte auf der Karte, 120 x 112 ---------- */
+LANDMARKE.push(
+  /* Wechselstube */ '<path d="M4 92q56-18 112 0-8 18-56 18T4 92z" fill="#EFCF8C"/><path d="M20 48h80v52H20z" fill="#E3BD74"/><path d="M27 58h66v20H27z" fill="#5E3B26"/><path d="M20 78h80v22H20z" fill="#2F6B4F"/><path d="M12 48h96L96 26H24z" fill="#2F6B4F"/><path d="M34 26h14l-6 22H24zM66 26h15l8 22H67z" fill="#F7E0AC"/><g transform="translate(25 81) scale(.300)">' + BILD.muschel + '</g><path d="M52 90h15M62 85.500l5 4.500-5 4.500" stroke="#FFE27A" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(75 81) scale(.300)">' + BILD.perle + '</g><rect x="42" y="4" width="36" height="18" rx="6" fill="#12303A"/><path d="M50 13h20M64 8.500l6 4.500-6 4.500" stroke="#FFE27A" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  /* Werkhof */ '<path d="M18 54h84v54H18z" fill="#D9A05B"/><path d="M10 58l26-24 24 20 24-20 26 24v6H10z" fill="#8A5A3C"/><path d="M36 34l24 20 24-20 26 24-4 4-22-18-24 20-24-20-22 18-4-4z" fill="#CD550F"/><rect x="28" y="72" width="26" height="36" rx="3" fill="#6B4029"/><rect x="66" y="72" width="26" height="20" rx="3" fill="#FFE27A"/><path d="M79 72v20M66 82h26" stroke="#A9744F" stroke-width="3"/><path d="M78 40C84 26 88 20 96 14" stroke="#6B4029" stroke-width="2" fill="none"/><g transform="translate(78 -4) scale(.560) rotate(8 32 32)">' + BILD.drachen + '</g>',
+  /* Bank */ '<path d="M14 100h92v10H14z" fill="#8C979B"/><path d="M20 52h80v48H20z" fill="#C6D8DA"/><path d="M8 48L60 14l52 34v7H8z" fill="#F4F7F8" stroke="#8C979B" stroke-width="3" stroke-linejoin="round"/><g transform="translate(47 24) scale(.400)">' + BILD.perle + '</g><path d="M22 55h13v45H22zM43 55h11v45H43zM66 55h11v45H66zM85 55h13v45H85z" fill="#F4F7F8" stroke="#8C979B" stroke-width="2"/><path d="M54 76h12v24H54z" fill="#6B4029"/>',
+  /* Garten */ '<path d="M4 88q56-20 112 0-8 22-56 22T4 88z" fill="#7DBB66"/><path d="M62 46l26-18 26 18v38H62z" fill="#E4F4F7" stroke="#8FBFC9" stroke-width="3" stroke-linejoin="round"/><path d="M75 38v46M88 28v56M101 38v46M62 46h52M62 65h52" stroke="#8FBFC9" stroke-width="2.500"/><path d="M8 88h46l6 12H4zM66 90h42l6 10H64z" fill="#7A4E33"/><g transform="translate(6 56) scale(.520)">' + BILD.karotte + '</g><g transform="translate(30 60) scale(.480)">' + BILD.erdbeere + '</g><g transform="translate(72 72) scale(.500)">' + BILD.melone + '</g>',
+  /* Sturmwarte */ '<path d="M10 108q50-26 100 0z" fill="#8C979B"/><path d="M42 40h36l8 62H34z" fill="#D9E3E6"/><path d="M40.500 58h39l2 14h-43zM37 86h46l1.500 12h-49z" fill="#5B8EA3"/><rect x="36" y="32" width="48" height="10" rx="4" fill="#3F5560"/><path d="M60 32V6" stroke="#3F5560" stroke-width="4"/><path d="M60 8l28 5-4 7-24 2z" fill="#D9412F"/><path d="M74 10.500v9.500M81 12v8.500" stroke="#fff" stroke-width="4"/><rect x="53" y="44" width="14" height="11" rx="2" fill="#FFE27A"/><path d="M4 30q10-8 20 0t18-2M2 48q8-7 16 0t16-2" stroke="#A9BCC4" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M52 102V80h16v22z" fill="#6B4029"/>',
+  /* M\u00fcnzturm */ '<path d="M12 108q48-18 96 0z" fill="#7DBB66"/><path d="M34 40h52v64H34z" fill="#E3BD74"/><path d="M34 62h52M34 84h52M52 40v22M70 62v22M46 84v20M74 84v20" stroke="#C9A163" stroke-width="2.500"/><path d="M28 42L60 10l32 32z" fill="#7564AB"/><path d="M60 10V0l16 5-16 5" fill="#FFC93C"/><path d="M60 12V0" stroke="#5B4B8A" stroke-width="3"/><circle cx="60" cy="56" r="16" fill="#fff" stroke="#5B4B8A" stroke-width="4"/><path d="M48 60a12 12 0 0 1 24 0" stroke="#D9412F" stroke-width="5" fill="none"/><path d="M54 49.600a12 12 0 0 1 12 0" stroke="#4E8F3A" stroke-width="5" fill="none"/><path d="M60 61l4-11" stroke="#12303A" stroke-width="3" stroke-linecap="round"/><path d="M52 104V84h16v20z" fill="#6B4029"/>'
+);
+
+/* ---------- Karte: Die Insel hat die Form einer Schildkr\u00f6te ---------- */
+function insel3Form(k) {
+  return k ?
+    '<ellipse cx="200" cy="430" rx="164" ry="292"/><path d="M96 220C40 210 10 170 16 116c46-6 100 20 122 62zM304 220c56-10 86-50 80-104-46-6-100 20-122 62zM74 590C20 610 2 660 12 712c50-2 96-30 116-72zM326 590c54 20 72 70 62 122-50-2-96-30-116-72z"/><path d="M200 150c-14-30-14-50 0-86 14 36 14 56 0 86z"/><ellipse cx="200" cy="766" rx="92" ry="92"/>' :
+    '<ellipse cx="452" cy="318" rx="342" ry="224"/><path d="M236 140C190 90 196 50 214 26c60 6 118 44 134 94zM236 496c-46 50-40 90-22 114 60-6 118-44 134-94zM640 146c14-60 60-108 126-122 14 60-12 118-62 156zM640 490c14 60 60 100 126 114 14-60-12-114-62-148z"/><path d="M126 318c-30-14-54-14-92 0 38 14 62 14 92 0z"/><ellipse cx="852" cy="318" rx="112" ry="104"/>';
+}
+function insel3Breit() {
+  return '<svg class="kid-breit" viewBox="0 0 1000 620" aria-hidden="true"><rect width="1000" height="620" fill="#4FA9C6"/><g stroke="#8CCDE0" stroke-width="5" fill="none" stroke-linecap="round"><path d="M34 470q14-10 28 0t28 0M900 74q14-10 28 0t28 0M440 34q14-10 28 0t28 0M880 566q14-10 28 0t28 0M66 60q12-10 24 0t24 0M500 592q12-10 24 0t24 0"/></g>' +
+    '<g fill="#A6DCE8" stroke="#A6DCE8" stroke-width="44" stroke-linejoin="round">' + insel3Form(0) + '</g><g fill="#F7E0AC" stroke="#F7E0AC" stroke-width="8" stroke-linejoin="round">' + insel3Form(0) + '</g>' +
+    '<ellipse cx="452" cy="318" rx="306" ry="192" fill="#6DB56A"/><ellipse cx="850" cy="318" rx="80" ry="72" fill="#8CC47A"/>' +
+    '<g fill="none" stroke="#559B55" stroke-width="9" stroke-linejoin="round"><path d="M452 236l78 44v78l-78 44-78-44v-78zM452 236V128M530 280l106-66M530 358l106 64M452 402v108M374 358l-106 64M374 280l-106-66"/></g><g fill="#5FA85A" opacity=".55"><path d="M452 236l78 44v78l-78 44-78-44v-78z"/></g>' +
+    '<circle cx="900" cy="262" r="8" fill="#12303A"/><circle cx="900" cy="374" r="8" fill="#12303A"/>' +
+    '<path d="M190 470C260 440 210 280 270 250S400 420 440 440 470 240 520 220 590 360 640 380 760 330 820 300" fill="none" stroke="#FFF3DC" stroke-width="13" stroke-linecap="round" stroke-dasharray="2 27"/>' +
+    setz('palme', 330, 454, 1.1) + setz('palme', 584, 118, 1.1) + setz('palme', 384, 116, 0.9) + setz('palme', 730, 200, 0.9) + setz('schildkroete', 520, 470, 0.9) + setz('pilz', 610, 330, 0.5) + setz('muschel', 246, 556, 0.5, 14) + '</svg>';
+}
+function insel3Hoch() {
+  return '<svg class="kid-hoch" viewBox="0 0 400 880" aria-hidden="true"><rect width="400" height="880" fill="#4FA9C6"/><g fill="#A6DCE8" stroke="#A6DCE8" stroke-width="26" stroke-linejoin="round">' + insel3Form(1) + '</g><g fill="#F7E0AC" stroke="#F7E0AC" stroke-width="6" stroke-linejoin="round">' + insel3Form(1) + '</g>' +
+    '<ellipse cx="200" cy="430" rx="142" ry="264" fill="#6DB56A"/><ellipse cx="200" cy="772" rx="66" ry="64" fill="#8CC47A"/><g fill="none" stroke="#559B55" stroke-width="7" stroke-linejoin="round"><path d="M200 330l56 50v100l-56 50-56-50V380zM200 330V166M256 380l84-46M256 480l84 46M200 530v164M144 480l-84 46M144 380l-84-46"/></g><path d="M200 330l56 50v100l-56 50-56-50V380z" fill="#5FA85A" opacity=".55"/>' +
+    '<circle cx="152" cy="814" r="6" fill="#12303A"/><circle cx="248" cy="814" r="6" fill="#12303A"/>' +
+    '<path d="M116 150C180 140 270 180 280 250S130 300 120 370 270 420 280 490 130 520 120 600 200 690 260 740" fill="none" stroke="#FFF3DC" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 21"/>' +
+    setz('palme', 176, 210, 0.8) + setz('palme', 60, 250, 0.7) + setz('palme', 178, 560, 0.8) + setz('palme', 290, 330, 0.7) + setz('schildkroete', 186, 90, 0.7) + '</svg>';
+}
+INSELN.push({
+  name: 'Schildkr\u00f6teninsel', zurueck: 'Zur Insel', schatz: 'perle', einer: 'Perle', viele: 'Perlen', diese: 'schimmernde Perle', tier: 'schildkroete', lupe: 'links',
+  breit: [[17, 73], [27, 34], [44, 67], [52, 29], [65, 60], [84, 46]], hoch: [[29, 18], [71, 29], [30, 42], [71, 54], [30, 68], [68, 84]], kiste: [[75, 87], [73, 68]],
+  wege: [[1, 'boot', [9, 28], [78, 8]], [3, 'rakete', [74, 15], [21, 89]]], bild: function () { return insel3Breit() + insel3Hoch(); },
+  tipp: { start: 'Immer mit der Ruhe! Ich bin Tilda. Auf meinem R\u00fccken gibt es viel zu entdecken. Fang in der Wechselstube an.', truhe: 'Schau an, eine Schatzkiste ist aufgetaucht! ', lob: 'Schritt f\u00fcr Schritt! Schon ', lobende: '! ',
+    ganz: 'Du hast die ganze Schildkr\u00f6teninsel entdeckt! Hol dir deine Urkunde. Und siehst du die Rakete? Damit geht es in die Sternenwelt.' },
+  urkunde: { wer: [['yara', 150], ['noa', 134], ['mila', 130], ['tilda', 150], ['ben', 130], ['taler', 150]], k: 'hat alle sechs Orte entdeckt und wei\u00df jetzt, was eine Bank macht und warum man nicht alles in ein Beet pflanzt!', g: 'hat alle sechs Orte entdeckt und kennt sich jetzt aus mit Wechselkursen, Arbeitsteilung, Banken, Risiko, Versicherungen und der Zentralbank.' }
+});
+
+/* ---------- Schlussbilder ---------- */
+FERTIGBILD.wechsel = function () { return mitExtra(szene('hafen', [['ben', 440, 'strahlt', 'hoch', 1]], [], 'Mila h\u00e4lt stolz ihr Eis hoch, das sie mit Perlen bezahlt hat. Sami und Ben freuen sich'), konfetti(['perle', 'muschel']) + '<g transform="translate(548 74)">' + WECHSELSCHILD + '</g>' + steht('sami', 34, 392, 1.85, 'strahlt', 'hoch') + steht('mila', 240, 392, 1.9, 'strahlt', 'stolz') + setz('eis', 240 + 86 * 1.9 - 30, 392 - 166 * 1.9 + 61 * 1.9 - 66, 1.1)); };
+FERTIGBILD.drachen = function (n) {
+  var s = '', i, p = [[60, 40], [170, 96], [286, 26], [400, 84], [510, 22], [620, 90], [700, 30], [110, 164], [232, 176], [452, 172], [566, 176], [690, 168]];
+  for (i = 0; i < Math.min(n, 12); i++) { s += '<path d="M' + (p[i][0] + 22) + ' ' + (p[i][1] + 40) + 'Q' + (p[i][0] + 40) + ' ' + 260 + ' 400 330" stroke="#6E7F86" stroke-width="1.500" fill="none" opacity=".5"/>' + setz('drachen', p[i][0], p[i][1], 0.95, i * 37 % 40 - 20); }
+  return '<svg class="kid-szene" viewBox="0 0 800 400" role="img" aria-label="Drachenfest: ' + n + ' Drachen fliegen \u00fcber der Wiese. Noa, Lin und Ben jubeln">' + ORT.wiese + s + steht('lin', 190, 392, 1.5, 'strahlt', 'hoch') + steht('noa', 330, 394, 1.5, 'strahlt', 'hoch') + steht('ben', 480, 392, 1.5, 'strahlt', 'hoch', 1) + '</svg>';
+};
+FERTIGBILD.bank = function (gut) { return mitExtra(szene('bankhaus', [['mila', 90, gut ? 'strahlt' : 'froh', gut ? 'hoch' : '']], [], gut ? 'Frau Taler steht stolz vor dem Tresor, Mila und Ada jubeln' : 'Frau Taler steht vor dem Tresor und denkt nach'), (gut ? konfetti(['perle', 'stern']) : '') + steht('taler', 300, 392, 1.95, gut ? 'strahlt' : 'denkt', gut ? 'stolz' : 'zeigt') + (gut ? setz('perle', 300 + 86 * 1.95 - 26, 392 - 166 * 1.95 + 61 * 1.95 - 56, 0.85) : '') + steht('ada', 560, 392, 1.85, gut ? 'strahlt' : 'froh', gut ? 'hoch' : '')); };
+FERTIGBILD.garten = function () { return mitExtra(szene('garten', [['ben', 90, 'strahlt', 'hoch']], [], 'Yara und Ben stehen stolz im Garten mit einem Korb voller Melonen, Karotten und Erdbeeren'), konfetti(['erdbeere', 'karotte']) + steht('yara', 330, 392, 1.95, 'strahlt', 'hoch') + setz('melone', 560, 238, 1.1, -12) + setz('karotte', 616, 226, 1.1) + setz('erdbeere', 660, 244, 1) + setz('korb', 556, 262, 2.100)); };
+FERTIGBILD.sturm = function () { return mitExtra(szene('sturmmorgen', [], [], 'Alle H\u00e4user haben wieder ein Dach. Frau Wolle und Rosa jubeln, Tilda l\u00e4chelt').replace(BILD.hauskaputt, BILD.haus).replace(BILD.dach, ''), konfetti(['perle', 'herz']) + steht('wolle', 120, 392, 1.7, 'strahlt', 'hoch') + steht('rosa', 420, 392, 1.7, 'strahlt', 'stolz') + setz('hammer', 420 + 86 * 1.7 - 30, 392 - 166 * 1.7 + 61 * 1.7 - 58, 0.95) + setz('schildkroete', 610, 250, 2.200)); };
+FERTIGBILD.turm = function (gut) { return mitExtra(szene('turmzimmer', [['mila', 500, gut ? 'strahlt' : 'froh', 'hoch', 1]], [], 'Turmwart Ota zeigt stolz auf die gro\u00dfe Preisuhr. Mila jubelt'), (gut ? konfetti(['perle', 'stern']) : '') + preisuhr(0, 372, 150, 1.15) + steht('ota', 40, 392, 1.85, gut ? 'strahlt' : 'froh', 'hoch')); };
+
+/* Preisuhr im M\u00fcnzturm. stand von -4 (Preise fallen stark) bis 4 (Preise steigen stark), gr\u00fcn ist die Mitte */
+function preisuhr(stand, px, py, m) {
+  function p(g, r) { var w = (g - 90) * Math.PI / 180; return (r * Math.cos(w)).toFixed(1) + ' ' + (r * Math.sin(w)).toFixed(1); }
+  function bogen(a, z, f) { return '<path d="M' + p(a, 74) + 'A74 74 0 0 1 ' + p(z, 74) + '" fill="none" stroke="' + f + '" stroke-width="22"/>'; }
+  return '<g transform="translate(' + px + ' ' + py + ') scale(' + m + ')"><circle r="104" fill="#5B4B8A"/><circle r="96" fill="#fff"/>' + bogen(-110, -62, '#5BB3D0') + bogen(-62, -26, '#BDE6EC') + bogen(-26, 26, '#6FB65A') + bogen(26, 62, '#F9B169') + bogen(62, 110, '#D9412F') +
+    '<g class="kid-zeiger" transform="rotate(' + stand * 26 + ')"><path d="M-7 8L0-70 7 8z" fill="#12303A"/></g><circle r="12" fill="#12303A"/><text y="52" text-anchor="middle" font-size="21" font-weight="700" fill="#12303A">Preise</text></g>';
+}
+BILD.preisuhr = preisuhr(0, 32, 32, 0.3);
 var E = [
   {
     ort: 'Strand', titel: 'Die Insel ohne Geld', kurz: 'Tauschen ist gar nicht so einfach!', spielname: 'Tauschmarkt', gast: 'mila',
@@ -1451,6 +1752,290 @@ WOERTER.push(
   ['Trittbrettfahrer', 'Jemand, der etwas mitbenutzt, aber nichts dazu bezahlt.', 'g']
 );
 
+/* Schildkr\u00f6teninsel, Orte 13 bis 18. Aufbau wie bei den anderen Inseln: k f\u00fcr 6 bis 9 Jahre, plus und g f\u00fcr 10 bis 14.
+   Bei jeder Frage steht die richtige Antwort vorn, gemischt wird erst beim Anzeigen. */
+E.push(
+  {
+    ort: 'Wechselstube', titel: 'Andere Insel, anderes Geld', kurz: 'Was ist ein Wechselkurs?', spielname: 'Geldwechsler', gast: 'sami',
+    seiten: [
+      { bild: ['hafen', [['mila', 170, 'froh', 'hoch'], ['ben', 330, 'froh', 'hoch', 1]], [['boot', 14, 176, 2.300], ['schildkroete', 520, 262, 2.100, 1]], 'Mila und Ben kommen mit dem Boot auf der Schildkr\u00f6teninsel an. Die Schildkr\u00f6te Tilda begr\u00fc\u00dft sie'], wer: 'tilda',
+        k: 'Immer mit der Ruhe! Willkommen auf der Schildkr\u00f6teninsel. Ich bin Tilda und schon 150 Jahre alt.' },
+      { bild: ['hafen', [['ben', 170, 'traurig', 'zeigt'], ['mila', 380, 'staunt', '', 1]], [['eis', 60, 210, 1.700, 1]], 'Ben m\u00f6chte ein Eis kaufen, aber seine Muscheln nimmt hier niemand'], wer: 'ben',
+        k: 'Ich wollte mir ein Eis kaufen. Aber der Eismann nimmt meine Muscheln nicht. Er will Perlen!', plus: 'Jede Insel hat ihr eigenes Geld. In echt sagt man dazu W\u00e4hrung.' },
+      { bild: ['hafen', [['sami', 330, 'froh', 'hoch'], ['ben', 90, 'staunt']], [['muschel', 250, 300, 0.900, 1], ['muschel', 200, 316, 0.900, 1], ['perle', 540, 300, 0.900, 1]], 'Sami tauscht Muscheln gegen Perlen'], wer: 'sami',
+        k: 'Kein Problem! Ich bin Sami und wechsle Geld. F\u00fcr 2 Muscheln bekommst du bei mir 1 Perle.', plus: 'Wie viel von einem Geld du f\u00fcr ein anderes bekommst, hei\u00dft Wechselkurs. Er \u00e4ndert sich fast st\u00e4ndig.' }
+    ],
+    raetsel: {
+      k: [
+        ['F\u00fcr 2 Muscheln gibt es 1 Perle. Du hast 6 Muscheln. Wie viele Perlen bekommst du?', ['3 Perlen', '6 Perlen', '12 Perlen'], 'Genau. Aus 6 Muscheln kannst du 3 P\u00e4ckchen machen. F\u00fcr jedes gibt es eine Perle.'],
+        ['Warum nimmt der Eismann keine Muscheln?', ['Weil auf seiner Insel alle mit Perlen bezahlen.', 'Weil Muscheln schmutzig sind.', 'Weil er schon genug Eis hat.'], 'Richtig. Geld klappt nur dort, wo es die anderen auch annehmen.'],
+        ['Gestern gab es f\u00fcr 2 Muscheln eine Perle. Heute musst du 3 daf\u00fcr geben. Was hei\u00dft das?', ['Muscheln sind hier weniger wert als gestern.', 'Du hast mehr Muscheln als gestern.', 'Die Perlen sind kleiner geworden.'], 'Stimmt. So ein Wechselkurs kann sich jeden Tag \u00e4ndern.']
+      ],
+      g: [
+        ['F\u00fcr 1 Euro bekommst du 1,10 Dollar. Wie viele Dollar sind das f\u00fcr 20 Euro, wenn es nichts extra kostet?', ['22 Dollar', '20 Dollar', '18 Dollar'], '20 mal 1,10 sind 22. Morgen kann es schon etwas mehr oder weniger sein.'],
+        ['Sami verkauft eine Perle f\u00fcr 3 Muscheln und kauft sie f\u00fcr 2 zur\u00fcck. Was passiert, wenn du dein Geld st\u00e4ndig hin und her wechselst?', ['Du hast jedes Mal weniger.', 'Du hast jedes Mal mehr.', 'Es bleibt immer gleich viel.'], 'Genau. Vom Unterschied zwischen Kaufen und Verkaufen lebt die Wechselstube.'],
+        ['Auf einem Schild steht: \u201eWechseln ohne Geb\u00fchr!\u201c Worauf achtest du trotzdem?', ['Auf den Kurs, der kann trotzdem schlecht sein', 'Auf die Farbe vom Schild', 'Auf nichts, es ist ja umsonst'], 'Richtig. Manche verstecken ihren Verdienst einfach im Kurs. Rechne immer aus, was du am Ende in der Hand hast.'],
+        ['Warum ist Bezahlen auf Reisen in vielen L\u00e4ndern Europas so einfach?', ['Weil sie ein gemeinsames Geld haben, den Euro', 'Weil dort alles gleich viel kostet', 'Weil Geldwechseln verboten ist'], 'Ja. Manche L\u00e4nder haben aber ihr eigenes Geld behalten, zum Beispiel die Schweiz und Schweden. So k\u00f6nnen sie selbst dar\u00fcber bestimmen.']
+      ]
+    },
+    fragen: ['Warst du schon einmal in einem Land mit anderem Geld? Wie sah es aus?', 'Was w\u00e4re leichter, wenn die ganze Welt dasselbe Geld h\u00e4tte? Was w\u00e4re schwieriger?'],
+    mach: 'Wechselstube am K\u00fcchentisch: Jeder hat ein anderes Geld, zum Beispiel Nudeln, Kn\u00f6pfe oder Bohnen. Macht einen Kurs aus: F\u00fcr 3 Nudeln gibt es 1 Knopf. Dann verkauft ihr euch gegenseitig Kekse. Was passiert, wenn ihr den Kurs \u00e4ndert?'
+  },
+  {
+    ort: 'Werkhof', titel: 'Zw\u00f6lf Drachen bis morgen', kurz: 'Warum geht es zusammen schneller?', spielname: 'Drachenwerkstatt', gast: 'noa',
+    seiten: [
+      { bild: ['drachenwerk', [['noa', 310, 'froh', 'hoch']], [['schere', 120, 292, 1.200, 1], ['leim', 214, 288, 1.200, 1], ['pinsel', 540, 292, 1.200, 1], ['seil', 630, 296, 1.200, 1]], 'Noa sitzt in der Werkstatt zwischen Schere, Leim, Pinsel und Schnur'], wer: 'noa',
+        k: 'Morgen ist Drachenfest! Ich habe versprochen, zw\u00f6lf Drachen zu bauen. Das schaffe ich ganz allein!' },
+      { bild: ['drachenwerk', [['noa', 310, 'traurig']], [['drachen', 500, 240, 1.900, 1], ['uhr', 180, 210, 1.700, 1]], 'Nach einer Stunde ist erst ein Drachen fertig'],
+        k: 'Noa schneidet, klebt, malt und knotet. Eine Stunde sp\u00e4ter ist gerade einmal ein Drachen fertig.', plus: 'So w\u00fcrde es zw\u00f6lf Stunden dauern. Und jedes Mal muss Noa das Werkzeug wechseln.' },
+      { bild: ['drachenwerk', [['wolle', 30, 'froh'], ['noa', 210, 'froh', 'hoch'], ['lin', 420, 'froh', 'hoch'], ['ben', 590, 'froh', 'hoch', 1]], [], 'Frau Wolle, Lin und Ben kommen Noa zu Hilfe'], wer: 'lin',
+        k: 'Ich male am schnellsten! Ben kann super knoten. Und Frau Wolle schneidet ganz gerade. Wir teilen uns die Arbeit!', plus: 'Das nennt man Arbeitsteilung. Jeder macht den Teil, den er am besten kann.' }
+    ],
+    raetsel: {
+      k: [
+        ['Warum geht es zusammen schneller?', ['Jeder macht das, was er gut kann.', 'Alle reden durcheinander.', 'Die Drachen werden kleiner.'], 'Genau. Und keiner muss dauernd das Werkzeug wechseln.'],
+        ['Vor dem Malen liegt ein hoher Stapel Drachen. Wo hilfst du am besten mit?', ['Beim Malen', 'Beim Schneiden', 'Beim Zuschauen'], 'Richtig. Wo sich alles staut, hilft es am meisten.'],
+        ['Mama tr\u00f6stet nachts das Baby. Ist das Arbeit?', ['Ja, auch wenn niemand daf\u00fcr bezahlt.', 'Nein, daf\u00fcr gibt es ja kein Geld.', 'Nein, nachts z\u00e4hlt nicht.'], 'Stimmt. Viele wichtige Arbeiten machen Menschen ganz ohne Lohn.']
+      ],
+      g: [
+        ['Schneiden schafft 6 Drachen in der Stunde, Malen nur 2. Wie viele Drachen werden in einer Stunde ganz fertig?', ['2', '6', '4'], 'Genau. Alle zusammen sind nur so schnell wie die langsamste Stelle. Fachleute sagen Engpass dazu.'],
+        ['Welchen Nachteil hat es, wenn jeder immer nur einen Handgriff macht?', ['Es wird eint\u00f6nig, und wenn einer fehlt, steht alles still.', 'Es gibt keinen.', 'Es dauert l\u00e4nger.'], 'Ja. Darum wechseln sich die Leute in vielen Betrieben ab.'],
+        ['Warum verdient man in verschiedenen Berufen verschieden viel?', ['Es kommt darauf an, was man k\u00f6nnen muss, wie viele das k\u00f6nnen und wie sehr es gebraucht wird.', 'Je lauter der Beruf, desto mehr Geld.', 'Das wird jedes Jahr ausgelost.'], 'So ist es meistens. Ob das immer gerecht ist, dar\u00fcber wird viel gestritten.'],
+        ['F\u00fcr einen Bleistift braucht man Holz, Mine, Lack und Leim. Oft kommen die Teile aus verschiedenen L\u00e4ndern. Was zeigt das?', ['Die ganze Welt teilt sich die Arbeit.', 'Bleistifte reisen gern.', 'Fr\u00fcher gab es keine Bleistifte.'], 'Genau. Kaum jemand k\u00f6nnte einen Bleistift ganz allein herstellen.']
+      ]
+    },
+    fragen: ['Was kannst du besonders gut? Wobei brauchst du Hilfe?', 'Welche Arbeit findest du besonders wichtig? Sollte man daf\u00fcr mehr Geld bekommen?'],
+    mach: 'Brote-Fabrik: Erst macht jeder ein belegtes Brot ganz allein. Dann stellt ihr euch in eine Reihe: Einer schneidet, einer streicht, einer belegt. Stoppt beide Male die Zeit. Was geht schneller? Was macht mehr Spa\u00df?'
+  },
+  {
+    ort: 'Bank', titel: 'Frau Taler und der Tresor', kurz: 'Was macht die Bank mit deinem Geld?', spielname: 'Bankchef', gast: 'taler',
+    seiten: [
+      { bild: ['bankhaus', [['mila', 130, 'froh', 'zeigt'], ['taler', 490, 'froh', 'hoch']], [['perle', 270, 288, 0.800, 1], ['perle', 312, 304, 0.800, 1], ['perle', 236, 312, 0.800, 1]], 'Mila bringt ihre Perlen zu Frau Taler in die Bank'], wer: 'taler',
+        k: 'Guten Tag, ich bin Frau Taler! In meiner Perlenbank passe ich auf eure Perlen auf. Bringst du mir deine auch?' },
+      { bild: ['bankhaus', [['mila', 300, 'staunt', 'zeigt']], [['tresor', 480, 200, 2.600, 1], ['perle', 650, 320, 0.700, 1], ['perle', 700, 334, 0.700, 1]], 'Mila wundert sich, weil im Tresor so wenige Perlen liegen'], wer: 'mila',
+        k: 'Moment mal! Hier liegen ja nur ganz wenige Perlen. Wo sind denn meine?' },
+      { bild: ['bankhaus', [['taler', 90, 'froh', 'zeigt'], ['ada', 520, 'froh', 'hoch', 1]], [['ofen', 356, 232, 2.300, 1]], 'Frau Taler zeigt auf Adas neuen Backofen'], wer: 'taler',
+        k: 'Einen Teil habe ich verliehen. Ada hat sich davon einen neuen Ofen gekauft. Sie zahlt alles zur\u00fcck und noch ein bisschen extra. Davon lebt die Bank.', plus: 'Vorsichtig sein muss ich trotzdem. Wenn alle am selben Tag ihre Perlen holen, reicht es nicht.' }
+    ],
+    raetsel: {
+      k: [
+        ['Was macht die Bank mit einem Teil der Perlen?', ['Sie verleiht sie an andere.', 'Sie wirft sie ins Meer.', 'Sie macht Ketten daraus.'], 'Genau. Wer sich etwas leiht, zahlt sp\u00e4ter ein bisschen mehr zur\u00fcck.'],
+        ['Wem leiht die Bank am liebsten etwas?', ['Jemandem, der es bestimmt zur\u00fcckzahlen kann', 'Jemandem, der am lautesten ruft', 'Jedem, der nett l\u00e4chelt'], 'Richtig. Darum fragt die Bank genau nach: Wof\u00fcr brauchst du es? Und wie zahlst du es zur\u00fcck?'],
+        ['Was passiert, wenn alle am selben Tag ihr ganzes Geld holen wollen?', ['Im Tresor ist nicht genug.', 'Alle bekommen doppelt so viel.', 'Die Bank macht ein Fest.'], 'Stimmt. Ein Teil ist ja gerade verliehen. So etwas passiert zum Gl\u00fcck selten.']
+      ],
+      g: [
+        ['Wie entsteht heute das meiste Geld?', ['Banken vergeben Kredite und schreiben den Betrag aufs Konto.', 'Jemand findet Gold.', 'Der Staat pr\u00e4gt neue M\u00fcnzen.'], 'Genau. Das hei\u00dft Buchgeld. Scheine und M\u00fcnzen sind nur der kleinere Teil. Wird ein Kredit zur\u00fcckgezahlt, verschwindet dieses Buchgeld wieder.'],
+        ['Was ist ein Bankrun?', ['Sehr viele Menschen wollen gleichzeitig ihr Geld abheben.', 'Ein Wettlauf zwischen zwei Banken', 'Ein Sonderangebot der Bank'], 'Richtig. Das kann jede Bank in Schwierigkeiten bringen. In der EU ist Geld auf dem Konto deshalb bis 100.000 Euro pro Bank gesichert.'],
+        ['Die Bank gibt dir 1 Prozent Zinsen und verlangt von Ada 5 Prozent. Warum?', ['Vom Unterschied bezahlt sie ihre Arbeit und Kredite, die nicht zur\u00fcckkommen.', 'Weil sie Ada nicht mag.', 'Weil sie sich verrechnet hat.'], 'Ja. Und was dann noch \u00fcbrig bleibt, ist der Gewinn der Bank.'],
+        ['Auf deinem Konto stehen 50 Euro. Was hast du damit genau genommen?', ['Ein Versprechen der Bank, dir 50 Euro auszuzahlen', 'Einen Umschlag mit deinem Namen im Tresor', 'Ein kleines St\u00fcck vom Bankgeb\u00e4ude'], 'Genau. Meistens klappt das ohne Probleme. Aber es ist etwas anderes als ein Schein in deiner Hand.']
+      ]
+    },
+    fragen: ['Wo w\u00fcrdest du dein Geld lieber aufheben: zu Hause oder bei der Bank? Was spricht wof\u00fcr?', 'Wem w\u00fcrdest du etwas leihen? Was m\u00fcsste er dir vorher versprechen?'],
+    mach: 'Spielt Bank! Einer ist die Bank, alle anderen bringen zehn Kn\u00f6pfe hin. Die Bank schreibt auf, wem wie viel geh\u00f6rt, und verleiht einen Teil davon. Dann ruft jemand: \u201eIch will mein Geld zur\u00fcck!\u201c Und noch jemand. Wie lange geht das gut?'
+  },
+  {
+    ort: 'Garten', titel: 'Bens Melonenbeet', kurz: 'Warum nicht alles auf eine Sorte?', spielname: 'Gartenjahr', gast: 'yara',
+    seiten: [
+      { bild: ['garten', [['yara', 100, 'froh', 'hoch'], ['ben', 560, 'froh', '', 1]], [['giesskanne', 330, 290, 1.500, 1]], 'Yara begr\u00fc\u00dft Ben in ihrem Garten'], wer: 'yara',
+        k: 'Hallo, ich bin Yara! Im Garten gibst du heute etwas her und bekommst sp\u00e4ter mehr zur\u00fcck. Wenn alles gut geht!', plus: 'Mit Geld geht das auch. Dann sagt man: Ich lege es an.' },
+      { bild: ['garten', [['ben', 330, 'froh', 'hoch']], [['melone', 130, 280, 1.300, 1], ['melone', 220, 306, 1.200, 1], ['melone', 540, 280, 1.300, 1], ['melone', 640, 300, 1.200, 1]], 'Ben steht zwischen lauter Melonen'], wer: 'ben',
+        k: 'Melonen bringen am meisten! Ich pflanze in jedes Beet nur Melonen. Dann werde ich reich!' },
+      { bild: ['gartendurst', [['ben', 330, 'traurig']], [['kaktus', 610, 256, 1.900, 1]], 'Alles ist vertrocknet, nur ein Kaktus steht noch. Ben ist traurig'],
+        k: 'Doch dann regnet es viele Wochen nicht. Alle Melonen vertrocknen. Ben hat gar nichts mehr.', plus: 'Yara hat auch Melonen verloren. Aber ihr Kaktus mag die Hitze. Darum hat sie trotzdem etwas geerntet.' }
+    ],
+    raetsel: {
+      k: [
+        ['Warum hatte Ben am Ende gar nichts?', ['Er hatte nur eine Sorte gepflanzt.', 'Er hatte zu viel gegossen.', 'Melonen wachsen nur nachts.'], 'Genau. Geht diese eine Sorte kaputt, ist alles weg.'],
+        ['Was ist kl\u00fcger?', ['Verschiedene Sorten pflanzen', 'Nur die teuerste Sorte pflanzen', 'Alle Samen sofort aufessen'], 'Richtig. Irgendetwas w\u00e4chst dann fast immer.'],
+        ['Kann mit vielen Sorten gar nichts mehr schiefgehen?', ['Doch, aber selten geht alles auf einmal kaputt.', 'Nein, dann ist alles sicher.', 'Doch, dann w\u00e4chst \u00fcberhaupt nichts.'], 'Stimmt. Ganz sicher ist nichts. Aber der Schaden bleibt kleiner.']
+      ],
+      g: [
+        ['Was bedeutet \u201eNicht alle Eier in einen Korb legen\u201c beim Geld?', ['Das Geld auf verschiedene Dinge verteilen', 'Eier nur einzeln kaufen', 'Das Geld jeden Tag z\u00e4hlen'], 'Genau. Das nennt man streuen. F\u00e4llt ein Korb herunter, bleiben die anderen heil.'],
+        ['Jemand verspricht dir viel Gewinn und \u00fcberhaupt kein Risiko. Was denkst du?', ['Da stimmt etwas nicht. Mehr Gewinn hei\u00dft fast immer mehr Risiko.', 'Super, da mache ich mit.', 'Daf\u00fcr leihe ich mir noch Geld dazu.'], 'Sehr gut. Wer beides verspricht, hat keine Ahnung oder will dich hereinlegen.'],
+        ['Beet A bringt jedes Jahr 2 K\u00f6rbe. Beet B bringt abwechselnd 6 und 0. Was stimmt?', ['B bringt im Schnitt mehr, aber du kannst dich nicht darauf verlassen.', 'B ist immer besser.', 'Beide bringen genau gleich viel.'], 'Richtig gerechnet! B bringt im Schnitt 3 K\u00f6rbe. Aber in einem schlechten Jahr hast du gar nichts.'],
+        ['Du brauchst dein Geld n\u00e4chste Woche f\u00fcr die Klassenfahrt. Was machst du bis dahin damit?', ['Es sicher aufheben', 'Es in etwas Riskantes stecken', 'Es jemandem im Internet schicken, der es verdoppelt'], 'Genau. Etwas Riskantes passt h\u00f6chstens zu Geld, das man lange nicht braucht.']
+      ]
+    },
+    fragen: ['Wo hilft es noch, nicht alles auf eine Sache zu setzen?', 'Magst du lieber etwas Sicheres oder etwas Spannendes? Wann ist das andere besser?'],
+    mach: 'Fensterbank-Garten: S\u00e4t Kresse, Bohnen und Ringelblumen in drei Becher. Malt vorher auf, was wohl zuerst herauskommt. Gie\u00dft alle gleich viel. Welche ist die schnellste? Und welche will gar nicht?'
+  },
+  {
+    ort: 'Sturmwarte', titel: 'Frau Wolles Dach ist weg', kurz: 'Was ist eine Versicherung?', spielname: 'Sturmtopf', gast: 'wolle',
+    seiten: [
+      { bild: ['sturmnacht', [], [], 'In der Nacht rei\u00dft der Sturm einem Haus das Dach weg'],
+        k: 'In der Nacht heult der Wind um die H\u00e4user. Rums! Da fliegt etwas Gro\u00dfes durch die Luft.' },
+      { bild: ['sturmmorgen', [['wolle', 60, 'traurig', 'hoch'], ['ben', 590, 'staunt', '', 1]], [], 'Am Morgen steht Frau Wolle vor ihrem Haus ohne Dach'], wer: 'wolle',
+        k: 'Oh nein, mein Dach ist weg! Ein neues kostet 12 Perlen. So viel habe ich nicht gespart.' },
+      { bild: ['sturmmorgen', [['tilda', 80, 'froh'], ['wolle', 590, 'denkt', '', 1]], [['topf', 300, 268, 1.700, 1], ['perle', 326, 232, 0.700, 1], ['perle', 352, 250, 0.600, 1]], 'Tilda hat eine Idee: ein Topf, in den alle einzahlen'], wer: 'tilda',
+        k: 'Ich habe schon viele St\u00fcrme erlebt. Keiner wei\u00df, wen der n\u00e4chste trifft. Aber wenn jeder ein bisschen in einen Topf legt, reicht es f\u00fcr den, der Pech hat.', plus: 'So ein Topf hei\u00dft Versicherung. Das bisschen, das jeder einzahlt, hei\u00dft Beitrag.' }
+    ],
+    raetsel: {
+      k: [
+        ['Wof\u00fcr ist der Sturmtopf da?', ['Er hilft dem, der Pech hatte.', 'Er f\u00e4ngt den Regen auf.', 'F\u00fcr ein gro\u00dfes Fest'], 'Genau. Jeder gibt ein bisschen, damit keiner allein dasteht.'],
+        ['Bei dir ist gar nichts kaputtgegangen. War dein Beitrag umsonst?', ['Nein, du warst die ganze Zeit gesch\u00fctzt.', 'Ja, das war Betrug.', 'Ja, du h\u00e4ttest lieber Eis gekauft.'], 'Richtig. Am sch\u00f6nsten ist es, wenn man eine Versicherung nie braucht.'],
+        ['Was sollte man versichern?', ['Ein Haus', 'Einen Bleistift', 'Einen Keks'], 'Stimmt. Versichern lohnt sich bei Dingen, die man nicht einfach selbst neu bezahlen kann.']
+      ],
+      g: [
+        ['Auf einer Insel stehen 10 H\u00e4user. Jedes Jahr verliert im Schnitt eines sein Dach. Ein Dach kostet 20 Perlen. Wie viel muss jeder im Jahr mindestens einzahlen?', ['2 Perlen', '20 Perlen', '10 Perlen'], 'Genau: 20 Perlen geteilt durch 10 H\u00e4user. Echte Versicherungen nehmen etwas mehr, weil sie auch ihre Arbeit bezahlen m\u00fcssen.'],
+        ['Warum darf Klunker nicht erst nach dem Sturm einzahlen?', ['Dann w\u00fcrde vorher niemand einzahlen und der Topf w\u00e4re leer.', 'Weil er Klunker hei\u00dft.', 'Weil seine Perlen nass sind.'], 'Richtig. Es klappt nur, wenn alle einzahlen, bevor sie wissen, wen es trifft.'],
+        ['Welche Versicherung ist f\u00fcr fast jeden wichtig?', ['Eine, die zahlt, wenn du aus Versehen einen riesigen Schaden machst', 'Eine f\u00fcr Kratzer auf dem Handy', 'Eine gegen Regen im Urlaub'], 'Genau. Sie hei\u00dft Haftpflichtversicherung. Kleine Sch\u00e4den kann man meist selbst bezahlen, riesige nicht.'],
+        ['Was ist ein Notgroschen?', ['Gespartes Geld f\u00fcr \u00dcberraschungen, zum Beispiel ein kaputtes Fahrrad', 'Eine sehr alte M\u00fcnze', 'Geld, das dir jemand schuldet'], 'Ja. F\u00fcr kleine Pannen reicht oft der Notgroschen. F\u00fcr die ganz gro\u00dfen gibt es Versicherungen.']
+      ]
+    },
+    fragen: ['Wann hat dir schon einmal jemand geholfen, als etwas kaputtgegangen ist?', 'Was w\u00e4re so teuer, dass ihr es nicht allein bezahlen k\u00f6nntet?'],
+    mach: 'W\u00fcrfel-Sturm: Jeder bekommt zehn Kn\u00f6pfe und w\u00fcrfelt f\u00fcnfmal. Bei einer 1 kommt der Sturm und kostet sechs Kn\u00f6pfe. Spielt dann noch einmal mit einem gemeinsamen Topf: Jeder legt vor jedem Wurf einen Knopf hinein, und der Topf bezahlt die St\u00fcrme. Was f\u00fchlt sich besser an?'
+  },
+  {
+    ort: 'M\u00fcnzturm', titel: 'Der Hebel im M\u00fcnzturm', kurz: 'Wer passt auf die Preise auf?', spielname: 'Preisw\u00e4chter', gast: 'ota',
+    seiten: [
+      { bild: ['turmzimmer', [['ota', 170, 'froh', 'zeigt'], ['mila', 520, 'staunt', 'hoch', 1]], [['preisuhr', 344, 70, 2.400]], 'Turmwart Ota zeigt Mila die gro\u00dfe Preisuhr im M\u00fcnzturm'], wer: 'ota',
+        k: 'Vorsicht, nicht anfassen! Ich bin Ota. Mit meinem Hebel bestimme ich mit, wie viele Perlen auf der Insel unterwegs sind.' },
+      { bild: ['markt', [['ada', 130, 'staunt', 'hoch'], ['tarik', 480, 'traurig', '', 1]], [['perle', 300, 300, 0.900, 1], ['perle', 350, 322, 0.900, 1], ['perle', 402, 298, 0.900, 1], ['perle', 440, 326, 0.900, 1]], 'Auf dem Markt liegen \u00fcberall Perlen. Ada staunt \u00fcber die Preise'],
+        k: 'Sind zu viele Perlen unterwegs, wird alles teurer. Sind es zu wenige, kauft kaum noch jemand etwas. Dann geht es den L\u00e4den schlecht.' },
+      { bild: ['turmzimmer', [['ota', 330, 'denkt', 'zeigt']], [['uhr', 200, 176, 1.900]], 'Ota denkt nach und schaut auf die Uhr'], wer: 'ota',
+        k: 'Das Schwierige ist: Ich merke immer erst sp\u00e4ter, ob ich richtig lag. Willst du es einmal probieren?', plus: 'In echt hei\u00dft so ein Turm Zentralbank. F\u00fcr den Euro ist das die Europ\u00e4ische Zentralbank in Frankfurt. Ihr wichtigster Hebel sind die Zinsen.' }
+    ],
+    raetsel: {
+      k: [
+        ['Was passiert, wenn viel zu viel Geld unterwegs ist?', ['Alles wird teurer.', 'Alles wird billiger.', 'Das Geld wird gr\u00f6\u00dfer.'], 'Genau. Das kennst du vielleicht schon vom Muschelregen auf dem Marktplatz.'],
+        ['Warum ist Otas Arbeit so schwierig?', ['Er merkt erst sp\u00e4ter, ob es geklappt hat.', 'Der Hebel ist aus Schokolade.', 'Er darf nie schlafen.'], 'Richtig. Darum \u00fcberlegt er lange und zieht nie zu fest.'],
+        ['Wer passt in Europa auf den Euro auf?', ['Die Europ\u00e4ische Zentralbank', 'Der B\u00e4cker', 'Ein K\u00f6nig'], 'Stimmt. Sie steht in Frankfurt am Main.']
+      ],
+      g: [
+        ['Die Preise steigen viel zu schnell. Was macht eine Zentralbank dann meistens?', ['Sie erh\u00f6ht die Zinsen.', 'Sie druckt mehr Geld.', 'Sie verbietet das Einkaufen.'], 'Genau. Dann wird Leihen teurer, viele kaufen weniger und die Preise steigen langsamer.'],
+        ['Die Europ\u00e4ische Zentralbank m\u00f6chte, dass die Preise jedes Jahr um etwa 2 Prozent steigen. Warum nicht 0?', ['Sie will Abstand zu fallenden Preisen, denn dann warten viele mit dem Kaufen.', 'Weil 2 ihre Gl\u00fcckszahl ist.', 'Damit das Rechnen leichter ist.'], 'So begr\u00fcndet sie es. Kritiker sagen: Auch 2 Prozent machen Erspartes mit der Zeit kleiner. \u00dcber das richtige Ziel wird gestritten.'],
+        ['Was w\u00e4re ein digitaler Euro?', ['Elektronisches Geld direkt von der Zentralbank', 'Ein anderes Wort f\u00fcr Bitcoin', 'Ein Foto von einem Geldschein'], 'Richtig. Die Europ\u00e4ische Zentralbank bereitet ihn vor. Manche freuen sich darauf. Andere sorgen sich, dass jemand sehen k\u00f6nnte, was sie kaufen. Bargeld soll es weiter geben.'],
+        ['Was ist ein gro\u00dfer Unterschied zwischen Euro und Bitcoin?', ['Beim Euro kann eine Zentralbank die Menge steuern, bei Bitcoin steht die Grenze fest.', 'Bitcoin ist aus Metall.', 'Den Euro gibt es nur im Internet.'], 'Genau. Steuern kann helfen und kann danebengehen. Eine feste Regel kann niemand verbiegen, aber auch niemand anpassen. Mehr dazu findest du in der Sternenwelt.']
+      ]
+    },
+    fragen: ['Wer sollte bestimmen, wie viel Geld es gibt: Fachleute, alle zusammen oder eine feste Regel?', 'Was w\u00fcrdest du heute kaufen, wenn du w\u00fcsstest, dass morgen alles doppelt so viel kostet?'],
+    mach: 'Hebel-Spiel am Waschbecken: Dreh am Wasserhahn, bis das Wasser genau richtig warm ist. Merkst du, dass es immer ein bisschen dauert, bis sich etwas \u00e4ndert? So geht es Ota mit seinem Hebel. Wer trifft es mit den wenigsten Drehungen?'
+  }
+);
+
+WOERTER.push(
+  ['Wechselkurs', 'So viel von einem Geld bekommst du f\u00fcr ein anderes. Er \u00e4ndert sich fast st\u00e4ndig.', 'k'],
+  ['Arbeitsteilung', 'Jeder macht einen Teil der Arbeit. Zusammen geht es schneller.', 'k'],
+  ['Lohn', 'Das Geld, das du f\u00fcr deine Arbeit bekommst.', 'k'],
+  ['Tresor', 'Ein dicker Schrank aus Stahl. Darin liegt Geld sicher vor Dieben.', 'k'],
+  ['Versicherung', 'Viele zahlen ein bisschen in einen Topf. Wer Pech hat, bekommt daraus Hilfe.', 'k'],
+  ['Risiko', 'Es kann gut gehen, es kann aber auch schiefgehen. Vorher wei\u00df das keiner.', 'k'],
+  ['W\u00e4hrung', 'Das Geld, das in einem Land oder in mehreren L\u00e4ndern gilt, zum Beispiel der Euro.', 'g'],
+  ['Geb\u00fchr', 'Was du f\u00fcr einen Dienst extra bezahlst, zum Beispiel beim Geldwechseln.', 'g'],
+  ['Buchgeld', 'Geld, das nur als Zahl auf einem Konto steht. Es entsteht, wenn Banken Kredite vergeben.', 'g'],
+  ['Bankrun', 'Sehr viele Menschen wollen gleichzeitig ihr Geld von der Bank holen.', 'g'],
+  ['Streuen', 'Das Geld auf verschiedene Dinge verteilen, damit nicht alles auf einmal weg ist.', 'g'],
+  ['Notgroschen', 'Erspartes f\u00fcr \u00dcberraschungen, zum Beispiel wenn etwas kaputtgeht.', 'g'],
+  ['Digitaler Euro', 'Elektronisches Geld direkt von der Zentralbank. In Europa wird es gerade vorbereitet.', 'g']
+);
+
+WITZE.push(
+  ['Warum nimmt die Schildkr\u00f6te nie den Bus?', 'Sie hat ihr Haus schon dabei!'],
+  ['Was liegt am Strand und redet undeutlich?', 'Eine Nuschel!'],
+  ['Was ist gr\u00fcn und klopft an die T\u00fcr?', 'Ein Klopfsalat!'],
+  ['Welcher Baum hat keine Bl\u00e4tter und wackelt?', 'Der Purzelbaum!']
+);
+
+/* ---------- Daten f\u00fcr die Spiele ---------- */
+
+/* Ort 13: kurs [2, 1] hei\u00dft: F\u00fcr 2 davon gibt es 1 Perle. tafel: was auf der Kurstafel steht. zurueck: Perlen werden zu Muscheln */
+var WECHSEL = {
+  k: [
+    { wer: 'mila', hat: 4, geld: 'muschel', kurs: [2, 1], tafel: [[2, 'muschel', 1]], sagt: 'Ich habe 4 Muscheln. Wie viele Perlen bekomme ich daf\u00fcr?' },
+    { wer: 'jonte', hat: 10, geld: 'muschel', kurs: [2, 1], tafel: [[2, 'muschel', 1]], sagt: 'Ich habe 10 Muscheln dabei. Was gibst du mir?' },
+    { wer: 'plapper', hat: 9, geld: 'feder', kurs: [3, 1], tafel: [[2, 'muschel', 1], [3, 'feder', 1]], sagt: 'Krah! Hier sind 9 Federn. Alle von mir!', neu: 'Federn haben einen anderen Kurs. Schau genau auf die Tafel!' },
+    { wer: 'tarik', hat: 12, geld: 'muschel', kurs: [3, 1], tafel: [[3, 'muschel', 1], [3, 'feder', 1]], sagt: 'Ich habe 12 Muscheln. Letzte Woche h\u00e4tte ich daf\u00fcr 6 Perlen bekommen.', neu: 'Der Kurs hat sich ge\u00e4ndert! Heute wollen sehr viele Leute Perlen haben. Darum kostet eine Perle jetzt mehr Muscheln.' },
+    { wer: 'noa', hat: 3, geld: 'muschel', kurs: [3, 1], tafel: [[3, 'muschel', 1], [3, 'feder', 1]], zurueck: 1, sagt: 'Ich fahre nach Hause und habe noch 3 Perlen. Daf\u00fcr h\u00e4tte ich gern wieder Muscheln.', neu: 'Jetzt geht es andersherum: F\u00fcr jede Perle gibst du Muscheln zur\u00fcck.' }
+  ],
+  g: [
+    { wer: 'jonte', hat: 14, geld: 'muschel', kurs: [2, 1], tafel: [[2, 'muschel', 1], [5, 'feder', 2]], sagt: 'Ich habe 14 Muscheln dabei. Was gibst du mir?' },
+    { wer: 'plapper', hat: 20, geld: 'feder', kurs: [5, 2], tafel: [[2, 'muschel', 1], [5, 'feder', 2]], sagt: 'Krah! Hier sind 20 Federn. Alle von mir!', neu: 'Federn haben einen anderen Kurs. Schau genau auf die Tafel!' },
+    { wer: 'tarik', hat: 18, geld: 'muschel', kurs: [3, 1], tafel: [[3, 'muschel', 1], [5, 'feder', 2]], sagt: 'Ich habe 18 Muscheln. Letzte Woche h\u00e4tte ich daf\u00fcr 9 Perlen bekommen.', neu: 'Der Kurs hat sich ge\u00e4ndert! Heute wollen sehr viele Leute Perlen haben. Wovon viele etwas haben wollen, das wird teurer.' },
+    { wer: 'noa', hat: 6, geld: 'muschel', kurs: [3, 1], tafel: [[3, 'muschel', 1], [5, 'feder', 2]], zurueck: 1, sagt: 'Ich fahre nach Hause und habe noch 6 Perlen. Daf\u00fcr h\u00e4tte ich gern wieder Muscheln.', neu: 'Jetzt geht es andersherum: F\u00fcr jede Perle gibst du Muscheln zur\u00fcck.' }
+  ]
+};
+var GELDNAME = { muschel: ['Muschel', 'Muscheln'], feder: ['Feder', 'Federn'], perle: ['Perle', 'Perlen'] };
+
+/* Ort 14: wie viele Drachen jeder in einer Stunde schafft, in der Reihenfolge der Stationen */
+var STATION = { schneiden: ['Schneiden', 'schere'], kleben: ['Kleben', 'leim'], malen: ['Malen', 'pinsel'], knoten: ['Knoten', 'seil'] };
+var TEAM = {
+  k: { stationen: ['schneiden', 'malen', 'knoten'], ziel: 12, leute: { wolle: [3, 1, 2], lin: [1, 3, 1], ben: [2, 1, 3] } },
+  g: { stationen: ['schneiden', 'kleben', 'malen', 'knoten'], ziel: 12, leute: { wolle: [6, 4, 2, 3], noa: [5, 5, 2, 4], lin: [3, 2, 3, 2], ben: [6, 3, 1, 5] } }
+};
+/* Karten [Text, Bild, richtige T\u00f6pfe, Erkl\u00e4rung]: 0 Arbeit mit Lohn, 1 Arbeit ohne Lohn, 2 nur zum Spa\u00df */
+var ARBEIT = [
+  ['Ada backt Br\u00f6tchen und verkauft sie', 'brot', [0], 'Davon lebt Ada. Es ist ihr Beruf.'],
+  ['Papa kocht f\u00fcr alle das Abendessen', 'kochtopf', [1], 'Das macht viel Arbeit, aber Geld gibt es daf\u00fcr nicht. Hast du dich heute schon bedankt?'],
+  ['Rosa baut eine Br\u00fccke', 'hammer', [0], 'Rosa ist Baumeisterin und bekommt Lohn daf\u00fcr.'],
+  ['Oma passt nachmittags auf die Kleinen auf', 'herz', [1], 'Ganz sch\u00f6n anstrengend! Und sehr wichtig, auch ohne Lohn.'],
+  ['Ben baut eine Sandburg', 'muschel', [2], 'Das macht Ben, weil es ihm Freude macht. Auch das muss sein!']
+];
+/* 45 Perlen Lohn f\u00fcr f\u00fcnf Leute: Name, Erkl\u00e4rung, Anteile f\u00fcr Wolle, Noa, Lin, Ben, Tarik, was auff\u00e4llt */
+var LOHN = [
+  ['Gleich viel f\u00fcr alle', 'Jeder bekommt 9 Perlen.', [9, 9, 9, 9, 9], 'Einfach und schnell verteilt. Aber Tarik kam erst mittags dazu und bekommt trotzdem genauso viel.'],
+  ['Nach Stunden', 'Wer l\u00e4nger da war, bekommt mehr.', [10, 10, 10, 10, 5], 'Tarik war nur halb so lange da, darum bekommt er die H\u00e4lfte. Wie flei\u00dfig jemand war, z\u00e4hlt dabei nicht.'],
+  ['Nach K\u00f6nnen', 'Malen kann kaum jemand, darum gibt es dort mehr.', [7, 7, 16, 7, 8], 'Lin kann etwas, das hier sonst kaum jemand kann. Ben findet das trotzdem ungerecht: Er hat sich genauso angestrengt.']
+];
+
+/* Ort 15: wer sich etwas leihen m\u00f6chte. gibt: so viel kommt am Ende zur\u00fcck */
+var KREDIT = {
+  k: [
+    { wer: 'ada', bild: 'ofen', betrag: 8, gibt: 10, sagt: 'Ich brauche 8 Perlen f\u00fcr einen neuen Ofen. Dann backe ich doppelt so viel Brot. Zur\u00fcck bekommst du 10.', ja: 'Ada strahlt. Morgen wird der Ofen geliefert.', nein: 'Ada ist traurig. Dann muss der alte Ofen noch halten.' },
+    { wer: 'klunker', bild: 'hut', betrag: 10, gibt: 0, sagt: 'Ich brauche 10 Perlen f\u00fcr einen Hut mit Goldrand. Zur\u00fcckzahlen? \u00c4hm, irgendwann bestimmt!', ja: 'Klunker rennt sofort los und kauft den Hut. Hoffentlich geht das gut!', nein: 'Klunker schimpft: \u201eDann eben nicht!\u201c' },
+    { wer: 'tarik', bild: 'netz', betrag: 6, gibt: 7, sagt: 'Mein Netz ist gerissen. Ein neues kostet 6 Perlen. Sobald ich wieder Fische verkaufe, bringe ich dir 7.', ja: 'Tarik kann wieder hinausfahren.', nein: 'Tarik muss sein altes Netz flicken. Das dauert.' }
+  ],
+  g: [
+    { wer: 'ada', bild: 'ofen', betrag: 8, gibt: 10, sagt: 'Ich brauche 8 Perlen f\u00fcr einen Ofen. Jeden Morgen ist mein Brot schon um neun ausverkauft. Zur\u00fcck bekommst du 10.', ja: 'Der neue Ofen ist bestellt.', nein: 'Ada backt weiter mit dem alten Ofen.' },
+    { wer: 'klunker', bild: 'denkmal', betrag: 20, gibt: 0, sagt: 'Ich brauche 20 Perlen f\u00fcr eine Statue von mir. Wie ich das zur\u00fcckzahle? Mach dir doch nicht so viele Sorgen!', ja: 'Klunker bestellt sofort die Statue. In Lebensgr\u00f6\u00dfe, mit Krone.', nein: 'Klunker schimpft: \u201eDiese Bank versteht nichts von Kunst!\u201c' },
+    { wer: 'rosa', bild: 'saege', betrag: 12, gibt: 14, sagt: 'Ich habe drei Auftr\u00e4ge, aber meine S\u00e4ge ist kaputt. Eine neue kostet 12 Perlen. Du bekommst 14 zur\u00fcck und meinen Werkzeugkasten als Pfand.', ja: 'Rosa legt sofort los.', nein: 'Rosa muss zwei Auftr\u00e4ge absagen.' },
+    { wer: 'tarik', bild: 'netz', betrag: 6, gibt: 7, sagt: 'Mein Netz ist gerissen. Ein neues kostet 6 Perlen. Sobald ich wieder Fische verkaufe, bringe ich dir 7.', ja: 'Tarik kann wieder hinausfahren.', nein: 'Tarik flickt sein altes Netz. Das dauert Wochen.' }
+  ]
+};
+
+/* Ort 16: Ernte pro Beet bei [gutem Wetter, Hitze, Dauerregen, Schnecken] */
+var SAAT = {
+  melone: { name: 'Melonen', k: [5, 0, 2, 1], g: [8, 0, 3, 1], mag: 'Bringt sehr viel, vertr\u00e4gt aber keine Hitze.' },
+  karotte: { name: 'Karotten', k: [3, 2, 3, 0], g: [3, 2, 3, 0], mag: 'W\u00e4chst fast immer. Aber Schnecken lieben sie.' },
+  kaktus: { name: 'Kaktusfeigen', k: [1, 5, 0, 2], g: [1, 6, 0, 3], mag: 'Mag Hitze und hasst Dauerregen.' },
+  erdbeere: { name: 'Erdbeeren', g: [4, 1, 4, 1], mag: 'Mag Regen und braucht viel Wasser.' }
+};
+var WETTER = [
+  ['Gutes Wetter', 'sonne', 'Sonne und Regen wechseln sich ab.'],
+  ['Gro\u00dfe Hitze', 'kaktus', 'Es ist hei\u00df und trocken. Wochenlang f\u00e4llt kein Tropfen.'],
+  ['Dauerregen', 'regen', 'Es regnet und regnet. Die Beete stehen unter Wasser.'],
+  ['Schneckenplage', 'schnecke', 'Hunderte Schnecken kommen zu Besuch. Und sie haben Hunger!']
+];
+
+/* Ort 17: Karten [Text, Bild, richtige T\u00f6pfe, Erkl\u00e4rung, nur f\u00fcr Gro\u00dfe] */
+var SCHADEN = [
+  ['Das ganze Haus brennt ab', 'haus', [0], 'Ein neues Haus kann fast niemand allein bezahlen. Daf\u00fcr gibt es Versicherungen.'],
+  ['Der Bleistift ist abgebrochen', 'stift', [1], 'Anspitzen oder einen neuen kaufen. Daf\u00fcr braucht man keine Versicherung.'],
+  ['Dein Ball fliegt durch ein riesiges Schaufenster', 'ball', [0], 'Das kann sehr teuer werden. Daf\u00fcr gibt es die Haftpflichtversicherung.'],
+  ['Dein Eis ist heruntergefallen', 'eis', [1], 'Schade! Aber ein neues Eis kann man selbst bezahlen.'],
+  ['Jemand wird schwer krank und muss ins Krankenhaus', 'herz', [0], 'Das kostet oft mehr, als ein Mensch je sparen kann. Darum hat bei uns fast jeder eine Krankenversicherung.'],
+  ['Dein Handy hat einen Kratzer', 'handy', [1], '\u00c4rgerlich, aber es geht noch. Eine Versicherung daf\u00fcr kostet oft mehr, als sie bringt.', 1],
+  ['Dein Fahrrad wird gestohlen', 'rad', [0, 1], 'Kommt darauf an! Ein teures Rad kann man versichern. F\u00fcr ein altes reicht ein gutes Schloss und ein Notgroschen.', 1]
+];
+
+/* Ort 18: Ereignisse [Text, Bild, so stark bewegen sich die Preise] */
+var MARKTLAGE = [
+  ['Ein Schiff voller Perlen l\u00e4uft ein. Alle haben pl\u00f6tzlich mehr Geld und wollen einkaufen.', 'boot', 2],
+  ['Die Fischer fangen kaum noch etwas. F\u00fcr die wenigen Fische bezahlen alle mehr.', 'fisch', 2],
+  ['Viele Leute haben Angst vor der Zukunft und sparen lieber. In den L\u00e4den ist es still.', 'glas', -2],
+  ['Es gibt eine Riesenernte. Die Marktst\u00e4nde sind \u00fcbervoll.', 'melone', -2],
+  ['Bald ist Drachenfest! Alle kaufen Leinen, Farbe und Limo.', 'drachen', 1],
+  ['Ein ruhiger Monat. Nichts Besonderes passiert.', 'wolke', 0],
+  ['Alle B\u00e4cker haben neue \u00d6fen. Brot gibt es jetzt mehr als genug.', 'ofen', -1],
+  ['Ein Sturm hat Lagerh\u00e4user zerst\u00f6rt. Vieles ist knapp.', 'sturm', 2],
+  ['Die Bank ist vorsichtig und verleiht kaum noch Perlen.', 'tresor', -2],
+  ['Viele G\u00e4ste machen hier Urlaub und kaufen Andenken.', 'zelt', 1]
+];
+/* Wer soll \u00fcber die Geldmenge bestimmen? [Name, kurz, daf\u00fcr, dagegen] */
+var HEBELWER = [
+  ['Fachleute im Turm', 'So wie Ota. In echt: eine Zentralbank.', 'Sie kennen sich aus und k\u00f6nnen schnell helfen, wenn etwas schiefgeht.', 'Sie k\u00f6nnen sich irren. Und alle m\u00fcssen ihnen vertrauen.'],
+  ['Alle stimmen ab', 'Jeden Monat wird gew\u00e4hlt.', 'Jeder darf mitreden. Niemand entscheidet allein.', 'Das dauert lange. Und vielleicht stimmen alle immer f\u00fcr mehr Geld, bis alles teurer wird.'],
+  ['Eine feste Regel', 'Niemand sitzt am Hebel. Es steht f\u00fcr immer fest, wie viel es gibt.', 'Niemand kann schummeln oder heimlich mehr Geld machen.', 'Wenn etwas Schlimmes passiert, kann auch niemand helfen.']
+];
 var BLATTSTIL = '.b{width:186mm;min-height:258mm;margin:0 auto;display:flex;flex-direction:column;color:#12303A;font-size:12.500pt;line-height:1.35}.b *{box-sizing:border-box}.b p{font-size:12.500pt;margin:0 0 2mm}' +
   '.b .kopf{display:flex;align-items:flex-end;gap:5mm;border-bottom:1.200mm solid #1C8C94;padding-bottom:2mm;margin-bottom:4mm}.b .kopf svg{flex:0 0 auto}.b .kopf h1{font-size:24pt;line-height:1.1;margin:0 0 2mm;font-weight:700}.b .kopf p{margin:0;font-size:11pt}' +
   '.b h2{font-size:14.500pt;line-height:1.25;margin:5mm 0 2.500mm;font-weight:700;display:flex;gap:2.500mm;align-items:center}.b h2 i{flex:0 0 8mm;height:8mm;border-radius:50%;background:#FFE27A;font-style:normal;text-align:center;line-height:8mm}' +
@@ -1680,12 +2265,12 @@ APP.appendChild(leiste); APP.appendChild(buehne);
 
 function zeichneLeiste() {
   leer(leiste);
-  WURZEL.classList.toggle('kid-drin', S.blick !== 'karte' && S.blick !== 'start');
+  WURZEL.classList.toggle('kid-drin', S.blick !== 'karte' && S.blick !== 'start' && S.blick !== 'welt');
   WURZEL.classList.toggle('kid-amstart', S.blick === 'start');
-  if (S.blick !== 'karte') { leiste.appendChild(x('button.kid-klein', { klick: function () { zeige('karte'); } }, '\u2190 Zur Insel')); }
+  if (S.blick !== 'karte') { leiste.appendChild(x('button.kid-klein', { klick: function () { zeige('karte'); } }, '\u2190 ' + (S.blick === 'welt' ? 'Zur ' + INSELN[S.insel].name : INSELN[S.insel].zurueck))); }
   if (S.gewaehlt) { leiste.appendChild(x('button.kid-klein', { 'aria-label': 'Alter \u00e4ndern, jetzt ' + (gross() ? '10 bis 14' : '6 bis 9') + ' Jahre', klick: function () { zeige('start'); } }, 'Alter: ' + (gross() ? '10 bis 14' : '6 bis 9'))); }
   leiste.appendChild(x('span.kid-leiste-luft'));
-  leiste.appendChild(x('button.kid-klein', { klick: function () { zeige('pass'); } }, 'Entdeckerpass ' + anzahl() + '/6'));
+  leiste.appendChild(x('button.kid-klein', { klick: function () { zeige('pass'); } }, 'Entdeckerpass ' + (S.blick === 'welt' ? alle() + '/' + E.length : anzahl() + '/6')));
   leiste.appendChild(x('button.kid-klein', { klick: function () { zeige('woerter'); } }, 'Geldw\u00f6rter'));
   leiste.appendChild(x('button.kid-klein', { 'aria-pressed': String(S.ton), klick: function () { S.ton = !S.ton; ton('gut'); zeichneLeiste(); } }, S.ton ? 'T\u00f6ne an' : 'T\u00f6ne aus'));
 }
@@ -1709,8 +2294,10 @@ function start() {
     x('div.kid-reihe', { style: 'justify-content:center' }, knopf('Ich habe schon einen Bildercode', function () { zeige('pass'); }, true, 'muschel'))
   ]);
 }
-/* Orte 0 bis 5 liegen auf der Muschelinsel, 6 bis 11 auf der Papageieninsel */
-function inselVon(i) { return i < 6 ? 0 : 1; }
+/* Je Gebiet sechs Orte: 0 bis 5 Muschelinsel, 6 bis 11 Papageieninsel und so weiter, in der Reihenfolge von INSELN */
+function inselVon(i) { return Math.floor(i / 6); }
+/* Wie viele Orte \u00fcberall zusammen geschafft sind */
+function alle() { return S.fertig.filter(Boolean).length; }
 function anzahl(ins) { var n = 0, i, a = (ins == null ? S.insel : ins) * 6; for (i = a; i < a + 6; i++) { n += S.fertig[i] ? 1 : 0; } return n; }
 function nachOben(e) {
   var o = WURZEL.getBoundingClientRect().top; geklickt = 0;
@@ -1733,7 +2320,7 @@ if (window.MutationObserver) {
 function zeige(blick) {
   if (blick === 'karte' && !S.gewaehlt) { blick = 'start'; }
   still(); S.blick = blick; S.offen = -1; zeichneLeiste(); leer(buehne);
-  var k = blick === 'start' ? start() : blick === 'karte' ? karte() : blick === 'pass' ? pass() : blick === 'kiste' ? kiste() : woerter();
+  var k = blick === 'start' ? start() : blick === 'karte' ? karte() : blick === 'welt' ? welt() : blick === 'pass' ? pass() : blick === 'kiste' ? kiste() : woerter();
   buehne.appendChild(k); nachOben(k.querySelector('.kid-fokus'));
 }
 
@@ -1751,20 +2338,14 @@ function karte() {
     ]);
   }
   function extra(klasse, bild, name, klick) { return x('button.kid-ort.kid-extra.' + klasse, { klick: klick }, [x('span.kid-ort-bild', {}, b(bild)), x('span.kid-ort-name', {}, x('span', {}, name))]); }
-  var feld = x('div.kid-karte.kid-insel' + ins, {}, x('div.kid-karte-bild', { svg: ins ? insel2Breit() + insel2Hoch() : inselBreit(1) + inselHoch(1) }));
+  var feld = x('div.kid-karte.kid-insel' + ins, {}, x('div.kid-karte-bild', { svg: I.bild() }));
   for (i = ab; i < ab + 6; i++) { orte.push(ort(i)); feld.appendChild(orte[orte.length - 1]); }
-  feld.appendChild(extra('kid-faehre', 'boot', 'Zur ' + INSELN[1 - ins].name, function () { S.insel = 1 - ins; ton('gut'); zeige('karte'); buehne.querySelector('.kid-karte').classList.add(ins ? 'kid-vonrechts' : 'kid-vonlinks'); }));
+  I.wege.forEach(function (w) { feld.appendChild(extra('kid-faehre', w[1], 'Zur ' + INSELN[w[0]].name, function () { reise(w[0]); })); });
   if (n > 1) { feld.appendChild(extra('kid-truhe', 'kiste', 'Schatzkiste', function () { zeige('kiste'); })); }
+  feld.appendChild(lupenknopf());
   lege(feld);
-  if (ins) {
-    tipp = n === 0 ? 'Krah! Ich bin Plapper! Hier lernst du, was man mit Geld alles machen kann. Tippe auf den Saftstand.' :
-      n === 6 ? 'Krah! Du hast die ganze Papageieninsel entdeckt! Hol dir deine Urkunde im Entdeckerpass.' :
-      (n === 2 ? 'Krah! Eine Schatzkiste ist aufgetaucht! ' : 'Krah! Schon ' + n + (n === 1 ? ' Feder' : ' Federn') + '! ') + 'Als N\u00e4chstes: ' + E[naechster].ort + '. Du darfst aber gehen, wohin du willst.';
-  } else {
-    tipp = n === 0 ? 'Hallo, ich bin Zwick! Tippe auf den Strand. Dort wartet Mila auf dich.' :
-      n === 6 ? 'Du hast die ganze Muschelinsel entdeckt! Hol dir deine Urkunde. Und dann steig ins Boot: Auf der Papageieninsel wartet Plapper.' :
-      (n === 2 ? 'Oh, eine Schatzkiste ist aufgetaucht! ' : 'Super, schon ' + n + (n === 1 ? ' Muschel' : ' Muscheln') + ' gesammelt! ') + 'Als N\u00e4chstes: ' + E[naechster].ort + '. Du darfst aber gehen, wohin du willst.';
-  }
+  tipp = n === 0 ? I.tipp.start : n === 6 ? I.tipp.ganz :
+    (n === 2 ? I.tipp.truhe : I.tipp.lob + n + ' ' + (n === 1 ? I.einer : I.viele) + I.tipp.lobende) + 'Als N\u00e4chstes: ' + E[naechster].ort + '. Du darfst aber gehen, wohin du willst.';
   return x('div', {}, [
     x('div.kid-tipp.kid-fokus', { tabindex: '-1' }, [b(I.tier), x('p', {}, tipp), hoerknopf(tipp)]), feld,
     n === 6 ? x('div.kid-seite', {}, knopf('Urkunde holen', function () { zeige('pass'); }, false, 'stern')) : null
@@ -1776,7 +2357,7 @@ function lege(feld) {
   function hin(e, q) { e.style.setProperty('left', q[0] + '%', 'important'); e.style.setProperty('top', q[1] + '%', 'important'); }
   orte = feld.querySelectorAll('.kid-ort:not(.kid-extra)');
   for (i = 0; i < orte.length; i++) { hin(orte[i], p[i]); }
-  e = feld.querySelector('.kid-faehre'); if (e) { hin(e, I.boot[nr]); }
+  e = feld.querySelectorAll('.kid-faehre'); for (i = 0; i < e.length; i++) { hin(e[i], I.wege[i][2 + nr]); }
   e = feld.querySelector('.kid-truhe'); if (e) { hin(e, I.kiste[nr]); }
 }
 window.addEventListener('resize', function () { if (S.blick === 'karte') { lege(); } });
@@ -1859,13 +2440,13 @@ function raetsel(wo, i) {
 }
 function mitmachen(wo, i) {
   var e = E[i], n = anzahl(), I = INSELN[S.insel];
-  if (S.fertig[i]) { wo.appendChild(x('div.kid-stempel', {}, [b(I.schatz), x('p', {}, n === 6 ? 'Das war die letzte ' + I.einer + '! Du hast die ganze ' + I.name + ' entdeckt.' : 'Geschafft! Diese ' + (S.insel ? 'Papageienfeder' : 'Streifenmuschel') + ' geh\u00f6rt dir. Du hast jetzt ' + n + ' von 6.')])); }
+  if (S.fertig[i]) { wo.appendChild(x('div.kid-stempel', {}, [b(I.schatz), x('p', {}, n === 6 ? 'Das war die letzte ' + I.einer + '! Du hast die ganze ' + I.name + ' entdeckt.' : 'Geschafft! Diese ' + I.diese + ' geh\u00f6rt dir. Du hast jetzt ' + n + ' von 6.')])); }
   var ul = x('ul', {}, e.fragen.map(function (t) { return x('li', {}, t); }));
   wo.appendChild(x('div.kid-zwei', { style: 'margin-top:1.1rem' }, [
     x('div.kid-feld', {}, [x('h4', {}, 'Zum Weiterdenken'), ul, x('div.kid-reihe', {}, hoerknopf(e.fragen.join(' ')))]),
     x('div.kid-feld.kid-sand', {}, [x('h4', {}, 'Mach mit, ganz ohne Bildschirm'), x('p', {}, e.mach), x('div.kid-reihe', {}, [hoerknopf(e.mach), knopf('Arbeitsblatt drucken', function () { arbeitsblatt(i); }, true)])])
   ]));
-  wo.appendChild(x('div.kid-reihe', {}, n === 6 ? knopf('Urkunde holen', function () { zeige('pass'); }, false, 'stern') : knopf('Zur\u00fcck zur Insel', function () { zeige('karte'); })));
+  wo.appendChild(x('div.kid-reihe', {}, n === 6 ? knopf('Urkunde holen', function () { zeige('pass'); }, false, 'stern') : knopf('Zur\u00fcck ' + I.zurueck.replace('Zur', 'zur'), function () { zeige('karte'); })));
 }
 
 function sortiere(wo, karten, toepfe, fertig) {
@@ -1891,6 +2472,103 @@ function sortiere(wo, karten, toepfe, fertig) {
   male();
 }
 
+/* Seit v3.0: Gesamtkarte zum Rauszoomen und die Reise von Gebiet zu Gebiet.
+   WELTPLATZ: je Gebiet die Mitte und die Breite in Prozent, einmal f\u00fcr breite und einmal f\u00fcr schmale Schirme.
+   Kommt ein neues Gebiet dazu, braucht es hier einen Platz. */
+var WELTPLATZ = [
+  { breit: [17.5, 71, 32], hoch: [29, 46, 56] },
+  { breit: [50, 61, 32], hoch: [72, 63, 55] },
+  { breit: [82.5, 71, 32], hoch: [28, 82, 55] },
+  { breit: [50, 17, 62], hoch: [50, 17, 96] }
+];
+BILD.lupeminus = '<path d="M41 41l17 17" stroke="#8A5A3C" stroke-width="9" stroke-linecap="round"/><circle cx="27" cy="27" r="20" fill="#E4F4F7" stroke="#12303A" stroke-width="5"/><path d="M18 27h18" stroke="#CD550F" stroke-width="5" stroke-linecap="round"/>';
+/* Wege zu Gebieten, die es (noch) nicht gibt, fallen weg */
+INSELN.forEach(function (I) { I.wege = I.wege.filter(function (w) { return !!INSELN[w[0]]; }); });
+function ruhig() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function schmal() { return !!(window.matchMedia && window.matchMedia('(max-width: 700px)').matches); }
+
+/* Verkleinertes Gebiet: dieselbe Karte ohne Meer dahinter, mit ihren sechs Orten */
+function kleineKarte(k) {
+  var I = INSELN[k], roh, s = '', i, p;
+  if (I.klein) { return I.klein(); }
+  roh = I.bild(); roh = roh.slice(roh.indexOf('>') + 1, roh.indexOf('</svg>')).replace(/^\s*<rect[^>]*>/, '');
+  for (i = 0; i < 6; i++) { p = I.breit[i]; s += '<g transform="translate(' + (p[0] * 10 - 74) + ' ' + (p[1] * 6.2 - 84) + ') scale(1.24)">' + LANDMARKE[k * 6 + i] + '</g>'; }
+  return '<svg viewBox="0 0 1000 620" aria-hidden="true">' + roh + s + '</svg>';
+}
+/* Weltall oben, unten die Erdkugel mit dem Meer */
+function weltbild(hoch) {
+  var w = hoch ? 400 : 1000, h = hoch ? 670 : 620, s = '', i, sx, sy;
+  for (i = 0; i < (hoch ? 46 : 80); i++) { sx = (i * 137.5 + 31) % w; sy = (i * 89.3 + 17) % (hoch ? 250 : 330); s += '<circle cx="' + sx.toFixed(0) + '" cy="' + sy.toFixed(0) + '" r="' + (i % 5 === 0 ? 2.4 : 1.3) + '" fill="#fff" opacity="' + (i % 3 === 0 ? 0.9 : 0.5) + '"/>'; }
+  function welle(px, py) { return 'M' + px + ' ' + py + 'q12-9 24 0t24 0'; }
+  function wolke(px, py, m) { return '<g transform="translate(' + px + ' ' + py + ') scale(' + m + ')" fill="#fff" opacity=".85">' + WOLKE + '</g>'; }
+  return '<svg class="kid-' + (hoch ? 'hoch' : 'breit') + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><rect width="' + w + '" height="' + h + '" fill="#14204A"/>' + s +
+    (hoch ? '<ellipse cx="200" cy="640" rx="420" ry="444" fill="#2B4A86"/><ellipse cx="200" cy="646" rx="410" ry="434" fill="#7CC3E0"/><ellipse cx="200" cy="654" rx="404" ry="428" fill="#4FAFBE"/>' :
+      '<ellipse cx="500" cy="900" rx="930" ry="694" fill="#2B4A86"/><ellipse cx="500" cy="908" rx="920" ry="686" fill="#7CC3E0"/><ellipse cx="500" cy="918" rx="912" ry="680" fill="#4FAFBE"/>') +
+    '<path d="' + (hoch ? welle(300, 300) + welle(40, 422) + welle(326, 496) + welle(216, 590) : welle(330, 330) + welle(640, 330) + welle(330, 574) + welle(610, 590) + welle(470, 548)) + '" stroke="#8ED6DC" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+    '<path d="' + (hoch ? 'M210 330Q300 336 306 372M250 456Q190 456 166 486M40 470Q8 300 90 176' : 'M326 440Q352 366 372 392M628 392Q650 366 676 432M880 356Q900 200 800 150') + '" fill="none" stroke="#FFF3DC" stroke-width="' + (hoch ? 5 : 7) + '" stroke-linecap="round" stroke-dasharray="' + (hoch ? '1 13' : '1 18') + '"/>' +
+    (hoch ? setz('boot', 270, 306, 0.5) + setz('boot', 186, 440, 0.5) + setz('rakete', 12, 250, 0.6, 8) + wolke(296, 548, 0.7) : setz('boot', 330, 356, 0.7) + setz('boot', 636, 356, 0.7) + setz('rakete', 868, 216, 0.8, -18)) + '</svg>';
+}
+function welt() {
+  var n = alle(), feld = x('div.kid-welt'), bild = x('div.kid-weltbild'), hier = S.insel, tipp;
+  tipp = n === 0 ? 'Von hier oben siehst du alles! Fang am besten auf der Muschelinsel an. Tippe auf ein Gebiet, dann bist du dort.' :
+    n === E.length ? 'Du hast wirklich alle ' + n + ' Orte entdeckt! Im Entdeckerpass wartet die gro\u00dfe Urkunde.' : 'Du hast schon ' + n + ' von ' + E.length + ' Orten geschafft. Wohin willst du als N\u00e4chstes? Tippe es an!';
+  bild.appendChild(x('div.kid-welthimmel', { svg: weltbild(false) + weltbild(true) }));
+  INSELN.forEach(function (I, k) {
+    var fertig = anzahl(k);
+    bild.appendChild(x('button.kid-gebiet.kid-gebiet' + k + (k === hier ? '.kid-hier' : ''), {
+      'aria-label': I.name + ', ' + fertig + ' von 6 Orten geschafft' + (k === hier ? '. Hier bist du gerade' : ''), klick: function () { zoomRein(bild, k); }
+    }, [
+      x('span.kid-gebiet-bild', { svg: kleineKarte(k) }),
+      k === hier ? x('span.kid-bisthier', {}, 'Du bist hier') : null,
+      x('span.kid-gebiet-name', {}, [x('strong', {}, I.name), x('span', {}, [b(fertig === 6 ? 'stern' : I.schatz), fertig + ' von 6'])])
+    ]));
+  });
+  feld.appendChild(bild); legeWelt(feld); mitte(bild, hier); bild.classList.add('kid-raus');
+  return x('div', {}, [x('div.kid-tipp.kid-fokus', { tabindex: '-1' }, [b(INSELN[hier].tier), x('p', {}, tipp), hoerknopf(tipp)]), feld]);
+}
+function legeWelt(feld) {
+  feld = feld || buehne.querySelector('.kid-welt'); if (!feld) { return; }
+  var g = feld.querySelectorAll('.kid-gebiet'), i, p;
+  for (i = 0; i < g.length; i++) { p = weltplatz(i); stil(g[i], 'left:' + p[0] + '%;top:' + p[1] + '%;width:' + p[2] + '%'); }
+}
+function weltplatz(k) { return WELTPLATZ[k][schmal() ? 'hoch' : 'breit']; }
+/* Dort liegt der Punkt, um den herum die Karte w\u00e4chst oder schrumpft */
+function mitte(bild, k) { var p = weltplatz(k); stil(bild, 'transform-origin:' + p[0] + '% ' + p[1] + '%'); }
+window.addEventListener('resize', function () { if (S.blick === 'welt') { legeWelt(); } });
+
+function zoomRein(bild, k) {
+  if (bild.getAttribute('data-geht')) { return; }
+  bild.setAttribute('data-geht', '1'); ton('tipp');
+  function da() { if (S.blick !== 'welt') { return; } S.insel = k; zeige('karte'); }
+  if (ruhig()) { da(); return; }
+  mitte(bild, k); bild.classList.remove('kid-raus'); void bild.offsetWidth; bild.classList.add('kid-rein');
+  window.setTimeout(da, 480);
+}
+/* Auf kleinen Schirmen soll die ganze Karte auf einmal zu sehen sein */
+function zeigeWelt() {
+  var feld, r, h = window.innerHeight;
+  zeige('welt'); feld = buehne.querySelector('.kid-welt'); r = feld.getBoundingClientRect();
+  if (r.bottom > h || r.top < 0) { window.scrollTo(0, window.pageYOffset + r.top - Math.max(8, (h - r.height) / 2)); }
+}
+function lupenknopf() {
+  return x('button.kid-lupenknopf' + (INSELN[S.insel].lupe === 'links' ? '.kid-lupelinks' : ''), { klick: function () { ton('tipp'); zeigeWelt(); } }, [b('lupeminus'), x('span', {}, 'Ganze Karte')]);
+}
+
+/* Reisen: mit dem Boot ein St\u00fcck zur Seite, mit der Rakete \u00fcber die Gesamtkarte */
+function reise(nach) {
+  var von = S.insel, flug = INSELN[von].wege.some(function (w) { return w[0] === nach && w[1] === 'rakete'; }), bild, r, a, z;
+  ton('fest');
+  if (!flug || ruhig()) {
+    S.insel = nach; zeige('karte'); buehne.querySelector('.kid-karte').classList.add(nach > von ? 'kid-vonrechts' : 'kid-vonlinks'); return;
+  }
+  zeigeWelt(); bild = buehne.querySelector('.kid-weltbild'); bild.setAttribute('data-geht', '1');
+  a = weltplatz(von); z = weltplatz(nach); r = bild.getBoundingClientRect();
+  var fl = x('span.kid-flieger', { 'aria-hidden': 'true' }, b('rakete'));
+  stil(fl, 'left:' + a[0] + '%;top:' + a[1] + '%'); stil(fl.firstChild, 'transform:rotate(' + Math.round(Math.atan2((z[0] - a[0]) * r.width, (a[1] - z[1]) * r.height) * 180 / Math.PI) + 'deg)');
+  bild.appendChild(fl);
+  window.setTimeout(function () { stil(fl, 'left:' + z[0] + '%;top:' + z[1] + '%'); }, 650);
+  window.setTimeout(function () { if (S.blick === 'welt' && fl.parentNode === bild && bild.parentNode) { bild.removeAttribute('data-geht'); zoomRein(bild, nach); } }, 2050);
+}
 var SPIEL = [];
 
 /* 1 Tauschmarkt */
@@ -2205,27 +2883,41 @@ SPIEL[5] = function (wo, fertig) {
   teil1();
 };
 
-var CODE = ['muschel', 'apfel', 'fisch', 'stern', 'boot', 'palme', 'krebs', 'sonne', 'schluessel', 'krone', 'eis', 'ball', 'haus', 'hammer', 'wolke', 'brief'];
-var CODENAME = ['Muschel', 'Apfel', 'Fisch', 'Stern', 'Boot', 'Palme', 'Krebs', 'Sonne', 'Schl\u00fcssel', 'Krone', 'Eis', 'Ball', 'Haus', 'Hammer', 'Wolke', 'Brief'];
+/* Bildercode: Je weiter die Reise geht, desto l\u00e4nger wird er. Vier Bilder f\u00fcr die erste Insel, f\u00fcnf mit der zweiten,
+   sechs mit der dritten, sieben mit der Sternenwelt. Das erste Bild verr\u00e4t die L\u00e4nge.
+   Vier und f\u00fcnf Bilder rechnen genau wie in v2.0, alte Codes bleiben also g\u00fcltig.
+   Sechs und sieben Bilder sind eine Zahl im 24er-System, die immer durch 25 teilbar ist. So f\u00e4llt jedes einzelne falsche
+   Bild auf und jedes Mal, wenn zwei Nachbarn vertauscht sind. Reihenfolge in CODE nie \u00e4ndern, sonst gelten alte Codes nicht mehr. */
+var CODE = ['muschel', 'apfel', 'fisch', 'stern', 'boot', 'palme', 'krebs', 'sonne', 'schluessel', 'krone', 'eis', 'ball', 'haus', 'hammer', 'wolke', 'brief', 'rakete', 'blitz', 'mond', 'herz', 'pilz', 'kaktus', 'schirm', 'drachen'];
+var CODENAME = ['Muschel', 'Apfel', 'Fisch', 'Stern', 'Boot', 'Palme', 'Krebs', 'Sonne', 'Schl\u00fcssel', 'Krone', 'Eis', 'Ball', 'Haus', 'Hammer', 'Wolke', 'Brief', 'Rakete', 'Blitz', 'Mond', 'Herz', 'Pilz', 'Kaktus', 'Schirm', 'Drachen'];
+/* L\u00e4nge: [Basis, erstes Bild ab, Anzahl Orte] */
+var CODEART = { 4: [8, 0, 6], 5: [16, 8, 12], 6: [24, 16, 18], 7: [24, 19, 24] };
+var ZAHLWORT = ['null', 'eins', 'zwei', 'drei', 'vier', 'f\u00fcnf', 'sechs', 'sieben'];
 function pruefzahl(n) { return (n * 11 + 7) % 32; }
 function pruefzahl2(n) { return (n * 2 + 17) % 61; }
 function bits(ab, bis) { var n = 0, i; for (i = ab; i < bis; i++) { if (S.fertig[i]) { n += 1 << (i - ab); } } return n; }
+/* Kleinste durch 25 teilbare Zahl, deren erstes Bild die L\u00e4nge l anzeigt */
+function codeStart(l) { return Math.ceil(CODEART[l][1] * Math.pow(24, l - 1) / 25) * 25; }
 function macheCode() {
-  var alt = gross() ? 1 : 0, n, v;
-  if (!anzahl(1)) { n = alt * 64 + bits(0, 6); v = n * 32 + pruefzahl(n); return [v >> 9 & 7, v >> 6 & 7, v >> 3 & 7, v & 7]; }
-  n = alt * 4096 + bits(0, 12); v = 524288 + n * 64 + pruefzahl2(n); return [v >> 16 & 15, v >> 12 & 15, v >> 8 & 15, v >> 4 & 15, v & 15];
+  var alt = gross() ? 1 : 0, l = anzahl(3) ? 7 : anzahl(2) ? 6 : anzahl(1) ? 5 : 4, a = CODEART[l], n = alt * Math.pow(2, a[2]) + bits(0, a[2]), v, c = [], i;
+  v = l === 4 ? n * 32 + pruefzahl(n) : l === 5 ? 524288 + n * 64 + pruefzahl2(n) : codeStart(l) + n * 25;
+  for (i = 0; i < l; i++) { c.unshift(v % a[0]); v = Math.floor(v / a[0]); }
+  return c;
 }
-function codeLaenge(c) { return c.length && c[0] > 7 ? 5 : 4; }
+function codeLaenge(c) { return !c.length || c[0] < 8 ? 4 : c[0] < 16 ? 5 : c[0] < 19 ? 6 : 7; }
 function leseCode(c) {
-  var lang = codeLaenge(c) === 5, v = 0, n, i;
-  for (i = 0; i < c.length; i++) { if (!lang && c[i] > 7) { return false; } v = v * (lang ? 16 : 8) + c[i]; }
-  if (lang) { v -= 524288; n = v >> 6; if ((v & 63) !== pruefzahl2(n)) { return false; } } else { n = v >> 5; if ((v & 31) !== pruefzahl(n)) { return false; } }
-  S.stufe = n & (lang ? 4096 : 64) ? 'g' : 'k'; S.gewaehlt = true; S.fertig = nullen(); S.weit = nullen();
-  for (i = 0; i < (lang ? 12 : 6); i++) { S.fertig[i] = n >> i & 1; }
-  S.insel = anzahl(1) ? 1 : 0; return true;
+  var l = codeLaenge(c), a = CODEART[l], v = 0, n, i;
+  if (c.length !== l) { return false; }
+  for (i = 0; i < l; i++) { if (c[i] >= a[0]) { return false; } v = v * a[0] + c[i]; }
+  if (l === 4) { n = v >> 5; if ((v & 31) !== pruefzahl(n)) { return false; } }
+  else if (l === 5) { v -= 524288; n = v >> 6; if ((v & 63) !== pruefzahl2(n)) { return false; } }
+  else { v -= codeStart(l); n = v / 25; if (v < 0 || v % 25 || n >= Math.pow(2, a[2] + 1)) { return false; } }
+  S.stufe = Math.floor(n / Math.pow(2, a[2])) % 2 ? 'g' : 'k'; S.gewaehlt = true; S.fertig = nullen(); S.weit = nullen(); S.insel = 0;
+  for (i = 0; i < a[2]; i++) { S.fertig[i] = n >> i & 1; if (S.fertig[i]) { S.insel = inselVon(i); } }
+  return true;
 }
 function pass() {
-  var n = anzahl(0) + anzahl(1), k = x('div.kid-seite'), c = macheCode(), ein = [], platz = x('div.kid-code'), melde = x('div'), voll = [0, 1].filter(function (i) { return anzahl(i) === 6; });
+  var n = alle(), k = x('div.kid-seite'), c = macheCode(), ein = [], platz = x('div.kid-code'), melde = x('div'), voll = INSELN.map(function (I, i) { return i; }).filter(function (i) { return anzahl(i) === 6; });
   k.appendChild(x('h3.kid-fokus', { tabindex: '-1' }, 'Dein Entdeckerpass'));
   INSELN.forEach(function (I, ins) {
     var stempel = x('div.kid-pass'), i;
@@ -2235,14 +2927,15 @@ function pass() {
   if (voll.length) {
     var name = x('input.kid-eingabe', { type: 'text', maxlength: '30', id: 'bitu-kid-name', autocomplete: 'off', placeholder: 'Dein Vorname' });
     k.appendChild(x('div.kid-feld.kid-sand', { style: 'margin-bottom:1rem' }, [x('h4', {}, voll.length > 1 ? 'Deine Urkunden sind fertig!' : 'Deine Urkunde ist fertig!'), x('label', { 'for': 'bitu-kid-name', style: 'display:block;margin-bottom:.4rem' }, 'Schreib deinen Vornamen hinein. Er bleibt auf diesem Ger\u00e4t und wird nirgendwohin geschickt.'), name,
-      x('div.kid-reihe', {}, voll.map(function (i) { return knopf(voll.length > 1 ? 'Urkunde ' + INSELN[i].name + ' drucken' : 'Urkunde drucken', function () { urkunde(name.value, i); }, false, INSELN[i].schatz); }))]));
+      x('div.kid-reihe', {}, voll.map(function (i) { return knopf(voll.length > 1 ? 'Urkunde ' + INSELN[i].name + ' drucken' : 'Urkunde drucken', function () { urkunde(name.value, i); }, false, INSELN[i].schatz); })
+        .concat(voll.length === INSELN.length ? knopf('Gro\u00dfe Urkunde drucken', function () { urkunde(name.value, -1); }, false, 'krone') : []))]));
   }
   function maleEin() {
     leer(platz); var j, l = codeLaenge(ein); for (j = 0; j < l; j++) { platz.appendChild(ein[j] != null ? b(CODE[ein[j]]) : x('span.kid-platz')); }
   }
   maleEin();
   k.appendChild(x('div.kid-zwei', {}, [
-    x('div.kid-feld', {}, [x('h4', {}, 'Sp\u00e4ter weitermachen'), x('p', {}, n ? 'Diese Seite merkt sich nichts. Mal dir deshalb diese ' + (c.length === 5 ? 'f\u00fcnf' : 'vier') + ' Bilder ab. Damit geht es beim n\u00e4chsten Mal weiter.' : 'Wenn du die erste Muschel oder Feder hast, bekommst du hier deinen Bildercode.'),
+    x('div.kid-feld', {}, [x('h4', {}, 'Sp\u00e4ter weitermachen'), x('p', {}, n ? 'Diese Seite merkt sich nichts. Mal dir deshalb diese ' + ZAHLWORT[c.length] + ' Bilder ab. Damit geht es beim n\u00e4chsten Mal weiter.' : 'Wenn du den ersten Ort geschafft hast, bekommst du hier deinen Bildercode.'),
       n ? x('div.kid-code', { role: 'img', 'aria-label': 'Bildercode: ' + c.map(function (q) { return CODENAME[q]; }).join(', ') }, c.map(function (q) { return b(CODE[q]); })) : null,
       n ? x('p', {}, c.map(function (q) { return CODENAME[q]; }).join(', ')) : null]),
     x('div.kid-feld', {}, [x('h4', {}, 'Bildercode eingeben'), platz, x('div.kid-code.kid-tasten', {}, CODE.map(function (q, j) {
@@ -2277,13 +2970,16 @@ function arbeitsblatt(i) {
     k.innerHTML = blatt(i); d.body.appendChild(k);
   });
 }
+var GROSSE_URKUNDE = { wer: [['klunker', 150], ['mila', 130], ['tilda', 140], ['ben', 130], ['plapper', 130], ['blip', 140]],
+  k: 'hat alle 24 Orte entdeckt und ist jetzt ein echter Geld-Entdecker!',
+  g: 'hat alle 24 Orte entdeckt und kann jetzt bei Geld mitreden: vom Tauschen bis zu den Sternen.' };
+/* ins -1 ist die gro\u00dfe Urkunde f\u00fcr alle Gebiete zusammen */
 function urkunde(name, ins) {
   druckfenster('KidUcation Urkunde', true, function (d) {
-    var wer = ins ? [['noa', 134], ['rosa', 150], ['mila', 130], ['tarik', 150], ['ben', 130], ['plapper', 150]] : [['mila', 130], ['ada', 150], ['ben', 130], ['jonte', 150], ['lin', 130], ['wolle', 150]];
-    var u = dx(d, 'div', 'u'), r = dx(d, 'div', 'r', null, wer.map(function (w) { return druckFigur(w[0], w[1]); }).join(''));
-    u.appendChild(dx(d, 'div', 'logo', null, LOGO_KID)); u.appendChild(dx(d, 'h1', '', 'Urkunde')); u.appendChild(dx(d, 'p', '', 'Die ganze ' + INSELN[ins].name + ' gratuliert')); u.appendChild(dx(d, 'div', 'n', (name || '').trim() || '____________________'));
-    u.appendChild(r); u.appendChild(dx(d, 'p', '', ins ? (gross() ? 'hat alle sechs Orte entdeckt und kennt sich jetzt aus mit Gewinn, Geheimnissen, Werbetricks, Steuern, Falschgeld und Schulden.' : 'hat alle sechs Orte entdeckt und l\u00e4sst sich von K\u00e4pt\u2019n Klunker nicht mehr hereinlegen!') :
-      gross() ? 'hat alle sechs Orte entdeckt und wei\u00df jetzt, was gutes Geld ausmacht, warum Preise steigen und wer auf die Listen aufpasst.' : 'hat alle sechs Orte entdeckt und wei\u00df jetzt richtig viel \u00fcber Geld!'));
+    var U = ins < 0 ? GROSSE_URKUNDE : INSELN[ins].urkunde;
+    var u = dx(d, 'div', 'u'), r = dx(d, 'div', 'r', null, U.wer.map(function (w) { return druckFigur(w[0], w[1]); }).join(''));
+    u.appendChild(dx(d, 'div', 'logo', null, LOGO_KID)); u.appendChild(dx(d, 'h1', '', ins < 0 ? 'Gro\u00dfe Urkunde' : 'Urkunde')); u.appendChild(dx(d, 'p', '', ins < 0 ? 'Alle Inseln und alle Sterne gratulieren' : 'Die ganze ' + INSELN[ins].name + ' gratuliert')); u.appendChild(dx(d, 'div', 'n', (name || '').trim() || '____________________'));
+    u.appendChild(r); u.appendChild(dx(d, 'p', '', gross() ? U.g : U.k));
     u.appendChild(dx(d, 'p', '', new Date().toLocaleDateString('de-DE'))); d.body.appendChild(u);
   });
 }
@@ -2764,6 +3460,529 @@ SPIEL[11] = function (wo, fertig) {
   klunker();
 };
 
+/* Spiele der Schildkr\u00f6teninsel, Orte 13 bis 18 */
+function geld(n, sorte) { return n + ' ' + GELDNAME[sorte][n === 1 ? 0 : 1]; }
+function perlen(n) { return geld(n, 'perle'); }
+function bilderreihe(name, n, frei) { var s = '', i; for (i = 0; i < n; i++) { s += ic(name); } for (i = 0; i < (frei || 0); i++) { s += '<i class="kid-frei"></i>'; } return s; }
+/* Eine Figur sagt etwas */
+function spruch(wer, laune, text, arme) { return x('div.kid-ereignis.kid-post.kid-spruch', {}, [x('span.kid-ereignisfigur', {}, f(wer, laune, arme)), x('div', {}, [x('b', {}, sagtWer(wer)), x('p', {}, '\u201e' + text + '\u201c')])]); }
+function posten(name, klein, n, bild, art) { return x('div.kid-posten' + (art || ''), {}, [x('span', {}, [x('b', {}, name), klein ? x('i', {}, klein) : null]), x('strong', {}, [String(n).replace('-', '\u2212'), bild ? b(bild) : null])]); }
+function vergleichsbalken(zeilen, einheit) {
+  var m = Math.max.apply(null, zeilen.map(function (z) { return z[1]; })) || 1;
+  return x('div.kid-vergleich', {}, zeilen.map(function (z) { var i = x('i' + (z[2] ? '.kid-o' : ''), {}, z[1] + ' ' + einheit); i.style.setProperty('width', Math.max(8, z[1] / m * 100) + '%', 'important'); return x('div.kid-balken', {}, [x('span', {}, z[0]), i]); }));
+}
+
+/* 13 Geldwechsler */
+SPIEL[12] = function (wo, fertig) {
+  var kunden = WECHSEL[S.stufe];
+  function tafel(zeilen) {
+    return x('div.kid-tafel', { role: 'img', 'aria-label': 'Kurstafel. ' + zeilen.map(function (z) { return geld(z[0], z[1]) + ' sind ' + perlen(z[2]); }).join('. ') },
+      zeilen.map(function (z) { return x('span', {}, [x('strong', {}, String(z[0])), b(z[1]), x('i', {}, '='), x('strong', {}, String(z[2])), b('perle')]); }));
+  }
+  function kunde(nr) {
+    var k = kunden[nr], zur = k.zurueck, je = zur ? k.kurs[0] : k.kurs[1], hinein = zur ? k.kurs[1] : k.kurs[0], pakete = k.hat / hinein, ziel = pakete * je, bringt = zur ? 'perle' : k.geld, gibt = zur ? 'muschel' : 'perle';
+    var n = 0, hilfe = !gross(), tisch = x('div.kid-pakete'), steuer = x('div'), unten = x('div');
+    leer(wo);
+    wo.appendChild(x('p.kid-aufgabe', {}, 'Kunde ' + (nr + 1) + ' von ' + kunden.length));
+    wo.appendChild(aufgabe(k.neu || (nr ? 'Der N\u00e4chste, bitte! Wie viele Perlen bekommt er?' : 'Du hilfst heute Sami in der Wechselstube. Auf der Tafel steht der Kurs. Leg genau so viele Perlen hin, wie der Kunde bekommt!')));
+    wo.appendChild(tafel(k.tafel)); wo.appendChild(spruch(k.wer, 'froh', k.sagt)); wo.appendChild(tisch); wo.appendChild(steuer); wo.appendChild(unten);
+    /* Immer ein P\u00e4ckchen auf dem Tisch: oben, was der Kunde bringt, unten, was er daf\u00fcr bekommt */
+    function male() {
+      var i, rest = n, hier;
+      leer(tisch);
+      tisch.setAttribute('aria-label', 'Auf dem Tisch: ' + geld(k.hat, bringt) + '. Daf\u00fcr liegen schon da: ' + geld(n, gibt)); tisch.setAttribute('role', 'img');
+      if (!hilfe) {
+        tisch.appendChild(x('div.kid-paket.kid-lose', {}, [x('span', { svg: bilderreihe(bringt, k.hat) }), x('span.kid-dafuer', { svg: bilderreihe(gibt, n) })])); return;
+      }
+      for (i = 0; i < pakete; i++) {
+        hier = Math.min(rest, je); rest -= hier;
+        tisch.appendChild(x('div.kid-paket' + (hier === je ? '.kid-an' : ''), {}, [x('span', { svg: bilderreihe(bringt, hinein) }), x('span.kid-dafuer', { svg: bilderreihe(gibt, hier, je - hier) })]));
+      }
+      if (rest) { tisch.appendChild(x('div.kid-paket.kid-zuviel', {}, x('span.kid-dafuer', { svg: bilderreihe(gibt, rest) }))); }
+    }
+    steuer.appendChild(x('div.kid-wechseln', {}, [drehregler(GELDNAME[gibt][1] + ' f\u00fcr den Kunden', GELDNAME[gibt][1], 0, 0, ziel + 4, function (w) { n = w; leer(unten); male(); }), knopf('Fertig gewechselt', pruefe)]));
+    function pruefe() {
+      leer(unten);
+      if (n !== ziel) {
+        ton('fast'); hilfe = true; male();
+        unten.appendChild(antwort('hinweis', n < ziel ? 'Das ist noch zu wenig. Mach P\u00e4ckchen: Immer ' + geld(hinein, bringt) + ' gegen ' + geld(je, gibt) + '.' : 'Halt, das ist zu viel! Sonst ist Samis Kasse bald leer. Immer ' + geld(hinein, bringt) + ' gegen ' + geld(je, gibt) + '.')); return;
+      }
+      var letzter = nr === kunden.length - 1;
+      ton('gut'); hilfe = true; male(); leer(steuer);
+      unten.appendChild(antwort('gut', 'Stimmt genau! ' + (zur ? 'F\u00fcr jede Perle gibt es ' + je + ' Muscheln. ' + k.hat + ' mal ' + je + ' sind ' + ziel + '.' : geld(k.hat, bringt) + ' sind ' + pakete + ' P\u00e4ckchen mit je ' + hinein + '. Daf\u00fcr gibt es ' + geld(ziel, gibt) + '.')));
+      weiterreihe(unten, letzter ? 'Weiter: Klunkers Idee' : 'N\u00e4chster Kunde', function () { if (letzter) { hinundher(); } else { kunde(nr + 1); nachOben(); } }).focus({ preventScroll: true });
+    }
+    male();
+  }
+  function hinundher() {
+    var liste = x('div.kid-wahl');
+    leer(wo);
+    wo.appendChild(aufgabe('K\u00e4pt\u2019n Klunker hat 27 Muscheln und eine Idee. Aber schau genau hin: Sami gibt 1 Perle f\u00fcr 3 Muscheln. Wer 1 Perle zur\u00fcckbringt, bekommt daf\u00fcr nur 2 Muscheln.'));
+    wo.appendChild(spruch('klunker', 'frech', 'Ich wechsle einfach immer hin und her. Dann werde ich reich!', 'hoch'));
+    wo.appendChild(x('p.kid-info', { style: 'margin-bottom:.8rem' }, 'Was passiert mit Klunkers Muscheln?'));
+    misch(['Es werden immer weniger.', 'Es werden immer mehr.', 'Es bleiben gleich viele.']).forEach(function (t) { liste.appendChild(x('button', { klick: function () { wechsle(t.indexOf('weniger') > 0); } }, t)); });
+    wo.appendChild(liste); nachOben();
+  }
+  function wechsle(richtig) {
+    var n = 27, mal = 0, feld = x('div.kid-ereignis'), haufen = x('div.kid-menge'), kn = x('div.kid-reihe'), unten = x('div');
+    leer(wo); wo.appendChild(aufgabe('Schauen wir nach! Lass Klunker dreimal hin und her wechseln.'));
+    function male() { haufen.innerHTML = bilderreihe('muschel', n); }
+    feld.appendChild(x('b', {}, 'Klunkers Muscheln')); feld.appendChild(haufen); male();
+    kn.appendChild(knopf('Hin und her wechseln', function () {
+      var p = n / 3, neu = p * 2; mal++;
+      feld.appendChild(x('p.kid-rechnung', { 'aria-label': geld(n, 'muschel') + ' werden zu ' + perlen(p) + ' und dann zu ' + geld(neu, 'muschel') }, [String(n), b('muschel'), x('i', {}, '\u2192'), String(p), b('perle'), x('i', {}, '\u2192'), x('strong', {}, String(neu)), b('muschel')]));
+      n = neu; male(); ton(mal < 3 ? 'tipp' : 'fast');
+      if (mal === 3) {
+        leer(kn);
+        unten.appendChild(antwort('gut', [(richtig ? 'Du hattest recht! ' : '') + 'Von 27 Muscheln sind nur noch 8 \u00fcbrig. Die anderen 19 liegen jetzt bei Sami.', 'Geldwechseln ist Samis Arbeit. Vom Unterschied zwischen den beiden Kursen lebt er.']));
+        weiterreihe(unten, gross() ? 'Weiter: Klunkers eigene Wechselstube' : 'Und jetzt ein Eis!', gross() ? gebuehr : ende).focus({ preventScroll: true });
+      }
+    }));
+    wo.appendChild(feld); wo.appendChild(kn); wo.appendChild(unten); nachOben();
+  }
+  function gebuehr() {
+    var feld = x('div', { style: 'margin-top:1.2rem' });
+    leer(wo); wo.appendChild(aufgabe('Klunker macht nebenan selbst eine Wechselstube auf. Lies beide Schilder genau!'));
+    wo.appendChild(x('div.kid-zwei', {}, [
+      x('div.kid-feld', {}, [x('h4', {}, 'Samis Wechselstube'), tafel([[3, 'muschel', 1]]), x('p.kid-info', {}, 'Keine Geb\u00fchr')]),
+      x('div.kid-feld.kid-sand', {}, [x('h4', {}, 'Klunkers Super-Wechselstube'), tafel([[2, 'muschel', 1]]), x('p.kid-info', {}, 'Der beste Kurs der Insel!'), x('small', {}, 'Dazu kommen jedes Mal 4 Perlen Geb\u00fchr.')])]));
+    wo.appendChild(feld);
+    fragerunde(feld, [
+      ['Noa hat 12 Muscheln. Wo bekommt sie mehr Perlen?', ['Bei Sami', 'Bei Klunker', '\u00dcberall gleich viel'], 'Genau! Bei Sami sind es 4 Perlen. Klunker rechnet 6 aus, beh\u00e4lt aber 4 davon als Geb\u00fchr. Da bleiben nur 2.'],
+      ['Frau Taler hat 60 Muscheln. Wo bekommt sie mehr Perlen?', ['Bei Klunker', 'Bei Sami', '\u00dcberall gleich viel'], '\u00dcberraschung! Sami gibt 20 Perlen. Bei Klunker sind es 30 minus 4, also 26. Bei viel Geld f\u00e4llt eine feste Geb\u00fchr kaum auf.'],
+      ['Ben hat 24 Muscheln. Wo bekommt er mehr Perlen?', ['\u00dcberall gleich viel', 'Bei Sami', 'Bei Klunker'], 'Richtig gerechnet! Bei Sami sind es 8 Perlen. Bei Klunker sind es 12 minus 4, also auch 8.']
+    ], 'Weiter: Endlich Eis!', ende);
+    nachOben();
+  }
+  function ende() {
+    schlussbild(wo, FERTIGBILD.wechsel(), 'mila', 'Endlich Eis! Es kostet 2 Perlen. Das sind heute 6 Muscheln. Jetzt kann ich auf jeder Insel rechnen!', ['Du hast ' + kunden.length + ' Kunden bedient und jedes Mal richtig gewechselt.',
+      gross() ? 'Tipp f\u00fcr den n\u00e4chsten Urlaub: Vergleiche immer, was du am Ende in der Hand hast. Geb\u00fchr und Kurs z\u00e4hlen beide.' : 'Im Urlaub kannst du das ausprobieren: Was kostet ein Eis dort in Euro?'], [['Noch einmal wechseln', function () { kunde(0); nachOben(); }]], fertig);
+  }
+  kunde(0);
+};
+
+/* 14 Drachenwerkstatt */
+SPIEL[13] = function (wo, fertig) {
+  var T = TEAM[S.stufe], namen = Object.keys(T.leute);
+  function leine(n, von) {
+    var d = x('div.kid-leine', { role: 'img', 'aria-label': n + ' von ' + von + ' Drachen sind fertig' }), i;
+    for (i = 0; i < von; i++) { d.appendChild(x('span' + (i < n ? '.kid-an' : ''), {}, b('drachen'))); } return d;
+  }
+  /* Das beste Ergebnis, wenn alle auf ihrem besten Platz stehen */
+  function bestes(i, frei) {
+    if (i === T.stationen.length) { return 99; }
+    return Math.max.apply(null, frei.map(function (p) { return Math.min(T.leute[p][i], bestes(i + 1, frei.filter(function (q) { return q !== p; }))); }));
+  }
+  function planen() {
+    var platz = {}, stunden = 0, drachen = 0, stau = null, best = bestes(0, namen), feld = x('div.kid-stationen.kid-von' + T.stationen.length), oben = x('div'), unten = x('div'), kn = x('div.kid-reihe'), los;
+    leer(wo);
+    wo.appendChild(aufgabe('Wer \u00fcbernimmt welche Arbeit? Die Zahl zeigt, wie viele Drachen jemand dort in einer Stunde schafft. Tippe an jeder Station auf ein Gesicht!'));
+    wo.appendChild(oben); wo.appendChild(feld); wo.appendChild(kn); wo.appendChild(unten);
+    los = knopf('Eine Stunde arbeiten', arbeite, false, 'uhr'); kn.appendChild(los);
+    function tempo(s) { return platz[s] ? T.leute[platz[s]][T.stationen.indexOf(s)] : 0; }
+    function male() {
+      leer(oben); oben.appendChild(x('p.kid-zaehler', { role: 'status' }, drachen + ' von ' + T.ziel + ' Drachen sind fertig. Vergangen: ' + stunden + (stunden === 1 ? ' Stunde' : ' Stunden'))); oben.appendChild(leine(drachen, T.ziel));
+      leer(feld);
+      T.stationen.forEach(function (s, i) {
+        feld.appendChild(x('div.kid-station' + (stau === s ? '.kid-stau' : ''), {}, [x('div.kid-stationname', {}, [b(STATION[s][1]), x('b', {}, STATION[s][0]), stau === s ? x('i', {}, 'Stau!') : null]),
+          x('div.kid-gesichter', { role: 'group', 'aria-label': STATION[s][0] }, namen.map(function (p) {
+            var an = platz[s] === p;
+            return x('button.kid-gesicht', { 'aria-pressed': String(an), 'aria-label': sagtWer(p) + ' beim ' + STATION[s][0] + ', schafft ' + T.leute[p][i] + ' in der Stunde', klick: function () {
+              T.stationen.forEach(function (q) { if (platz[q] === p) { platz[q] = null; } }); if (!an) { platz[s] = p; } stau = null; ton('tipp'); leer(unten); male();
+              var neu = feld.querySelectorAll('.kid-station')[i].querySelectorAll('button')[namen.indexOf(p)]; neu.focus({ preventScroll: true });
+            } }, [f(p, 'froh', an ? 'hoch' : ''), x('strong', {}, String(T.leute[p][i]))]);
+          }))]));
+      });
+      los.disabled = T.stationen.some(function (s) { return !platz[s]; });
+    }
+    function arbeite() {
+      var min = Math.min.apply(null, T.stationen.map(tempo)), gleich = T.stationen.every(function (s) { return tempo(s) === min; }), n = Math.min(min, T.ziel - drachen), satz;
+      stau = gleich ? null : T.stationen.filter(function (s) { return tempo(s) === min; })[0];
+      drachen += n; stunden++; male(); leer(unten);
+      satz = (n === 1 ? 'In dieser Stunde ist 1 Drachen fertig geworden. ' : 'In dieser Stunde sind ' + n + ' Drachen fertig geworden. ') + (gleich ? 'Alle sind gleich schnell, nichts staut sich!' : min === best ? 'Beim ' + STATION[stau][0] + ' liegt zwar ein Stapel. Aber schneller geht es mit diesen Leuten nicht.' : 'Beim ' + STATION[stau][0] + ' staut es sich, dort schafft ' + sagtWer(platz[stau]) + ' nur ' + min + '. Kann das jemand schneller?');
+      ton(min === best ? 'gut' : 'fast'); unten.appendChild(antwort(min === best ? 'gut' : 'hinweis', satz));
+      if (drachen >= T.ziel) { leer(kn); fertigGebaut(); }
+    }
+    function fertigGebaut() {
+      var schnell = Math.ceil(T.ziel / best);
+      leer(unten); ton('gut'); feld.querySelectorAll('button').forEach(function (k) { k.disabled = true; });
+      unten.appendChild(antwort('gut', [T.ziel + ' Drachen sind fertig! Ihr habt ' + stunden + ' Stunden gebraucht.', stunden > schnell ? 'Wenn jeder gleich am richtigen Platz steht, geht es sogar in ' + schnell + ' Stunden.' : 'Schneller geht es nicht. Du bist ein echter Meister!']));
+      unten.appendChild(vergleichsbalken([['Noa allein', 12], ['Alle zusammen', stunden, 1]], 'Stunden'));
+      weiterreihe(unten, gross() ? 'Weiter: Hilfe kommt!' : 'Weiter: Was ist Arbeit?', gross() ? hilfe : arbeit).focus({ preventScroll: true });
+    }
+    male(); if (wo.dataset.lief) { nachOben(); } wo.dataset.lief = 1;
+  }
+  /* Nur f\u00fcr Gro\u00dfe: Ein f\u00fcnfter Helfer n\u00fctzt nur dort, wo es sich staut */
+  function hilfe() {
+    var team = [['schneiden', 'wolle', 6], ['kleben', 'noa', 5], ['malen', 'lin', 3], ['knoten', 'ben', 5]], feld = x('div.kid-stationen.kid-von4'), unten = x('div');
+    leer(wo); wo.appendChild(aufgabe('Das ganze Dorf will Drachen! Es fehlen noch 20. Zum Gl\u00fcck kommt Tarik dazu. Er schafft \u00fcberall 2 Drachen in der Stunde. Wo soll er mitmachen?'));
+    team.forEach(function (t) {
+      feld.appendChild(x('button.kid-station.kid-waehlbar', { klick: function () {
+        var tempo = Math.min.apply(null, team.map(function (q) { return q[2] + (q === t ? 2 : 0); })), std = Math.ceil(20 / tempo);
+        leer(unten);
+        if (t[0] !== 'malen') { ton('fast'); unten.appendChild(antwort('hinweis', 'Beim ' + STATION[t[0]][0] + ' geht es jetzt schneller. Aber der Stapel vor dem Malen wird nur noch h\u00f6her! Es bleibt bei 3 Drachen in der Stunde. Das dauert ' + std + ' Stunden.')); return; }
+        feld.querySelectorAll('button').forEach(function (k) { k.disabled = true; }); this.classList.add('kid-gewaehlt');
+        ton('gut'); unten.appendChild(antwort('gut', ['Genau! Beim Malen schaffen Lin und Tarik zusammen 5. Jetzt werden \u00fcberall mindestens 5 Drachen in der Stunde fertig. Nach ' + std + ' Stunden ist alles geschafft.', 'Die langsamste Stelle hei\u00dft Engpass. Nur dort macht ein zus\u00e4tzlicher Helfer alle schneller.']));
+        weiterreihe(unten, 'Weiter: Wer bekommt wie viel?', lohn).focus({ preventScroll: true });
+      } }, [x('span.kid-stationname', {}, [b(STATION[t[0]][1]), x('b', {}, STATION[t[0]][0])]), x('span.kid-gesicht.kid-an', {}, [f(t[1], 'froh', 'hoch'), x('strong', {}, String(t[2]))])]));
+    });
+    wo.appendChild(feld); wo.appendChild(unten); nachOben();
+  }
+  function lohn() {
+    var gesehen = {}, akt = -1, wahl = x('div.kid-wahl.kid-regeln'), tafel = x('div'), unten = x('div'), team = ['wolle', 'noa', 'lin', 'ben', 'tarik'];
+    function male() {
+      leer(wahl); LOHN.forEach(function (l, i) { wahl.appendChild(x('button' + (akt === i ? '.kid-dran' : ''), { 'aria-pressed': String(akt === i), klick: function () { akt = i; gesehen[i] = 1; ton('tipp'); male(); wahl.querySelectorAll('button')[i].focus({ preventScroll: true }); } }, [x('b', {}, (gesehen[i] ? '\u2713 ' : '') + l[0]), x('span', {}, l[1])])); });
+      leer(tafel); leer(unten); if (akt < 0) { return; }
+      tafel.appendChild(x('div.kid-rat.kid-fuenf', {}, team.map(function (p, i) { return x('div.kid-kopfkarte.kid-an', {}, [f(p, LOHN[akt][2][i] < 8 ? 'denkt' : 'froh'), x('b', {}, sagtWer(p)), x('strong', {}, String(LOHN[akt][2][i]))]); })));
+      tafel.appendChild(antwort('', LOHN[akt][3]));
+      if (Object.keys(gesehen).length < 3) { unten.appendChild(x('p.kid-info', {}, 'Schau dir alle drei Vorschl\u00e4ge an. Dann entscheidest du.')); return; }
+      weiterreihe(unten, 'Ich bin f\u00fcr: ' + LOHN[akt][0], function () { ende(LOHN[akt][0]); });
+    }
+    leer(wo); wo.appendChild(aufgabe('Das Dorf bezahlt 45 Perlen f\u00fcr die Drachen. Wolle, Noa, Lin und Ben waren den ganzen Tag da, Tarik erst ab Mittag. Wie teilt ihr das Geld auf?'));
+    wo.appendChild(wahl); wo.appendChild(tafel); wo.appendChild(unten); male(); nachOben();
+  }
+  function arbeit() {
+    leer(wo); wo.appendChild(aufgabe('Beim Drachenbauen haben alle geholfen, ganz ohne Geld. War das trotzdem Arbeit? Sortiere mit!'));
+    sortiere(wo, misch(ARBEIT).map(function (a) { return { t: a[0], b: a[1], r: a[2], w: a[3] }; }), ['Arbeit mit Lohn', 'Arbeit ohne Lohn', 'Nur zum Spa\u00df'], function () { ende(); }); nachOben();
+  }
+  function ende(regel) {
+    schlussbild(wo, FERTIGBILD.drachen(12), 'noa', 'Schau mal nach oben! Allein h\u00e4tte ich das nie geschafft. Zusammen waren wir richtig schnell.', regel ? ['Du hast dich entschieden f\u00fcr: ' + regel + '. Eine richtige L\u00f6sung gibt es hier nicht. Dar\u00fcber, was gerechter Lohn ist, wird jedes Jahr neu verhandelt.', '\u00dcbrigens: Kochen, tr\u00f6sten und aufr\u00e4umen sind auch Arbeit. Daf\u00fcr gibt es meistens \u00fcberhaupt keinen Lohn.'] : ['Jeder hat gemacht, was er am besten kann. Das nennt man Arbeitsteilung.', 'Viele Arbeiten sind wichtig, auch wenn niemand daf\u00fcr bezahlt.'], [['Noch einmal bauen', planen]], fertig);
+  }
+  planen();
+};
+
+/* 15 Bankchef */
+SPIEL[14] = function (wo, fertig) {
+  function los() {
+    var kunden = gross() ? [['mila', 10], ['ben', 10], ['wolle', 20]] : [['mila', 5], ['ben', 5], ['wolle', 10]];
+    var konten = 0, tresor, kredite = [], stand = x('div.kid-bankstand'), feld = x('div'), panik = false;
+    kunden.forEach(function (k) { konten += k[1]; }); tresor = konten;
+    function verliehen() { return kredite.reduce(function (s, k) { return s + k.betrag; }, 0); }
+    /* Drei Kacheln: Was liegt im Tresor, was ist verliehen, was geh\u00f6rt den Kunden? */
+    function maleStand() {
+      function kachel(bild, name, n, unten, art) { return x('div.kid-kachel' + (art || ''), {}, [x('div.kid-kachelkopf', {}, [b(bild), x('b', {}, name)]), x('strong', { role: 'status' }, String(n)), unten]); }
+      leer(stand);
+      stand.appendChild(kachel('tresor', 'Im Tresor', tresor, x('div.kid-menge', { svg: bilderreihe('perle', tresor), 'aria-hidden': 'true' })));
+      stand.appendChild(kachel('vertrag', 'Verliehen', verliehen(), x('p', {}, kredite.length ? kredite.map(function (k) { return sagtWer(k.wer) + ': ' + k.betrag; }).join(', ') : 'Noch an niemanden')));
+      stand.appendChild(kachel('buch', gross() ? 'Auf den Konten' : 'Geh\u00f6rt den Kunden', konten, x('p', {}, gross() ? 'So viel hat die Bank verspro\u00ADchen.' : 'So viel muss die Bank zur\u00fcck\u00ADgeben.')));
+    }
+    leer(wo);
+    var auf = aufgabe('Heute bist du Bankchef! ' + kunden.map(function (k) { return sagtWer(k[0]) + ' bringt ' + k[1]; }).join(', ') + ' Perlen. ' + (gross() ? 'Einen Teil darfst du als Kredit vergeben.' : 'Einen Teil darfst du verleihen.') + ' Aber \u00fcberleg gut, wem!');
+    wo.appendChild(auf); wo.appendChild(stand); wo.appendChild(feld); maleStand();
+    var liste = KREDIT[S.stufe];
+    function anfrage(nr) {
+      var k = liste[nr], unten = x('div'), kn = x('div.kid-reihe'), passt = gross() || tresor >= k.betrag;
+      leer(feld); if (nr) { auf.lastChild.textContent = 'Du bist der Bankchef. Wem leihst du etwas?'; }
+      feld.appendChild(x('p.kid-info', {}, 'Anfrage ' + (nr + 1) + ' von ' + liste.length));
+      feld.appendChild(x('div.kid-ereignis.kid-post.kid-spruch', {}, [x('span.kid-ereignisfigur', {}, f(k.wer, k.wer === 'klunker' ? 'frech' : 'froh')), b(k.bild), x('div', {}, [x('b', {}, sagtWer(k.wer)), x('p', {}, '\u201e' + k.sagt + '\u201c')])]));
+      function entschieden(ja) {
+        leer(kn); ton(ja ? 'gut' : 'tipp');
+        if (ja) { kredite.push(k); if (gross()) { konten += k.betrag; } else { tresor -= k.betrag; } maleStand(); }
+        unten.appendChild(antwort('', [ja ? k.ja : k.nein, ja && gross() ? (kredite.length === 1 ? 'Schau auf die Kacheln: Du hast ' + k.betrag + ' auf das Konto geschrieben. Daf\u00fcr hat niemand Perlen in den Tresor gelegt! So entsteht Buchgeld.' : 'Auf den Konten stehen jetzt wieder ' + k.betrag + ' mehr.') : null]));
+        weiterreihe(unten, nr < liste.length - 1 ? 'Der N\u00e4chste, bitte!' : 'Ein paar Wochen sp\u00e4ter', function () { if (nr < liste.length - 1) { anfrage(nr + 1); } else if (gross()) { markttag(); } else { abheben(); } nachOben(); }).focus({ preventScroll: true });
+      }
+      if (passt) { kn.appendChild(knopf(gross() ? 'Kredit geben: ' + k.betrag : 'Verleihen: ' + k.betrag, function () { entschieden(true); }, false, 'daumen')); }
+      else { feld.appendChild(antwort('hinweis', 'So viele Perlen sind nicht mehr im Tresor. Hier musst du leider Nein sagen.')); }
+      kn.appendChild(knopf('Lieber nicht', function () { entschieden(false); }, true));
+      feld.appendChild(kn); feld.appendChild(unten);
+    }
+    /* Kleine: Ben will sein Geld zur\u00fcck */
+    function abheben() {
+      var unten = x('div'), kn = x('div.kid-reihe');
+      auf.lastChild.textContent = 'Ein paar Wochen sp\u00e4ter: Der erste Kunde braucht sein Geld.';
+      leer(feld); feld.appendChild(spruch('ben', 'froh', 'Ich m\u00f6chte meine 5 Perlen wiederhaben. Ich kaufe mir einen Drachen!'));
+      kn.appendChild(knopf('Tresor aufschlie\u00dfen', function () {
+        leer(kn);
+        if (tresor >= 5) { tresor -= 5; konten -= 5; ton('gut'); maleStand(); unten.appendChild(antwort('gut', 'Kein Problem! Ben bekommt seine 5 Perlen und l\u00e4uft fr\u00f6hlich los.')); }
+        else {
+          panik = true; ton('fast');
+          unten.appendChild(antwort('hinweis', ['Oh nein! Im Tresor ' + (tresor === 1 ? 'liegt nur noch 1 Perle' : 'liegen nur noch ' + tresor + ' Perlen') + '. Ben muss warten.', 'Das erz\u00e4hlt er allen. Pl\u00f6tzlich stehen auch Mila und Frau Wolle vor der T\u00fcr und wollen ihr Geld! Du musst die Bank zuschlie\u00dfen, bis jemand etwas zur\u00fcckzahlt.']));
+        }
+        weiterreihe(unten, 'Wer zahlt zur\u00fcck?', function () { rueckzahlung(0); nachOben(); }).focus({ preventScroll: true });
+      }, false, 'tresor'));
+      feld.appendChild(kn); feld.appendChild(unten);
+    }
+    /* Gro\u00dfe: Markttag, Ger\u00fccht, Bankrun */
+    function markttag() {
+      auf.lastChild.textContent = 'Ein paar Wochen sp\u00e4ter: Du schaust ins Kontobuch.'; leer(feld);
+      if (kredite.length) {
+        feld.appendChild(x('div', { style: 'height:1rem' }));
+        var q = x('div'); feld.appendChild(q);
+        fragerunde(q, [['Auf den Konten stehen ' + konten + ' Perlen, im Tresor liegen nur ' + tresor + '. Wie kann das sein?', ['Die Bank hat Kredite einfach auf die Konten geschrieben.', 'Jemand hat Perlen gestohlen.', 'Du hast dich verz\u00e4hlt.'], 'Genau. Das meiste Geld gibt es nur als Zahl auf dem Konto. Solange nicht alle auf einmal ihre Perlen holen, geht das gut.']], 'Weiter: Markttag', geruecht);
+      } else { geruecht(); }
+    }
+    function geruecht() {
+      tresor -= 22; konten -= 22; maleStand(); leer(feld); auf.lastChild.textContent = 'Heute ist Markttag.';
+      feld.appendChild(antwort('', 'Auf dem Markt wollen alle mit echten Perlen bezahlen. Die Kunden heben zusammen 22 ab. Im Tresor liegen noch 18.'));
+      feld.appendChild(spruch('klunker', 'frech', 'Habt ihr schon geh\u00f6rt? Die Bank hat gar nicht alles im Tresor!'));
+      var unten = x('div'), kn = x('div.kid-reihe'), wahl = x('div.kid-wahl', { style: 'margin-top:1rem' });
+      if (!kredite.length) {
+        feld.appendChild(kn); feld.appendChild(unten);
+        kn.appendChild(knopf('Tresor aufschlie\u00dfen', function () { leer(kn); ton('gut'); unten.appendChild(antwort('gut', 'Alle rennen herbei. Aber im Tresor liegen genau 18 Perlen, so viel wie auf den Konten. Jeder k\u00f6nnte sein Geld bekommen, also gehen alle beruhigt nach Hause.')); weiterreihe(unten, 'Abrechnung', abrechnung).focus({ preventScroll: true }); }, false, 'tresor'));
+        nachOben(); return;
+      }
+      feld.appendChild(x('p.kid-info', {}, 'Jetzt bekommen alle Angst. ' + konten + ' Perlen wollen sie sofort haben, aber nur 18 sind da. Was machst du?'));
+      [['Die T\u00fcr zuschlie\u00dfen', 'Jetzt haben alle erst recht Angst. Die Schlange vor der T\u00fcr wird immer l\u00e4nger.', 0],
+        ['Allen das Kontobuch zeigen', 'Du erkl\u00e4rst, wer sich was geliehen hat. Einige gehen beruhigt nach Hause. Aber viele sagen: \u201eIch will es trotzdem lieber sehen!\u201c', 0],
+        ['Im M\u00fcnzturm Perlen leihen', 'Turmwart Ota leiht dir Perlen, bis die Kredite zur\u00fcckgezahlt sind. Jetzt bekommt jeder sein Geld, der es haben will. Und weil jeder es bekommt, will es pl\u00f6tzlich fast keiner mehr.', 1]].forEach(function (w) {
+        wahl.appendChild(x('button', { klick: function () {
+          leer(unten); this.disabled = true; this.classList.add(w[2] ? 'kid-richtig' : 'kid-daneben'); ton(w[2] ? 'gut' : 'fast');
+          unten.appendChild(antwort(w[2] ? 'gut' : 'hinweis', [w[1], w[2] ? 'So ein Ansturm hei\u00dft Bankrun. Zentralbanken k\u00f6nnen dann einspringen. Und in der EU ist Geld auf dem Konto bis 100.000 Euro pro Person und Bank gesichert.' : null]));
+          if (w[2]) { wahl.querySelectorAll('button').forEach(function (k) { k.disabled = true; }); weiterreihe(unten, 'Wer zahlt zur\u00fcck?', function () { rueckzahlung(0); nachOben(); }).focus({ preventScroll: true }); }
+        } }, w[0]));
+      });
+      feld.appendChild(wahl); feld.appendChild(unten); nachOben();
+    }
+    function rueckzahlung(nr) {
+      var k = kredite[0];
+      leer(feld); auf.lastChild.textContent = 'Jetzt zeigt sich, wer sein Versprechen h\u00e4lt.';
+      if (!k) { if (nr) { abrechnung(); return; } feld.appendChild(antwort('', 'Du hast nichts verliehen. Also zahlt auch niemand etwas zur\u00fcck.')); weiterreihe(feld, 'Abrechnung', abrechnung); return; }
+      kredite = kredite.slice(1);
+      /* Zur\u00fcckgezahlt wird bei den Gro\u00dfen vom Konto, bei den Kleinen mit Perlen aus der Tasche */
+      if (k.gibt) { if (gross()) { konten -= k.gibt; } else { tresor += k.gibt; } }
+      maleStand(); ton(k.gibt ? 'gut' : 'fast');
+      feld.appendChild(x('div.kid-ereignis.kid-post.kid-spruch', {}, [x('span.kid-ereignisfigur', {}, f(k.wer, k.gibt ? 'strahlt' : 'frech', k.gibt ? 'hoch' : '')), b(k.bild), x('div', {}, [x('b', {}, sagtWer(k.wer)), x('p', {}, k.gibt ? 'zahlt alles zur\u00fcck: ' + k.betrag + ' geliehene Perlen und ' + (k.gibt - k.betrag) + ' extra.' : 'ist einfach davongesegelt! Die ' + k.betrag + ' Perlen sind weg.')])]));
+      weiterreihe(feld, kredite.length ? 'Weiter' : 'Abrechnung', function () { rueckzahlung(nr + 1); nachOben(); }).focus({ preventScroll: true });
+      erledigt.push(k);
+    }
+    var erledigt = [];
+    function abrechnung() {
+      var plus = 0, minus = 0, gewinn, gut, satz;
+      erledigt.forEach(function (k) { if (k.gibt) { plus += k.gibt - k.betrag; } else { minus += k.betrag; } });
+      gewinn = plus - minus; gut = gewinn > 0 && !panik;
+      satz = gewinn > 0 ? (panik ? 'Am Ende hat es gereicht, aber alle haben sich sehr erschrocken. Eine Bank braucht immer genug im Tresor.' : 'Alle k\u00f6nnen ihr Geld wiederhaben und die Bank hat etwas verdient. Davon bezahlt Frau Taler ihre Arbeit.')
+        : gewinn === 0 ? 'Alles ist sicher. Aber die Bank hat nichts verdient und niemand konnte etwas Neues anfangen. Ein bisschen Risiko geh\u00f6rt zu einer Bank dazu.'
+          : 'Der Bank fehlen jetzt ' + perlen(-gewinn) + '. Die geh\u00f6ren eigentlich den Kunden! ' + (gross() ? 'In echt haftet zuerst die Bank mit ihrem eigenen Geld. Reicht das nicht, springt die Einlagensicherung ein.' : 'In echt gibt es daf\u00fcr eine Sicherung, damit niemand sein Geld verliert.');
+      schlussbild(wo, FERTIGBILD.bank(gut), 'taler', gut ? 'Du bist ein kluger Bankchef! Ada backt das beste Brot der Insel und alle vertrauen uns.' : gewinn < 0 ? 'Autsch, das war teuer! Aber jetzt wei\u00dft du, wem man besser nichts leiht.' : 'Das war gar nicht so leicht, oder? Beim n\u00e4chsten Mal wird es noch besser.', [satz], [['Noch einmal Bankchef sein', function () { los(); nachOben(); }]], fertig,
+        x('div.kid-bilanz', {}, [posten('Extra bekommen', 'Zinsen von allen, die zur\u00fcckgezahlt haben', plus, 'perle'), minus ? posten('Nicht zur\u00fcckbekommen', 'K\u00e4pt\u2019n Klunker ist weg', minus, 'perle') : null, posten(gewinn < 0 ? 'Verlust' : 'Gewinn', plus + ' \u2212 ' + minus, Math.abs(gewinn), 'perle', gewinn < 0 ? '.kid-minus' : '.kid-plus')]));
+    }
+    anfrage(0);
+  }
+  los();
+};
+
+/* 16 Gartenjahr */
+SPIEL[15] = function (wo, fertig) {
+  var sorten = Object.keys(SAAT).filter(function (s) { return SAAT[s][S.stufe]; }), brauch = gross() ? 8 : 6;
+  function ernte(s, w) { return SAAT[s][S.stufe][w]; }
+  function summe(beete, w) { return beete.reduce(function (n, s) { return n + ernte(s, w); }, 0); }
+  function koerbe(n) { return n === 1 ? '1 Korb' : n + ' K\u00f6rbe'; }
+  function los() {
+    var jahre = gross() ? misch([0, 1, 2, 3, misch([0, 1, 2, 3])[0]]).slice(0, 4) : misch([0, 1, misch([2, 3])[0]]), jahr = 0, beete = [null, null, null, null, null, null], saat = sorten[0], vorrat = 0, hunger = 0, liste = [];
+    function pflanzen() {
+      var feld = x('div.kid-beete'), wahl = x('div.kid-auswahl.kid-saat.kid-von' + sorten.length), info = x('p.kid-info', { role: 'status' }), kn = x('div.kid-reihe'), los2;
+      leer(wo);
+      wo.appendChild(x('h4.kid-tag', {}, 'Jahr ' + (jahr + 1) + ' von ' + jahre.length));
+      wo.appendChild(aufgabe(jahr ? 'Neues Jahr, neues Gl\u00fcck! Willst du etwas anders machen? Niemand wei\u00df, wie das Wetter wird.' : 'Such dir eine Sorte aus und tippe dann auf die Beete. Zum Essen braucht ihr jedes Jahr ' + koerbe(brauch) + '. Wie das Wetter wird, wei\u00df niemand!'));
+      wo.appendChild(wahl); wo.appendChild(feld); wo.appendChild(info); wo.appendChild(kn);
+      los2 = knopf('Das Jahr beginnt', function () { wachsen(); }, false, 'sonne'); kn.appendChild(los2);
+      function male() {
+        leer(wahl);
+        sorten.forEach(function (s) { wahl.appendChild(x('button.kid-ding', { 'aria-pressed': String(saat === s), klick: function () { saat = s; ton('tipp'); male(); wahl.querySelectorAll('button')[sorten.indexOf(s)].focus({ preventScroll: true }); } }, [b(s), SAAT[s].name])); });
+        info.textContent = SAAT[saat].name + ': ' + SAAT[saat].mag;
+        leer(feld);
+        beete.forEach(function (s, i) {
+          feld.appendChild(x('button.kid-beet' + (s ? '.kid-an' : ''), { 'aria-label': 'Beet ' + (i + 1) + ': ' + (s ? SAAT[s].name : 'leer'), klick: function () { beete[i] = saat; ton('tipp'); male(); feld.querySelectorAll('button')[i].focus({ preventScroll: true }); } }, s ? [b(s), b(s), b(s)] : x('span', {}, 'leer')));
+        });
+        los2.disabled = beete.indexOf(null) >= 0;
+      }
+      male(); if (jahr || wo.dataset.lief) { nachOben(); } wo.dataset.lief = 1;
+    }
+    function wachsen() {
+      var w = jahre[jahr], n = summe(beete, w), W = WETTER[w], rest, fehlt, satz;
+      rest = vorrat + n - brauch; fehlt = rest < 0 ? -rest : 0; if (fehlt) { hunger++; }
+      liste.push({ w: w, n: n, beete: beete.slice() });
+      leer(wo);
+      wo.appendChild(x('h4.kid-tag', {}, 'Jahr ' + (jahr + 1) + ': ' + W[0]));
+      wo.appendChild(x('div.kid-ereignis.kid-post.kid-spruch', {}, [b(W[1]), x('p', {}, W[2])]));
+      wo.appendChild(x('div.kid-beete.kid-ernte', {}, beete.map(function (s) { var e = ernte(s, w); return x('div.kid-beet' + (e ? '.kid-an' : '.kid-kahl'), {}, [b(s), x('strong', {}, e ? '+' + e : '0')]); })));
+      wo.appendChild(x('div.kid-bilanz', {}, [posten('Geerntet', jahr ? 'Dazu kommt der Vorrat vom letzten Jahr: ' + vorrat : null, n, 'korb'), posten('Gegessen', 'So viel braucht ihr jedes Jahr', brauch, 'korb'), fehlt ? posten('Es fehlen', 'Yara hilft euch aus', fehlt, 'korb', '.kid-minus') : posten('Im Vorrat', 'F\u00fcr schlechte Zeiten', rest, 'korb', '.kid-plus')]));
+      vorrat = Math.max(0, rest);
+      satz = n === 0 ? 'Alles kaputt! Kein einziger Korb. Du hattest nur eine Sorte gepflanzt und genau die mochte das Wetter nicht.' : fehlt ? 'Das reicht nicht zum Essen. Zum Gl\u00fcck hilft Yara euch aus.' : beete.some(function (s) { return ernte(s, w) === 0; }) ? 'Ein Teil ist kaputtgegangen. Aber andere Beete haben es geschafft!' : '\u00dcberall ist etwas gewachsen!';
+      wo.appendChild(antwort(fehlt ? 'hinweis' : 'gut', satz)); ton(fehlt ? 'fast' : 'gut');
+      jahr++;
+      weiterreihe(wo, jahr < jahre.length ? 'N\u00e4chstes Jahr' : 'Zum Erntefest', jahr < jahre.length ? pflanzen : ende); nachOben();
+    }
+    function ende() {
+      var melonen = ['melone', 'melone', 'melone', 'melone', 'melone', 'melone'], bunt = gross() ? ['melone', 'melone', 'karotte', 'kaktus', 'kaktus', 'erdbeere'] : ['melone', 'melone', 'karotte', 'karotte', 'kaktus', 'kaktus'];
+      function reihe(b2) { return liste.map(function (l) { return summe(b2, l.w); }); }
+      var dein = liste.map(function (l) { return l.n; }), M = reihe(melonen), B = reihe(bunt), nurMelonen = liste.every(function (l) { return l.beete.join() === melonen.join(); });
+      function sum(a) { return a.reduce(function (p, q) { return p + q; }, 0); }
+      function min(a) { return Math.min.apply(null, a); }
+      schlussbild(wo, FERTIGBILD.garten(), 'yara', min(dein) >= brauch ? 'Egal welches Wetter kam: Bei dir ist immer genug gewachsen. Das nenne ich einen klugen Garten!' : hunger ? 'Der Garten ist ein strenger Lehrer. Aber jetzt wei\u00dft du, worauf es ankommt!' : 'Das hast du gut gemacht! Dein Vorrat hat dich \u00fcber die schlechten Jahre gebracht.', [
+        'Zusammen hast du ' + koerbe(sum(dein)) + ' geerntet. In deinem schlechtesten Jahr waren es ' + min(dein) + '.',
+        nurMelonen ? 'Du hast alles auf Melonen gesetzt. Bunt gemischt w\u00e4ren es ' + sum(B) + ' gewesen, im schlechtesten Jahr noch ' + min(B) + '.' : 'Nur mit Melonen w\u00e4ren es ' + sum(M) + ' gewesen, im schlechtesten Jahr aber ' + min(M) + '. ' + (sum(M) > sum(dein) ? 'Dieses Mal h\u00e4tten Melonen also mehr gebracht. Vorher konnte das aber keiner wissen.' : 'Alles auf eine Sorte zu setzen h\u00e4tte sich dieses Mal nicht gelohnt.'),
+        gross() ? 'Beim Geld ist es \u00e4hnlich. Wer es verteilt, verdient vielleicht weniger als mit dem besten Beet. Aber es geht selten alles auf einmal verloren. Ganz ohne Risiko geht es nie.' : 'Beim Geld ist es genauso: Leg nie alles auf eine einzige Sache!'], [['Noch einmal g\u00e4rtnern', los]], fertig,
+        x('div.kid-rolle', {}, x('table', {}, [x('thead', {}, x('tr', {}, [x('th', {}, 'Garten')].concat(liste.map(function (l) { return x('th.kid-wetterkopf', {}, [b(WETTER[l.w][1]), x('span', {}, WETTER[l.w][0])]); })).concat([x('th', {}, 'Zusammen')]))),
+          x('tbody', {}, [['Dein Garten', dein], ['Nur Melonen', M], ['Bunt gemischt', B]].map(function (z) { return x('tr', {}, [x('td', {}, z[0])].concat(z[1].map(function (n) { return x('td' + (n ? '' : '.kid-nichts'), {}, String(n)); })).concat([x('td', {}, String(sum(z[1])))])); }))])));
+    }
+    pflanzen();
+  }
+  los();
+};
+
+/* 17 Sturmtopf */
+SPIEL[16] = function (wo, fertig) {
+  var leute = ['wolle', 'ada', 'ben', 'lin', 'tarik', 'noa'], SCHADENPREIS = 12;
+  function dorf(stand) {
+    return x('div.kid-dorf', {}, leute.map(function (p, i) {
+      var h = stand[i];
+      return x('div.kid-hausplatz' + (h.weg ? '.kid-kaputt' : ''), {}, [b(h.weg ? 'hauskaputt' : 'haus'), x('b', {}, sagtWer(p)), x('span', { 'aria-label': perlen(h.hat) }, [String(h.hat), b('perle')])]);
+    }));
+  }
+  function neu() { return leute.map(function () { return { hat: 10, weg: false }; }); }
+  function ohne() {
+    var stand = neu(), opfer = misch([0, 1, 2, 3, 4, 5]).slice(0, 3), nr = 0, feld = x('div'), unten = x('div'), kn = x('div.kid-reihe');
+    leer(wo); wo.appendChild(aufgabe('Jede Familie hat 10 Perlen gespart. Ein neues Dach kostet 12. Drei St\u00fcrme ziehen auf. Wen wird es treffen?'));
+    function male() { leer(feld); feld.appendChild(dorf(stand)); }
+    kn.appendChild(knopf('Der Sturm kommt', function () {
+      var o = opfer[nr++]; stand[o].weg = true; stand[o].hat = 0; ton('fast'); male(); leer(unten);
+      unten.appendChild(antwort('hinweis', 'Sturm ' + nr + ' trifft ' + sagtWer(leute[o]) + '! Alle 10 Perlen sind weg und f\u00fcr das Dach reicht es trotzdem nicht.'));
+      if (nr === 3) { leer(kn); unten.appendChild(antwort('', 'Drei Familien stehen ohne Dach und ohne Perlen da. Die anderen drei hatten einfach Gl\u00fcck.')); weiterreihe(unten, 'Weiter: Tildas Idee', mit).focus({ preventScroll: true }); }
+    }, false, 'sturm'));
+    wo.appendChild(feld); wo.appendChild(kn); wo.appendChild(unten); male();
+  }
+  function mit() {
+    var stand = neu(), opfer = misch([0, 1, 2, 3, 4, 5]).slice(0, 2), nr = 0, topf = 0, feld = x('div'), pot = x('div'), unten = x('div'), kn = x('div.kid-reihe');
+    leer(wo); wo.appendChild(aufgabe('Dieses Mal gibt es Tildas Topf. Vor jedem Sturm legt jede Familie 2 Perlen hinein. Wen der Sturm trifft, der bekommt daraus ein neues Dach.'));
+    function male() { leer(feld); feld.appendChild(dorf(stand)); leer(pot); pot.appendChild(x('div.kid-topf', { role: 'status' }, [b('topf'), x('b', {}, 'Im Topf: ' + topf), x('div.kid-menge', { svg: bilderreihe('perle', topf), 'aria-hidden': 'true' })])); }
+    function einzahlen() {
+      stand.forEach(function (h) { h.hat -= 2; }); topf += 12; ton('tipp'); male(); leer(kn); leer(unten);
+      kn.appendChild(knopf('Der Sturm kommt', nr < 2 ? sturm : klunker, false, 'sturm'));
+    }
+    function sturm() {
+      var o = opfer[nr++]; topf -= SCHADENPREIS; ton('gut'); male(); leer(kn); leer(unten);
+      feld.querySelectorAll('.kid-hausplatz')[o].classList.add('kid-geheilt');
+      unten.appendChild(antwort('gut', 'Sturm ' + nr + ' trifft ' + sagtWer(leute[o]) + '. Aber keine Angst: Der Topf bezahlt das neue Dach!'));
+      kn.appendChild(knopf('Alle legen 2 Perlen in den Topf', einzahlen, false, 'topf'));
+    }
+    /* Der dritte Sturm trifft Klunker, der nichts eingezahlt hat */
+    function klunker() {
+      leer(kn); leer(unten); ton('fast');
+      unten.appendChild(antwort('hinweis', 'Sturm 3 trifft K\u00e4pt\u2019n Klunker! Der hat nie etwas in den Topf gelegt.'));
+      unten.appendChild(spruch('klunker', 'traurig', 'Mein Dach! Schnell, hier sind 2 Perlen. Und jetzt gebt mir 12 aus dem Topf!', 'hoch'));
+      var wahl = x('div.kid-wahl', { style: 'margin-top:1rem' }), sagt = x('div');
+      [['Ja, er bekommt ein neues Dach aus dem Topf', 0], ['Nein, einzahlen muss man vor dem Sturm', 1]].forEach(function (w) {
+        wahl.appendChild(x('button', { klick: function () {
+          leer(sagt); this.classList.add(w[1] ? 'kid-richtig' : 'kid-daneben'); ton(w[1] ? 'gut' : 'fast');
+          sagt.appendChild(antwort(w[1] ? 'gut' : 'hinweis', w[1] ? ['Genau. Sonst zahlt niemand mehr ein, bevor etwas passiert, und der Topf bleibt leer.', 'Beim Aufr\u00e4umen helfen ihm nat\u00fcrlich trotzdem alle. Und ab morgen zahlt auch Klunker ein.'] : 'Das ist nett von dir! Aber dann sagen alle: \u201eIch zahle auch erst, wenn mein Dach weg ist.\u201c Und beim n\u00e4chsten Sturm ist der Topf leer. \u00dcberleg noch einmal!'));
+          if (w[1]) { wahl.querySelectorAll('button').forEach(function (k) { k.disabled = true; }); vergleich(sagt); }
+        } }, w[0]));
+      });
+      unten.appendChild(wahl); unten.appendChild(sagt);
+    }
+    function vergleich(da) {
+      da.appendChild(x('div.kid-zwei', { style: 'margin-top:1rem' }, [
+        x('div.kid-feld.kid-sand', {}, [x('h4', {}, 'Ohne Topf'), x('p', {}, 'Drei Familien haben alles verloren. Drei Familien haben noch 10 Perlen.')]),
+        x('div.kid-feld', {}, [x('h4', {}, 'Mit Topf'), x('p', {}, 'Jede Familie hat ein Dach und noch 4 Perlen. Im Topf liegen 12 f\u00fcr den n\u00e4chsten Sturm.')])]));
+      weiterreihe(da, gross() ? 'Weiter: Wie viel muss in den Topf?' : 'Weiter: Was lohnt sich?', gross() ? beitrag : sortieren).focus({ preventScroll: true });
+    }
+    kn.appendChild(knopf('Alle legen 2 Perlen in den Topf', einzahlen, false, 'topf'));
+    wo.appendChild(pot); wo.appendChild(feld); wo.appendChild(kn); wo.appendChild(unten); male(); nachOben();
+  }
+  /* Nur f\u00fcr Gro\u00dfe: zehn Jahre mit demselben Wetter, aber verschiedenen Beitr\u00e4gen. Im Schnitt ein Sturm im Jahr */
+  function beitrag() {
+    var wetter = misch([0, 0, 0, 1, 1, 1, 1, 2, 2, 2]), hoehe = 2, versucht = {}, bild = x('div'), sagt = x('div'), unten = x('div'), i;
+    /* Die ersten Jahre d\u00fcrfen nicht harmlos sein, sonst f\u00e4llt nichts auf */
+    while (wetter[0] + wetter[1] < 3) { wetter = misch(wetter); }
+    function rechne(h) { var p = 0, leere = 0, w = wetter.map(function (s) { p += h * 6 - s * SCHADENPREIS; if (p < 0) { leere++; p = 0; } return p; }); return { w: w, leere: leere, ende: p }; }
+    function zeigs() {
+      var r = rechne(hoehe), hoch = Math.max(60, Math.max.apply(null, r.w)), p = 0;
+      versucht[hoehe] = 1; leer(bild); leer(sagt); leer(unten);
+      bild.appendChild(x('div.kid-jahre', { role: 'img', 'aria-label': 'Perlen im Topf nach jedem der zehn Jahre: ' + r.w.join(', ') }, r.w.map(function (n, j) {
+        var s = x('i'), reicht = p + hoehe * 6 >= wetter[j] * SCHADENPREIS; p = n; s.style.setProperty('height', Math.max(3, n / hoch * 100) + '%', 'important');
+        return x('div' + (reicht ? '' : '.kid-leer'), {}, [x('b', {}, reicht ? String(n) : 'leer!'), s, x('span', {}, wetter[j] ? bilderText(wetter[j]) : '')]);
+      })));
+      sagt.appendChild(antwort(r.leere ? 'hinweis' : 'gut', r.leere ? 'In ' + (r.leere === 1 ? 'einem Jahr' : r.leere + ' Jahren') + ' reicht der Topf nicht. Dann bekommt eine Familie kein neues Dach.' : r.ende > 60 ? 'Der Topf reicht immer. Aber am Ende liegen ' + r.ende + ' Perlen darin, die keiner braucht. Viele fragen sich: Zahlen wir zu viel?' : 'Der Topf reicht in jedem Jahr. Am Ende liegen ' + r.ende + ' Perlen als Reserve darin.'));
+      if (Object.keys(versucht).length > 2) {
+        unten.appendChild(antwort('', 'Im Schnitt kommt ein Sturm im Jahr. Daf\u00fcr w\u00fcrden 2 Perlen je Familie genau reichen. Aber St\u00fcrme halten sich nicht an den Durchschnitt! Darum braucht der Topf eine Reserve und eine Versicherung kostet immer etwas mehr als der Durchschnitt.'));
+        weiterreihe(unten, 'Weiter: Was soll man versichern?', sortieren);
+      } else { unten.appendChild(x('p.kid-info', {}, 'Probier mindestens drei verschiedene Beitr\u00e4ge aus. Die St\u00fcrme bleiben gleich.')); }
+    }
+    function bilderText(n) { return n === 1 ? '1 Sturm' : n + ' St\u00fcrme'; }
+    leer(wo); wo.appendChild(aufgabe('Jetzt planst du zehn Jahre voraus. Mal kommt kein Sturm, mal kommen zwei. Wie viele Perlen soll jede der sechs Familien im Jahr einzahlen?'));
+    wo.appendChild(x('div', { style: 'max-width:340px' }, drehregler('Beitrag je Familie und Jahr', 'Perlen', hoehe, 1, 5, function (n) { hoehe = n; zeigs(); })));
+    wo.appendChild(bild); wo.appendChild(sagt); wo.appendChild(unten); zeigs(); nachOben();
+  }
+  function sortieren() {
+    leer(wo); wo.appendChild(aufgabe('Lohnt sich daf\u00fcr ein gemeinsamer Topf? Oder bezahlt man das lieber selbst, wenn es passiert?'));
+    sortiere(wo, misch(SCHADEN.filter(function (s) { return gross() || !s[4]; })).map(function (s) { return { t: s[0], b: s[1], r: s[2], w: s[3] }; }), ['Lieber versichern', 'Selbst bezahlen'], ende); nachOben();
+  }
+  function ende() {
+    schlussbild(wo, FERTIGBILD.sturm(), 'wolle', 'Mein Dach ist wieder drauf! Und beim n\u00e4chsten Sturm schlafe ich ganz ruhig.', ['Niemand kann den Sturm aufhalten. Aber zusammen kann man ihn bezahlen. Genau das macht eine Versicherung.', gross() ? 'Versichern lohnt sich vor allem bei Sch\u00e4den, die dich ruinieren w\u00fcrden. F\u00fcr kleine Pannen reicht ein Notgroschen.' : null], [['Noch einmal st\u00fcrmen', function () { ohne(); nachOben(); }]], fertig);
+  }
+  ohne();
+};
+
+/* 18 Preisw\u00e4chter */
+SPIEL[17] = function (wo, fertig) {
+  function los() {
+    var MONATE = gross() ? 7 : 5, stand = 0, monat = 0, gruen = 0, hebel = 0, folge, bild = x('div.kid-uhr'), feld = x('div'), verlauf = [];
+    /* Kleine: Der Hebel wirkt nach einem Monat, dann kommt das n\u00e4chste Ereignis. Gro\u00dfe: Ereignis und Wirkung kommen zusammen, daf\u00fcr gibt es eine Vorschau */
+    function lagen(art) { return misch(MARKTLAGE.filter(function (m) { return art === 0 ? m[2] === 0 : art > 0 ? m[2] >= art : m[2] <= art; })); }
+    if (gross()) { folge = lagen(0).concat(misch(MARKTLAGE.filter(function (m) { return m[2]; })).slice(0, MONATE - 1)); }
+    else { folge = [lagen(2)[0]].concat(misch(lagen(-1).slice(0, 2).concat(lagen(0), misch(MARKTLAGE.filter(function (m) { return m[2] === 1; })).slice(0, 1)))); }
+    function begrenzt(n) { return Math.max(-4, Math.min(4, n)); }
+    function zeichne() { bild.innerHTML = '<svg viewBox="0 0 240 216" role="img" aria-label="Preisuhr: ' + lage() + '">' + preisuhr(stand, 120, 108, 1) + '</svg>'; }
+    function lage() { return Math.abs(stand) < 2 ? 'Die Preise sind ruhig.' : stand > 0 ? (stand > 3 ? 'Die Preise steigen viel zu schnell!' : 'Die Preise steigen zu schnell.') : (stand < -3 ? 'Die Preise fallen viel zu schnell!' : 'Die Preise fallen zu schnell.'); }
+    function vorschau() { var m = folge[monat + 1]; return m && [2, 5].indexOf(monat) < 0 ? m : m ? misch(MARKTLAGE.filter(function (q) { return q[2] !== m[2]; }))[0] : null; }
+    var HEBEL = gross() ? [[-2, 'Zinsen stark erh\u00f6hen'], [-1, 'Zinsen etwas erh\u00f6hen'], [0, 'Nichts \u00e4ndern'], [1, 'Zinsen etwas senken'], [2, 'Zinsen stark senken']] : [[-2, 'Perlen einsammeln'], [0, 'Nichts tun'], [2, 'Perlen verteilen']];
+    leer(wo);
+    wo.appendChild(aufgabe(gross() ? 'Sieben Monate lang sitzt du am Hebel. H\u00f6here Zinsen bremsen die Preise, niedrigere schieben sie an. Aber alles wirkt erst im n\u00e4chsten Monat! Halte den Zeiger im gr\u00fcnen Bereich.' : 'Du sitzt am Hebel! Steigen die Preise zu schnell, sammelst du Perlen ein. Fallen sie zu schnell, verteilst du welche. Halte den Zeiger im gr\u00fcnen Bereich!'));
+    wo.appendChild(x('div.kid-turmfeld', {}, [bild, feld])); zeichne();
+    function neuerMonat() {
+      var m = folge[monat], v, wahl = x('div.kid-wahl.kid-hebel'), vorher = stand;
+      leer(feld);
+      stand = begrenzt(stand + m[2] + (gross() ? hebel : 0)); zeichne();
+      if (gross()) { zaehle(); }
+      feld.appendChild(x('p.kid-info', { style: 'margin-top:0' }, 'Monat ' + (monat + 1) + ' von ' + MONATE));
+      feld.appendChild(x('div.kid-ereignis.kid-post.kid-spruch', {}, [b(m[1]), x('p', {}, m[0])]));
+      if (gross() && monat) { feld.appendChild(x('p.kid-info', {}, hebel ? 'Dein Hebel vom letzten Monat wirkt jetzt: ' + (hebel > 0 ? 'Er schiebt die Preise an.' : 'Er bremst die Preise.') : 'Letzten Monat hast du nichts ge\u00e4ndert.')); }
+      feld.appendChild(x('p.kid-info', { role: 'status' }, lage()));
+      if (gross()) {
+        if (monat === MONATE - 1) { weiterreihe(feld, 'Auswertung', auswertung).focus({ preventScroll: true }); return; }
+        v = vorschau(); feld.appendChild(x('div.kid-ereignis.kid-vorschau', {}, [x('b', {}, 'Blick durch das Fernrohr'), x('p', {}, 'N\u00e4chsten Monat vielleicht: ' + v[0])]));
+      }
+      HEBEL.forEach(function (h) { wahl.appendChild(x('button', { klick: function () { hebel = h[0]; ton('tipp'); if (gross()) { monat++; neuerMonat(); nachOben(); } else { wirkt(h); } } }, h[1])); });
+      feld.appendChild(wahl);
+      return vorher;
+    }
+    function zaehle() { var ok = Math.abs(stand) < 2; if (ok) { gruen++; } verlauf.push(stand); ton(ok ? 'gut' : 'fast'); }
+    /* Nur Kleine: Einen Monat sp\u00e4ter sieht man, was der Hebel gemacht hat */
+    function wirkt(h) {
+      var alt = stand, ok; stand = begrenzt(stand + h[0]); zeichne(); zaehle(); ok = Math.abs(stand) < 2;
+      leer(feld);
+      feld.appendChild(x('p.kid-info', { style: 'margin-top:0' }, 'Einen Monat sp\u00e4ter'));
+      feld.appendChild(antwort(ok ? 'gut' : 'hinweis', ok ? (h[0] ? 'Gut gemacht! Die Preise sind wieder ruhig.' : 'Manchmal ist Nichtstun genau richtig. Die Preise bleiben ruhig.') :
+        Math.abs(alt) < 2 && h[0] ? 'Zu viel gezogen! Vorher war alles ruhig. ' + lage() : (alt > 1 && h[0] > 0) || (alt < -1 && h[0] < 0) ? 'Das war die falsche Richtung. ' + lage() : lage() + ' Das reicht noch nicht.'));
+      monat++;
+      weiterreihe(feld, monat < MONATE ? 'N\u00e4chster Monat' : 'Weiter: Wer soll am Hebel sitzen?', function () { if (monat < MONATE) { neuerMonat(); } else { wer(); } nachOben(); }).focus({ preventScroll: true });
+    }
+    function auswertung() {
+      leer(wo); ton('gut');
+      wo.appendChild(antwort(gruen > 3 ? 'gut' : 'hinweis', [gruen + ' von ' + MONATE + ' Monaten waren im gr\u00fcnen Bereich. ' + (gruen === MONATE ? 'Besser geht es nicht!' : gruen > 3 ? 'Das ist richtig gut!' : 'Das ist wirklich schwer.'), 'Zweimal hat das Fernrohr etwas Falsches gezeigt. Genau so geht es echten Zentralbanken: Sie k\u00f6nnen nur vermuten, was kommt, und liegen manchmal daneben.', gruen > 3 ? null : 'Tipp: Wer nur auf den Zeiger schaut, kommt immer zu sp\u00e4t. \u00dcberleg schon jetzt, was n\u00e4chsten Monat passiert!']));
+      wo.appendChild(x('div.kid-verlauf', { role: 'img', 'aria-label': 'So stand der Zeiger: ' + verlauf.join(', ') }, verlauf.map(function (n, i) { var p = x('i' + (Math.abs(n) < 2 ? '.kid-an' : '')); p.style.setProperty('bottom', (n + 4) / 8 * 82 + 4 + '%', 'important'); return x('div', {}, [p, x('span', {}, String(i + 1))]); })));
+      weiterreihe(wo, 'Weiter: Wer soll am Hebel sitzen?', wer); nachOben();
+    }
+    function wer() {
+      var gesehen = {}, akt = -1, wahl = x('div.kid-wahl.kid-regeln'), tafel = x('div'), unten = x('div');
+      function male() {
+        leer(wahl); HEBELWER.forEach(function (h, i) { wahl.appendChild(x('button' + (akt === i ? '.kid-dran' : ''), { 'aria-pressed': String(akt === i), klick: function () { akt = i; gesehen[i] = 1; ton('tipp'); male(); wahl.querySelectorAll('button')[i].focus({ preventScroll: true }); } }, [x('b', {}, (gesehen[i] ? '\u2713 ' : '') + h[0]), x('span', {}, h[1])])); });
+        leer(tafel); leer(unten); if (akt < 0) { return; }
+        tafel.appendChild(x('div.kid-zwei', { style: 'margin-top:1rem' }, [x('div.kid-feld', {}, [x('h4', {}, 'Das spricht daf\u00fcr'), x('p', {}, HEBELWER[akt][2])]), x('div.kid-feld.kid-sand', {}, [x('h4', {}, 'Das spricht dagegen'), x('p', {}, HEBELWER[akt][3])])]));
+        if (Object.keys(gesehen).length < 3) { unten.appendChild(x('p.kid-info', {}, 'Schau dir alle drei Vorschl\u00e4ge an. Dann sagst du deine Meinung.')); return; }
+        weiterreihe(unten, 'Ich bin f\u00fcr: ' + HEBELWER[akt][0], ende);
+      }
+      function ende() {
+        schlussbild(wo, FERTIGBILD.turm(gruen > MONATE / 2), 'ota', gruen > MONATE / 2 ? 'Gut gemacht! Die Preise waren fast immer ruhig. Du hast ein H\u00e4ndchen f\u00fcr den Hebel.' : 'Ganz sch\u00f6n wackelig! Aber glaub mir, das ging mir am Anfang genauso.', ['Du bist f\u00fcr: ' + HEBELWER[akt][0] + '. Auch Erwachsene sind sich da nicht einig.', gross() ? 'Der Euro hat eine Zentralbank mit Fachleuten. Bei Bitcoin gilt eine feste Regel. Wie das ohne Turm und ohne Hebel funktioniert, erf\u00e4hrst du in der Sternenwelt.' : 'Hinter dem Turm steht eine Rakete. Sie fliegt in die Sternenwelt. Dort gibt es Geld ganz ohne Turm und ohne Hebel!'], [['Noch einmal an den Hebel', function () { los(); nachOben(); }]], fertig);
+      }
+      leer(wo); wo.appendChild(aufgabe('Wer soll bestimmen, wie viel Geld es gibt? Tippe die Vorschl\u00e4ge nacheinander an.'));
+      wo.appendChild(wahl); wo.appendChild(tafel); wo.appendChild(unten); male(); nachOben();
+    }
+    neuerMonat();
+  }
+  los();
+};
 function kiste() {
   var ab = S.insel * 6, fragen = [], k = x('div.kid-seite'), schloesser = x('div.kid-schlossreihe', { 'aria-hidden': 'true' }), feld = x('div'), offen = [], i;
   for (i = ab; i < ab + 6; i++) { if (S.fertig[i]) { fragen = fragen.concat(E[i].raetsel[S.stufe]); } }
@@ -2785,7 +4004,7 @@ function kiste() {
     k.appendChild(x('div.kid-truhenbild', {}, b('kisteoffen')));
     k.appendChild(antwort('gut', (sterne === fragen.length ? 'Alle Sterne geholt! Besser geht es nicht.' : sterne ? 'Du hast ' + (sterne === 1 ? 'einen Stern' : sterne + ' Sterne') + ' geholt.' : 'Alle Schl\u00f6sser sind offen!') + ' In der Kiste liegt ein Zettel mit einem Witz:'));
     k.appendChild(witz); male();
-    k.appendChild(x('div.kid-reihe', {}, [knopf('Zur\u00fcck zur Insel', function () { zeige('karte'); }), knopf('Neue Fragen', function () { zeige('kiste'); }, true)]));
+    k.appendChild(x('div.kid-reihe', {}, [knopf('Zur\u00fcck ' + INSELN[S.insel].zurueck.replace('Zur', 'zur'), function () { zeige('karte'); }), knopf('Neue Fragen', function () { zeige('kiste'); }, true)]));
     nachOben(k.querySelector('.kid-fokus'));
   }
   return k;

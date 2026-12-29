@@ -19,7 +19,7 @@ function kiste() {
     k.appendChild(x('div.kid-truhenbild', {}, b('kisteoffen')));
     k.appendChild(antwort('gut', (sterne === fragen.length ? 'Alle Sterne geholt! Besser geht es nicht.' : sterne ? 'Du hast ' + (sterne === 1 ? 'einen Stern' : sterne + ' Sterne') + ' geholt.' : 'Alle Schlösser sind offen!') + ' In der Kiste liegt ein Zettel mit einem Witz:'));
     k.appendChild(witz); male();
-    k.appendChild(x('div.kid-reihe', {}, [knopf('Zurück zur Insel', function () { zeige('karte'); }), knopf('Neue Fragen', function () { zeige('kiste'); }, true)]));
+    k.appendChild(x('div.kid-reihe', {}, [knopf('Zurück ' + INSELN[S.insel].zurueck.replace('Zur', 'zur'), function () { zeige('karte'); }), knopf('Neue Fragen', function () { zeige('kiste'); }, true)]));
     nachOben(k.querySelector('.kid-fokus'));
   }
   return k;
