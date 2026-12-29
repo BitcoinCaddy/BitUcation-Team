@@ -31,12 +31,14 @@ function leseCode(c) {
   for (i = 0; i < a[2]; i++) { S.fertig[i] = n >> i & 1; if (S.fertig[i]) { S.insel = inselVon(i); } }
   return true;
 }
+/* Lange Ortsnamen dürfen auf schmalen Handys mit Trennstrich umbrechen */
+function trennbar(ort) { return ort.replace(/(stube|mond|hafen|planet|warte|platz|turm|stand|haus|station|hof|höhle|statt)$/, '\u00AD$1'); }
 function pass() {
   var n = alle(), k = x('div.kid-seite'), c = macheCode(), ein = [], platz = x('div.kid-code'), melde = x('div'), voll = INSELN.map(function (I, i) { return i; }).filter(function (i) { return anzahl(i) === 6; });
   k.appendChild(x('h3.kid-fokus', { tabindex: '-1' }, 'Dein Entdeckerpass'));
   INSELN.forEach(function (I, ins) {
     var stempel = x('div.kid-pass'), i;
-    for (i = ins * 6; i < ins * 6 + 6; i++) { stempel.appendChild(x('div' + (S.fertig[i] ? '.kid-an' : ''), {}, [b(I.schatz), E[i].ort])); }
+    for (i = ins * 6; i < ins * 6 + 6; i++) { stempel.appendChild(x('div' + (S.fertig[i] ? '.kid-an' : ''), {}, [b(I.schatz), trennbar(E[i].ort)])); }
     k.appendChild(x('h4.kid-passname', {}, [I.name, x('span', {}, anzahl(ins) + ' von 6')])); k.appendChild(stempel);
   });
   if (voll.length) {
@@ -69,14 +71,15 @@ function woerter() {
 
 /* Die Hausschrift kommt mit ins Druckfenster. Sonst druckt der Browser mit einer breiteren Ersatzschrift und Blätter laufen auf eine zweite Seite. */
 function schriftMit(d) {
-  var alle = document.querySelectorAll('style'), i, st;
+  var alle = document.querySelectorAll('style'), i, st, r;
   for (i = 0; i < alle.length; i++) {
-    if (/@font-face[^}]*Space Grotesk/.test(alle[i].textContent)) { st = d.createElement('style'); st.textContent = alle[i].textContent; d.head.appendChild(st); return; }
+    r = alle[i].textContent.match(/@font-face\s*\{[^}]*Space Grotesk[^}]*\}/g);
+    if (r) { st = d.createElement('style'); st.textContent = r.join(''); d.head.appendChild(st); return; }
   }
 }
-/* Passt ein Blatt trotzdem nicht auf die Seite, wird es ein wenig kleiner */
-function passeAn(d, blattEl) {
-  function miss() { var h = blattEl.getBoundingClientRect().height / 96 * 25.4; if (h > 272) { blattEl.style.zoom = Math.floor(27200 / h) / 100; } }
+/* Passt ein Blatt trotzdem nicht auf die Seite, wird es ein wenig kleiner. hoechstens: Millimeter, die auf eine Seite passen */
+function passeAn(d, blattEl, hoechstens) {
+  function miss() { var h = blattEl.getBoundingClientRect().height / 96 * 25.4; if (h > hoechstens) { blattEl.style.zoom = Math.floor(hoechstens * 100 / h) / 100; } }
   if (d.fonts && d.fonts.ready) { d.fonts.ready.then(miss); } else { miss(); }
 }
 function druckfenster(titel, quer, inhalt) {
@@ -84,7 +87,7 @@ function druckfenster(titel, quer, inhalt) {
   if (!w) { buehne.firstChild.appendChild(antwort('hinweis', 'Dein Browser hat das Druckfenster blockiert. Bitte einen Erwachsenen, es zu erlauben.')); return; }
   d = w.document; d.title = titel; schriftMit(d);
   st = d.createElement('style');
-  st.textContent = '@page{size:A4 ' + (quer ? 'landscape' : 'portrait') + ';margin:12mm}*{box-sizing:border-box}body{font-family:"Space Grotesk",system-ui,sans-serif;color:#12303A;margin:0;padding:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:30px;margin:0 0 6px}h2{font-size:19px;margin:18px 0 8px}p{font-size:17px;line-height:1.45;margin:0 0 8px}.f{border:2.500px solid #1C8C94;border-radius:16px;height:' + (quer ? '100' : '205') + 'px}.k{display:flex;gap:16px;align-items:center}.u{text-align:center;border:10px solid #1C8C94;outline:4px solid #FFC93C;outline-offset:-20px;border-radius:26px;padding:44px 30px;background:#FFFBF3}.u h1{font-size:46px}.u .n{font-size:40px;font-weight:700;color:#A8420A;margin:16px 0;overflow-wrap:anywhere}.r{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:14px 0}.logo svg{height:54px;width:auto;color:#0d0d0d}small{color:#4A626A;font-size:13px}button{font:inherit;font-size:18px;font-weight:700;padding:12px 26px;border:0;border-radius:14px;background:#ED7807;color:#12303A;margin-bottom:18px;cursor:pointer}@media print{button{display:none}body{padding:0}}';
+  st.textContent = '@page{size:A4 ' + (quer ? 'landscape' : 'portrait') + ';margin:12mm}*{box-sizing:border-box}body{font-family:"Space Grotesk",system-ui,sans-serif;color:#12303A;margin:0;padding:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:30px;margin:0 0 6px}h2{font-size:19px;margin:18px 0 8px}p{font-size:17px;line-height:1.45;margin:0 0 8px}.f{border:2.500px solid #1C8C94;border-radius:16px;height:' + (quer ? '100' : '205') + 'px}.k{display:flex;gap:16px;align-items:center}.u{text-align:center;border:10px solid #1C8C94;outline:4px solid #FFC93C;outline-offset:-20px;border-radius:26px;padding:34px 40px;background:#FFFBF3;min-height:182mm;display:flex;flex-direction:column;justify-content:center}.u h1{font-size:52px;margin:4px 0}.u p{font-size:22px;text-wrap:balance}.u .n{font-size:50px;font-weight:700;color:#A8420A;margin:14px 0;overflow-wrap:anywhere}.r{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:14px 0}.logo svg{height:54px;width:auto;color:#0d0d0d}small{color:#4A626A;font-size:13px}button{font:inherit;font-size:18px;font-weight:700;padding:12px 26px;border:0;border-radius:14px;background:#ED7807;color:#12303A;margin-bottom:18px;cursor:pointer}@media print{button{display:none}body{padding:0}}';
   d.head.appendChild(st);
   t = d.createElement('button'); t.textContent = 'Drucken'; t.onclick = function () { w.print(); }; d.body.appendChild(t);
   inhalt(d); w.focus();
@@ -94,7 +97,7 @@ function druckFigur(id, h) { return '<svg viewBox="0 0 100 172" height="' + h + 
 function arbeitsblatt(i) {
   druckfenster('KidUcation Arbeitsblatt ' + (i + 1), false, function (d) {
     var st = d.createElement('style'), k = d.createElement('div'); st.textContent = BLATTSTIL; d.head.appendChild(st);
-    k.innerHTML = blatt(i); d.body.appendChild(k); passeAn(d, k.firstChild);
+    k.innerHTML = blatt(i); d.body.appendChild(k); passeAn(d, k.firstChild, 272);
   });
 }
 var GROSSE_URKUNDE = { wer: [['klunker', 150], ['mila', 130], ['tilda', 140], ['ben', 130], ['plapper', 130], ['blip', 140]],
@@ -104,10 +107,10 @@ var GROSSE_URKUNDE = { wer: [['klunker', 150], ['mila', 130], ['tilda', 140], ['
 function urkunde(name, ins) {
   druckfenster('KidUcation Urkunde', true, function (d) {
     var U = ins < 0 ? GROSSE_URKUNDE : INSELN[ins].urkunde;
-    var u = dx(d, 'div', 'u'), r = dx(d, 'div', 'r', null, U.wer.map(function (w) { return druckFigur(w[0], w[1]); }).join(''));
+    var u = dx(d, 'div', 'u'), r = dx(d, 'div', 'r', null, U.wer.map(function (w) { return druckFigur(w[0], w[1] * 1.15); }).join(''));
     u.appendChild(dx(d, 'div', 'logo', null, LOGO_KID)); u.appendChild(dx(d, 'h1', '', ins < 0 ? 'Große Urkunde' : 'Urkunde')); u.appendChild(dx(d, 'p', '', ins < 0 ? 'Alle Inseln und alle Sterne gratulieren' : 'Die ganze ' + INSELN[ins].name + ' gratuliert')); u.appendChild(dx(d, 'div', 'n', (name || '').trim() || '____________________'));
     u.appendChild(r); u.appendChild(dx(d, 'p', '', gross() ? U.g : U.k));
-    u.appendChild(dx(d, 'p', '', new Date().toLocaleDateString('de-DE'))); d.body.appendChild(u);
+    u.appendChild(dx(d, 'p', '', new Date().toLocaleDateString('de-DE'))); d.body.appendChild(u); passeAn(d, u, 185);
   });
 }
 

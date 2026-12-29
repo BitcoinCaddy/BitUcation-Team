@@ -181,14 +181,14 @@ var STOFF = [
 /* Entdeckung 3 */
 var ZEIT = {
   k: [
-    ['muschel', 'Vor über 3.000 Jahren', 'Kaurimuscheln', 'In China und später in vielen anderen Ländern bezahlte man mit kleinen Muscheln.'],
+    ['muschel', 'Vor über 3.000 Jahren', 'Kauri\u00ADmuscheln', 'In China und später in vielen anderen Ländern bezahlte man mit kleinen Muscheln.'],
     ['gold', 'Vor etwa 2.600 Jahren', 'Die ersten Münzen', 'Sie kamen aus Lydien. Das liegt in der heutigen Türkei.'],
     ['schein', 'Vor etwa 1.000 Jahren', 'Geldscheine', 'In China waren die vielen Münzen zu schwer. Papier war viel leichter.'],
     ['karte', 'Vor gut 70 Jahren', 'Bezahlkarten', 'Mit einer Karte muss man kein Geld mehr mitnehmen.'],
     ['handy', 'Heute', 'Bezahlen mit dem Handy', 'Piep und fertig. Das Geld sieht man gar nicht mehr.']
   ],
   g: [
-    ['muschel', 'Vor über 3.000 Jahren', 'Kaurimuscheln', 'In China und später in vielen anderen Ländern bezahlte man mit kleinen Muscheln.'],
+    ['muschel', 'Vor über 3.000 Jahren', 'Kauri\u00ADmuscheln', 'In China und später in vielen anderen Ländern bezahlte man mit kleinen Muscheln.'],
     ['gold', 'Um 600 vor Christus', 'Die ersten Münzen', 'Sie kamen aus Lydien in der heutigen Türkei. Ein Stempel zeigte: Das Gewicht stimmt.'],
     ['schein', 'Vor etwa 1.000 Jahren', 'Geldscheine in China', 'Händler lagerten ihre schweren Münzen ein und bezahlten mit den Quittungen.'],
     ['barren', '19. Jahrhundert', 'Der Goldstandard', 'Viele Länder versprachen: Für deinen Schein bekommst du eine feste Menge Gold.'],

@@ -347,4 +347,12 @@
 #bitu-kid-wrap .kid-bildwahl button { flex-direction: row !important; justify-content: flex-start !important; gap: 0.9rem !important; min-height: 68px !important; padding: 0.45rem 0.9rem !important; text-align: left !important }
 #bitu-kid-wrap .kid-bildwahl .kid-ic { width: 52px !important; height: 52px !important }
 }
-#bitu-kid-wrap .kid-frage:focus { outline: none !important }
+/* Texte bekommen den Fokus nur vom Programm, deshalb ohne Rahmen */
+#bitu-kid-wrap [tabindex="-1"]:focus { outline: none !important }
+
+/* Sehr schmale Handys: lange Wörter bleiben auf der Karte */
+@media (max-width: 340px) {
+#bitu-kid-wrap .kid-auswahl .kid-ding { flex: 1 1 42% !important }
+#bitu-kid-wrap .kid-auswahl.kid-plan .kid-ding { font-size: 0.78rem !important; padding-left: 0 !important; padding-right: 0 !important }
+#bitu-kid-wrap .kid-zeile { flex-wrap: wrap !important; gap: 0 0.3rem !important }
+}

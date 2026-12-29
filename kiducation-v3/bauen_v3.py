@@ -3,6 +3,8 @@
 
     python3 bauen_v3.py                  schreibt fertig/index.html
     python3 bauen_v3.py --gleich DATEI   vergleicht den Bau zusätzlich Byte für Byte mit DATEI
+    python3 bauen_v3.py --probe DATEI    schreibt nur eine Prüffassung nach DATEI, bei der man von außen an das Innere
+                                         kommt (window.__kid). Für pruefen_v3.js und pdfs_v3.js, nie veröffentlichen
 
 Es braucht nur Python 3, keine weiteren Pakete.
 """
@@ -75,8 +77,20 @@ def baue():
     return seite
 
 
+def probe(seite):
+    ende = seite.rindex('})();\n</script>')
+    namen = 'S E BILD WER INSELN SPIEL TRUHE WITZE WOERTER BLATTSTIL zeige zeigeOrt nullen macheCode leseCode blatt blattLoesungen arbeitsblatt urkunde'
+    return seite[:ende] + 'window.__kid = { ' + ', '.join('%s: %s' % (n, n) for n in namen.split()) + ' };\n' + seite[ende:]
+
+
 def main():
     seite = baue()
+    if '--probe' in sys.argv:
+        ziel = sys.argv[sys.argv.index('--probe') + 1]
+        with open(ziel, 'w', encoding='utf-8', newline='') as f:
+            f.write(probe(seite))
+        print('Prüffassung geschrieben: %s' % ziel)
+        return
     ziel = os.path.join(HIER, 'fertig', 'index.html')
     os.makedirs(os.path.dirname(ziel), exist_ok=True)
     with open(ziel, 'w', encoding='utf-8', newline='') as f:

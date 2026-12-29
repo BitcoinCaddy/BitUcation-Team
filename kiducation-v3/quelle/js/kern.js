@@ -120,10 +120,38 @@ function nachOben(e) {
   if (o < 60 || ziel > window.innerHeight * 0.6) { window.scrollTo(0, window.pageYOffset + ziel - (window.innerWidth > 700 ? 150 : 92)); }
 }
 /* Neue Antworten und Weiter-Knöpfe rücken auf kleinen Schirmen von selbst ins Bild */
-var geklickt = 0;
-APP.addEventListener('click', function () { geklickt = Date.now(); }, true);
+var geklickt = 0, gedrueckt = null;
+function aufschrift(k) { return k.getAttribute('aria-label') || k.textContent; }
+function gleichnamige(name) { return Array.prototype.filter.call(buehne.querySelectorAll('button'), function (k) { return aufschrift(k) === name; }); }
+APP.addEventListener('click', function (ev) {
+  var k = ev.target; geklickt = Date.now();
+  while (k && k !== APP && k.tagName !== 'BUTTON') { k = k.parentNode; }
+  gedrueckt = k && k !== APP && buehne.contains(k) ? { knopf: k, name: aufschrift(k), nr: gleichnamige(aufschrift(k)).indexOf(k), stelle: Array.prototype.indexOf.call(buehne.querySelectorAll('button'), k) } : null;
+}, true);
+function fokusFehlt() { var a = document.activeElement; return gedrueckt && !buehne.contains(gedrueckt.knopf) && (!a || a === document.body); }
+/* Verschwindet der gedrückte Knopf, fällt der Fokus im Browser an den Anfang der Seite zurück. Wer mit Tastatur oder
+   Vorleseprogramm spielt, landet deshalb auf dem gleichnamigen neuen Knopf, auf dem ersten Satz des neuen Inhalts oder,
+   wenn auch der fehlt, auf dem Knopf, der jetzt an derselben Stelle steht */
+function halteFokus(liste) {
+  var k, ziel = null;
+  if (!fokusFehlt()) { return; }
+  k = gleichnamige(gedrueckt.name).filter(function (q) { return !q.disabled; });
+  if (k.length) { ziel = k[Math.min(gedrueckt.nr, k.length - 1)]; }
+  else {
+    liste.forEach(function (m) {
+      Array.prototype.forEach.call(m.addedNodes, function (e) {
+        var s = e.nodeType !== 1 || !buehne.contains(e) ? null : /^(P|H4)$/.test(e.tagName) ? e : e.querySelector('p, h4');
+        if (s && (!ziel || ziel.compareDocumentPosition(s) & 2)) { ziel = s; }
+      });
+    });
+    if (ziel) { ziel.setAttribute('tabindex', '-1'); }
+  }
+  if (ziel) { gedrueckt = null; ziel.focus({ preventScroll: true }); }
+  else { window.setTimeout(function () { var q; if (fokusFehlt()) { q = buehne.querySelectorAll('button:not([disabled])'); if (q.length) { q[Math.min(gedrueckt.stelle, q.length - 1)].focus({ preventScroll: true }); } gedrueckt = null; } }, 400); }
+}
 if (window.MutationObserver) {
   new MutationObserver(function (liste) {
+    halteFokus(liste);
     if (Date.now() - geklickt > 400) { return; }
     var ziel = null;
     liste.forEach(function (m) { var i, k; for (i = 0; i < m.addedNodes.length; i++) { k = m.addedNodes[i].className; if (typeof k === 'string' && /kid-antwort|kid-weiter|kid-vergleich|kid-reihe/.test(k)) { ziel = m.addedNodes[i]; } } });

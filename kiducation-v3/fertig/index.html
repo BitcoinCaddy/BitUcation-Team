@@ -834,7 +834,15 @@ body { margin: 0; padding: 8px; background: #BDE6EC; }
 #bitu-kid-wrap .kid-bildwahl button { flex-direction: row !important; justify-content: flex-start !important; gap: 0.9rem !important; min-height: 68px !important; padding: 0.45rem 0.9rem !important; text-align: left !important }
 #bitu-kid-wrap .kid-bildwahl .kid-ic { width: 52px !important; height: 52px !important }
 }
-#bitu-kid-wrap .kid-frage:focus { outline: none !important }
+/* Texte bekommen den Fokus nur vom Programm, deshalb ohne Rahmen */
+#bitu-kid-wrap [tabindex="-1"]:focus { outline: none !important }
+
+/* Sehr schmale Handys: lange Wörter bleiben auf der Karte */
+@media (max-width: 340px) {
+#bitu-kid-wrap .kid-auswahl .kid-ding { flex: 1 1 42% !important }
+#bitu-kid-wrap .kid-auswahl.kid-plan .kid-ding { font-size: 0.78rem !important; padding-left: 0 !important; padding-right: 0 !important }
+#bitu-kid-wrap .kid-zeile { flex-wrap: wrap !important; gap: 0 0.3rem !important }
+}
 </style>
 <div class="kid-kopf">
 <h2><span class="kid-nurvorlesen">Kids plus BitUcation gleich KidUcation: </span><span class="kid-formel" aria-hidden="true"><span class="kid-f-kids">Kids</span><i>+</i><span class="kid-f-bit"><svg class="logo-bit" viewBox="44.60 45 479.40 90" aria-hidden="true" focusable="false"><path fill="currentColor" d="M46.15,132.4v-10.17h8.06v-41.01h-8.06v-10.17h31.55c3.74,0,7,.63,9.77,1.88s4.94,3.04,6.48,5.35c1.55,2.31,2.32,5.07,2.32,8.28v.88c0,2.8-.52,5.1-1.58,6.88-1.05,1.78-2.29,3.15-3.72,4.12-1.43.96-2.79,1.65-4.08,2.06v1.58c1.28.35,2.69,1.01,4.21,1.97s2.82,2.35,3.9,4.16c1.08,1.81,1.62,4.18,1.62,7.1v.88c0,3.39-.79,6.3-2.37,8.72-1.58,2.43-3.75,4.28-6.53,5.57-2.77,1.28-6,1.93-9.68,1.93h-31.9ZM65.78,96.3h10.69c2.39,0,4.37-.61,5.91-1.84,1.55-1.23,2.32-2.92,2.32-5.08v-.88c0-2.22-.76-3.93-2.28-5.13-1.52-1.2-3.5-1.8-5.96-1.8h-10.69v14.72ZM65.78,121.89h10.87c2.51,0,4.54-.61,6.09-1.84,1.55-1.23,2.32-2.98,2.32-5.26v-.88c0-2.28-.76-4.03-2.28-5.26-1.52-1.23-3.57-1.84-6.13-1.84h-10.87v15.07ZM111.96,83.85c-1.98,0-3.66-.64-5.04-1.93-1.37-1.28-2.06-2.98-2.06-5.08s.69-3.8,2.06-5.08c1.37-1.28,3.05-1.93,5.04-1.93s3.74.64,5.08,1.93c1.34,1.28,2.01,2.98,2.01,5.08s-.67,3.8-2.01,5.08c-1.34,1.28-3.04,1.93-5.08,1.93ZM106.44,132.4v-43.46h11.04v43.46h-11.04ZM146.4,132.4c-2.86,0-5.18-.89-6.97-2.67-1.78-1.78-2.67-4.16-2.67-7.14v-24.54h-10.86v-9.11h10.86v-13.5h11.04v13.5h11.92v9.11h-11.92v22.61c0,1.75.82,2.63,2.46,2.63h8.41v9.11h-12.27ZM278.72,133.63c-4.21,0-8.02-.88-11.43-2.63-3.42-1.75-6.12-4.29-8.11-7.62s-2.98-7.36-2.98-12.09v-1.23c0-4.73.99-8.76,2.98-12.09,1.99-3.33,4.69-5.87,8.11-7.63,3.42-1.75,7.23-2.63,11.43-2.63s7.71.73,10.69,2.19c2.98,1.46,5.39,3.46,7.23,6,1.84,2.54,3.05,5.42,3.64,8.63l-10.69,2.28c-.23-1.75-.76-3.33-1.58-4.73-.82-1.4-1.97-2.51-3.46-3.33-1.49-.82-3.34-1.23-5.56-1.23s-4.22.48-6,1.45c-1.79.96-3.19,2.39-4.21,4.29s-1.53,4.22-1.53,6.97v.88c0,2.75.51,5.07,1.53,6.97,1.02,1.9,2.42,3.33,4.21,4.29,1.78.96,3.78,1.45,6,1.45,3.33,0,5.86-.86,7.58-2.58,1.72-1.72,2.82-3.99,3.29-6.79l10.69,2.54c-.76,3.1-2.06,5.92-3.9,8.46-1.84,2.54-4.25,4.54-7.23,6-2.98,1.46-6.54,2.19-10.69,2.19ZM323.15,133.63c-3.1,0-5.87-.54-8.32-1.62-2.46-1.08-4.4-2.66-5.83-4.73-1.43-2.07-2.15-4.6-2.15-7.58s.72-5.48,2.15-7.49c1.43-2.01,3.42-3.53,5.96-4.56,2.54-1.02,5.45-1.53,8.72-1.53h11.92v-2.45c0-2.04-.64-3.72-1.93-5.04-1.28-1.31-3.33-1.97-6.13-1.97s-4.79.63-6.13,1.88-2.22,2.88-2.63,4.86l-10.17-3.42c.7-2.22,1.83-4.25,3.37-6.09,1.55-1.84,3.62-3.33,6.22-4.47,2.6-1.14,5.77-1.71,9.51-1.71,5.73,0,10.25,1.43,13.58,4.29,3.33,2.86,4.99,7.01,4.99,12.44v16.21c0,1.75.82,2.63,2.46,2.63h3.5v9.11h-7.36c-2.16,0-3.94-.52-5.34-1.58-1.4-1.05-2.1-2.45-2.1-4.21v-.09h-1.66c-.23.7-.76,1.62-1.58,2.76-.82,1.14-2.1,2.15-3.86,3.02-1.75.88-4.15,1.32-7.19,1.32ZM325.08,124.69c3.09,0,5.62-.86,7.58-2.59,1.96-1.72,2.94-4.02,2.94-6.88v-.88h-11.13c-2.04,0-3.65.44-4.82,1.31s-1.75,2.1-1.75,3.68.61,2.86,1.84,3.86,3.01,1.49,5.35,1.49ZM376.96,132.4c-2.86,0-5.18-.89-6.97-2.67-1.78-1.78-2.67-4.16-2.67-7.14v-24.54h-10.86v-9.11h10.86v-13.5h11.04v13.5h11.92v9.11h-11.92v22.61c0,1.75.82,2.63,2.46,2.63h8.41v9.11h-12.27ZM405.79,83.85c-1.99,0-3.67-.64-5.04-1.93-1.37-1.28-2.06-2.98-2.06-5.08s.68-3.8,2.06-5.08c1.37-1.28,3.05-1.93,5.04-1.93s3.74.64,5.08,1.93c1.34,1.28,2.02,2.98,2.02,5.08s-.67,3.8-2.02,5.08c-1.35,1.28-3.04,1.93-5.08,1.93ZM400.27,132.4v-43.46h11.04v43.46h-11.04ZM444.26,133.63c-4.32,0-8.21-.88-11.65-2.63-3.45-1.75-6.17-4.29-8.15-7.62-1.99-3.33-2.98-7.33-2.98-12.01v-1.4c0-4.67.99-8.68,2.98-12.01,1.98-3.33,4.7-5.87,8.15-7.63,3.45-1.75,7.33-2.63,11.65-2.63s8.21.88,11.66,2.63c3.45,1.75,6.16,4.3,8.15,7.63,1.98,3.33,2.98,7.33,2.98,12.01v1.4c0,4.67-1,8.68-2.98,12.01-1.99,3.33-4.7,5.87-8.15,7.62-3.45,1.75-7.33,2.63-11.66,2.63ZM444.26,123.81c3.39,0,6.19-1.09,8.42-3.28,2.22-2.19,3.33-5.33,3.33-9.42v-.88c0-4.09-1.1-7.23-3.29-9.42s-5.01-3.29-8.46-3.29-6.19,1.1-8.41,3.29-3.33,5.33-3.33,9.42v.88c0,4.09,1.11,7.23,3.33,9.42s5.03,3.28,8.41,3.28ZM477.21,132.4v-43.46h10.87v5.7h1.58c.7-1.52,2.02-2.97,3.94-4.34,1.93-1.37,4.85-2.06,8.76-2.06,3.39,0,6.35.77,8.9,2.32,2.54,1.55,4.51,3.68,5.91,6.4,1.4,2.72,2.1,5.89,2.1,9.51v25.94h-11.04v-25.06c0-3.27-.8-5.73-2.41-7.36-1.61-1.63-3.9-2.45-6.88-2.45-3.39,0-6.02,1.13-7.89,3.37-1.87,2.25-2.81,5.39-2.81,9.42v22.08h-11.04ZM241.97,87.97v22.87c0,4.69-.97,8.73-2.85,12.14-1.91,3.41-4.64,6.05-8.25,7.89-3.57,1.83-7.88,2.75-12.87,2.75v.02h-25.16v-.02c-4.94-.02-9.19-.93-12.75-2.75-3.6-1.84-6.33-4.47-8.25-7.89-1.88-3.41-2.85-7.45-2.85-12.14v-22.15l11.58,4.78v17.73c0,3.73,1.07,6.68,3.19,8.86,2.11,2.12,5.14,3.2,9.08,3.24v-.04h25.16v.04c4,0,7.07-1.09,9.2-3.24,2.12-2.18,3.19-5.13,3.19-8.86v-18.36l11.58-4.88Z"/><polygon fill="#ED7908" points="156.06 75.19 146.27 71.16 204.8 46.53 263.5 70.75 204.97 95.38 160.95 77.21 161.35 119.99 156.42 119.24 156.06 75.19"/></svg></span><span class="kid-gleich"><i>=</i><span class="kid-f-kid"><svg class="logo-kid" viewBox="23.13 45 500.87 90" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24.63 132.4V71.05H36.19V95.41H37.77L57.67 71.05H72.48L46.89 101.29L73.36 132.4H58.11L37.77 107.51H36.19V132.4ZM78.64 132.4V88.93H89.68V132.4ZM84.16 83.85Q81.18 83.85 79.12 81.92Q77.06 79.99 77.06 76.83Q77.06 73.68 79.12 71.75Q81.18 69.82 84.16 69.82Q87.23 69.82 89.25 71.75Q91.26 73.68 91.26 76.83Q91.26 79.99 89.25 81.92Q87.23 83.85 84.16 83.85ZM119.48 133.63Q114.31 133.63 109.8 131.04Q105.28 128.46 102.57 123.46Q99.85 118.46 99.85 111.37V109.96Q99.85 102.86 102.57 97.87Q105.28 92.87 109.75 90.29Q114.22 87.7 119.48 87.7Q123.43 87.7 126.1 88.62Q128.77 89.54 130.44 90.94Q132.1 92.35 132.98 93.92H134.56V71.05H145.6V132.4H134.73V127.14H133.15Q131.66 129.6 128.55 131.61Q125.44 133.63 119.48 133.63ZM122.81 123.99Q127.9 123.99 131.31 120.7Q134.73 117.41 134.73 111.1V110.23Q134.73 103.92 131.36 100.63Q127.98 97.34 122.81 97.34Q117.73 97.34 114.31 100.63Q110.89 103.92 110.89 110.23V111.1Q110.89 117.41 114.31 120.7Q117.73 123.99 122.81 123.99ZM278.72,133.63c-4.21,0-8.02-.88-11.43-2.63-3.42-1.75-6.12-4.29-8.11-7.62s-2.98-7.36-2.98-12.09v-1.23c0-4.73.99-8.76,2.98-12.09,1.99-3.33,4.69-5.87,8.11-7.63,3.42-1.75,7.23-2.63,11.43-2.63s7.71.73,10.69,2.19c2.98,1.46,5.39,3.46,7.23,6,1.84,2.54,3.05,5.42,3.64,8.63l-10.69,2.28c-.23-1.75-.76-3.33-1.58-4.73-.82-1.4-1.97-2.51-3.46-3.33-1.49-.82-3.34-1.23-5.56-1.23s-4.22.48-6,1.45c-1.79.96-3.19,2.39-4.21,4.29s-1.53,4.22-1.53,6.97v.88c0,2.75.51,5.07,1.53,6.97,1.02,1.9,2.42,3.33,4.21,4.29,1.78.96,3.78,1.45,6,1.45,3.33,0,5.86-.86,7.58-2.58,1.72-1.72,2.82-3.99,3.29-6.79l10.69,2.54c-.76,3.1-2.06,5.92-3.9,8.46-1.84,2.54-4.25,4.54-7.23,6-2.98,1.46-6.54,2.19-10.69,2.19ZM323.15,133.63c-3.1,0-5.87-.54-8.32-1.62-2.46-1.08-4.4-2.66-5.83-4.73-1.43-2.07-2.15-4.6-2.15-7.58s.72-5.48,2.15-7.49c1.43-2.01,3.42-3.53,5.96-4.56,2.54-1.02,5.45-1.53,8.72-1.53h11.92v-2.45c0-2.04-.64-3.72-1.93-5.04-1.28-1.31-3.33-1.97-6.13-1.97s-4.79.63-6.13,1.88-2.22,2.88-2.63,4.86l-10.17-3.42c.7-2.22,1.83-4.25,3.37-6.09,1.55-1.84,3.62-3.33,6.22-4.47,2.6-1.14,5.77-1.71,9.51-1.71,5.73,0,10.25,1.43,13.58,4.29,3.33,2.86,4.99,7.01,4.99,12.44v16.21c0,1.75.82,2.63,2.46,2.63h3.5v9.11h-7.36c-2.16,0-3.94-.52-5.34-1.58-1.4-1.05-2.1-2.45-2.1-4.21v-.09h-1.66c-.23.7-.76,1.62-1.58,2.76-.82,1.14-2.1,2.15-3.86,3.02-1.75.88-4.15,1.32-7.19,1.32ZM325.08,124.69c3.09,0,5.62-.86,7.58-2.59,1.96-1.72,2.94-4.02,2.94-6.88v-.88h-11.13c-2.04,0-3.65.44-4.82,1.31s-1.75,2.1-1.75,3.68.61,2.86,1.84,3.86,3.01,1.49,5.35,1.49ZM376.96,132.4c-2.86,0-5.18-.89-6.97-2.67-1.78-1.78-2.67-4.16-2.67-7.14v-24.54h-10.86v-9.11h10.86v-13.5h11.04v13.5h11.92v9.11h-11.92v22.61c0,1.75.82,2.63,2.46,2.63h8.41v9.11h-12.27ZM405.79,83.85c-1.99,0-3.67-.64-5.04-1.93-1.37-1.28-2.06-2.98-2.06-5.08s.68-3.8,2.06-5.08c1.37-1.28,3.05-1.93,5.04-1.93s3.74.64,5.08,1.93c1.34,1.28,2.02,2.98,2.02,5.08s-.67,3.8-2.02,5.08c-1.35,1.28-3.04,1.93-5.08,1.93ZM400.27,132.4v-43.46h11.04v43.46h-11.04ZM444.26,133.63c-4.32,0-8.21-.88-11.65-2.63-3.45-1.75-6.17-4.29-8.15-7.62-1.99-3.33-2.98-7.33-2.98-12.01v-1.4c0-4.67.99-8.68,2.98-12.01,1.98-3.33,4.7-5.87,8.15-7.63,3.45-1.75,7.33-2.63,11.65-2.63s8.21.88,11.66,2.63c3.45,1.75,6.16,4.3,8.15,7.63,1.98,3.33,2.98,7.33,2.98,12.01v1.4c0,4.67-1,8.68-2.98,12.01-1.99,3.33-4.7,5.87-8.15,7.62-3.45,1.75-7.33,2.63-11.66,2.63ZM444.26,123.81c3.39,0,6.19-1.09,8.42-3.28,2.22-2.19,3.33-5.33,3.33-9.42v-.88c0-4.09-1.1-7.23-3.29-9.42s-5.01-3.29-8.46-3.29-6.19,1.1-8.41,3.29-3.33,5.33-3.33,9.42v.88c0,4.09,1.11,7.23,3.33,9.42s5.03,3.28,8.41,3.28ZM477.21,132.4v-43.46h10.87v5.7h1.58c.7-1.52,2.02-2.97,3.94-4.34,1.93-1.37,4.85-2.06,8.76-2.06,3.39,0,6.35.77,8.9,2.32,2.54,1.55,4.51,3.68,5.91,6.4,1.4,2.72,2.1,5.89,2.1,9.51v25.94h-11.04v-25.06c0-3.27-.8-5.73-2.41-7.36-1.61-1.63-3.9-2.45-6.88-2.45-3.39,0-6.02,1.13-7.89,3.37-1.87,2.25-2.81,5.39-2.81,9.42v22.08h-11.04ZM241.97,87.97v22.87c0,4.69-.97,8.73-2.85,12.14-1.91,3.41-4.64,6.05-8.25,7.89-3.57,1.83-7.88,2.75-12.87,2.75v.02h-25.16v-.02c-4.94-.02-9.19-.93-12.75-2.75-3.6-1.84-6.33-4.47-8.25-7.89-1.88-3.41-2.85-7.45-2.85-12.14v-22.15l11.58,4.78v17.73c0,3.73,1.07,6.68,3.19,8.86,2.11,2.12,5.14,3.2,9.08,3.24v-.04h25.16v.04c4,0,7.07-1.09,9.2-3.24,2.12-2.18,3.19-5.13,3.19-8.86v-18.36l11.58-4.88Z"/><polygon fill="#ED7908" points="156.06 75.19 146.27 71.16 204.8 46.53 263.5 70.75 204.97 95.38 160.95 77.21 161.35 119.99 156.42 119.24 156.06 75.19"/></svg></span></span></span><span class="kid-titel">Geld verstehen für kleine Entdecker</span></h2>
@@ -1406,7 +1414,7 @@ function sternenfeld(w, h, n) {
   for (i = 0; i < n; i++) { s += '<circle cx="' + ((i * 197.3 + 23) % w).toFixed(0) + '" cy="' + ((i * 83.7 + 31) % h).toFixed(0) + '" r="' + (i % 6 === 0 ? 2.8 : i % 3 === 0 ? 2 : 1.3) + '"' + (i % 2 ? ' opacity=".55"' : '') + '/>'; }
   return '<g fill="#FFF7DC">' + s + '</g>';
 }
-BILD.sternschnuppe = '<path d="M5 59Q14 42 30 32M3 45Q12 32 24 26M19 61Q26 50 36 42" stroke="#FFE27A" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/><path d="' + zacken(40, 24, 21, 10, 5, 12) + '" fill="#FFC93C" stroke="#E5A91F" stroke-width="2.500" stroke-linejoin="round"/><circle cx="35.500" cy="23" r="2.200" fill="#12303A"/><circle cx="45" cy="25" r="2.200" fill="#12303A"/><path d="M36 29.500q4 4 8 1" stroke="#12303A" stroke-width="2.200" fill="none" stroke-linecap="round"/>';
+BILD.sternschnuppe = '<path d="M5 59Q14 42 30 32M3 45Q12 32 24 26M19 61Q26 50 36 42" stroke="#D98E12" stroke-width="6.500" fill="none" stroke-linecap="round"/><path d="M5 59Q14 42 30 32M3 45Q12 32 24 26M19 61Q26 50 36 42" stroke="#FFF1C2" stroke-width="3" fill="none" stroke-linecap="round"/><path d="' + zacken(40, 24, 21, 10, 5, 12) + '" fill="#FFC93C" stroke="#E5A91F" stroke-width="2.500" stroke-linejoin="round"/><circle cx="35.500" cy="23" r="2.200" fill="#12303A"/><circle cx="45" cy="25" r="2.200" fill="#12303A"/><path d="M36 29.500q4 4 8 1" stroke="#12303A" stroke-width="2.200" fill="none" stroke-linecap="round"/>';
 BILD.sterngeld = '<circle cx="32" cy="34" r="24" fill="#2F2A6B"/><circle cx="32" cy="31" r="24" fill="#5B53B5"/><circle cx="32" cy="31" r="18.500" fill="none" stroke="#9C95E6" stroke-width="2.500"/><path d="' + zacken(32, 32, 14, 6.4, 5) + '" fill="#FFE27A"/>';
 BILD.erde = '<circle cx="32" cy="32" r="26" fill="#3FA3BD"/><path d="M14 17c7-8 17-10 22-9 1 6-5 6-5 11s-7 4-8 9-9 5-12 2c-1-5 1-10 3-13zM38 27c7-4 14-1 17 3 1 9-3 16-9 21-4-1-3-7-7-10s-7-10-1-14zM17 41c5-1 10 3 10 8l-3 6c-5-2-8-7-10-11z" fill="#7DBB66"/><path d="M13 24c2-6 6-10 11-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>';
 BILD.planet = '<ellipse cx="32" cy="32" rx="31" ry="9" fill="none" stroke="#FFE27A" stroke-width="5" transform="rotate(-18 32 32)"/><circle cx="32" cy="32" r="19" fill="#E9803C"/><path d="M14 27c10 4 26 4 36-1M14 37c10 5 26 4 36-1" stroke="#CD550F" stroke-width="4" fill="none"/><path d="M2.500 41.600A31 9 -18 0 0 61.500 22.400" fill="none" stroke="#FFE27A" stroke-width="5"/>';
@@ -1433,7 +1441,7 @@ BILD.kraftwerk = '<path d="M42 22c-6-4-2-11 4-9 1-7 11-7 12 0 6 0 6 8 0 9z" fill
 BILD.knochen = '<g transform="rotate(-35 32 32)"><path d="M14 27h36v10H14z" fill="#FFFBF3"/><g fill="#FFFBF3" stroke="#D9C9A0" stroke-width="2"><circle cx="11" cy="26" r="7"/><circle cx="11" cy="38" r="7"/><circle cx="53" cy="26" r="7"/><circle cx="53" cy="38" r="7"/></g><path d="M12 27h40v10H12z" fill="#FFFBF3"/></g>';
 BILD.limo = '<path d="M38 22L46 3h9" stroke="#D9412F" stroke-width="4.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 15h38l-4 41c0 3-2 5-5 5H22c-3 0-5-2-5-5z" fill="#EAF7FB" stroke="#A9D3E0" stroke-width="2.500" stroke-linejoin="round"/><path d="M15.500 25h33l-3 30c0 2-2 3-3 3H22c-2 0-3-1-3-3z" fill="#FFD24D"/><g fill="#fff" opacity=".85"><circle cx="25" cy="48" r="2.500"/><circle cx="34" cy="40" r="2"/><circle cx="39" cy="50" r="2.500"/><circle cx="28" cy="35" r="1.800"/></g><circle cx="14" cy="16" r="10" fill="#FFE27A" stroke="#E5A91F" stroke-width="2.500"/><path d="M14 9v14M7 16h14M9 11l10 10M19 11L9 21" stroke="#E5A91F" stroke-width="1.600"/>';
 BILD.funkturm = '<path d="M32 22l13 40H19z" fill="none" stroke="#C6D8DA" stroke-width="4.500" stroke-linejoin="round"/><path d="M28 35h8M25 46h14M22 56h20M28 35l11 11M36 35L25 46l17 10M39 46L22 56" stroke="#C6D8DA" stroke-width="2.500" fill="none"/><circle cx="32" cy="18" r="6" fill="#FFC93C"/><path d="M20 28a16 16 0 0 1 0-20M44 28a16 16 0 0 0 0-20M12 33a25 25 0 0 1 0-30M52 33a25 25 0 0 0 0-30" stroke="#FFC93C" stroke-width="4" fill="none" stroke-linecap="round"/>';
-BILD.gitarre = '<g transform="rotate(38 32 32)"><path d="M29 -2h7v32h-7z" fill="#6B4029"/><path d="M27 -9h11v9H27z" fill="#8A5A3C"/><path d="M26 -6h-3M26 -2h-3M39 -6h3M39 -2h3" stroke="#C6D0D3" stroke-width="2.500" stroke-linecap="round"/><path d="M32.500 26c7 0 11 4 11 9 0 4-2 5-2 8 0 4 5 6 5 13 0 8-6 12-14 12s-14-4-14-12c0-7 5-9 5-13 0-3-2-4-2-8 0-5 4-9 11-9z" fill="#ED7807"/><circle cx="32.500" cy="41" r="5" fill="#6B4029"/><path d="M26 57h13" stroke="#6B4029" stroke-width="3.500" stroke-linecap="round"/><path d="M31 0v56M34 0v56" stroke="#FFF3DC" stroke-width="1"/></g>';
+BILD.gitarre = '<g transform="translate(1 7) scale(.89)"><g transform="rotate(38 32 32)"><path d="M29 -2h7v32h-7z" fill="#6B4029"/><path d="M27 -9h11v9H27z" fill="#8A5A3C"/><path d="M26 -6h-3M26 -2h-3M39 -6h3M39 -2h3" stroke="#C6D0D3" stroke-width="2.500" stroke-linecap="round"/><path d="M32.500 26c7 0 11 4 11 9 0 4-2 5-2 8 0 4 5 6 5 13 0 8-6 12-14 12s-14-4-14-12c0-7 5-9 5-13 0-3-2-4-2-8 0-5 4-9 11-9z" fill="#ED7807"/><circle cx="32.500" cy="41" r="5" fill="#6B4029"/><path d="M26 57h13" stroke="#6B4029" stroke-width="3.500" stroke-linecap="round"/><path d="M31 0v56M34 0v56" stroke="#FFF3DC" stroke-width="1"/></g></g>';
 /* Kr\u00fcmel, der Mondhund */
 BILD.hund = '<path d="M50 40c7-2 10-8 8-14" stroke="#C98645" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M18 40h32c4 0 5 3 5 7v11h-7v-8H26v8h-7z" fill="#E7B375"/><circle cx="21" cy="28" r="15" fill="#E7B375"/><path d="M9 18c-6 0-8 8-5 16 4 1 7-1 8-5zM33 18c6 0 8 8 5 16-4 1-7-1-8-5z" fill="#A9744F"/><ellipse cx="21" cy="33" rx="7" ry="5" fill="#F8E1AC"/><circle cx="16" cy="26" r="2.300" fill="#12303A"/><circle cx="26" cy="26" r="2.300" fill="#12303A"/><ellipse cx="21" cy="31" rx="3" ry="2" fill="#12303A"/><circle cx="21" cy="27" r="19" fill="#BFE8F5" opacity=".22"/><circle cx="21" cy="27" r="19" fill="none" stroke="#C9E3EC" stroke-width="2.500"/>';
 
@@ -1718,14 +1726,14 @@ var STOFF = [
 /* Entdeckung 3 */
 var ZEIT = {
   k: [
-    ['muschel', 'Vor \u00fcber 3.000 Jahren', 'Kaurimuscheln', 'In China und sp\u00e4ter in vielen anderen L\u00e4ndern bezahlte man mit kleinen Muscheln.'],
+    ['muschel', 'Vor \u00fcber 3.000 Jahren', 'Kauri\u00ADmuscheln', 'In China und sp\u00e4ter in vielen anderen L\u00e4ndern bezahlte man mit kleinen Muscheln.'],
     ['gold', 'Vor etwa 2.600 Jahren', 'Die ersten M\u00fcnzen', 'Sie kamen aus Lydien. Das liegt in der heutigen T\u00fcrkei.'],
     ['schein', 'Vor etwa 1.000 Jahren', 'Geldscheine', 'In China waren die vielen M\u00fcnzen zu schwer. Papier war viel leichter.'],
     ['karte', 'Vor gut 70 Jahren', 'Bezahlkarten', 'Mit einer Karte muss man kein Geld mehr mitnehmen.'],
     ['handy', 'Heute', 'Bezahlen mit dem Handy', 'Piep und fertig. Das Geld sieht man gar nicht mehr.']
   ],
   g: [
-    ['muschel', 'Vor \u00fcber 3.000 Jahren', 'Kaurimuscheln', 'In China und sp\u00e4ter in vielen anderen L\u00e4ndern bezahlte man mit kleinen Muscheln.'],
+    ['muschel', 'Vor \u00fcber 3.000 Jahren', 'Kauri\u00ADmuscheln', 'In China und sp\u00e4ter in vielen anderen L\u00e4ndern bezahlte man mit kleinen Muscheln.'],
     ['gold', 'Um 600 vor Christus', 'Die ersten M\u00fcnzen', 'Sie kamen aus Lydien in der heutigen T\u00fcrkei. Ein Stempel zeigte: Das Gewicht stimmt.'],
     ['schein', 'Vor etwa 1.000 Jahren', 'Geldscheine in China', 'H\u00e4ndler lagerten ihre schweren M\u00fcnzen ein und bezahlten mit den Quittungen.'],
     ['barren', '19. Jahrhundert', 'Der Goldstandard', 'Viele L\u00e4nder versprachen: F\u00fcr deinen Schein bekommst du eine feste Menge Gold.'],
@@ -3465,10 +3473,38 @@ function nachOben(e) {
   if (o < 60 || ziel > window.innerHeight * 0.6) { window.scrollTo(0, window.pageYOffset + ziel - (window.innerWidth > 700 ? 150 : 92)); }
 }
 /* Neue Antworten und Weiter-Kn\u00f6pfe r\u00fccken auf kleinen Schirmen von selbst ins Bild */
-var geklickt = 0;
-APP.addEventListener('click', function () { geklickt = Date.now(); }, true);
+var geklickt = 0, gedrueckt = null;
+function aufschrift(k) { return k.getAttribute('aria-label') || k.textContent; }
+function gleichnamige(name) { return Array.prototype.filter.call(buehne.querySelectorAll('button'), function (k) { return aufschrift(k) === name; }); }
+APP.addEventListener('click', function (ev) {
+  var k = ev.target; geklickt = Date.now();
+  while (k && k !== APP && k.tagName !== 'BUTTON') { k = k.parentNode; }
+  gedrueckt = k && k !== APP && buehne.contains(k) ? { knopf: k, name: aufschrift(k), nr: gleichnamige(aufschrift(k)).indexOf(k), stelle: Array.prototype.indexOf.call(buehne.querySelectorAll('button'), k) } : null;
+}, true);
+function fokusFehlt() { var a = document.activeElement; return gedrueckt && !buehne.contains(gedrueckt.knopf) && (!a || a === document.body); }
+/* Verschwindet der gedr\u00fcckte Knopf, f\u00e4llt der Fokus im Browser an den Anfang der Seite zur\u00fcck. Wer mit Tastatur oder
+   Vorleseprogramm spielt, landet deshalb auf dem gleichnamigen neuen Knopf, auf dem ersten Satz des neuen Inhalts oder,
+   wenn auch der fehlt, auf dem Knopf, der jetzt an derselben Stelle steht */
+function halteFokus(liste) {
+  var k, ziel = null;
+  if (!fokusFehlt()) { return; }
+  k = gleichnamige(gedrueckt.name).filter(function (q) { return !q.disabled; });
+  if (k.length) { ziel = k[Math.min(gedrueckt.nr, k.length - 1)]; }
+  else {
+    liste.forEach(function (m) {
+      Array.prototype.forEach.call(m.addedNodes, function (e) {
+        var s = e.nodeType !== 1 || !buehne.contains(e) ? null : /^(P|H4)$/.test(e.tagName) ? e : e.querySelector('p, h4');
+        if (s && (!ziel || ziel.compareDocumentPosition(s) & 2)) { ziel = s; }
+      });
+    });
+    if (ziel) { ziel.setAttribute('tabindex', '-1'); }
+  }
+  if (ziel) { gedrueckt = null; ziel.focus({ preventScroll: true }); }
+  else { window.setTimeout(function () { var q; if (fokusFehlt()) { q = buehne.querySelectorAll('button:not([disabled])'); if (q.length) { q[Math.min(gedrueckt.stelle, q.length - 1)].focus({ preventScroll: true }); } gedrueckt = null; } }, 400); }
+}
 if (window.MutationObserver) {
   new MutationObserver(function (liste) {
+    halteFokus(liste);
     if (Date.now() - geklickt > 400) { return; }
     var ziel = null;
     liste.forEach(function (m) { var i, k; for (i = 0; i < m.addedNodes.length; i++) { k = m.addedNodes[i].className; if (typeof k === 'string' && /kid-antwort|kid-weiter|kid-vergleich|kid-reihe/.test(k)) { ziel = m.addedNodes[i]; } } });
@@ -4080,12 +4116,14 @@ function leseCode(c) {
   for (i = 0; i < a[2]; i++) { S.fertig[i] = n >> i & 1; if (S.fertig[i]) { S.insel = inselVon(i); } }
   return true;
 }
+/* Lange Ortsnamen d\u00fcrfen auf schmalen Handys mit Trennstrich umbrechen */
+function trennbar(ort) { return ort.replace(/(stube|mond|hafen|planet|warte|platz|turm|stand|haus|station|hof|h\u00f6hle|statt)$/, '\u00AD$1'); }
 function pass() {
   var n = alle(), k = x('div.kid-seite'), c = macheCode(), ein = [], platz = x('div.kid-code'), melde = x('div'), voll = INSELN.map(function (I, i) { return i; }).filter(function (i) { return anzahl(i) === 6; });
   k.appendChild(x('h3.kid-fokus', { tabindex: '-1' }, 'Dein Entdeckerpass'));
   INSELN.forEach(function (I, ins) {
     var stempel = x('div.kid-pass'), i;
-    for (i = ins * 6; i < ins * 6 + 6; i++) { stempel.appendChild(x('div' + (S.fertig[i] ? '.kid-an' : ''), {}, [b(I.schatz), E[i].ort])); }
+    for (i = ins * 6; i < ins * 6 + 6; i++) { stempel.appendChild(x('div' + (S.fertig[i] ? '.kid-an' : ''), {}, [b(I.schatz), trennbar(E[i].ort)])); }
     k.appendChild(x('h4.kid-passname', {}, [I.name, x('span', {}, anzahl(ins) + ' von 6')])); k.appendChild(stempel);
   });
   if (voll.length) {
@@ -4118,14 +4156,15 @@ function woerter() {
 
 /* Die Hausschrift kommt mit ins Druckfenster. Sonst druckt der Browser mit einer breiteren Ersatzschrift und Bl\u00e4tter laufen auf eine zweite Seite. */
 function schriftMit(d) {
-  var alle = document.querySelectorAll('style'), i, st;
+  var alle = document.querySelectorAll('style'), i, st, r;
   for (i = 0; i < alle.length; i++) {
-    if (/@font-face[^}]*Space Grotesk/.test(alle[i].textContent)) { st = d.createElement('style'); st.textContent = alle[i].textContent; d.head.appendChild(st); return; }
+    r = alle[i].textContent.match(/@font-face\s*\{[^}]*Space Grotesk[^}]*\}/g);
+    if (r) { st = d.createElement('style'); st.textContent = r.join(''); d.head.appendChild(st); return; }
   }
 }
-/* Passt ein Blatt trotzdem nicht auf die Seite, wird es ein wenig kleiner */
-function passeAn(d, blattEl) {
-  function miss() { var h = blattEl.getBoundingClientRect().height / 96 * 25.4; if (h > 272) { blattEl.style.zoom = Math.floor(27200 / h) / 100; } }
+/* Passt ein Blatt trotzdem nicht auf die Seite, wird es ein wenig kleiner. hoechstens: Millimeter, die auf eine Seite passen */
+function passeAn(d, blattEl, hoechstens) {
+  function miss() { var h = blattEl.getBoundingClientRect().height / 96 * 25.4; if (h > hoechstens) { blattEl.style.zoom = Math.floor(hoechstens * 100 / h) / 100; } }
   if (d.fonts && d.fonts.ready) { d.fonts.ready.then(miss); } else { miss(); }
 }
 function druckfenster(titel, quer, inhalt) {
@@ -4133,7 +4172,7 @@ function druckfenster(titel, quer, inhalt) {
   if (!w) { buehne.firstChild.appendChild(antwort('hinweis', 'Dein Browser hat das Druckfenster blockiert. Bitte einen Erwachsenen, es zu erlauben.')); return; }
   d = w.document; d.title = titel; schriftMit(d);
   st = d.createElement('style');
-  st.textContent = '@page{size:A4 ' + (quer ? 'landscape' : 'portrait') + ';margin:12mm}*{box-sizing:border-box}body{font-family:"Space Grotesk",system-ui,sans-serif;color:#12303A;margin:0;padding:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:30px;margin:0 0 6px}h2{font-size:19px;margin:18px 0 8px}p{font-size:17px;line-height:1.45;margin:0 0 8px}.f{border:2.500px solid #1C8C94;border-radius:16px;height:' + (quer ? '100' : '205') + 'px}.k{display:flex;gap:16px;align-items:center}.u{text-align:center;border:10px solid #1C8C94;outline:4px solid #FFC93C;outline-offset:-20px;border-radius:26px;padding:44px 30px;background:#FFFBF3}.u h1{font-size:46px}.u .n{font-size:40px;font-weight:700;color:#A8420A;margin:16px 0;overflow-wrap:anywhere}.r{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:14px 0}.logo svg{height:54px;width:auto;color:#0d0d0d}small{color:#4A626A;font-size:13px}button{font:inherit;font-size:18px;font-weight:700;padding:12px 26px;border:0;border-radius:14px;background:#ED7807;color:#12303A;margin-bottom:18px;cursor:pointer}@media print{button{display:none}body{padding:0}}';
+  st.textContent = '@page{size:A4 ' + (quer ? 'landscape' : 'portrait') + ';margin:12mm}*{box-sizing:border-box}body{font-family:"Space Grotesk",system-ui,sans-serif;color:#12303A;margin:0;padding:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:30px;margin:0 0 6px}h2{font-size:19px;margin:18px 0 8px}p{font-size:17px;line-height:1.45;margin:0 0 8px}.f{border:2.500px solid #1C8C94;border-radius:16px;height:' + (quer ? '100' : '205') + 'px}.k{display:flex;gap:16px;align-items:center}.u{text-align:center;border:10px solid #1C8C94;outline:4px solid #FFC93C;outline-offset:-20px;border-radius:26px;padding:34px 40px;background:#FFFBF3;min-height:182mm;display:flex;flex-direction:column;justify-content:center}.u h1{font-size:52px;margin:4px 0}.u p{font-size:22px;text-wrap:balance}.u .n{font-size:50px;font-weight:700;color:#A8420A;margin:14px 0;overflow-wrap:anywhere}.r{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:14px 0}.logo svg{height:54px;width:auto;color:#0d0d0d}small{color:#4A626A;font-size:13px}button{font:inherit;font-size:18px;font-weight:700;padding:12px 26px;border:0;border-radius:14px;background:#ED7807;color:#12303A;margin-bottom:18px;cursor:pointer}@media print{button{display:none}body{padding:0}}';
   d.head.appendChild(st);
   t = d.createElement('button'); t.textContent = 'Drucken'; t.onclick = function () { w.print(); }; d.body.appendChild(t);
   inhalt(d); w.focus();
@@ -4143,7 +4182,7 @@ function druckFigur(id, h) { return '<svg viewBox="0 0 100 172" height="' + h + 
 function arbeitsblatt(i) {
   druckfenster('KidUcation Arbeitsblatt ' + (i + 1), false, function (d) {
     var st = d.createElement('style'), k = d.createElement('div'); st.textContent = BLATTSTIL; d.head.appendChild(st);
-    k.innerHTML = blatt(i); d.body.appendChild(k); passeAn(d, k.firstChild);
+    k.innerHTML = blatt(i); d.body.appendChild(k); passeAn(d, k.firstChild, 272);
   });
 }
 var GROSSE_URKUNDE = { wer: [['klunker', 150], ['mila', 130], ['tilda', 140], ['ben', 130], ['plapper', 130], ['blip', 140]],
@@ -4153,10 +4192,10 @@ var GROSSE_URKUNDE = { wer: [['klunker', 150], ['mila', 130], ['tilda', 140], ['
 function urkunde(name, ins) {
   druckfenster('KidUcation Urkunde', true, function (d) {
     var U = ins < 0 ? GROSSE_URKUNDE : INSELN[ins].urkunde;
-    var u = dx(d, 'div', 'u'), r = dx(d, 'div', 'r', null, U.wer.map(function (w) { return druckFigur(w[0], w[1]); }).join(''));
+    var u = dx(d, 'div', 'u'), r = dx(d, 'div', 'r', null, U.wer.map(function (w) { return druckFigur(w[0], w[1] * 1.15); }).join(''));
     u.appendChild(dx(d, 'div', 'logo', null, LOGO_KID)); u.appendChild(dx(d, 'h1', '', ins < 0 ? 'Gro\u00dfe Urkunde' : 'Urkunde')); u.appendChild(dx(d, 'p', '', ins < 0 ? 'Alle Inseln und alle Sterne gratulieren' : 'Die ganze ' + INSELN[ins].name + ' gratuliert')); u.appendChild(dx(d, 'div', 'n', (name || '').trim() || '____________________'));
     u.appendChild(r); u.appendChild(dx(d, 'p', '', gross() ? U.g : U.k));
-    u.appendChild(dx(d, 'p', '', new Date().toLocaleDateString('de-DE'))); d.body.appendChild(u);
+    u.appendChild(dx(d, 'p', '', new Date().toLocaleDateString('de-DE'))); d.body.appendChild(u); passeAn(d, u, 185);
   });
 }
 
