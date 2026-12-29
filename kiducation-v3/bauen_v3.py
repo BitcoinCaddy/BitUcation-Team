@@ -79,7 +79,7 @@ def baue():
 
 def probe(seite):
     ende = seite.rindex('})();\n</script>')
-    namen = 'S E BILD WER INSELN SPIEL TRUHE WITZE WOERTER BLATTSTIL zeige zeigeOrt nullen macheCode leseCode blatt blattLoesungen arbeitsblatt urkunde'
+    namen = 'S E BILD WER INSELN SPIEL TRUHE WITZE WOERTER BLATTSTIL LANDMARKE WELTPLATZ zeige zeigeOrt nullen macheCode leseCode blatt blattLoesungen arbeitsblatt urkunde weltbild kleineKarte'
     return seite[:ende] + 'window.__kid = { ' + ', '.join('%s: %s' % (n, n) for n in namen.split()) + ' };\n' + seite[ende:]
 
 

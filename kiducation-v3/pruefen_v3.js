@@ -4,7 +4,7 @@
      node pruefen_v3.js                     prüft alles, dauert etwa eine Minute
      node pruefen_v3.js codes rundgang      prüft nur die genannten Teile
 
-   Teile: inhalte, codes, karten, kisten, drucken, rundgang. Braucht python3 und Playwright mit Chromium.
+   Teile: inhalte, codes, karten, kisten, drucken, elternseite, rundgang. Braucht python3 und Playwright mit Chromium.
    Der Rundgang tippt sich zufällig durch jedes Spiel und schaut nach jedem Tippen: Ragt etwas hinaus? Ist ein Knopf zu klein?
    Überlappen sich Knöpfe? Geht der Tastaturfokus verloren? Steht irgendwo undefined? */
 'use strict';
@@ -28,7 +28,14 @@ async function seite(breite, hoehe, datei, schnell) {
 const zu = (p) => p.context().close();
 
 /* ---------- inhalte: Fragen, Antworten, Bilder ---------- */
+/* Alle Skripte teilen sich einen Namensraum: Gibt es einen Namen zweimal, überschreibt das spätere Skript still das frühere */
+function doppelteNamen() {
+  const ordner = pfad.join(__dirname, 'quelle', 'js'), wo = {};
+  fs.readdirSync(ordner).filter((d) => /\.js$/.test(d)).forEach((d) => { (fs.readFileSync(pfad.join(ordner, d), 'utf8').match(/^(?:var|function) +[\w$]+/gm) || []).forEach((z) => { const n = z.split(/ +/)[1]; (wo[n] = wo[n] || []).push(d); }); });
+  Object.keys(wo).filter((n) => wo[n].length > 1).forEach((n) => melde('Name doppelt vergeben: ' + n + ' in ' + wo[n].join(' und ')));
+}
 async function inhalte() {
+  doppelteNamen();
   const p = await seite(1100, 900);
   const r = await p.evaluate(() => {
     const K = window.__kid, m = [], orte = new Set(), fragen = new Set(); let n = 0;
@@ -210,8 +217,37 @@ async function rundgang() {
   console.log(`rundgang: ${n} Durchgänge (24 Orte, 2 Altersstufen, ${GROESSEN.length} Größen) in ${Math.round((Date.now() - anfang) / 1000)} s`);
 }
 
+/* ---------- elternseite: Seite für Eltern und Schulen ---------- */
+async function elternseite() {
+  const bau = require('./elternseite_v3.js'), html = await bau.baue(bau.PDF), datei = pfad.join(ORDNER, 'eltern.html'), blaetter = pfad.join(__dirname, 'arbeitsblaetter'), fertig = pfad.join(__dirname, 'fertig', 'elternseite.html');
+  const ohneOrdner = (s) => s.replace(/https:\/\/[^"]*\/(?=kiducation-)/g, '');
+  if (!fs.existsSync(fertig) || ohneOrdner(fs.readFileSync(fertig, 'utf8')) !== ohneOrdner(html)) { melde('fertig/elternseite.html ist veraltet. Bitte node elternseite_v3.js ausführen'); }
+  const namen = [...new Set(html.split(bau.PDF).slice(1).map((s) => s.split('"')[0]))];
+  namen.filter((n) => !fs.existsSync(pfad.join(blaetter, n))).forEach((n) => melde('Elternseite verlinkt ' + n + ', die Datei fehlt aber in arbeitsblaetter'));
+  fs.readdirSync(blaetter).filter((n) => !namen.includes(n)).forEach((n) => melde('Auf der Elternseite fehlt der Link zu ' + n));
+  fs.writeFileSync(datei, bau.vorschau(html, bau.PDF).split('../arbeitsblaetter/').join('file://' + blaetter + '/'));
+  const groessen = [1280, 820, 390, 320];
+  await Promise.all(groessen.map(async (b) => {
+    const p = await seite(b, 800, datei);
+    const m = await p.evaluate(async () => {
+      const m = [], w = document.querySelector('#bitu-eltern-wrap'), da = (s) => [...w.querySelectorAll(s)];
+      da('details').forEach((d) => { d.open = true; }); await document.fonts.ready;
+      for (const b of da('img')) { b.scrollIntoView(); await b.decode().catch(() => m.push('Bild lädt nicht: ' + b.src)); }
+      if (document.documentElement.scrollWidth > innerWidth) { m.push('ist breiter als der Schirm'); }
+      da('*').filter((e) => !e.closest('svg') && !e.matches('.el-nurvorlesen') && e.getBoundingClientRect().right > innerWidth + 1).slice(0, 3).forEach((e) => m.push('ragt hinaus: ' + (e.className || e.tagName)));
+      da('a.el-pdf, a.el-knopf, summary').filter((e) => e.getBoundingClientRect().height < 44).forEach((e) => m.push('zu klein zum Tippen: ' + e.textContent.trim()));
+      da('a[target="_blank"]').filter((a) => a.rel !== 'noopener noreferrer').forEach((a) => m.push('rel fehlt: ' + a.href));
+      da('a[href^="#"]').filter((a) => !/^#elementor-action/.test(a.getAttribute('href')) && !document.getElementById(a.getAttribute('href').slice(1))).forEach((a) => m.push('Sprungziel fehlt: ' + a.getAttribute('href')));
+      if (da('.el-orte li').length !== 24) { m.push(da('.el-orte li').length + ' statt 24 Orte'); }
+      return m;
+    });
+    m.forEach((t) => melde('Elternseite bei ' + b + ' px: ' + t)); await zu(p);
+  }));
+  console.log(`elternseite: ${namen.length} Links auf Dateien, geprüft bei ${groessen.join(', ')} px`);
+}
+
 (async () => {
-  const teile = { inhalte, codes, karten, kisten, drucken, rundgang }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
+  const teile = { inhalte, codes, karten, kisten, drucken, elternseite, rundgang }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
   execFileSync('python3', [pfad.join(__dirname, 'bauen_v3.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_v3.py'), '--probe', PROBE]);
   browser = await chromium.launch();
