@@ -7,7 +7,7 @@ function spruch(wer, laune, text, arme) { return x('div.kid-ereignis.kid-post.ki
 function posten(name, klein, n, bild, art) { return x('div.kid-posten' + (art || ''), {}, [x('span', {}, [x('b', {}, name), klein ? x('i', {}, klein) : null]), x('strong', {}, [String(n).replace('-', '−'), bild ? b(bild) : null])]); }
 function vergleichsbalken(zeilen, einheit) {
   var m = Math.max.apply(null, zeilen.map(function (z) { return z[1]; })) || 1;
-  return x('div.kid-vergleich', {}, zeilen.map(function (z) { var i = x('i' + (z[2] ? '.kid-o' : ''), {}, z[1] + ' ' + einheit); i.style.setProperty('width', Math.max(8, z[1] / m * 100) + '%', 'important'); return x('div.kid-balken', {}, [x('span', {}, z[0]), i]); }));
+  return x('div.kid-vergleich', {}, zeilen.map(function (z) { return x('div.kid-balken', {}, [x('span', {}, z[0]), x('span.kid-lauf', {}, [x('i' + (z[2] ? '.kid-o' : ''), { style: 'width:calc((100% - 7rem) * ' + (z[1] / m).toFixed(3) + ')', 'aria-hidden': 'true' }), x('b', {}, zahl(z[1]) + ' ' + einheit)])]); }));
 }
 
 /* 13 Geldwechsler */
@@ -427,9 +427,9 @@ SPIEL[16] = function (wo, fertig) {
     function zeigs() {
       var r = rechne(hoehe), hoch = Math.max(60, Math.max.apply(null, r.w)), p = 0;
       versucht[hoehe] = 1; leer(bild); leer(sagt); leer(unten);
-      bild.appendChild(x('div.kid-jahre', { role: 'img', 'aria-label': 'Perlen im Topf nach jedem der zehn Jahre: ' + r.w.join(', ') }, r.w.map(function (n, j) {
-        var s = x('i'), reicht = p + hoehe * 6 >= wetter[j] * SCHADENPREIS; p = n; s.style.setProperty('height', Math.max(3, n / hoch * 100) + '%', 'important');
-        return x('div' + (reicht ? '' : '.kid-leer'), {}, [x('b', {}, reicht ? String(n) : 'leer!'), s, x('span', {}, wetter[j] ? bilderText(wetter[j]) : '')]);
+      bild.appendChild(x('div.kid-jahre.kid-wetter', { role: 'img', 'aria-label': 'Der Topf in zehn Jahren. ' + r.w.map(function (n, j) { return 'Jahr ' + (j + 1) + ': ' + bilderText(wetter[j]) + ', ' + n + ' Perlen übrig'; }).join('. ') }, r.w.map(function (n, j) {
+        var s = x('i'), reicht = p + hoehe * 6 >= wetter[j] * SCHADENPREIS; p = n; stil(s, 'height:' + Math.max(3, Math.round(n / hoch * 115)) + 'px');
+        return x('div' + (reicht ? '' : '.kid-leer'), {}, [x('b', {}, reicht ? String(n) : 'leer!'), s, x('span', {}, wetter[j] === 2 ? [b('sturm'), b('sturm')] : wetter[j] ? b('sturm') : null)]);
       })));
       sagt.appendChild(antwort(r.leere ? 'hinweis' : 'gut', r.leere ? 'In ' + (r.leere === 1 ? 'einem Jahr' : r.leere + ' Jahren') + ' reicht der Topf nicht. Dann bekommt eine Familie kein neues Dach.' : r.ende > 60 ? 'Der Topf reicht immer. Aber am Ende liegen ' + r.ende + ' Perlen darin, die keiner braucht. Viele fragen sich: Zahlen wir zu viel?' : 'Der Topf reicht in jedem Jahr. Am Ende liegen ' + r.ende + ' Perlen als Reserve darin.'));
       if (Object.keys(versucht).length > 2) {
@@ -437,8 +437,8 @@ SPIEL[16] = function (wo, fertig) {
         weiterreihe(unten, 'Weiter: Was soll man versichern?', sortieren);
       } else { unten.appendChild(x('p.kid-info', {}, 'Probier mindestens drei verschiedene Beiträge aus. Die Stürme bleiben gleich.')); }
     }
-    function bilderText(n) { return n === 1 ? '1 Sturm' : n + ' Stürme'; }
-    leer(wo); wo.appendChild(aufgabe('Jetzt planst du zehn Jahre voraus. Mal kommt kein Sturm, mal kommen zwei. Wie viele Perlen soll jede der sechs Familien im Jahr einzahlen?'));
+    function bilderText(n) { return n ? n === 1 ? '1 Sturm' : n + ' Stürme' : 'kein Sturm'; }
+    leer(wo); wo.appendChild(aufgabe('Jetzt planst du zehn Jahre voraus. Mal kommt kein Sturm, mal kommen zwei. Du siehst sie unter den Säulen. Wie viele Perlen soll jede der sechs Familien im Jahr einzahlen?'));
     wo.appendChild(x('div', { style: 'max-width:340px' }, drehregler('Beitrag je Familie und Jahr', 'Perlen', hoehe, 1, 5, function (n) { hoehe = n; zeigs(); })));
     wo.appendChild(bild); wo.appendChild(sagt); wo.appendChild(unten); zeigs(); nachOben();
   }

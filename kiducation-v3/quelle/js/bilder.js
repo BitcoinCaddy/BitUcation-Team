@@ -77,6 +77,7 @@ var WER = {
 };
 function figurInhalt(id, laune, arme) {
   var w = WER[id], s = '', mund, y = 0;
+  if (w.malt) { return w.malt(laune, arme); }
   if (w.tier) { return '<ellipse cx="50" cy="164" rx="' + (w.schatten || 24) + '" ry="5" fill="#12303A" opacity=".16"/><g transform="' + w.lage + '">' + BILD[w.tier] + '</g>'; }
   s += '<ellipse cx="50" cy="166" rx="' + (w.rolli ? 36 : 26) + '" ry="5" fill="#12303A" opacity=".16"/>';
   if (w.rolli) {

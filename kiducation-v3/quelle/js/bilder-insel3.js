@@ -86,7 +86,7 @@ function insel3Breit() {
 function insel3Hoch() {
   return '<svg class="kid-hoch" viewBox="0 0 400 880" aria-hidden="true"><rect width="400" height="880" fill="#4FA9C6"/><g fill="#A6DCE8" stroke="#A6DCE8" stroke-width="26" stroke-linejoin="round">' + insel3Form(1) + '</g><g fill="#F7E0AC" stroke="#F7E0AC" stroke-width="6" stroke-linejoin="round">' + insel3Form(1) + '</g>' +
     '<ellipse cx="200" cy="430" rx="142" ry="264" fill="#6DB56A"/><ellipse cx="200" cy="772" rx="66" ry="64" fill="#8CC47A"/><g fill="none" stroke="#559B55" stroke-width="7" stroke-linejoin="round"><path d="M200 330l56 50v100l-56 50-56-50V380zM200 330V166M256 380l84-46M256 480l84 46M200 530v164M144 480l-84 46M144 380l-84-46"/></g><path d="M200 330l56 50v100l-56 50-56-50V380z" fill="#5FA85A" opacity=".55"/>' +
-    '<circle cx="152" cy="814" r="6" fill="#12303A"/><circle cx="248" cy="814" r="6" fill="#12303A"/>' +
+    '<circle cx="177" cy="846" r="6" fill="#12303A"/><circle cx="223" cy="846" r="6" fill="#12303A"/>' +
     '<path d="M116 150C180 140 270 180 280 250S130 300 120 370 270 420 280 490 130 520 120 600 200 690 260 740" fill="none" stroke="#FFF3DC" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 21"/>' +
     setz('palme', 176, 210, 0.8) + setz('palme', 60, 250, 0.7) + setz('palme', 178, 560, 0.8) + setz('palme', 290, 330, 0.7) + setz('schildkroete', 186, 90, 0.7) + '</svg>';
 }

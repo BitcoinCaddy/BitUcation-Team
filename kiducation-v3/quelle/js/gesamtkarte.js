@@ -5,7 +5,7 @@ var WELTPLATZ = [
   { breit: [17.5, 71, 32], hoch: [29, 46, 56] },
   { breit: [50, 61, 32], hoch: [72, 63, 55] },
   { breit: [82.5, 71, 32], hoch: [28, 82, 55] },
-  { breit: [50, 17, 62], hoch: [50, 17, 96] }
+  { breit: [50, 18, 62], hoch: [50, 17, 96] }
 ];
 BILD.lupeminus = '<path d="M41 41l17 17" stroke="#8A5A3C" stroke-width="9" stroke-linecap="round"/><circle cx="27" cy="27" r="20" fill="#E4F4F7" stroke="#12303A" stroke-width="5"/><path d="M18 27h18" stroke="#CD550F" stroke-width="5" stroke-linecap="round"/>';
 /* Wege zu Gebieten, die es (noch) nicht gibt, fallen weg */
