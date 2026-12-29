@@ -202,7 +202,7 @@ var CHEFKARTEN = [
 /* Ort 20: Bilder, die sich gut als Wort merken lassen */
 var GEHEIMWORT = [['apfel', 'Apfel'], ['boot', 'Boot'], ['krone', 'Krone'], ['kaktus', 'Kaktus'], ['fisch', 'Fisch'], ['mond', 'Mond'], ['brot', 'Brot'], ['pilz', 'Pilz'], ['drachen', 'Drachen'], ['ball', 'Ball'], ['schnecke', 'Schnecke'], ['uhr', 'Uhr'], ['herz', 'Herz'], ['schirm', 'Schirm']];
 /* Verstecke [Name, Bild, was damit passiert]. Fehlt das dritte, ist das Versteck sicher */
-var VERSTECK = {
+var WOERTERVERSTECK = {
   anzug: ['In der Tasche vom Raumanzug', 'anzug', 'wasch'],
   foto: ['Als Foto auf dem Handy', 'handy', 'virus'],
   metall: ['Auf einer Metallplatte im Geheimfach', 'metallplatte'],
@@ -278,7 +278,7 @@ var EILKARTEN = [
 ];
 
 /* Ort 24: ausgedachte Fahrten. fahrten: was aus 10 Sterntalern wurde, zehn Beispiele. schwein: was die 10 im Sparschwein dann noch kaufen */
-var WUNSCH = [
+var STERNWUNSCH = [
   { name: 'Geschenk für Mama', satz: 'ein Geschenk für Mama', wann: 'in 4 Wochen', bild: 'geschenk', hat: 10, braucht: 10, fahrten: [6, 7, 8, 9, 10, 10, 11, 12, 13, 15],
     schweinsagt: 'Auf das Sparschwein ist Verlass: Nach vier Wochen sind noch alle 10 Muscheln da.', bahnsagt: 'In vier Wochen kann der Preis tief fallen. Bei vier von zehn Fahrten reicht es nicht mehr für Mamas Geschenk.', halbsagt: 'Halb und halb wackelt weniger. Trotzdem fehlt bei vier von zehn Fahrten etwas. Was du bald brauchst, gehört nicht in die Achterbahn.' },
   { name: 'Fahrrad', satz: 'ein Fahrrad', wann: 'in einem Jahr', bild: 'rad', hat: 100, braucht: 100, fahrten: [20, 40, 50, 70, 90, 100, 130, 160, 200, 260],

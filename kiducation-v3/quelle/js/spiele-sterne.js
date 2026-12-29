@@ -50,7 +50,7 @@ SPIEL[18] = function (wo, fertig) {
     male(); if (wo.dataset.lief) { nachOben(); } wo.dataset.lief = 1;
   }
   function bauen(kanten) {
-    var feld = x('div.kid-netz'), stand = x('p.kid-zaehler', { role: 'status' }), kn = x('div.kid-reihe', { style: 'justify-content:center' }), unten = x('div'), an = -1, aus = [], weg = [], versuche = 0, test;
+    var feld = x('div.kid-netz'), stand = x('p.kid-zaehler', { role: 'status' }), kn = x('div.kid-reihe', { style: 'justify-content:center' }), unten = x('div'), an = -1, aus = [], weg = [], versuche = 0, test, hilfe;
     leer(wo);
     wo.appendChild(aufgabe('Baue ein Netz ohne Zentrale! Tippe auf einen Satelliten und dann auf einen zweiten. Schon verbindet sie ein Funkstrahl. ' + (gross() ? 'Das Ziel: Selbst wenn zwei Satelliten gleichzeitig ausfallen, hören sich alle anderen noch.' : 'Das Ziel: Fällt einer aus, hören sich alle anderen noch.')));
     wo.appendChild(stand); wo.appendChild(feld); wo.appendChild(kn); wo.appendChild(unten);
@@ -79,9 +79,15 @@ SPIEL[18] = function (wo, fertig) {
       }
       an = -1; male(i);
     }
+    /* Nach drei Versuchen legt Blip den Anfang. Den letzten Schritt macht das Kind selbst */
+    function helfen() {
+      kanten = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [0, 5]].slice(0, gross() ? 6 : 4); an = -1; aus = []; weg = []; leer(unten); ton('gut'); male();
+      unten.appendChild(antwort('hinweis', gross() ? ['Blip hat dir einen Ring gelegt. Jetzt hat jeder Satellit zwei Nachbarn.', 'Drei Strahlen hast du noch. Gib damit jedem Satelliten einen dritten Nachbarn!'] : ['Blip hat angefangen. Zwei Strahlen reichen jetzt noch.', 'Such die Satelliten, die erst einen Nachbarn haben oder gar keinen. Mach daraus einen Ring!']));
+    }
     function pruefe() {
       var alle2 = stuerme(), schlimm = null, i, w;
       an = -1; leer(unten); versuche++;
+      if (versuche === 3) { hilfe = knopf('Blip, hilf mir!', helfen, true, 'blip'); kn.appendChild(hilfe); }
       w = allein(kanten, []);
       if (w.length) { weg = w; aus = []; male(); ton('fast'); unten.appendChild(antwort('hinweis', 'Noch bevor der Sturm kommt, ' + (w.length === 1 ? 'ist ' : 'sind ') + nummern(w) + ' ganz allein. Verbinde zuerst alle miteinander.')); return; }
       for (i = 0; i < alle2.length; i++) { w = allein(kanten, alle2[i]); if (w.length && (!schlimm || w.length > schlimm[1].length)) { schlimm = [alle2[i], w]; } }
@@ -130,7 +136,7 @@ SPIEL[19] = function (wo, fertig) {
     if (wo.dataset.lief) { nachOben(); } wo.dataset.lief = 1;
   }
   function verstecken() {
-    var liste = x('div.kid-auswahl.kid-verstecke'), kn, namen = Object.keys(VERSTECK);
+    var liste = x('div.kid-auswahl.kid-verstecke'), kn, namen = Object.keys(WOERTERVERSTECK);
     wahl = []; leer(wo);
     wo.appendChild(aufgabe('Nur im Kopf ist es zu riskant. Such zwei Verstecke aus, an denen Quibu die Wörter aufschreibt! Welche halten ein ganzes Jahr?'));
     namen.forEach(function (v) {
@@ -138,7 +144,7 @@ SPIEL[19] = function (wo, fertig) {
         var i = wahl.indexOf(v); if (i >= 0) { wahl.splice(i, 1); } else { wahl.push(v); if (wahl.length > 2) { wahl.shift(); } }
         liste.querySelectorAll('button').forEach(function (e, j) { e.setAttribute('aria-pressed', String(wahl.indexOf(namen[j]) >= 0)); });
         kn.disabled = wahl.length < 2; ton('tipp');
-      } }, [b(VERSTECK[v][1]), VERSTECK[v][0]]);
+      } }, [b(WOERTERVERSTECK[v][1]), WOERTERVERSTECK[v][0]]);
       liste.appendChild(k);
     });
     wo.appendChild(liste); kn = weiterreihe(wo, 'Hier verstecken wir sie', jahr); kn.disabled = true; nachOben();
@@ -149,10 +155,10 @@ SPIEL[19] = function (wo, fertig) {
     leer(wo); wo.appendChild(aufgabe('Ein ganzes Jahr vergeht. Mal sehen, ob die Verstecke halten!')); wo.appendChild(stand); wo.appendChild(feld); wo.appendChild(kn); wo.appendChild(unten);
     function male() {
       leer(stand);
-      wahl.forEach(function (v) { var d = hin[v]; stand.appendChild(x('div.kid-versteckt' + (d ? '.kid-weg' : ''), {}, [b(VERSTECK[v][1]), x('div', {}, [x('b', {}, VERSTECK[v][0]), x('span', {}, d ? (MISSGESCHICK[d][3] ? 'Gestohlen!' : 'Kaputt!') : 'Alles in Ordnung')])])); });
+      wahl.forEach(function (v) { var d = hin[v]; stand.appendChild(x('div.kid-versteckt' + (d ? '.kid-weg' : ''), {}, [b(WOERTERVERSTECK[v][1]), x('div', {}, [x('b', {}, WOERTERVERSTECK[v][0]), x('span', {}, d ? (MISSGESCHICK[d][3] ? 'Gestohlen!' : 'Kaputt!') : 'Alles in Ordnung')])])); });
     }
     function passiere() {
-      var art = arten[nr], m = MISSGESCHICK[art], getroffen = wahl.filter(function (v) { return VERSTECK[v][2] === art; })[0], letzter;
+      var art = arten[nr], m = MISSGESCHICK[art], getroffen = wahl.filter(function (v) { return WOERTERVERSTECK[v][2] === art; })[0], letzter;
       leer(kn); leer(feld); if (getroffen) { hin[getroffen] = art; if (m[3]) { dieb = true; } } male(); ton(getroffen ? 'fast' : 'tipp');
       feld.appendChild(x('div.kid-ereignis.kid-post.kid-spruch', { role: 'status' }, [b(m[0]), x('div', {}, [x('b', {}, m[1]), x('p', {}, getroffen ? m[2] : 'Deinen Verstecken macht das nichts aus.')])]));
       nr++; letzter = nr === arten.length;
@@ -566,7 +572,7 @@ SPIEL[23] = function (wo, fertig) {
   }
   function viel(v) { return v >= 1000 ? tausend(v) : zahl(v); }
   function plan(nr) {
-    var liste = WUNSCH.filter(function (w) { return gross() || !w.g; }), W = liste[nr], letzter = nr === liste.length - 1, wahl = x('div.kid-auswahl.kid-verstecke.kid-plan'), unten = x('div'), gesehen = {};
+    var liste = STERNWUNSCH.filter(function (w) { return gross() || !w.g; }), W = liste[nr], letzter = nr === liste.length - 1, wahl = x('div.kid-auswahl.kid-verstecke.kid-plan'), unten = x('div'), gesehen = {};
     leer(wo); wo.appendChild(x('p.kid-aufgabe', {}, 'Wunsch ' + (nr + 1) + ' von ' + liste.length));
     wo.appendChild(aufgabe('Mila hat ' + muscheln(W.hat) + ' gespart. ' + W.wann.charAt(0).toUpperCase() + W.wann.slice(1) + ' möchte sie davon ' + W.satz + ' bezahlen. Sparschwein oder Achterbahn? Probier aus, was bis dahin passieren kann!'));
     wo.appendChild(x('div.kid-ereignis.kid-post.kid-spruch', {}, [b(W.bild), x('div', {}, [x('b', {}, W.name + ' ' + W.wann), x('p', {}, W.braucht === W.hat ? 'Kostet ' + muscheln(W.hat) + '.' : 'Heute kostet das ' + muscheln(W.hat) + '. In 15 Jahren sind es ungefähr ' + tausend(W.braucht) + ', weil alles langsam teurer wird.')])]));

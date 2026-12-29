@@ -73,9 +73,9 @@ var LOESUNG = [
   ['Buch 4 ist falsch. Bei Ben steht 71 statt 17.', 'Vier Bücher sagen dasselbe, eines weicht ab. Bei Bitcoin zählt nicht die Mehrheit der Bücher, sondern die Liste, in der am meisten Rechenarbeit steckt.'],
   ['Beispiel: Der Wunsch kostet 24 Euro, gespart werden 3 Euro in der Woche. Das dauert 8 Wochen.', 'Hängt das Blatt an den Kühlschrank. Sichtbarer Fortschritt hilft mehr als jede Ermahnung.']
 ];
-/* ins 0: Muschelinsel, 1: Papageieninsel */
+/* Lösungen für ein Gebiet: ins 0 Muschelinsel, 1 Papageieninsel, 2 Schildkröteninsel, 3 Sternenwelt */
 function blattLoesungen(ins) {
-  return '<div class="b"><div class="kopf"><svg viewBox="0 0 64 64" height="62">' + BILD[ins ? 'papagei' : 'krebs'] + '</svg><div><h1>Lösungen und Tipps</h1><p>Für Erwachsene, Blatt ' + (ins ? '7 bis 12' : '1 bis 6') + '</p></div></div>' + LOESUNG.slice(ins * 6, ins * 6 + 6).map(function (t, i) { return '<div class="loesung">' + blattAufgabe(ins * 6 + i + 1, E[ins * 6 + i].titel) + '<p>' + t[0] + '</p><p>' + t[1] + '</p></div>'; }).join('') + blattFuss('Mehr auf bitucation.com/kiducation') + '</div>';
+  return '<div class="b"><div class="kopf"><svg viewBox="0 0 64 64" height="62">' + BILD[INSELN[ins].tier] + '</svg><div><h1>Lösungen und Tipps</h1><p>Für Erwachsene, Blatt ' + (ins * 6 + 1) + ' bis ' + (ins * 6 + 6) + '</p></div></div>' + LOESUNG.slice(ins * 6, ins * 6 + 6).map(function (t, i) { return '<div class="loesung">' + blattAufgabe(ins * 6 + i + 1, E[ins * 6 + i].titel) + '<p>' + t[0] + '</p><p>' + t[1] + '</p></div>'; }).join('') + blattFuss('Mehr auf bitucation.com/kiducation') + '</div>';
 }
 
 BLATTSTIL += '.b .kasten.voll{margin-bottom:2.500mm!important}.b .bilder.vier div{width:42mm;font-size:11pt}.b .bilder.vier+.vier{margin-top:3mm}.b .linie{display:flex;align-items:flex-end;gap:2mm;margin:0 0 5mm;font-weight:600}.b .linie i{flex:1;border-bottom:.350mm solid #7D9298;height:6mm}' +

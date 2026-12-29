@@ -67,10 +67,22 @@ function woerter() {
     x('div.kid-woerter', {}, WOERTER.filter(function (w) { return gross() || w[2] === 'k'; }).map(function (w) { return x('details', {}, [x('summary', {}, w[0]), x('p', {}, w[1])]); }))]);
 }
 
+/* Die Hausschrift kommt mit ins Druckfenster. Sonst druckt der Browser mit einer breiteren Ersatzschrift und Blätter laufen auf eine zweite Seite. */
+function schriftMit(d) {
+  var alle = document.querySelectorAll('style'), i, st;
+  for (i = 0; i < alle.length; i++) {
+    if (/@font-face[^}]*Space Grotesk/.test(alle[i].textContent)) { st = d.createElement('style'); st.textContent = alle[i].textContent; d.head.appendChild(st); return; }
+  }
+}
+/* Passt ein Blatt trotzdem nicht auf die Seite, wird es ein wenig kleiner */
+function passeAn(d, blattEl) {
+  function miss() { var h = blattEl.getBoundingClientRect().height / 96 * 25.4; if (h > 272) { blattEl.style.zoom = Math.floor(27200 / h) / 100; } }
+  if (d.fonts && d.fonts.ready) { d.fonts.ready.then(miss); } else { miss(); }
+}
 function druckfenster(titel, quer, inhalt) {
   var w = window.open('', '_blank'), d, st, t;
   if (!w) { buehne.firstChild.appendChild(antwort('hinweis', 'Dein Browser hat das Druckfenster blockiert. Bitte einen Erwachsenen, es zu erlauben.')); return; }
-  d = w.document; d.title = titel;
+  d = w.document; d.title = titel; schriftMit(d);
   st = d.createElement('style');
   st.textContent = '@page{size:A4 ' + (quer ? 'landscape' : 'portrait') + ';margin:12mm}*{box-sizing:border-box}body{font-family:"Space Grotesk",system-ui,sans-serif;color:#12303A;margin:0;padding:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:30px;margin:0 0 6px}h2{font-size:19px;margin:18px 0 8px}p{font-size:17px;line-height:1.45;margin:0 0 8px}.f{border:2.500px solid #1C8C94;border-radius:16px;height:' + (quer ? '100' : '205') + 'px}.k{display:flex;gap:16px;align-items:center}.u{text-align:center;border:10px solid #1C8C94;outline:4px solid #FFC93C;outline-offset:-20px;border-radius:26px;padding:44px 30px;background:#FFFBF3}.u h1{font-size:46px}.u .n{font-size:40px;font-weight:700;color:#A8420A;margin:16px 0;overflow-wrap:anywhere}.r{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:14px 0}.logo svg{height:54px;width:auto;color:#0d0d0d}small{color:#4A626A;font-size:13px}button{font:inherit;font-size:18px;font-weight:700;padding:12px 26px;border:0;border-radius:14px;background:#ED7807;color:#12303A;margin-bottom:18px;cursor:pointer}@media print{button{display:none}body{padding:0}}';
   d.head.appendChild(st);
@@ -82,7 +94,7 @@ function druckFigur(id, h) { return '<svg viewBox="0 0 100 172" height="' + h + 
 function arbeitsblatt(i) {
   druckfenster('KidUcation Arbeitsblatt ' + (i + 1), false, function (d) {
     var st = d.createElement('style'), k = d.createElement('div'); st.textContent = BLATTSTIL; d.head.appendChild(st);
-    k.innerHTML = blatt(i); d.body.appendChild(k);
+    k.innerHTML = blatt(i); d.body.appendChild(k); passeAn(d, k.firstChild);
   });
 }
 var GROSSE_URKUNDE = { wer: [['klunker', 150], ['mila', 130], ['tilda', 140], ['ben', 130], ['plapper', 130], ['blip', 140]],

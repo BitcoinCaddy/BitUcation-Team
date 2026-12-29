@@ -26,6 +26,7 @@ SKRIPTE = [
     'inhalte-sterne.js',
     'kistenfragen.js',
     'blaetter.js',
+    'blaetter-insel3-sterne.js',
     'kern.js',
     'gesamtkarte.js',
     'spiele-insel1.js',
