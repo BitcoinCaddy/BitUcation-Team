@@ -195,7 +195,7 @@ var KAMMERN = [ /* Mitte x, z, Boden y, halbe Breite, halbe Tiefe */
   [46, 16, 12, 3, 2], [55, 14, 9, 3, 2], [64, 16, 7, 3, 2], [66, 25, 5, 3, 2], [55, 27, 3, 4, 2]
 ];
 function zeithoehle() {
-  var i, k, n, x, y, z, a, b, l, s;
+  var i, x, y, z, a, l, s;
   function schale(x0, y0, z0, x1, y1, z1) { fuelle(x0 - 1, y0 - 1, z0 - 1, x1 + 1, y1 + 1, z1 + 1, B.tief); }
   function gang(a, b) { /* von Kammer a nach b, erst waagerecht, dann in Stufen hinunter */
     var x0 = a[0], z0 = a[1], y0 = a[2], x1 = b[0], z1 = b[1], y1 = b[2], w = [], s, t, q = y0, i; s = x1 > x0 ? 1 : -1; t = z1 > z0 ? 1 : -1;

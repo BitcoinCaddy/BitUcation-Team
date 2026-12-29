@@ -157,7 +157,7 @@ function menueZeigen() {
   l.appendChild(knopf('Speichern', function () { var ok = speichern(); fensterZu(); melde(ok ? 'Gespeichert, nur auf diesem Gerät.' : 'Speichern geht hier leider nicht.', 'buch'); }, 'hell', 'buch'));
   l.appendChild(knopf('Kamera drehen', function () { fensterZu(); kameraDrehen(1); }, 'hell', 'dreh'));
   l.appendChild(knopf('So wird gespielt', hilfeZeigen, 'hell', 'fragekiste'));
-  l.appendChild(knopf('Ich stecke fest!', function () { fensterZu(); var o = spiel.daten.heim || ORT.strand; hinstellen(ich, o[0], o[1]); schnittPruefen(ich.x, ich.y, ich.z, true); melde('Zwick hat dich befreit.', 'krebs'); }, 'hell', 'krebs'));
+  l.appendChild(knopf('Ich stecke fest!', function () { fensterZu(); var o = spiel.daten.heim || ORT.strand, frei = o[2] && !istFest(o[0], o[2], o[1]) && !istFest(o[0], o[2] + 1, o[1]) && istFest(o[0], o[2] - 1, o[1]); hinstellen(ich, o[0], o[1], frei ? o[2] : undefined); schnittPruefen(ich.x, ich.y, ich.z, true); melde('Zwick hat dich befreit.', 'krebs'); }, 'hell', 'krebs'));
   l.appendChild(knopf('Zum Anfang', function () { speichern(); zumAnfang(); }, 'hell', 'floss'));
   fenster('Pause', [l]);
 }

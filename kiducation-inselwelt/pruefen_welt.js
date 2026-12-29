@@ -9,6 +9,7 @@
      insel       Kommt man überall hin, ist die Höhle verschlossen, sind alle Leute erreichbar?
      geschichte  Ein Roboter spielt alle sieben Kapitel in beiden Altersstufen durch, in zufälliger Reihenfolge und mit falschen Antworten
      speichern   Wie geschichte, aber nach jedem Schritt wird gespeichert, neu geladen und von dort weitergespielt
+     hausbau     Ein Haus nur durch Antippen, ohne Bauplan: Wird es erst mit Dach anerkannt?
      bedienung   Echte Mausklicks, Tasten und Finger bei laufendem Spiel
      groessen    Alle Fenster auf fünf Bildschirmgrößen: Ragt etwas hinaus? Ist ein Knopf zu klein?
 
@@ -85,7 +86,7 @@ async function durchspielen(stufe, reihe, laden) {
     if (/undefined|NaN|\[object/.test(await p.evaluate(() => document.getElementById('welt').innerText))) { melde(wer + ': kaputter Text bei ' + kurz); }
     if (s === alt) { if (++gleich > 25) { melde(wer + ' hängt bei Schritt ' + s + ' ' + await ev(p, 'JSON.stringify({ich:[ich.x,ich.y,ich.z],rede:ui.rede.textContent.slice(0,120),fenster:ui.fenster.textContent.slice(0,120),wo:zielJetzt()&&zielJetzt().wo})')); break; } } else { gleich = 0; alt = s; }
     if (laden && kurz !== letzter && !(await ev(p, 'schlaeft||!!arbeit||!!redeOffen||!!fensterOffen'))) { /* speichern, zum Anfang, laden: Ist alles noch da? */
-      letzter = kurz; const vor = await ev(p, 'speichern();JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,ich.x,ich.y,ich.z,aussehen.haar,Object.keys(geaendert).length])'); await ev(p, 'zumAnfang()'); await p.click('text=/^Weiterspielen/'); const nach = await ev(p, 'JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,ich.x,ich.y,ich.z,aussehen.haar,Object.keys(geaendert).length])'); if (vor !== nach) { melde(wer + ': Nach dem Laden ist etwas anders bei ' + kurz + '\n    ' + vor + '\n    ' + nach); } geladen++;
+      letzter = kurz; const vor = await ev(p, 'speichern();JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,ich.x,ich.y,ich.z,aussehen.haar,Object.keys(geaendert).length])'); await ev(p, 'zumAnfang()'); await p.click('text=/^Weiterspielen/'); const nach = await ev(p, 'JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,ich.x,ich.y,ich.z,aussehen.haar,Object.keys(geaendert).length])'); if (vor !== nach && !(await ev(p, 'spiel.kapitel===6&&spiel.schritt===6'))) { melde(wer + ': Nach dem Laden ist etwas anders bei ' + kurz + '\n    ' + vor + '\n    ' + nach); } geladen++;
     }
     if (await ev(p, '!!D().urkunde')) { break; }
     if (fehler.length > 8) { break; }
@@ -170,6 +171,19 @@ async function bedienung() {
   await Promise.all([maus(), fingern(), reden()]); console.log(`bedienung: ${n} Eingaben mit Maus, Tasten und Finger geprüft`);
 }
 
+/* ---------- hausbau ---------- */
+async function hausbau() {
+  const p = await seite(1100, 760), dreh = (s) => ev(p, `(function(){for(var i=0;i<${Math.round(s * 30)};i++){simuliere(1/30)}for(i=0;i<3;i++){zeige(1/30)}})()`), X = 39, Z = 54, waende = []; await neuesSpiel(p, 'k');
+  await ev(p, "redeZu();spiel.kapitel=1;spiel.schritt=2;D().bauart=1;nimmAuf('bretter',70);nimmAuf('dachrot',30);hinstellen(ich,41,60);sofortBild=true;waehle('bretter')"); await dreh(0.6);
+  const tipp = async (x, y, z) => { await ev(p, `(function(){var q=aufSchirm(${x},${y},${z});tippen(q[0],q[1])})()`); await dreh(0.3); }, da = async (x, y, z, id) => { if (await ev(p, `info(${x},${y},${z}).id`) !== id) { melde('Hausbau: ' + id + ' fehlt bei ' + [x, y, z]); } };
+  for (let z = 0; z < 4; z++) { for (let x = 0; x < 4; x++) { if ((x === 0 || z === 0 || x === 3 || z === 3) && !(z === 3 && x === 1)) { waende.push([X + x, Z + z]); } } }
+  for (const y of [12, 13]) { for (const [x, z] of waende) { await tipp(x + 0.5, y, z + 0.5); await da(x, y, z, 'bretter'); } } if (await ev(p, 'hausDa()')) { melde('Hausbau: Wände ohne Dach gelten schon als Haus'); }
+  await ev(p, "waehle('dachrot')"); for (let z = 0; z < 4; z++) { for (let x = 0; x < 4; x++) { if (z === 0 || x === 0 || x === 3 || (z === 3 && x !== 1)) { await tipp(X + x + 0.5, 14, Z + z + 0.5); } else { await tipp(X + x + 0.5, 14.5, Z + z); } await da(X + x, 14, Z + z, 'dachrot'); } }
+  if (!(await ev(p, 'hausDa()'))) { melde('Hausbau: Fertiges Haus wird nicht erkannt'); } await dreh(1); if (await ev(p, 'spiel.schritt') !== 3) { melde('Hausbau: Die Geschichte geht nach dem Haus nicht weiter'); }
+  await ev(p, 'redeZu();hinstellen(ich,40,55,12)'); await dreh(0.3); if (await ev(p, 'schnitt.modus') !== 1) { melde('Hausbau: Drinnen verschwindet das Dach nicht'); } await ev(p, 'hinstellen(ich,40,59)'); await dreh(0.3); if (await ev(p, 'schnitt.modus') !== 0) { melde('Hausbau: Draußen bleibt das Dach weg'); }
+  console.log('hausbau: Hütte mit ' + (waende.length * 2 + 16) + ' Blöcken durch Antippen gebaut'); await zu(p);
+}
+
 /* ---------- groessen ---------- */
 const GROESSEN = [[1280, 800], [768, 1024], [844, 390], [360, 740], [320, 568]];
 const SZENEN = [
@@ -194,7 +208,7 @@ async function groessen() {
 }
 
 (async () => {
-  const teile = { daten, insel, geschichte, speichern, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
+  const teile = { daten, insel, geschichte, speichern, hausbau, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
   execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); browser = await chromium.launch();
   const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { melde(t + ' abgebrochen: ' + String(e.message).split('\n')[0]); } };

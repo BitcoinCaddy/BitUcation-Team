@@ -83,11 +83,11 @@ function geist(x, y, z, f) { ziel = durch.p; tl.so = 1; tl.hi = 15; tl.la = 15; 
 function planMalen() { var o, i; if (startAn || !planAn() || schnitt.modus) { return; } o = planOffen(); for (i = 0; i < o.length; i++) { geist(o[i][0], o[i][1], o[i][2], i < 3 && Math.sin(zeit * 6) > 0 ? '#FFC93C' : '#D9A468'); } }
 /* Mit der Maus sieht man vorher, wo der gewählte Block landet */
 function vorschauMalen() { var b, x, y, z; if (!gewaehlt || finger || !mausOrt || spielSteht() || startAn) { return; } b = blockTreffer(strahl(mausOrt[0], mausOrt[1])); if (!b || b.d.tun) { return; } x = b.x + b.seite[0]; y = b.y + b.seite[1]; z = b.z + b.seite[2]; if (ersetzbar(b.x, b.y, b.z)) { x = b.x; y = b.y; z = b.z; } if (abstand(x, z) > 9 || !drin(x, y, z)) { return; } geist(x, y, z, darfHier(x, y, z) ? '#FFC93C' : '#D9412F'); geist(x, y, z, darfHier(x, y, z) ? '#FFFFFF' : '#D9412F'); }
-/* Steht auf dem Bauplatz ein Haus? Ein überdachter Raum mit mindestens vier Feldern */
+/* Steht auf dem Bauplatz ein Haus? Ein überdachter Raum mit mindestens vier Feldern und Wänden ringsum. Baumkronen zählen nicht als Dach */
 function hausDa() {
-  var x, z, y, ge = {}, i, j, l, a, b, n, best = 0; if (spiel.gesetzt < 16) { return false; }
-  function dach(a, b, y) { var k; for (k = y + 2; k < y + 9; k++) { if (istDicht(a, k, b)) { return true; } } return false; } function innen(a, b) { y = GRUND + 1; while (y < 20 && istFest(a, y, b) && !(istFest(a, y, b) && !istDicht(a, y, b))) { y++; } return y === GRUND + 1 && dach(a, b, y); }
-  for (z = BAUPLATZ[1] - 1; z <= BAUPLATZ[3] + 1; z++) { for (x = BAUPLATZ[0] - 1; x <= BAUPLATZ[2] + 1; x++) { if (ge[x + z * W] || !innen(x, z)) { continue; } l = [[x, z]]; ge[x + z * W] = 1; n = 0; for (i = 0; i < l.length; i++) { n++; for (j = 0; j < 4; j++) { a = l[i][0] + RICHTUNG[j][0]; b = l[i][1] + RICHTUNG[j][1]; if (!ge[a + b * W] && innen(a, b)) { ge[a + b * W] = 1; l.push([a, b]); } } } best = Math.max(best, n); } }
+  var x, z, y, ge = {}, i, j, l, a, b, n, wand, best = 0; if (spiel.gesetzt < 16) { return false; }
+  function dach(a, b, y) { var k; for (k = y + 2; k < y + 9; k++) { if (istDicht(a, k, b) && !info(a, k, b).blatt && !info(a, k, b).baum) { return true; } } return false; } function innen(a, b) { y = GRUND + 1; while (y < 20 && istFest(a, y, b) && !(istFest(a, y, b) && !istDicht(a, y, b))) { y++; } return y === GRUND + 1 && dach(a, b, y); }
+  for (z = BAUPLATZ[1] - 1; z <= BAUPLATZ[3] + 1; z++) { for (x = BAUPLATZ[0] - 1; x <= BAUPLATZ[2] + 1; x++) { if (ge[x + z * W] || !innen(x, z)) { continue; } l = [[x, z]]; ge[x + z * W] = 1; n = 0; wand = 0; for (i = 0; i < l.length; i++) { n++; for (j = 0; j < 4; j++) { a = l[i][0] + RICHTUNG[j][0]; b = l[i][1] + RICHTUNG[j][1]; if (istFest(a, GRUND + 1, b)) { wand++; } if (!ge[a + b * W] && innen(a, b)) { ge[a + b * W] = 1; l.push([a, b]); } } } if (wand > 4) { best = Math.max(best, n); } } }
   return best >= 4;
 }
 

@@ -1,5 +1,5 @@
 /* ---------- Die Leute, der Krebs und die Tiere ---------- */
-var leute = [], zwick = null, tiere = [], tuerAuf = null;
+var leute = [], zwick = null, tiere = [];
 var TAGPLATZ = { mila: [26, 49], ben: [23, 32], ada: [46, 40], wolle: [55, 40], jonte: [43, 24], tarik: [61, 58], lin: [73, 54], klunker: [79, 25] };
 var NACHTPLATZ = { mila: [22, 42, 12], ben: [23, 28, 12], ada: [44, 31, 12], wolle: [58, 31, 12], jonte: [38, 21, 12], tarik: [60, 57], lin: [77, 50, 17], klunker: [80, 21, 12] };
 function leuteName(id) { return id === 'zwick' ? 'Zwick' : LEUTE[id] ? LEUTE[id].name : ''; }

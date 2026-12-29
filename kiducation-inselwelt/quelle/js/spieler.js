@@ -142,7 +142,7 @@ function hinsetzen(x, y, z, id) {
 
 /* ---------- Zeit ---------- */
 var LICHTPLAN = [[0, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0], [5, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0], [6.5, [0.46, 0.44, 0.54], [0.44, 0.30, 0.20], 0.6], [8, [0.56, 0.60, 0.70], [0.44, 0.39, 0.27], 1], [17.5, [0.56, 0.60, 0.70], [0.44, 0.39, 0.27], 1], [19.5, [0.49, 0.45, 0.56], [0.47, 0.29, 0.17], 0.6], [21, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0], [24, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0]];
-var TAGLANG = 24, wetter = { sturm: 0, ziel: 0, blitz: 0 };
+var wetter = { sturm: 0, ziel: 0, blitz: 0 };
 function istNacht() { return spiel.uhr >= 20.5 || spiel.uhr < 5.5; }
 function lichtTick() {
   var i = 0, a, b, t, k, w = wetter.sturm; while (i < LICHTPLAN.length - 2 && LICHTPLAN[i + 1][0] <= spiel.uhr) { i++; } a = LICHTPLAN[i]; b = LICHTPLAN[i + 1]; t = klemme((spiel.uhr - a[0]) / (b[0] - a[0]), 0, 1);
