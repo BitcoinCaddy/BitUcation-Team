@@ -168,7 +168,7 @@ function inselBauen() {
     if (d === B.sand && y === 11) { if (r < 0.012) { setze(x, y, z, B.kiesel); } else if (r < 0.018) { setze(x, y, z, B.seestern); } else if (r < 0.03) { setze(x, y, z, B.stock); } }
   } }
 }
-function palmenFrei(x, z) { var a, b, y; for (a = -5; a <= 5; a++) { for (b = -4; b <= 4; b++) { for (y = 11; y < 14; y++) { if (BLOCK[hol(x + a, y, z + b)].baum) { return false; } } } } return Math.abs(x - 14) + Math.abs(z - 51) > 5; }
+function palmenFrei(x, z) { var a, b, y; for (a = -5; a <= 5; a++) { for (b = -4; b <= 4; b++) { for (y = 11; y < 14; y++) { if (BLOCK[hol(x + a, y, z + b)].baum) { return false; } } } } return !(x > 8 && x < 23 && z > 46 && z < 61); /* Am Landeplatz soll nichts im Bild stehen */ }
 
 /* Bäume. Dieselbe Funktion lässt später auch Setzlinge wachsen */
 function baumBauen(x, z, art, z1) {

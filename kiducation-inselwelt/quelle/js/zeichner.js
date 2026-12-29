@@ -159,6 +159,7 @@ function schnittPruefen(px, py, pz, sofort) {
       a = x + [1, -1, 0, 0][j]; b = z + [0, 0, 1, -1][j]; if (!drin(a, y, b) || gesehen[a + b * W]) { continue; }
       for (c = y + 1; c >= y - 4 && c > 0; c--) { if (!istDicht(a, c, b) && !istDicht(a, c + 1, b) && istFest(a, c - 1, b)) { break; } }
       if (c < y - 3 || c < 1 || istDicht(a, c, b)) { if (!istDicht(a, y, b) || !istDicht(a, y + 1, b)) { gesehen[a + b * W] = 1; m[a + b * W] = 255; } continue; }
+      if (modus === 2 && c < py - 3) { gesehen[a + b * W] = 1; continue; } /* viel tiefere Räume zeigt erst der Abstieg */
       if (!dachUeber(a, c, b)) { if (modus === 2) { gesehen[a + b * W] = 1; m[a + b * W] = 255; } continue; }
       gesehen[a + b * W] = 1; liste.push([a, c, b]);
     }
@@ -167,16 +168,19 @@ function schnittPruefen(px, py, pz, sofort) {
   function gebaut(a, b) { var q, i2; for (q = py + 2; q < py + 9; q++) { i2 = info(a, q, b); if (!i2.leer && !i2.ton && !i2.blatt && !i2.baum) { return true; } } return false; }
   liste.forEach(function (l) { m[l[0] + l[2] * W] = 255; });
   liste.forEach(function (l) { var r = modus === 1 ? 2 : 1, e, f, k; for (e = -r; e <= r; e++) { for (f = -r; f <= r; f++) { if (!drin(l[0] + e, 1, l[2] + f)) { continue; } k = l[0] + e + (l[2] + f) * W; if (m[k] === 255) { continue; } if (modus === 2) { m[k] = 255; } else if (Math.abs(e) < 2 && Math.abs(f) < 2 && istFest(l[0] + e, py, l[2] + f) && !info(l[0] + e, py, l[2] + f).ton) { m[k] = 255; } else if (gebaut(l[0] + e, l[2] + f)) { m[k] = 128; } } } });
-  schnitt.modus = modus; schnitt.hoehe = py + 2;
+  schnitt.innen = {}; liste.forEach(function (l) { if (l[1] <= py + 1) { schnitt.innen[l[0] + l[2] * W] = 1; } });
+  schnitt.modus = modus; schnitt.hoehe = py + (modus === 2 ? 1 : 2); /* in der Höhle nur kniehohe Wände, sonst verdecken sie die schmalen Gänge */
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, maskenBild); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.ALPHA, W, T, 0, gl.ALPHA, gl.UNSIGNED_BYTE, m);
   deckelBauen();
 }
 /* Schnittkanten: Wo der Schnitt durch einen Block geht, kommt ein dunkler Deckel darauf */
 function deckelBauen() {
-  var p = landNetz, x, z, y = schnitt.hoehe, f = schnitt.modus === 2 ? [70, 62, 92] : [18, 48, 58], t = uvVon(TEX.weiss, 8, 8);
+  var p = landNetz, x, z, i, nah, y = schnitt.hoehe, f = schnitt.modus === 2 ? [70, 62, 92] : [18, 48, 58], t = uvVon(TEX.weiss, 8, 8);
   p.n = 0;
   for (z = 0; z < T; z++) { for (x = 0; x < W; x++) {
     if (!schnitt.maske[x + z * W] || !istDicht(x, y - 1, z) || !istDicht(x, y, z)) { continue; }
+    /* In der Höhle sind nur die Wände der Räume hell, auf denen man gerade steht. Höhere Räume bleiben dunkel */
+    if (schnitt.modus === 2) { nah = false; for (i = 0; i < 9 && !nah; i++) { nah = !!schnitt.innen[x + i % 3 - 1 + (z + Math.floor(i / 3) - 1) * W]; } if (!nah) { continue; } }
     [[0, 1], [1, 1], [1, 0], [0, 0]].forEach(function (e) { p.ecke(x + e[0], y, z + e[1], t[0], t[1], f[0], f[1], f[2], 0, 255, 0, 255, 255, x, z); });
   } }
   laden(schnitt.deckel, p, gl.DYNAMIC_DRAW); schnitt.deckelZahl = p.n;

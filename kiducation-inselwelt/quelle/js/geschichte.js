@@ -48,10 +48,15 @@ function lernen(i, danach) {
 
 /* ---------- Suchen in der Nähe ---------- */
 var suchStand = {};
-function naechsterBlock(name, test, x0, z0) {
-  var k = name, s = suchStand[k], x, y, z, d, b = 1e9, best = null, p; if (s && zeit - s.t < 0.7 && zeit >= s.t) { return s.ort; }
-  for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { d = (x - (x0 || ich.x)) * (x - (x0 || ich.x)) + (z - (z0 || ich.z)) * (z - (z0 || ich.z)); if (d >= b) { continue; } p = x + z * W; for (y = 9; y < 22; y++) { if (test(BLOCK[welt[p + y * LAGE]], x, y, z)) { b = d; best = [x, y, z, 1.4]; break; } } } }
-  suchStand[k] = { t: zeit, ort: best }; return best;
+/* Der nächste Block, den man wirklich erreicht: Die sechs nächstgelegenen werden mit der Wegsuche geprüft */
+function naechsterBlock(name, test) {
+  var s = suchStand[name], x, y, z, p, l = [], i, w, o; if (s && zeit - s.t < 1.5 && zeit >= s.t && (!s.ort || test(info(s.ort[0], s.ort[1], s.ort[2]), s.ort[0], s.ort[1], s.ort[2]))) { return s.ort; }
+  /* Die Sandbank im Südwesten zählt nicht: Dorthin kommt man nur mit einer Brücke */
+  for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { if (x < 14 && z > 59) { continue; } p = x + z * W; for (y = 9; y < 22; y++) { if (test(BLOCK[welt[p + y * LAGE]], x, y, z)) { l.push([(x - ich.x) * (x - ich.x) + (z - ich.z) * (z - ich.z), x, y, z]); break; } } } }
+  l.sort(function (a, b) { return a[0] - b[0]; }); o = l[0];
+  function nah(q) { return function (a, b, c) { return Math.max(Math.abs(a - q[1]), Math.abs(c - q[3])) <= (info(q[1], q[2], q[3]).nimm ? 1 : 2) && q[2] - b < 6 && q[2] - b > -4; }; }
+  for (i = 0; i < l.length && i < 6; i++) { w = wegSuchen(ich.x, ich.y, ich.z, l[i][1], l[i][3], nah(l[i]), 2500); if (w && w.da) { o = l[i]; break; } }
+  o = o ? [o[1], o[2], o[3], 1.4] : null; suchStand[name] = { t: zeit, ort: o }; return o;
 }
 function apfelbaum() { return naechsterBlock('apfel', function (d) { return d.ernte === 'apfel'; }); }
 function blumeNah() { return naechsterBlock('blume', function (d) { return d.nimm && d.nimm[0] === 'blume'; }); }

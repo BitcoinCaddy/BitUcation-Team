@@ -982,6 +982,7 @@ function schnittPruefen(px, py, pz, sofort) {
       a = x + [1, -1, 0, 0][j]; b = z + [0, 0, 1, -1][j]; if (!drin(a, y, b) || gesehen[a + b * W]) { continue; }
       for (c = y + 1; c >= y - 4 && c > 0; c--) { if (!istDicht(a, c, b) && !istDicht(a, c + 1, b) && istFest(a, c - 1, b)) { break; } }
       if (c < y - 3 || c < 1 || istDicht(a, c, b)) { if (!istDicht(a, y, b) || !istDicht(a, y + 1, b)) { gesehen[a + b * W] = 1; m[a + b * W] = 255; } continue; }
+      if (modus === 2 && c < py - 3) { gesehen[a + b * W] = 1; continue; } /* viel tiefere R\u00E4ume zeigt erst der Abstieg */
       if (!dachUeber(a, c, b)) { if (modus === 2) { gesehen[a + b * W] = 1; m[a + b * W] = 255; } continue; }
       gesehen[a + b * W] = 1; liste.push([a, c, b]);
     }
@@ -990,16 +991,19 @@ function schnittPruefen(px, py, pz, sofort) {
   function gebaut(a, b) { var q, i2; for (q = py + 2; q < py + 9; q++) { i2 = info(a, q, b); if (!i2.leer && !i2.ton && !i2.blatt && !i2.baum) { return true; } } return false; }
   liste.forEach(function (l) { m[l[0] + l[2] * W] = 255; });
   liste.forEach(function (l) { var r = modus === 1 ? 2 : 1, e, f, k; for (e = -r; e <= r; e++) { for (f = -r; f <= r; f++) { if (!drin(l[0] + e, 1, l[2] + f)) { continue; } k = l[0] + e + (l[2] + f) * W; if (m[k] === 255) { continue; } if (modus === 2) { m[k] = 255; } else if (Math.abs(e) < 2 && Math.abs(f) < 2 && istFest(l[0] + e, py, l[2] + f) && !info(l[0] + e, py, l[2] + f).ton) { m[k] = 255; } else if (gebaut(l[0] + e, l[2] + f)) { m[k] = 128; } } } });
-  schnitt.modus = modus; schnitt.hoehe = py + 2;
+  schnitt.innen = {}; liste.forEach(function (l) { if (l[1] <= py + 1) { schnitt.innen[l[0] + l[2] * W] = 1; } });
+  schnitt.modus = modus; schnitt.hoehe = py + (modus === 2 ? 1 : 2); /* in der H\u00F6hle nur kniehohe W\u00E4nde, sonst verdecken sie die schmalen G\u00E4nge */
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, maskenBild); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.ALPHA, W, T, 0, gl.ALPHA, gl.UNSIGNED_BYTE, m);
   deckelBauen();
 }
 /* Schnittkanten: Wo der Schnitt durch einen Block geht, kommt ein dunkler Deckel darauf */
 function deckelBauen() {
-  var p = landNetz, x, z, y = schnitt.hoehe, f = schnitt.modus === 2 ? [70, 62, 92] : [18, 48, 58], t = uvVon(TEX.weiss, 8, 8);
+  var p = landNetz, x, z, i, nah, y = schnitt.hoehe, f = schnitt.modus === 2 ? [70, 62, 92] : [18, 48, 58], t = uvVon(TEX.weiss, 8, 8);
   p.n = 0;
   for (z = 0; z < T; z++) { for (x = 0; x < W; x++) {
     if (!schnitt.maske[x + z * W] || !istDicht(x, y - 1, z) || !istDicht(x, y, z)) { continue; }
+    /* In der H\u00F6hle sind nur die W\u00E4nde der R\u00E4ume hell, auf denen man gerade steht. H\u00F6here R\u00E4ume bleiben dunkel */
+    if (schnitt.modus === 2) { nah = false; for (i = 0; i < 9 && !nah; i++) { nah = !!schnitt.innen[x + i % 3 - 1 + (z + Math.floor(i / 3) - 1) * W]; } if (!nah) { continue; } }
     [[0, 1], [1, 1], [1, 0], [0, 0]].forEach(function (e) { p.ecke(x + e[0], y, z + e[1], t[0], t[1], f[0], f[1], f[2], 0, 255, 0, 255, 255, x, z); });
   } }
   laden(schnitt.deckel, p, gl.DYNAMIC_DRAW); schnitt.deckelZahl = p.n;
@@ -1380,7 +1384,7 @@ function inselBauen() {
     if (d === B.sand && y === 11) { if (r < 0.012) { setze(x, y, z, B.kiesel); } else if (r < 0.018) { setze(x, y, z, B.seestern); } else if (r < 0.03) { setze(x, y, z, B.stock); } }
   } }
 }
-function palmenFrei(x, z) { var a, b, y; for (a = -5; a <= 5; a++) { for (b = -4; b <= 4; b++) { for (y = 11; y < 14; y++) { if (BLOCK[hol(x + a, y, z + b)].baum) { return false; } } } } return Math.abs(x - 14) + Math.abs(z - 51) > 5; }
+function palmenFrei(x, z) { var a, b, y; for (a = -5; a <= 5; a++) { for (b = -4; b <= 4; b++) { for (y = 11; y < 14; y++) { if (BLOCK[hol(x + a, y, z + b)].baum) { return false; } } } } return !(x > 8 && x < 23 && z > 46 && z < 61); /* Am Landeplatz soll nichts im Bild stehen */ }
 
 /* B\u00E4ume. Dieselbe Funktion l\u00E4sst sp\u00E4ter auch Setzlinge wachsen */
 function baumBauen(x, z, art, z1) {
@@ -2080,7 +2084,7 @@ function hinsetzen(x, y, z, id) {
   if (!spiel.frei && !habe(id)) { return false; } if (!darfHier(x, y, z, true)) { return false; } if (!ersetzbar(x, y, z)) { return false; }
   for (i = 0; i < leute.length; i++) { e = leute[i]; if (e.x === x && e.z === z && (y === e.y || y === e.y + 1)) { return false; } }
   if (hier && (y === ich.y || y === ich.y + 1)) { if (y !== ich.y || !d.fest || istFest(x, ich.y + 2, z) || istFest(x, ich.y + 1, z)) { return false; } hinstellen(ich, x, z, y + 1); }
-  if (d.id === 'tuer') { if (!ersetzbar(x, y + 1, z)) { melde('Eine T\u00FCr braucht zwei Felder Platz nach oben.', 'haus'); return false; } setze(x, y, z, B.tuer); setze(x, y + 1, z, B.tueroben); tuerenSuchen(); } else if (d.id === 'bettkopf') { if (ersetzbar(x, y, z + 1) && istFest(x, y - 1, z + 1) && !(ich.x === x && ich.z === z + 1)) { setze(x, y, z, B.bettkopf); setze(x, y, z + 1, B.bettfuss); } else if (ersetzbar(x, y, z - 1) && istFest(x, y - 1, z - 1) && !(ich.x === x && ich.z === z - 1)) { setze(x, y, z - 1, B.bettkopf); setze(x, y, z, B.bettfuss); } else { melde('Ein Bett braucht zwei freie Felder.', 'bett'); return false; } } else { setze(x, y, z, nr); }
+  if (d.id === 'tuer') { if (!ersetzbar(x, y + 1, z)) { melde('Eine T\u00FCr braucht zwei Felder Platz nach oben.', 'haus'); return false; } setze(x, y, z, B.tuer); setze(x, y + 1, z, B.tueroben); tuerenSuchen(); } else if (d.id === 'bettkopf') { if (Math.abs(y - ich.y) > 1 && !spiel.frei) { melde('Da oben kommst du nicht ins Bett. Stell es neben dich auf den Boden!', 'bett'); return false; } if (ersetzbar(x, y, z + 1) && istFest(x, y - 1, z + 1) && !(ich.x === x && ich.z === z + 1)) { setze(x, y, z, B.bettkopf); setze(x, y, z + 1, B.bettfuss); } else if (ersetzbar(x, y, z - 1) && istFest(x, y - 1, z - 1) && !(ich.x === x && ich.z === z - 1)) { setze(x, y, z - 1, B.bettkopf); setze(x, y, z, B.bettfuss); } else { melde('Ein Bett braucht zwei freie Felder.', 'bett'); return false; } } else { setze(x, y, z, nr); }
   if (!spiel.frei) { gibWeg(id, 1); } spiel.gesetzt++; ton('setz'); schauZu(ich, x + 0.5, z + 0.5); funken(x + 0.5, y + 0.1, z + 0.5, '#FFF7E6', 4, 1); arbeite('baut', 0.14, function () { }); passiert('setzt', id, 1, x, y, z); return true;
 }
 
@@ -2395,10 +2399,15 @@ function lernen(i, danach) {
 
 /* ---------- Suchen in der N\u00E4he ---------- */
 var suchStand = {};
-function naechsterBlock(name, test, x0, z0) {
-  var k = name, s = suchStand[k], x, y, z, d, b = 1e9, best = null, p; if (s && zeit - s.t < 0.7 && zeit >= s.t) { return s.ort; }
-  for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { d = (x - (x0 || ich.x)) * (x - (x0 || ich.x)) + (z - (z0 || ich.z)) * (z - (z0 || ich.z)); if (d >= b) { continue; } p = x + z * W; for (y = 9; y < 22; y++) { if (test(BLOCK[welt[p + y * LAGE]], x, y, z)) { b = d; best = [x, y, z, 1.4]; break; } } } }
-  suchStand[k] = { t: zeit, ort: best }; return best;
+/* Der n\u00E4chste Block, den man wirklich erreicht: Die sechs n\u00E4chstgelegenen werden mit der Wegsuche gepr\u00FCft */
+function naechsterBlock(name, test) {
+  var s = suchStand[name], x, y, z, p, l = [], i, w, o; if (s && zeit - s.t < 1.5 && zeit >= s.t && (!s.ort || test(info(s.ort[0], s.ort[1], s.ort[2]), s.ort[0], s.ort[1], s.ort[2]))) { return s.ort; }
+  /* Die Sandbank im S\u00FCdwesten z\u00E4hlt nicht: Dorthin kommt man nur mit einer Br\u00FCcke */
+  for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { if (x < 14 && z > 59) { continue; } p = x + z * W; for (y = 9; y < 22; y++) { if (test(BLOCK[welt[p + y * LAGE]], x, y, z)) { l.push([(x - ich.x) * (x - ich.x) + (z - ich.z) * (z - ich.z), x, y, z]); break; } } } }
+  l.sort(function (a, b) { return a[0] - b[0]; }); o = l[0];
+  function nah(q) { return function (a, b, c) { return Math.max(Math.abs(a - q[1]), Math.abs(c - q[3])) <= (info(q[1], q[2], q[3]).nimm ? 1 : 2) && q[2] - b < 6 && q[2] - b > -4; }; }
+  for (i = 0; i < l.length && i < 6; i++) { w = wegSuchen(ich.x, ich.y, ich.z, l[i][1], l[i][3], nah(l[i]), 2500); if (w && w.da) { o = l[i]; break; } }
+  o = o ? [o[1], o[2], o[3], 1.4] : null; suchStand[name] = { t: zeit, ort: o }; return o;
 }
 function apfelbaum() { return naechsterBlock('apfel', function (d) { return d.ernte === 'apfel'; }); }
 function blumeNah() { return naechsterBlock('blume', function (d) { return d.nimm && d.nimm[0] === 'blume'; }); }
