@@ -4,7 +4,7 @@
     python3 bauen_v3.py                  schreibt fertig/index.html
     python3 bauen_v3.py --gleich DATEI   vergleicht den Bau zusätzlich Byte für Byte mit DATEI
     python3 bauen_v3.py --probe DATEI    schreibt nur eine Prüffassung nach DATEI, bei der man von außen an das Innere
-                                         kommt (window.__kid). Für pruefen_v3.js und pdfs_v3.js, nie veröffentlichen
+                                         kommt (window.__kid). Für die drei .js-Programme daneben, nie veröffentlichen
 
 Es braucht nur Python 3, keine weiteren Pakete.
 """

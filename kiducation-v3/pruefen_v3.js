@@ -135,19 +135,28 @@ async function kisten() {
   console.log('kisten: 16 Kisten je Bildschirmgröße geöffnet, keine Frage kam in Runde 2 wieder');
 }
 
-/* ---------- drucken: Urkunden und Arbeitsblätter als echtes PDF ---------- */
+/* ---------- drucken: Urkunden, Arbeitsblätter, Werbeplakat und Inselgeld als echtes PDF ---------- */
 const seitenzahl = (pdf) => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
 async function drucken() {
   const p = await seite(1000, 900); let n = 0;
-  const druck = async (name, tun, arg) => {
-    const [w] = await Promise.all([p.waitForEvent('popup'), p.evaluate(tun, arg)]); w.on('dialog', (d) => { melde('Eingabe wird als Code ausgeführt: ' + name); d.dismiss(); });
+  const druck = async (name, tun, arg, von = p) => {
+    const [w] = await Promise.all([von.waitForEvent('popup'), von.evaluate(tun, arg)]); w.on('dialog', (d) => { melde('Eingabe wird als Code ausgeführt: ' + name); d.dismiss(); });
     await w.evaluate(() => document.fonts.ready); await w.waitForTimeout(60);
     if (!(await w.evaluate(() => [...document.fonts].some((f) => f.status === 'loaded')))) { melde(name + ' druckt ohne Hausschrift'); }
     const s = seitenzahl(await w.pdf({ preferCSSPageSize: true, printBackground: true })); if (s !== 1) { melde(name + ' braucht ' + s + ' Seiten'); } n++; await w.close();
   };
   for (const st of ['k', 'g']) { for (const ins of [0, 1, 2, 3, -1]) { await druck('Urkunde ' + ins + st, ([ins, st]) => { window.__kid.S.stufe = st; window.__kid.urkunde(ins ? 'WWWWWWWWWWWWWW WWWWWWWWWWWWWWW' : '<img src=x onerror=alert(1)>', ins); }, [ins, st]); } }
   for (let i = 0; i < 24; i++) { await druck('Arbeitsblatt ' + (i + 1), (i) => window.__kid.arbeitsblatt(i), i); }
-  console.log('drucken: ' + n + ' Druckfenster, jedes genau eine A4-Seite'); await zu(p);
+  await zu(p);
+  /* Werbeplakat (Ort 9) und Inselgeld (Ort 11) lassen sich erst drucken, wenn das Spiel geschafft ist */
+  const q = await seite(1100, 900, null, true); await q.evaluate(rundgangHilfe);
+  for (const [i, was] of [[8, 'Werbeplakat'], [10, 'Inselgeld']]) {
+    for (const st of ['k', 'g']) {
+      if (!(await q.evaluate(([i, st]) => window.__nurSpiel(i, st), [i, st]))) { melde(was + ' ' + st + ': Spiel nicht zu Ende gebracht'); continue; }
+      await druck(was + ' ' + st, () => [...document.querySelectorAll('#bitu-kid-buehne button')].find((b) => /drucken$/i.test(b.textContent.trim())).click(), null, q);
+    }
+  }
+  console.log('drucken: ' + n + ' Druckfenster geprüft, jedes soll genau eine A4-Seite füllen'); await zu(q);
 }
 
 /* ---------- rundgang: jeder Ort, beide Altersstufen, fünf Bildschirmgrößen ---------- */
@@ -202,6 +211,7 @@ function rundgangHilfe() {
     for (let z = 0; z < 300 && !K.S.fertig[i]; z++) { const kn = knoepfe(); await klick(kn.find(haupt) || kn[Math.floor(Math.random() * kn.length)]); }
     wo = ort + 'Mitmachen'; schau(); if (!K.S.fertig[i] || !B.querySelector('.kid-stempel')) { fund('Ort nicht geschafft', ort); }
   };
+  window.__nurSpiel = async (i, st) => { K.S.stufe = st; K.S.gewaehlt = true; K.S.fertig = K.nullen(); K.S.weit = K.nullen(); K.zeigeOrt(i, 1); return await spiel() >= 0; };
   window.__funde = () => [...funde].map(([k, v]) => k + ' (' + v + ')');
 }
 async function rundgang() {
