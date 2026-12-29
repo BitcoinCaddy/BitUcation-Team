@@ -150,7 +150,7 @@ function inselBauen() {
 
   /* 6. Bäume, Blumen, Steine */
   frei = function (x, z, r) { var a, b, k; for (a = -r; a <= r; a++) { for (b = -r; b <= r; b++) { if (!drin(x + a, 1, z + b) || geschuetzt[x + a + (z + b) * W]) { return false; } k = boden(x + a, z + b); if (Math.abs(k - boden(x, z)) > 1 || (Math.abs(a) < 2 && Math.abs(b) < 2 && hol(x + a, k - 1, z + b) !== B.gras) || BLOCK[hol(x + a, k - 1, z + b)].baum || BLOCK[hol(x + a, k - 1, z + b)].blatt || hol(x + a, k, z + b)) { return false; } } } return !(x > BAUPLATZ[0] - 3 && x < BAUPLATZ[2] + 3 && z > BAUPLATZ[1] - 3 && z < BAUPLATZ[3] + 3); };
-  [[27, 44], [31, 46], [28, 48], [32, 50], [27, 52], [31, 54]].forEach(function (q) { baumBauen(q[0], q[1], 'apfel', z1); }); besitz('Mila', 25, 42, 34, 56);
+  [[28, 45], [34, 46], [27, 51], [33, 51], [30, 57], [22, 54]].forEach(function (q) { baumBauen(q[0], q[1], 'apfel', z1); besitz('Mila', q[0] - 2, q[1] - 2, Math.min(q[0] + 2, BAUPLATZ[0] - (q[1] > 50 ? 1 : -2)), q[1] + 2); });
   for (i = 0; i < 1600; i++) {
     x = 4 + Math.floor(z1() * (W - 8)); z = 4 + Math.floor(z1() * (T - 8)); r = rauschen(x / 7, z / 7, 21);
     if (r > 0.47 && naehe(x, z) > 5 && frei(x, z, 2)) { baumBauen(x, z, 'baum', z1); }

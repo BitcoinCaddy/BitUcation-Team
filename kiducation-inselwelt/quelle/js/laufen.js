@@ -38,12 +38,15 @@ function wegSuchen(x, y, z, zx, zz, fertig, grenze) {
   return { weg: l, da: !!best };
 }
 
+/* Unterster Platz, auf dem man stehen kann: also unter Baumkronen und Dächern, nicht darauf */
+function standplatz(x, z) { for (var y = 9; y < H - 2; y++) { if (istFest(x, y - 1, z) && !istFest(x, y, z) && !istFest(x, y + 1, z)) { return y; } } return boden(x, z); }
+
 /* Ein Läufer hat ein Feld (x, y, z) und einen Ort dazwischen (px, py, pz) */
 function laeufer(x, z, o) {
-  var y = o && o.y !== undefined ? o.y : boden(x, z), l = { x: x, y: y, z: z, px: x + 0.5, py: y, pz: z + 0.5, vx: x, vy: y, vz: z, t: 1, dauer: 0.2, dreh: 0, zielDreh: 0, lauf: 0, takt: 0, weg: null, tut: '', schlag: 0, eigen: Math.random() * 9 }, k;
+  var y = o && o.y !== undefined ? o.y : standplatz(x, z), l = { x: x, y: y, z: z, px: x + 0.5, py: y, pz: z + 0.5, vx: x, vy: y, vz: z, t: 1, dauer: 0.2, dreh: 0, zielDreh: 0, lauf: 0, takt: 0, weg: null, tut: '', schlag: 0, eigen: Math.random() * 9 }, k;
   for (k in o || {}) { l[k] = o[k]; } return l;
 }
-function hinstellen(l, x, z, y) { l.x = l.vx = x; l.z = l.vz = z; l.y = l.vy = y === undefined || y === null ? boden(x, z) : y; l.px = x + 0.5; l.py = l.y; l.pz = z + 0.5; l.t = 1; l.weg = null; }
+function hinstellen(l, x, z, y) { l.x = l.vx = x; l.z = l.vz = z; l.y = l.vy = y === undefined || y === null ? standplatz(x, z) : y; l.px = x + 0.5; l.py = l.y; l.pz = z + 0.5; l.t = 1; l.weg = null; }
 function schauZu(l, x, z) { if (Math.abs(x - l.px) + Math.abs(z - l.pz) > 0.05) { l.zielDreh = Math.atan2(x - l.px, z - l.pz); } }
 function schritt(l, dx, dz, tempo) {
   var c = nachbar(l.x, l.y, l.z, dx, dz), s;
@@ -51,6 +54,8 @@ function schritt(l, dx, dz, tempo) {
   s = hol(l.x + dx, c, l.z + dz) === B.wasser ? 0.55 : BLOCK[hol(l.x + dx, c - 1, l.z + dz)].schnell ? 1.18 : 1;
   l.vx = l.x; l.vy = l.y; l.vz = l.z; l.x += dx; l.z += dz; l.y = c; l.t = 0; l.dauer = (dx && dz ? 1.414 : 1) / (tempo * s); l.schritte = (l.schritte || 0) + 1; return true;
 }
+/* Ist der Boden weg, fällt man hinunter */
+function fallen(l) { var y; if (l.t < 1 || istFest(l.x, l.y - 1, l.z) || hol(l.x, l.y - 1, l.z) === B.wasser) { return false; } for (y = l.y - 1; y > 1 && !istFest(l.x, y - 1, l.z); y--) { /* weiter hinunter */ } l.vx = l.x; l.vz = l.z; l.vy = l.y; l.y = y; l.t = 0; l.dauer = 0.12 + 0.07 * (l.vy - y); l.weg = null; return true; }
 function bewege(l, dt) {
   var a, h, d;
   if (l.t < 1) {

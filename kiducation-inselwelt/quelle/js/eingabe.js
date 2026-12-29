@@ -18,6 +18,7 @@ function eingabeStart() {
   bild.addEventListener('touchend', function (e) { e.preventDefault(); if (e.touches.length < 2) { zwei = null; } if (!e.touches.length) { hoch(); } }, { passive: false });
   bild.addEventListener('touchcancel', function () { druck = null; zwei = null; laufRichtung = null; ringZeigen(0); });
   bild.addEventListener('wheel', function (e) { e.preventDefault(); if (karteAn) { karteUm(); return; } zoomen(kamera.zielWeit * (e.deltaY > 0 ? 1.1 : 0.91)); }, { passive: false });
+  ui.leiste.addEventListener('wheel', function (e) { ui.leiste.scrollLeft += e.deltaY + e.deltaX; e.preventDefault(); }, { passive: false });
   window.addEventListener('keydown', function (e) { if (tasteRunter(e)) { e.preventDefault(); } }); window.addEventListener('keyup', function (e) { delete tasten[e.keyCode]; tastenLauf(); });
   window.addEventListener('blur', function () { tasten = {}; laufRichtung = null; druck = null; });
 }
@@ -71,6 +72,16 @@ function setzeAn(b) {
   var x = b.x + b.seite[0], y = b.y + b.seite[1], z = b.z + b.seite[2], id = gewaehlt; if (ersetzbar(b.x, b.y, b.z) && !b.d.wasser) { x = b.x; y = b.y; z = b.z; } if (b.d.wasser) { x = b.x; y = b.y; z = b.z; }
   if (Math.max(Math.abs(x - ich.x), Math.abs(z - ich.z)) > 6) { geheZu(x, y, z, 5, function () { hinsetzen(x, y, z, id); }); return; } if (ich.t < 1) { return; } hinsetzen(x, y, z, id);
 }
+
+/* Mit der Maus: Was liegt unter dem Zeiger und was passiert, wenn ich klicke? */
+function blickText() {
+  var s, b, w, d; if (finger || !mausOrt || spielSteht() || druck) { return ''; } s = strahl(mausOrt[0], mausOrt[1]); b = blockTreffer(s); w = wesenTreffer(s);
+  if (w && (!b || w.t < b.t + 0.7)) { return w.wer.tier === 'schaf' ? 'Schaf' : w.wer === zwick ? 'Zwick: um Rat fragen' : w.wer.wer.name + ': reden'; } if (!b || gewaehlt) { return ''; } d = b.d;
+  if (spiel.frei) { return d.tun && TUNNAME[d.tun] ? TUNNAME[d.tun][0] : ''; } if (d.nimm) { return d.id === 'flasche' ? 'Flaschenpost: öffnen' : d.name + ': aufheben'; } if (d.ernte) { return d.name + ': pflücken'; }
+  if (d.baum) { return gehoert(b.x, b.z) ? d.name + ' von ' + BESITZER[gehoert(b.x, b.z)] : d.name + (habe('axt') ? ': fällen' : ': dafür brauchst du eine Axt'); } if (d.id === 'fund' || d.id === 'geroell') { return d.name + (habe('hacke') ? '' : ' Dafür brauchst du eine Spitzhacke.'); } if (d.tun && TUNNAME[d.tun]) { return d.name; } if (d.kaesten && d.name) { return d.name; } return '';
+}
+var blickZeit = 0, blickAlt = '';
+function blickTick(dt) { var t, s = ui.blick.style; blickZeit += dt; if (blickZeit > 0.08) { blickZeit = 0; t = blickText(); if (t !== blickAlt) { blickAlt = t; ui.blick.textContent = t; s.display = t ? 'block' : 'none'; bild.style.cursor = t ? 'pointer' : 'default'; } } if (blickAlt && mausOrt) { s.transform = 'translate(' + Math.min(mausOrt[0] + 16, bild.clientWidth - 230) + 'px,' + (mausOrt[1] + 20) + 'px)'; } }
 
 /* Was ist direkt vor dem Kind? Für die Leertaste und den Knopf unten rechts */
 function vorne() { var a = Math.round(ich.zielDreh / (Math.PI / 4)); return [Math.round(Math.sin(a * Math.PI / 4)), Math.round(Math.cos(a * Math.PI / 4))]; }

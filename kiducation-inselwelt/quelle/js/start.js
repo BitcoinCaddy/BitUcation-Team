@@ -76,7 +76,7 @@ function simuliere(dt) {
   if (!startAn) { if (!spielSteht()) { uhrTick(dt); druckTick(dt); geldTick(dt); } if (!spiel.pause) { spielerTick(dt); leuteTick(dt); if (!schlaeft) { geschichteTick(dt); } } schnittPruefen(ich.vx !== ich.x && ich.t < 0.5 ? ich.vx : ich.x, ich.t < 0.5 ? ich.vy : ich.y, ich.vz !== ich.z && ich.t < 0.5 ? ich.vz : ich.z); } else { bewege(ich, dt); leuteTick(dt); }
   if (karteAn && schnitt.modus) { schnitt.modus = 0; schnittStand = ''; }
 }
-function zeige(dt) { lichtTick(); lichtNachholen(); netzeNachbauen(false); kameraTick(dt); groesse(); kameraRechnen(); lochTick(dt); beweglichesMalen(); zeichne(); schilderTick(dt); if (!startAn) { hudTick(); } }
+function zeige(dt) { lichtTick(); lichtNachholen(); netzeNachbauen(false); kameraTick(dt); groesse(); kameraRechnen(); lochTick(dt); beweglichesMalen(); zeichne(); schilderTick(dt); if (!startAn) { hudTick(); blickTick(dt); } }
 function schleife(t) {
   var dt = klemme((t - letzteZeit) / 1000, 0, 0.1); letzteZeit = t; if (!gl.isContextLost()) { simuliere(dt); zeige(dt); schaerfeTick(dt); } window.requestAnimationFrame(schleife);
 }
@@ -113,14 +113,15 @@ function neuFragen(frei) {
 var WAHL = { haut: ['#F6D7B8', '#EDBE9A', '#D9A077', '#B97A4E', '#8A5636', '#5E3A26'], art: ['kurz', 'strubbel', 'pony', 'zoepfe', 'locken', 'dutt', 'kappe', 'tuch'], haar: ['#1F1512', '#5B3420', '#A5552A', '#E0B04A', '#C9672C', '#8C979B'], kleid: ['#FFC93C', '#ED7807', '#D9534F', '#F2A9C8', '#8B6FC0', '#3F92C4', '#1C8C94', '#5BAE52'] };
 var ARTNAME = { kurz: 'Kurze Haare', strubbel: 'Strubbelhaare', pony: 'Lange Haare', zoepfe: 'Zöpfe', locken: 'Locken', dutt: 'Dutt', kappe: 'Kappe', tuch: 'Kopftuch' };
 function figurFragen() {
-  startSchritt = 'figur'; ui.start.classList.add('w-figur'); hinstellen(ich, 15, 51); ich.zielDreh = ich.dreh = 0.25; leuteBauen(); hinstellen(zwick, 16, 52); weltLicht(); var k = el('div.w-startkasten.w-figurwahl');
+  var l = lager(), mitTon = !!l && l.getItem(SPEICHER + '-ton') === '1'; startSchritt = 'figur'; ui.start.classList.add('w-figur'); hinstellen(ich, 15, 51); ich.zielDreh = ich.dreh = 0.25; leuteBauen(); hinstellen(zwick, 16, 52); weltLicht(); var k = el('div.w-startkasten.w-figurwahl');
   function zufall() { var w; for (w in WAHL) { aussehen[w] = WAHL[w][Math.floor(Math.random() * WAHL[w].length)]; } aussehen.rand = heller(aussehen.kleid, -0.18); aussehen.kappe = WAHL.kleid[Math.floor(Math.random() * 8)]; aussehen.hose = ['#2C6FA8', '#3F5560', '#8A5A3C', '#2F6B4F'][Math.floor(Math.random() * 4)]; }
   function male() {
     leer(k); k.appendChild(el('h1', {}, 'Wer bist du?'));
     function reihe(name, feld, inhalt) { k.appendChild(el('div.w-wahlreihe', { role: 'group', 'aria-label': name }, WAHL[feld].map(function (w, i) { return el('button.w-wahlknopf' + (feld === 'art' ? '.w-wort' : '') + (aussehen[feld] === w ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(aussehen[feld] === w), 'aria-label': feld === 'art' ? ARTNAME[w] : name + ' ' + (i + 1), klick: function () { ton('tipp'); aussehen[feld] = w; if (feld === 'kleid') { aussehen.rand = heller(w, -0.18); } ich.jubelt = 1; male(); } }, inhalt(w)); }))); }
     reihe('Hautfarbe', 'haut', function (w) { return el('i', { style: 'background:' + w }); }); reihe('Frisur', 'art', function (w) { return el('span.w-frisur', {}, ARTNAME[w]); }); reihe(aussehen.art === 'tuch' || aussehen.art === 'kappe' ? 'Haarfarbe' : 'Haarfarbe', 'haar', function (w) { return el('i', { style: 'background:' + w }); }); reihe('Kleidung', 'kleid', function (w) { return el('i.w-eckig', { style: 'background:' + w }); });
     k.appendChild(el('div.w-wahlreihe', {}, [el('button.w-wahlknopf.w-wort' + (aussehen.rolli ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(!!aussehen.rolli), klick: function () { ton('tipp'); if (aussehen.rolli) { delete aussehen.rolli; } else { aussehen.rolli = 1; } male(); } }, el('span.w-frisur', {}, 'Mit Rollstuhl')), el('button.w-wahlknopf.w-wort', { type: 'button', klick: function () { ton('tipp'); zufall(); male(); } }, el('span.w-frisur', {}, 'Überrasch mich!'))]));
-    k.appendChild(el('div.w-reihe', {}, [knopf('Zurück', function () { neuFragen(spiel.frei); }, 'hell'), knopf('Los geht’s!', function () { tonWunsch(); losSpielen(true); }, 'haupt')]));
+    k.appendChild(el('div.w-wahlreihe', {}, [el('button.w-wahlknopf.w-wort' + (mitTon ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(mitTon), klick: function () { mitTon = !mitTon; tonAn(mitTon); ton('nimm'); male(); } }, el('span.w-frisur', {}, mitTon ? 'Töne an' : 'Töne aus')), kannLesen ? el('button.w-wahlknopf.w-wort' + (spiel.vorlesen ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(!!spiel.vorlesen), klick: function () { spiel.vorlesen = !spiel.vorlesen; if (spiel.vorlesen) { vorlesen('Ich lese dir alles vor.'); } else { schweig(); } male(); } }, el('span.w-frisur', {}, spiel.vorlesen ? 'Vorlesen an' : 'Vorlesen aus')) : null]));
+    k.appendChild(el('div.w-reihe', {}, [knopf('Zurück', function () { neuFragen(spiel.frei); }, 'hell'), knopf('Los geht’s!', function () { tonAn(mitTon); merkeWunsch(); losSpielen(true); }, 'haupt')]));
   }
   male(); leer(ui.start); ui.start.appendChild(k);
 }

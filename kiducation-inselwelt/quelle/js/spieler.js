@@ -27,7 +27,7 @@ function spielerTick(dt) {
   if (flott > 0) { flott -= dt; } if (sperre > 0) { sperre -= dt; }
   bewege(ich, dt);
   if (arbeit) { arbeit.t += dt; ich.schlag = klemme(arbeit.t / arbeit.dauer, 0, 1); ich.tut = arbeit.tut; if (!arbeit.traf && arbeit.t >= arbeit.dauer * 0.55) { arbeit.traf = true; arbeit.treffer(); } if (arbeit && arbeit.t >= arbeit.dauer) { b = arbeit; arbeit = null; ich.tut = ''; if (b.danach) { b.danach(); } } return; }
-  if (ich.t < 1) { return; }
+  if (ich.t < 1 || fallen(ich)) { return; }
   if (spielSteht() || sperre > 0) { ich.lauf = Math.max(0, ich.lauf - dt * 6); return; }
   if (laufRichtung) {
     ich.weg = null; vorhaben = null; r = laufRichtung;

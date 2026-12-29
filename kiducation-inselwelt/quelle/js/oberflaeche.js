@@ -45,8 +45,8 @@ function hudBauen() {
   ui.kn = { karte: hudKnopf('schatzkarte', 'Karte', karteUm), rucksack: hudKnopf('rucksack', 'Rucksack', function () { rucksackZeigen('rucksack'); }), menue: hudKnopf('menue', 'Menü', menueZeigen) };
   ui.oben = el('div.w-oben', {}, [ui.ziel, el('div.w-rechts', {}, [el('div.w-werte', {}, [ui.muscheln, ui.uhr]), el('div.w-knoepfe', {}, [ui.kn.karte, ui.kn.rucksack, ui.kn.menue])])]);
   ui.leiste = el('div.w-leiste', { role: 'toolbar', 'aria-label': 'Bauleiste' }); ui.tun = el('button.w-tun', { type: 'button', klick: function () { vorneTun(); } }, [el('span.w-tunbild'), el('span.w-tuntext')]);
-  ui.meldungen = el('div.w-meldungen', { role: 'status' }); ui.rede = el('div.w-rede', { role: 'dialog', 'aria-live': 'polite' }); ui.fenster = el('div.w-fensterplatz'); ui.ring = el('div.w-ring'); ui.schwarz = el('div.w-schwarz', { 'aria-hidden': 'true' }); ui.regen = el('div.w-regen', { 'aria-hidden': 'true' });
-  [ui.regen, ui.schilder, ui.wegweiser, ui.oben, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
+  ui.blick = el('div.w-blick', { 'aria-hidden': 'true' }); ui.meldungen = el('div.w-meldungen', { role: 'status' }); ui.rede = el('div.w-rede', { role: 'dialog', 'aria-live': 'polite' }); ui.fenster = el('div.w-fensterplatz'); ui.ring = el('div.w-ring'); ui.schwarz = el('div.w-schwarz', { 'aria-hidden': 'true' }); ui.regen = el('div.w-regen', { 'aria-hidden': 'true' });
+  [ui.regen, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
 }
 function hudKnopf(bild, name, fn) { return el('button.w-hud', { type: 'button', 'aria-label': name, title: name, klick: function () { ton('tipp'); fn(); } }, [bildEl(bild), el('span.w-hudname', {}, name)]); }
 function spielSteht() { return !!(fensterOffen || redeOffen || spiel.pause || karteAn || schlaeft); }
@@ -163,7 +163,7 @@ function menueZeigen() {
 }
 function hilfeZeigen() {
   fenster('So wird gespielt', [el('div.w-hilfe', {}, [
-    ['fuesse', 'Laufen', 'Tippe auf den Boden. Oder halte den Finger dorthin, wohin du willst, und zieh. Am Computer: Pfeiltasten oder W, A, S, D.'],
+    ['fuesse', 'Laufen', 'Tippe auf den Boden. Oder drück auf den Bildschirm und zieh dorthin, wohin du willst. Am Computer: Pfeiltasten oder W, A, S, D.'],
     ['hand', 'Machen', 'Tippe auf Leute, Äpfel, Bäume oder Muscheln. Am Computer: Leertaste für das, was vor dir ist.'],
     ['hammer', 'Bauen', 'Wähle unten einen Block und tippe dorthin, wo er hin soll.'],
     ['hacke', 'Abbauen', 'Halte den Finger lange auf einem Block. Am Computer geht auch die Taste X.'],

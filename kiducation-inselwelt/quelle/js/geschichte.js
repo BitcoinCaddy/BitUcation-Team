@@ -56,7 +56,7 @@ function blumeNah() { return naechsterBlock('blume', function (d) { return d.nim
 function palmeNah() { return naechsterBlock('palmblatt', function (d, x, y) { return d.ernte === 'palmblatt' && y < 18; }); }
 function stockNah() { return naechsterBlock('stock', function (d) { return d.id === 'stock'; }); }
 function muschelNah() { return naechsterBlock('muschel', function (d) { return d.id === 'muschel'; }); }
-function baumNah() { return naechsterBlock('baum', function (d, x, y, z) { return (d.id === 'stamm' || d.id === 'palme') && !gehoert(x, z) && !(x > 25 && x < 34 && z > 42 && z < 56); }); }
+function baumNah() { return naechsterBlock('baum', function (d, x, y, z) { return (d.id === 'stamm' || d.id === 'palme') && !gehoert(x, z); }); }
 function bettOrt() { return naechsterBlock('bett', function (d, x, y, z) { return d.id === 'bettkopf' && !gehoert(x, z); }); }
 
 /* ---------- Flaschenpost ---------- */

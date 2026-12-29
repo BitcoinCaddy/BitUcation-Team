@@ -1,6 +1,6 @@
 /* ---------- Die Leute, der Krebs und die Tiere ---------- */
 var leute = [], zwick = null, tiere = [];
-var TAGPLATZ = { mila: [26, 49], ben: [23, 32], ada: [46, 40], wolle: [55, 40], jonte: [43, 24], tarik: [61, 58], lin: [73, 54], klunker: [79, 25] };
+var TAGPLATZ = { mila: [24, 48], ben: [23, 32], ada: [46, 40], wolle: [55, 40], jonte: [43, 24], tarik: [61, 58], lin: [73, 54], klunker: [79, 25] };
 var NACHTPLATZ = { mila: [22, 42, 12], ben: [23, 28, 12], ada: [44, 31, 12], wolle: [58, 31, 12], jonte: [38, 21, 12], tarik: [60, 57], lin: [77, 50, 17], klunker: [80, 21, 12] };
 function leuteName(id) { return id === 'zwick' ? 'Zwick' : LEUTE[id] ? LEUTE[id].name : ''; }
 function leuteFinden(id) { var i; if (id === 'zwick') { return zwick; } for (i = 0; i < leute.length; i++) { if (leute[i].id === id) { return leute[i]; } } return null; }
@@ -17,7 +17,7 @@ function leuteTick(dt) {
   leute.forEach(function (l) {
     var p = platzFuer(l), d, w, n; bewege(l, dt); if (l.redet && zeit > l.redetBis) { l.redet = false; }
     if (l.jubel > 0) { l.jubel -= dt; l.tut = 'jubelt'; } else if (l.tut === 'jubelt') { l.tut = ''; }
-    if (l.t < 1) { return; } if (redeOffen && redeOffen.npc === l) { l.weg = null; l.lauf = 0; return; }
+    if (l.t < 1 || fallen(l)) { return; } if (redeOffen && redeOffen.npc === l) { l.weg = null; l.lauf = 0; return; }
     d = Math.max(Math.abs(p[0] - l.x), Math.abs(p[1] - l.z));
     if (l.weg && l.weg.length) { w = l.weg.shift(); if (!schritt(l, w[0] - l.x, w[2] - l.z, l.eile ? 5.5 : 3.1)) { l.weg = null; l.pause = 0.5; } return; }
     l.lauf = Math.max(0, l.lauf - dt * 6); l.pause -= dt; if (l.pause > 0) { if (abstand(l.x, l.z) < 3 && !istNacht()) { schauZu(l, ich.px, ich.pz); } return; }
@@ -32,7 +32,7 @@ function leuteTick(dt) {
   zwickTick(dt); tiere.forEach(function (t) { TIERTICK[t.tier](t, dt); });
 }
 function zwickTick(dt) {
-  var d, w, z = zwick; bewege(z, dt); if (z.redet && zeit > z.redetBis) { z.redet = false; } if (z.t < 1) { return; } d = Math.max(Math.abs(z.x - ich.x), Math.abs(z.z - ich.z));
+  var d, w, z = zwick; bewege(z, dt); if (z.redet && zeit > z.redetBis) { z.redet = false; } if (z.t < 1 || fallen(z)) { return; } d = Math.max(Math.abs(z.x - ich.x), Math.abs(z.z - ich.z));
   if (d > 14 || Math.abs(z.y - ich.y) > 7) { hinstellen(z, ich.vx, ich.vz, ich.vy); return; }
   if (z.weg && z.weg.length && d > 1) { w = z.weg.shift(); if (!schritt(z, w[0] - z.x, w[2] - z.z, tempo() * 1.05)) { z.weg = null; } return; }
   z.lauf = Math.max(0, z.lauf - dt * 6); z.pause = (z.pause || 0) - dt; if (z.pause > 0) { return; }
