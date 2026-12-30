@@ -60,19 +60,19 @@ function darfHier(x, y, z, laut) {
 }
 function aufheben(x, y, z) {
   var d = info(x, y, z), n; if (!d.nimm) { return false; }
-  if (d.id === 'flasche') { setze(x, y, z, 0); ton('fund'); flascheOeffnen(); return true; }
+  if (d.id === 'flasche') { setze(x, y, z, 0); ton('fund'); flascheOeffnen(); return true; } if (d.id === 'spur') { setze(x, y, z, 0); ton('nimm'); funken(x + 0.5, y + 0.2, z + 0.5, '#8B6FC0', 6, 1.2); passiert('spur', 'spur', 1, x, y, z); return true; }
   n = d.nimm; setze(x, y, z, 0); nimmAuf(n[0], n[1]); plus(n[0], n[1]); ton(n[0] === 'muschel' ? 'muschel' : 'nimm');
   if (n[0] === 'muschel') { spiel.daten.strandmuscheln = (spiel.daten.strandmuscheln || 0) + 1; geldRein(1); }
   if (d.kreuz !== undefined || n[0] === 'stock' || n[0] === 'seestern' || n[0] === 'kiesel') { spiel.wuchs.push([x, y, z, d.nr, spiel.tag + 2]); }
   passiert('nimmt', n[0], n[1]); return true;
 }
 function ernten(x, y, z) {
-  var d = info(x, y, z), was = d.ernte, n = was === 'palmblatt' ? 3 : was === 'beeren' ? 3 : 2; if (!was) { return; }
+  var d = info(x, y, z), was = d.ernte, n = was === 'palmblatt' || was === 'beeren' ? 3 : 2; if (!was) { return; }
   schauZu(ich, x + 0.5, z + 0.5);
   arbeite(y > ich.y + 1 ? 'pflueckt' : 'baut', 0.34, function () {
     if (info(x, y, z).ernte !== was) { return; }
-    if (was === 'apfel') { setze(x, y, z, B.laub); spiel.nachwuchs.push([x, y, z, d.nr]); } else if (was === 'beeren') { setze(x, y, z, B.laub); spiel.nachwuchs.push([x, y, z, d.nr]); }
-    funken(x + 0.5, y + 0.4, z + 0.8, was === 'apfel' ? '#DB3F2C' : was === 'beeren' ? '#7A4FB5' : '#74C257', 6, 1.4); nimmAuf(was, n); plus(was, n); ton('nimm'); passiert('nimmt', was, n);
+    if (was === 'apfel' || was === 'orange') { setze(x, y, z, B.laub); spiel.nachwuchs.push([x, y, z, d.nr]); } else if (was === 'beeren') { setze(x, y, z, B.laub); spiel.nachwuchs.push([x, y, z, d.nr]); }
+    funken(x + 0.5, y + 0.4, z + 0.8, was === 'apfel' ? '#DB3F2C' : was === 'orange' ? '#F58A1F' : was === 'beeren' ? '#7A4FB5' : '#74C257', 6, 1.4); nimmAuf(was, n); plus(was, n); ton('nimm'); passiert('nimmt', was, n);
   });
 }
 /* Ein echter Baum hat oben Blätter. Selbst hingestellte Stämme, zum Beispiel in einer Blockhütte, baut man einzeln ab */
@@ -87,18 +87,18 @@ function baumSammeln(x, y, z) {
   for (a = -7; a <= 7; a++) { for (b = -7; b <= 7; b++) { for (c = -3; c < 9; c++) { p = info(x + a, y + c, z + b); if (p.baum && !ge[platz(x + a, y + c, z + b)]) { fremd[x + a + ',' + (z + b)] = [x + a, z + b]; } } } }
   function naeher(q, w) { var k, m = 99; for (k = 0; k < w.length; k++) { m = Math.min(m, Math.pow(w[k][0] - q[0], 2) + Math.pow(w[k][w[k].length - 1] - q[2], 2)); } return m; }
   fremd = Object.keys(fremd).map(function (k) { return fremd[k]; });
-  for (a = -5; a <= 5; a++) { for (b = -5; b <= 5; b++) { for (c = 0; c < 10; c++) { p = [x + a, y + c, z + b]; if (drin(p[0], p[1], p[2]) && info(p[0], p[1], p[2]).blatt && (endlos() || !gehoert(p[0], p[2])) && naeher(p, st) <= 19 && naeher(p, st) <= naeher(p, fremd)) { bl.push(p); } } } }
+  for (a = -5; a <= 5; a++) { for (b = -5; b <= 5; b++) { for (c = 0; c < 14; c++) { p = [x + a, y + c, z + b]; if (drin(p[0], p[1], p[2]) && info(p[0], p[1], p[2]).blatt && (endlos() || !gehoert(p[0], p[2])) && naeher(p, st) <= 19 && naeher(p, st) <= naeher(p, fremd)) { bl.push(p); } } } }
   return { stamm: st, laub: bl };
 }
 function faellen(x, y, z) {
-  var b, nr = hol(x, y, z), art = nr === B.palme ? 'palme' : 'baum', schlaege = 0, unten;
+  var b, nr = hol(x, y, z), art = nr === B.palme ? 'palme' : nr === B.urstamm ? 'dschungel' : 'baum', schlaege = 0, unten;
   if (!info(x, y, z).baum) { return; } if (!darfHier(x, y, z, 'baum')) { return; } if (!endlos() && !habe('axt')) { melde('Zum Fällen brauchst du eine Axt.', 'axt'); ton('nein'); return; }
   schauZu(ich, x + 0.5, z + 0.5); ich.hand = 'axt';
   function hau() {
     arbeite('hackt', 0.36, function () { ton('holz'); funken(x + 0.5, y + 0.6, z + 0.5, '#C99A6B', 6, 2); schlaege++; }, function () {
       if (schlaege < 4 && !spielSteht()) { hau(); return; } ich.hand = ''; if (hol(x, y, z) !== nr) { return; }
       b = baumSammeln(x, y, z); unten = b.stamm.reduce(function (m, p) { return p[1] < m[1] ? p : m; }, [0, 99, 0]);
-      if (b.laub.some(function (p) { return info(p[0], p[1], p[2]).ernte === 'apfel'; }) || spiel.nachwuchs.some(function (n) { return b.laub.some(function (p) { return p[0] === n[0] && p[1] === n[1] && p[2] === n[2]; }); })) { art = 'apfel'; }
+      if (b.laub.some(function (p) { return /^(apfel|orange)$/.test(info(p[0], p[1], p[2]).ernte); }) || spiel.nachwuchs.some(function (n) { return b.laub.some(function (p) { return p[0] === n[0] && p[1] === n[1] && p[2] === n[2]; }); })) { art = spiel.insel ? 'orange' : 'apfel'; }
       spiel.nachwuchs = spiel.nachwuchs.filter(function (n) { return !b.laub.some(function (p) { return p[0] === n[0] && p[1] === n[1] && p[2] === n[2]; }); });
       b.laub.forEach(function (p, i) { if (i % 4 === 0) { funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#57AA4E', 2, 1.5); } setze(p[0], p[1], p[2], 0); }); b.stamm.forEach(function (p) { setze(p[0], p[1], p[2], 0); });
       ton('faellt'); wackeln(0.25); nimmAuf('holz', b.stamm.length); plus('holz', b.stamm.length);
@@ -163,15 +163,18 @@ function uhrTick(dt) {
   if (spiel.uhr >= 24) { spiel.uhr -= 24; spiel.nachMitternacht = true; }
   if (spiel.nachMitternacht && spiel.uhr >= 6) { spiel.nachMitternacht = false; neuerTag(); }
 }
-/* Über Nacht: Obst reift nach, Verderbliches verdirbt, Bäume wachsen */
-function neuerTag() {
-  var k, l, i, weg = {}, d; spiel.tag++;
+function nachwachsen() {
   spiel.nachwuchs.forEach(function (n) { if (hol(n[0], n[1], n[2]) === B.laub) { setze(n[0], n[1], n[2], n[3]); } }); spiel.nachwuchs = [];
   spiel.wuchs = spiel.wuchs.filter(function (n) {
     if (n[4] > spiel.tag) { return true; }
     if (typeof n[3] === 'string') { if (hol(n[0], n[1], n[2]) !== B.setzling) { return false; } if (Math.abs(n[0] - ich.x) < 3 && Math.abs(n[2] - ich.z) < 3) { return true; } setze(n[0], n[1], n[2], 0); baumBauen(n[0], n[2], n[3], Math.random); return false; }
     if (!hol(n[0], n[1], n[2]) && istFest(n[0], n[1] - 1, n[2])) { setze(n[0], n[1], n[2], n[3]); } return false;
   });
+}
+/* Über Nacht: Obst reift nach, Verderbliches verdirbt, Bäume wachsen */
+function neuerTag() {
+  var k, l, i, weg = {}, d; spiel.tag++;
+  nachwachsen();
   for (k in tasche) { d = DING[k]; l = tasche[k]; if (!d.tage) { continue; } for (i = l.length - 1; i >= 0; i--) { if (spiel.tag - l[i][1] >= d.tage) { weg[k] = (weg[k] || 0) + l[i][0]; l.splice(i, 1); } } if (!l.length) { delete tasche[k]; } }
   taschenNeu = true; k = Object.keys(weg); if (k.length) { spiel.daten.verdorben = weg; melde('Über Nacht verdorben: ' + k.map(function (w) { return anzahl(w, weg[w]); }).join(', '), k[0]); }
   strandMorgen(); geldNacht(); passiert('tag', spiel.tag, 1);

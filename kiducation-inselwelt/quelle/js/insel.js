@@ -14,6 +14,39 @@ function besitz(name, x0, z0, x1, z1) {
 }
 function fuelle(x0, y0, z0, x1, y1, z1, nr) { var x, y, z; for (y = y0; y <= y1; y++) { for (z = z0; z <= z1; z++) { for (x = x0; x <= x1; x++) { setze(x, y, z, nr); } } } }
 
+/* ---------- Bausteine, die alle Inseln benutzen ---------- */
+/* Ein Weg durch mehrere Punkte, zwei Felder breit und leicht geschlängelt */
+function wegLegen(l) {
+  var i, a, b, n, k, px, pz, dx, dz, t;
+  for (i = 0; i < l.length - 1; i++) {
+    a = l[i]; b = l[i + 1]; n = Math.ceil(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) * 2);
+    for (k = 0; k <= n; k++) {
+      px = mitte(a[0], b[0], k / n) + (rauschen(k / 9 + i * 7, 3, 11) - 0.5) * 2 * Math.sin(k / n * Math.PI); pz = mitte(a[1], b[1], k / n) + (rauschen(k / 9 + i * 5, 9, 12) - 0.5) * 2 * Math.sin(k / n * Math.PI);
+      for (dx = 0; dx < 2; dx++) { for (dz = 0; dz < 2; dz++) { t = boden(Math.round(px) + dx, Math.round(pz) + dz) - 1; if (hol(Math.round(px) + dx, t, Math.round(pz) + dz) === B.gras) { setze(Math.round(px) + dx, t, Math.round(pz) + dz, B.weg); } } }
+    }
+  }
+}
+/* Ein Haus mit Satteldach: linke hintere Ecke, Breite, Tiefe, Aussehen */
+function haus(name, x, z, b, t, o) {
+  var gx, gz, k, ym, g = GRUND, x1 = x + b - 1, z1 = z + t - 1, a, c;
+  fuelle(x - 1, g + 1, z - 1, x1 + 1, g + 9, z1 + 1, 0); fuelle(x, g - 1, z, x1, g, z1, B.bretter); fuelle(x, g, z, x1, g, z1, B[o.dielen || 'bretter']);
+  for (gz = z; gz <= z1; gz++) { for (gx = x; gx <= x1; gx++) { if (gx === x || gx === x1 || gz === z || gz === z1) { for (k = 1; k <= 3; k++) { a = (gx === x || gx === x1) && (gz === z || gz === z1); setze(gx, g + k, gz, B[a ? o.eck || 'stamm' : k === 1 && o.sockel ? o.sockel : o.wand]); } } } }
+  setze(x + o.tuer, g + 1, z1, B.tuer); setze(x + o.tuer, g + 2, z1, B.tueroben); TUERFARBE[platz(x + o.tuer, g + 1, z1)] = o.tuerfarbe;
+  (o.fenster || []).forEach(function (f) { setze(x + f, g + 2, z1, B.glas); setze(x + f, g + 2, z, B.glas); }); setze(x, g + 2, z + 2, B.glas); setze(x1, g + 2, z + 2, B.glas);
+  ym = Math.floor((t + 2) / 2);
+  for (k = 0; k <= ym; k++) {
+    for (gx = x - 1; gx <= x1 + 1; gx++) { a = z - 1 + k; c = z1 + 1 - k; if (a > c) { continue; } setze(gx, g + 4 + k, a, B[o.dach]); setze(gx, g + 4 + k, c, B[o.dach]); }
+    for (gz = z + k; gz <= z1 - k; gz++) { setze(x, g + 4 + k, gz, B[o.wand]); setze(x1, g + 4 + k, gz, B[o.wand]); }
+  }
+  if (o.schlot) { for (k = 4; k < 5 + ym; k++) { setze(x + o.schlot, g + k, z + 1, B.ziegel); } }
+  if (name) { besitz(name, x - 1, z - 1, x1 + 1, z1 + 1); }
+}
+/* Ein Marktstand mit Markise */
+function marktstand(x, z, a, b, ware) {
+  var i, g = GRUND + 1; for (i = 0; i < 4; i++) { setze(x + i, g, z, i === 1 ? B[ware] : B.tisch); setze(x + i, g + 2, z, B[i % 2 ? a : b]); setze(x + i, g + 2, z - 1, B[i % 2 ? a : b]); }
+  [[0, 0], [3, 0], [0, -1], [3, -1]].forEach(function (p) { if (hol(x + p[0], g, z + p[1]) !== B.tisch) { setze(x + p[0], g, z + p[1], B.zaun); } setze(x + p[0], g + 1, z + p[1], B.zaun); });
+}
+
 function inselBauen() {
   var z1 = wuerfel(2026), hoehe = new Int8Array(LAGE), x, z, y, d, h, r, i, frei, p, g, naehe;
   leeren(welt); leeren(geschuetzt); BESITZER.length = 1; TUERFARBE = {}; SOCKEL.length = 0;
@@ -51,34 +84,10 @@ function inselBauen() {
   } }
 
   /* 3. Wege */
-  function weg(l) {
-    var i, a, b, n, k, px, pz, dx, dz, t;
-    for (i = 0; i < l.length - 1; i++) {
-      a = l[i]; b = l[i + 1]; n = Math.ceil(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) * 2);
-      for (k = 0; k <= n; k++) {
-        px = mitte(a[0], b[0], k / n) + (rauschen(k / 9 + i * 7, 3, 11) - 0.5) * 2 * Math.sin(k / n * Math.PI); pz = mitte(a[1], b[1], k / n) + (rauschen(k / 9 + i * 5, 9, 12) - 0.5) * 2 * Math.sin(k / n * Math.PI);
-        for (dx = 0; dx < 2; dx++) { for (dz = 0; dz < 2; dz++) { t = boden(Math.round(px) + dx, Math.round(pz) + dz) - 1; if (hol(Math.round(px) + dx, t, Math.round(pz) + dz) === B.gras) { setze(Math.round(px) + dx, t, Math.round(pz) + dz, B.weg); } } }
-      }
-    }
-  }
-  weg([[17, 50], [24, 49], [33, 45], [44, 42]]); weg([[24, 48], [24, 40], [24, 33]]); weg([[25, 34], [34, 32], [44, 38]]); weg([[50, 44], [46, 50], [41, 54]]); weg([[54, 44], [59, 50], [61, 57]]);
-  weg([[57, 42], [66, 45], [74, 50]]); weg([[57, 40], [66, 32], [77, 27]]); weg([[47, 36], [44, 28], [46, 23]]); weg([[58, 38], [58, 44]]);
+  wegLegen([[17, 50], [24, 49], [33, 45], [44, 42]]); wegLegen([[24, 48], [24, 40], [24, 33]]); wegLegen([[25, 34], [34, 32], [44, 38]]); wegLegen([[50, 44], [46, 50], [41, 54]]); wegLegen([[54, 44], [59, 50], [61, 57]]);
+  wegLegen([[57, 42], [66, 45], [74, 50]]); wegLegen([[57, 40], [66, 32], [77, 27]]); wegLegen([[47, 36], [44, 28], [46, 23]]); wegLegen([[58, 38], [58, 44]]);
 
   /* 4. Dorf */
-  function haus(name, x, z, b, t, o) {
-    var gx, gz, k, ym, g = GRUND, x1 = x + b - 1, z1 = z + t - 1, a, c;
-    fuelle(x - 1, g + 1, z - 1, x1 + 1, g + 9, z1 + 1, 0); fuelle(x, g - 1, z, x1, g, z1, B.bretter); fuelle(x, g, z, x1, g, z1, B[o.dielen || 'bretter']);
-    for (gz = z; gz <= z1; gz++) { for (gx = x; gx <= x1; gx++) { if (gx === x || gx === x1 || gz === z || gz === z1) { for (k = 1; k <= 3; k++) { a = (gx === x || gx === x1) && (gz === z || gz === z1); setze(gx, g + k, gz, B[a ? o.eck || 'stamm' : k === 1 && o.sockel ? o.sockel : o.wand]); } } } }
-    setze(x + o.tuer, g + 1, z1, B.tuer); setze(x + o.tuer, g + 2, z1, B.tueroben); TUERFARBE[platz(x + o.tuer, g + 1, z1)] = o.tuerfarbe;
-    (o.fenster || []).forEach(function (f) { setze(x + f, g + 2, z1, B.glas); setze(x + f, g + 2, z, B.glas); }); setze(x, g + 2, z + 2, B.glas); setze(x1, g + 2, z + 2, B.glas);
-    ym = Math.floor((t + 2) / 2);
-    for (k = 0; k <= ym; k++) {
-      for (gx = x - 1; gx <= x1 + 1; gx++) { a = z - 1 + k; c = z1 + 1 - k; if (a > c) { continue; } setze(gx, g + 4 + k, a, B[o.dach]); setze(gx, g + 4 + k, c, B[o.dach]); }
-      for (gz = z + k; gz <= z1 - k; gz++) { setze(x, g + 4 + k, gz, B[o.wand]); setze(x1, g + 4 + k, gz, B[o.wand]); }
-    }
-    if (o.schlot) { for (k = 4; k < 5 + ym; k++) { setze(x + o.schlot, g + k, z + 1, B.ziegel); } }
-    besitz(name, x - 1, z - 1, x1 + 1, z1 + 1);
-  }
   g = GRUND + 1;
   haus('Mila', 19, 40, 6, 5, { wand: 'bretter', eck: 'stamm', dach: 'dachorange', tuer: 2, fenster: [4], tuerfarbe: '#ED7807' });
   setze(20, g, 41, B.bettkopf); setze(20, g, 42, B.bettfuss); setze(23, g, 41, B.tisch); setze(23, g + 1, 41, B.laterne);
@@ -94,11 +103,7 @@ function inselBauen() {
   /* Marktplatz */
   for (z = 36; z < 46; z++) { for (x = 43; x < 58; x++) { if (Math.pow((x - 50) / 7.4, 2) + Math.pow((z - 40.5) / 4.9, 2) < 1.05) { fuelle(x, GRUND + 1, z, x, GRUND + 4, z, 0); setze(x, GRUND, z, B.pflaster); } } }
   besitz('Dorf', 43, 34, 57, 46);
-  function stand(x, z, a, b, ware) {
-    var i; for (i = 0; i < 4; i++) { setze(x + i, g, z, i === 1 ? B[ware] : B.tisch); setze(x + i, g + 2, z, B[i % 2 ? a : b]); setze(x + i, g + 2, z - 1, B[i % 2 ? a : b]); }
-    [[0, 0], [3, 0], [0, -1], [3, -1]].forEach(function (p) { if (hol(x + p[0], g, z + p[1]) !== B.tisch) { setze(x + p[0], g, z + p[1], B.zaun); } setze(x + p[0], g + 1, z + p[1], B.zaun); });
-  }
-  stand(44, 38, 'stoffrot', 'stoffweiss', 'brotkorb'); stand(53, 38, 'stofflila', 'stoffweiss', 'korb');
+  marktstand(44, 38, 'stoffrot', 'stoffweiss', 'brotkorb'); marktstand(53, 38, 'stofflila', 'stoffweiss', 'korb');
   setze(50, g, 39, B.glocke); setze(48, g, 37, B.tafel);
   [[43, 42], [57, 42], [50, 45], [46, 34], [55, 34]].forEach(function (p) { setze(p[0], g, p[1], B.zaun); setze(p[0], g + 1, p[1], B.laterne); });
 
@@ -168,11 +173,11 @@ function inselBauen() {
     if (d === B.sand && y === 11) { if (r < 0.012) { setze(x, y, z, B.kiesel); } else if (r < 0.018) { setze(x, y, z, B.seestern); } else if (r < 0.03) { setze(x, y, z, B.stock); } }
   } }
 }
-function palmenFrei(x, z) { var a, b, y; for (a = -5; a <= 5; a++) { for (b = -4; b <= 4; b++) { for (y = 11; y < 14; y++) { if (BLOCK[hol(x + a, y, z + b)].baum) { return false; } } } } return !(x > 8 && x < 23 && z > 46 && z < 61); /* Am Landeplatz soll nichts im Bild stehen */ }
+function palmenFrei(x, z) { var a, b, y; if (spiel.insel) { for (a = -4; a <= 4; a++) { for (b = -3; b <= 3; b++) { for (y = 11; y < 14; y++) { if (BLOCK[hol(x + a, y, z + b)].baum) { return false; } } } } return !(x > 9 && x < 24 && z > 48 && z < 62); } for (a = -5; a <= 5; a++) { for (b = -4; b <= 4; b++) { for (y = 11; y < 14; y++) { if (BLOCK[hol(x + a, y, z + b)].baum) { return false; } } } } return !(x > 8 && x < 23 && z > 46 && z < 61); /* Am Landeplatz soll nichts im Bild stehen */ }
 
 /* Bäume. Dieselbe Funktion lässt später auch Setzlinge wachsen */
 function baumBauen(x, z, art, z1) {
-  var y = boden(x, z), h, a, b, c, q, n = 0;
+  var y = boden(x, z), h, a, b, c, q, n = 0, frucht = art === 'apfel' ? B.apfellaub : art === 'orange' ? B.orangenlaub : 0;
   function blatt(a, b, c, nr) { if (drin(a, b, c) && !hol(a, b, c)) { setze(a, b, c, nr); } }
   if (hol(x, y, z)) { setze(x, y, z, 0); }
   if (art === 'palme') {
@@ -181,11 +186,17 @@ function baumBauen(x, z, art, z1) {
     [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(function (r) { blatt(a + r[0], b, z + r[1], B.palmblatt); blatt(a + r[0] * 2, b - 1, z + r[1] * 2, B.palmblatt); });
     return;
   }
-  h = art === 'apfel' ? 3 : 3 + Math.floor(z1() * 2); for (a = 0; a < h; a++) { setze(x, y + a, z, B.stamm); }
+  if (art === 'dschungel') { /* hoch, dunkel und voller Lianen */
+    h = 6 + Math.floor(z1() * 3); for (a = 0; a < h; a++) { setze(x, y + a, z, B.urstamm); }
+    for (b = -1; b <= 2; b++) { for (a = -3; a <= 3; a++) { for (c = -3; c <= 3; c++) { q = a * a + c * c + (b > 0 ? b * b * 2.2 : 0); if (q > (b < 0 ? 7 : 11) || (Math.abs(a) === 3 && Math.abs(c) === 3) || (b === -1 && q > 4 && z1() < 0.4)) { continue; } blatt(x + a, y + h + b, z + c, B.dschungel); } } }
+    [[2, 1], [-2, 1], [1, 2], [-1, -2], [2, -1], [-1, 2]].forEach(function (r) { if (z1() > 0.45) { return; } for (c = y + h - 1; c > y && hol(x + r[0], c, z + r[1]) === B.dschungel; c--) { /* bis unter die Blätter */ } for (q = 1 + Math.floor(z1() * 3); q > 0 && c > y + 1 && !hol(x + r[0], c, z + r[1]) && (info(x + r[0], c + 1, z + r[1]).blatt); q--, c--) { setze(x + r[0], c, z + r[1], B.liane); } });
+    return;
+  }
+  h = frucht ? 3 : 3 + Math.floor(z1() * 2); for (a = 0; a < h; a++) { setze(x, y + a, z, B.stamm); }
   for (b = -1; b <= 2; b++) { for (a = -2; a <= 2; a++) { for (c = -2; c <= 2; c++) {
     q = a * a + c * c + (b > 0 ? b * b * 1.6 : 0); if (q > (b < 0 ? 5.5 : 6.5) || (Math.abs(a) === 2 && Math.abs(c) === 2) || (b === 2 && q > 8)) { continue; }
     if (b === -1 && a * a + c * c > 4 && z1() < 0.35) { continue; }
-    blatt(x + a, y + h + b, z + c, art === 'apfel' && c > 0 && b < 1 && n < 5 && z1() < 0.5 ? (n++, B.apfellaub) : B.laub);
+    blatt(x + a, y + h + b, z + c, frucht && c > 0 && b < 1 && n < 5 && z1() < 0.5 ? (n++, frucht) : B.laub);
   } } }
 }
 

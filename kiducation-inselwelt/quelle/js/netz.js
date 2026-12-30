@@ -84,7 +84,7 @@ function kreuzNetz(x, y, z, d) {
     vx = (hasch(x, z, 51) - 0.5) * 0.3, vz = (hasch(x, z, 52) - 0.5) * 0.3, i, q = [[0.12, 0.12, 0.88, 0.88], [0.12, 0.88, 0.88, 0.12]];
   for (i = 0; i < 2; i++) {
     [[q[i][0], 0, q[i][1], 0], [q[i][2], 0, q[i][3], 1], [q[i][2], 1, q[i][3], 1], [q[i][0], 1, q[i][1], 0]].forEach(function (e) {
-      landNetz.ecke(x + e[0] + vx, y + e[1] * 0.95, z + e[2] + vz, (u0 + (e[3] ? 15.96 : 0.04)) * U1, (v0 + (e[1] ? 0.04 : 15.96)) * U1, 255 * tonR, 255 * tonG, 255 * tonB, e[1] ? 255 : 0, 240, so, la, hi, x, z);
+      landNetz.ecke(x + e[0] + vx, y + (d.haengt ? e[1] : e[1] * 0.95), z + e[2] + vz, (u0 + (e[3] ? 15.96 : 0.04)) * U1, (v0 + (e[1] ? 0.04 : 15.96)) * U1, 255 * tonR, 255 * tonG, 255 * tonB, d.haengt ? (e[1] ? 0 : 120) : e[1] ? 255 : 0, 240, so, la, hi, x, z);
     });
   }
 }
@@ -104,6 +104,16 @@ function wasserNetz(x, y, z) {
   });
 }
 
+/* Ein Wasserfall: stehende Flächen im Wassernetz. Der erste Lichtwert ist 0, daran erkennt sie der Zeichner */
+function fallNetz(x, y, z) {
+  var s, S, i, e, n, so = inSonne(x, y, z) * 255, hi = himmel[platz(x, y, z)] * 17;
+  for (s = 1; s < 5; s++) {
+    S = SEITEN[s]; n = S.n; if (info(x + n[0], y, z + n[2]).fall || istDicht(x + n[0], y, z + n[2])) { continue; }
+    for (i = 0; i < 4; i++) { e = EK[i]; meerNetz.ecke(x + 0.5 + (n[0] * 0.7 + S.a[0] * e[0]) / 2, y + 0.5 + e[1] / 2, z + 0.5 + (n[2] * 0.7 + S.a[2] * e[0]) / 2, 0, 0, 0, 0, 0, 255, 0, so, 0, hi, x, z); }
+  }
+  if (!info(x, y + 1, z).fall) { wasserNetz(x, y, z); }
+}
+
 function feldBauen(fx, fz) {
   var x, y, z, d, nr, s, S, p, n, l, i;
   landNetz.n = 0; meerNetz.n = 0;
@@ -111,7 +121,7 @@ function feldBauen(fx, fz) {
     for (z = fz * FELD; z < (fz + 1) * FELD; z++) {
       for (x = fx * FELD; x < (fx + 1) * FELD; x++) {
         p = platz(x, y, z); nr = welt[p]; if (!nr) { continue; } d = BLOCK[nr];
-        if (d.wasser) { if (!BLOCK[hol(x, y + 1, z)].wasser) { wasserNetz(x, y, z); } continue; }
+        if (d.wasser) { if (!BLOCK[hol(x, y + 1, z)].wasser) { wasserNetz(x, y, z); } continue; } if (d.fall) { fallNetz(x, y, z); continue; }
         tonR = tonG = tonB = 1; if (d.ton) { tonFuer(d, x, y, z); }
         if (d.dicht) {
           for (s = 0; s < 5; s++) {

@@ -82,6 +82,24 @@ tex('schatten', function (x, y) { var d = Math.sqrt((x - 7.5) * (x - 7.5) + (y -
 tex('strahl', function (x, y) { return [255, 255, 255, 34]; });
 tex('perle', function (x, y) { return x > 1 && x < 6 && y > 1 && y < 6 ? '#FFFFFF' : '#EFE9F7'; });
 
+/* Papageieninsel. Neue Oberflächen immer hier hinten anfügen, sonst ändern sich die Muster der alten */
+tex('orange', function (x, y) {
+  var i, a = [[2, 9], [9, 3], [10, 10], [4, 2]];
+  for (i = 0; i < 4; i++) { if (x >= a[i][0] && x < a[i][0] + 4 && y >= a[i][1] && y < a[i][1] + 4 && !((x === a[i][0] || x === a[i][0] + 3) && (y === a[i][1] || y === a[i][1] + 3))) { return x === a[i][0] + 1 && y === a[i][1] + 1 ? '#FFD39A' : '#F58A1F'; } }
+  return korn([['#4C9E4A'], ['#3F8E40', 0.3], ['#5CAF57', 0.22]], 2)(x, y);
+});
+tex('dschungel', korn([['#2F8A4C'], ['#277A42', 0.3], ['#3E9E58', 0.22], ['#1F6837', 0.1]], 2));
+tex('ur_s', function (x, y) { var r = hasch(x, 0, 61) * 0.7 + hasch(x, Math.floor(y / 5), 62) * 0.3, m = hasch(x >> 1, y >> 1, 63); return m < 0.12 ? '#4F8A47' : r < 0.32 ? '#5E4334' : r < 0.64 ? '#6E5040' : '#7D5D4A'; });
+tex('ur_o', function (x, y) { var d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); return d > 6.6 ? '#5E4334' : Math.floor(d) % 2 ? '#B08A6B' : '#C9A585'; });
+tex('liane', function (x, y) { var m = 7 + Math.round(Math.sin(y * 0.7) * 1.6), n = 11 + Math.round(Math.sin(y * 0.6 + 2) * 1.4); return x === m || x === m + 1 ? '#3F8839' : (x === n && y < 11) ? '#4E9A45' : ((y % 5 === 1 || y % 5 === 2) && (x === m - 1 || x === m - 2)) || (y % 5 > 2 && y % 5 < 5 && (x === m + 2 || x === m + 3)) ? '#63B457' : null; });
+tex('farn', function (x, y) { var d = Math.abs(x - 7.5), h = 15 - y; return h < 1 ? null : d < 1 && h < 9 ? '#2F7A3E' : (Math.abs(h - (11 - d * d * 0.16)) < 1.3 && d < 7.5) || (Math.abs(h - (7 - d * d * 0.1)) < 1.1 && d < 7) ? (hasch(x, y, 64) < 0.4 ? '#3E9450' : '#52AB5C') : (x + y) % 3 === 0 && d < 5 && h < 9 && h > 3 ? '#3E9450' : null; });
+tex('bambus_s', function (x, y) { return y % 8 === 7 ? '#8AA03C' : y % 8 === 0 ? '#D3DE8A' : x % 4 === 3 ? '#A3B84E' : hasch(x >> 1, y >> 3, 65) < 0.4 ? '#B7CA5F' : '#C2D46C'; });
+tex('tempel', function (x, y) { var z = Math.floor(y / 8), s = (x + z * 8) % 16, m = hasch(x >> 1, y >> 1, 66); return m < 0.13 ? '#6FA05A' : y % 8 === 7 || s === 15 ? '#8F8A74' : y % 8 === 0 ? '#D2CCB2' : hasch(z, Math.floor((x + z * 8) / 16), 67) < 0.5 ? '#BDB79C' : '#B3AD92'; });
+tex('ananas', function (x, y) { var d = Math.abs(x - 7.5); return y > 6 && y < 15 && d < 3.6 - (y > 13 ? 1 : 0) ? ((x + y) % 3 === 0 || (x - y + 30) % 3 === 0 ? '#D79A0C' : '#FFC93C') : y <= 6 && (Math.abs(d - (6 - y) * 0.6) < 1 || d < 1) ? '#4E9A45' : null; });
+tex('blumepink', blume('#F0588F', '#FFE27A'));
+tex('fracht', function (x, y) { return x < 2 || x > 13 || y < 2 || y > 13 ? '#8A5A3C' : Math.abs(x - y) < 2 ? '#9C6A41' : (x + 1) % 4 === 0 ? '#B47A46' : '#CC935A'; });
+tex('schatz', function (x, y) { return (Math.abs(x - y) < 2 || Math.abs(x + y - 15) < 2) && x > 1 && x < 14 ? '#D9412F' : ERDE(x, y); });
+
 /* Alle Oberflächen auf einem großen Bild. Um jede liegt ein Rand von 8 Punkten, der sie fortsetzt,
    sonst sieht man zwischen den Blöcken feine Linien von der Nachbaroberfläche */
 function atlasMalen() {
@@ -182,3 +200,26 @@ modell('steg', 'Steg', [[0, 12, 0, 16, 16, 16, 'bretter'], [1, 0, 1, 4, 12, 4, '
 block('tuer', { name: 'Tür', tuer: 1, mit: 'hand', gibt: ['tuer', 1] });
 block('tueroben', { name: 'Tür', tuer: 2, mit: 'hand', gibt: ['tuer', 1] });
 modell('glas3', 'Wunschglas', [[4, 0, 4, 12, 1, 12, '', '#CFEFF5'], [4, 1, 4, 5, 11, 12, '', '#CFEFF5'], [11, 1, 4, 12, 11, 12, '', '#CFEFF5'], [5, 1, 4, 11, 6, 11, '', '#F6A877'], [5, 11, 5, 11, 13, 11, '', '#B07B45']], { fest: 1, tun: 'glas' });
+
+/* ---------- Ab hier: Blöcke der Papageieninsel ---------- */
+wuerfelblock('orangenlaub', 'Orangenbaum', 'orange', 0, 'hand', null, { ton: 2, blatt: 1, ernte: 'orange' });
+wuerfelblock('dschungel', 'Dschungelblätter', 'dschungel', 0, 'hand', null, { ton: 2, blatt: 1 });
+wuerfelblock('urstamm', 'Urwaldbaum', 'ur_o', 'ur_s', 'axt', ['holz', 1], { baum: 1 });
+block('liane', { name: 'Liane', kreuz: TEX.liane, nimm: ['liane', 1], blatt: 1, haengt: 1 });
+block('farn', { name: 'Farn', kreuz: TEX.farn, mit: 'hand', gibt: ['stroh', 1], wiegt: 1, ton: 2 });
+modell('bambus', 'Bambus', [[2.500, 0, 3, 6.500, 16, 7, 'bambus_s'], [9, 0, 2, 12.500, 16, 5.500, 'bambus_s'], [8, 0, 9, 12, 16, 13, 'bambus_s'], [2, 0, 10.500, 5, 16, 13.500, 'bambus_s']], { fest: 1, mit: 'axt', gibt: ['bambus', 1] });
+wuerfelblock('tempel', 'Tempelstein', 'tempel', 0, 'hacke', ['tempel', 1]);
+block('fall', { name: 'Wasserfall', fall: 1 });
+modell('feder', 'Papageienfeder', [[3, 0.300, 7.400, 13, 1, 8.600, '', '#FFF7E6'], [4, 0.600, 5.800, 9, 1.300, 10.200, '', '#D9412F'], [8.500, 0.600, 6.200, 11.500, 1.300, 9.800, '', '#FFC93C'], [11, 0.600, 6.800, 13.500, 1.300, 9.200, '', '#2C6FA8']], { nimm: ['feder', 1] });
+modell('kokos', 'Kokosnuss', [[4.500, 0, 4.500, 11.500, 7, 11.500, '', '#7A5036'], [5.500, 6.500, 5.500, 10.500, 8, 10.500, '', '#8C6044'], [6, 5, 11.300, 7.200, 6.200, 11.800, '', '#3A2A25'], [8.800, 5, 11.300, 10, 6.200, 11.800, '', '#3A2A25']], { nimm: ['kokos', 1] });
+block('ananas', { name: 'Ananas', kreuz: TEX.ananas, nimm: ['ananas', 1], wiegt: 1 });
+block('blumepink', { name: 'Hibiskus', kreuz: TEX.blumepink, nimm: ['blume', 1], wiegt: 1 });
+modell('theke', 'Saftstand', [[0, 12, 0, 16, 14.500, 16, 'bretter'], [0, 0, 1, 16, 12, 3, '', '#D9A468'], [1, 0, 12.500, 3.500, 12, 15, '', '#8A5A3C'], [12.500, 0, 12.500, 15, 12, 15, '', '#8A5A3C'], [2, 14.500, 4, 7, 21, 9, '', '#F58A1F'], [1.600, 21, 3.600, 7.400, 22, 9.400, '', '#FFF7E6'], [9.500, 14.500, 5, 12, 18, 7.500, '', '#FFF7E6'], [12.500, 14.500, 9, 15, 18, 11.500, '', '#FFF7E6'], [9, 14.500, 10, 11.500, 18, 12.500, '', '#FFF7E6']], { fest: 1, tun: 'theke' });
+wuerfelblock('schatz', 'Rotes Kreuz', 'schatz', 'erde', 'schaufel', null);
+modell('spur', 'Farbspur', [[3, 0, 3, 6.500, 0.400, 9, '', '#8B6FC0'], [3.300, 0, 9.600, 6.200, 0.400, 12, '', '#8B6FC0'], [9.500, 0, 5, 13, 0.400, 11, '', '#8B6FC0'], [9.800, 0, 11.600, 12.700, 0.400, 14, '', '#8B6FC0']], { nimm: ['spur', 1] });
+modell('presse', 'Druckerpresse', [[0, 0, 1, 16, 5, 15, '', '#6B4630'], [0, 5, 6, 2.500, 16, 10, '', '#8A5A3C'], [13.500, 5, 6, 16, 16, 10, '', '#8A5A3C'], [0, 14, 5.500, 16, 16, 10.500, '', '#A66F3E'], [7, 9, 7, 9, 14, 9, '', '#8C979B'], [3, 7.500, 4, 13, 9.500, 12, '', '#3F5560'], [2.500, 5, 3.500, 13.500, 6, 12.500, '', '#FFFBF3'], [4, 11.800, 7.500, 12, 12.800, 8.500, '', '#12303A']], { fest: 1, tun: 'presse' });
+modell('podest', 'Ware', [[1, 0, 1, 15, 11, 15, '', '#D9534F'], [0, 11, 0, 16, 13, 16, '', '#FFE27A']], { fest: 1, tun: 'ware' });
+wuerfelblock('fracht', 'Leere Fischkiste', 'fracht', 0, '', null);
+modell('bank', 'Bank', [[0, 6, 4, 16, 8, 13, 'bretter'], [0, 8, 2.500, 16, 15, 4.500, 'bretter'], [1, 0, 5, 3, 6, 12, '', '#8A5A3C'], [13, 0, 5, 15, 6, 12, '', '#8A5A3C']], { fest: 1, mit: 'hand', gibt: ['bank', 1] });
+modell('scheine', 'Ein Stapel Geldscheine', [[1, 0, 3, 8, 7, 7.500, '', '#FFE27A'], [8.500, 0, 2.500, 15, 5, 7, '', '#FFE27A'], [2, 0, 8.500, 9, 9, 13, '', '#FFE27A'], [9.500, 0, 8, 15.500, 6, 12.500, '', '#FFE27A'], [3.500, 0, 2.900, 5.500, 7.100, 7.600, '', '#D99A00'], [11, 0, 2.400, 12.500, 5.100, 7.100, '', '#D99A00'], [5, 0, 8.400, 6.500, 9.100, 13.100, '', '#D99A00'], [12, 0, 7.900, 13.500, 6.100, 12.600, '', '#D99A00']], { fest: 1 });
+BLOCK[B.stoffgelb].gibt = ['markise', 1];

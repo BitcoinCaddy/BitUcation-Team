@@ -13,7 +13,7 @@ import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 # Die Reihenfolge ist wichtig: Jede Datei benutzt, was weiter oben steht
-SKRIPTE = [l for l in """grund ton bilder bloecke welt netz zeichner figuren insel dinge laufen speichern oberflaeche handel orte spieler leute eingabe flaschenpost geschichte kapitel start""".split()]
+SKRIPTE = [l for l in """grund ton bilder bloecke welt netz zeichner figuren insel insel2 dinge laufen speichern oberflaeche handel orte spieler leute inseln aufgaben eingabe flaschenpost geschichte spiele2 kapitel kapitel2 start""".split()]
 
 
 def lies(*teile):

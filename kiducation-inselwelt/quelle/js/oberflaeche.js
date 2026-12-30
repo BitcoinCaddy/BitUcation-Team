@@ -45,11 +45,11 @@ function hudBauen() {
   ui.kn = { karte: hudKnopf('schatzkarte', 'Karte', karteUm), rucksack: hudKnopf('rucksack', 'Rucksack', function () { rucksackZeigen('rucksack'); }), menue: hudKnopf('menue', 'Menü', menueZeigen) };
   ui.oben = el('div.w-oben', {}, [ui.ziel, el('div.w-rechts', {}, [el('div.w-werte', {}, [ui.muscheln, ui.uhr]), el('div.w-knoepfe', {}, [ui.kn.karte, ui.kn.rucksack, ui.kn.menue])])]);
   ui.leiste = el('div.w-leiste', { role: 'toolbar', 'aria-label': 'Bauleiste' }); ui.tun = el('button.w-tun', { type: 'button', klick: function () { vorneTun(); } }, [el('span.w-tunbild'), el('span.w-tuntext')]);
-  ui.blick = el('div.w-blick', { 'aria-hidden': 'true' }); ui.meldungen = el('div.w-meldungen', { role: 'status' }); ui.rede = el('div.w-rede', { role: 'dialog', 'aria-live': 'polite' }); ui.fenster = el('div.w-fensterplatz'); ui.ring = el('div.w-ring'); ui.schwarz = el('div.w-schwarz', { 'aria-hidden': 'true' }); ui.regen = el('div.w-regen', { 'aria-hidden': 'true' });
-  [ui.regen, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
+  ui.blick = el('div.w-blick', { 'aria-hidden': 'true' }); ui.meldungen = el('div.w-meldungen', { role: 'status' }); ui.rede = el('div.w-rede', { role: 'dialog', 'aria-live': 'polite' }); ui.fenster = el('div.w-fensterplatz'); ui.ring = el('div.w-ring'); ui.schwarz = el('div.w-schwarz', { 'aria-hidden': 'true' }); ui.regen = el('div.w-regen', { 'aria-hidden': 'true' }); ui.kasse = el('div.w-kasse', { role: 'status' });
+  [ui.regen, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.kasse, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
 }
 function hudKnopf(bild, name, fn) { return el('button.w-hud', { type: 'button', 'aria-label': name, title: name, klick: function () { ton('tipp'); fn(); } }, [bildEl(bild), el('span.w-hudname', {}, name)]); }
-function spielSteht() { return !!(fensterOffen || redeOffen || spiel.pause || karteAn || schlaeft); }
+function spielSteht() { return !!(fensterOffen || redeOffen || spiel.pause || karteAn || schlaeft || verkauf); }
 
 var hudStand = {};
 function hudTick() {
@@ -60,7 +60,7 @@ function hudTick() {
   i = spielSteht() ? 'w-ruhig' : ''; if (hudStand.ruhig !== i) { hudStand.ruhig = i; document.getElementById('welt').classList.toggle('w-ruhig', !!i); }
   if (fensterOffen || redeOffen) { return; }
   z = zielJetzt(); ui.ziel.style.display = z ? '' : 'none';
-  if (z) { t = z.text + '|' + (z.bild || ''); if (hudStand.ziel !== t) { hudStand.ziel = t; ui.zielText.textContent = z.text; leer(ui.zielBild); ui.zielBild.innerHTML = LEUTE[z.bild] || z.bild === 'zwick' ? gesicht(z.bild) : ''; if (!ui.zielBild.innerHTML) { ui.zielBild.appendChild(dingBild(z.bild || 'stern')); } ui.ziel.classList.remove('w-neu'); void ui.ziel.offsetWidth; ui.ziel.classList.add('w-neu'); }
+  if (z) { t = z.text + '|' + (z.bild || ''); if (hudStand.ziel !== t) { hudStand.ziel = t; ui.zielText.textContent = z.text; leer(ui.zielBild); ui.zielBild.innerHTML = LEUTE[z.bild] || z.bild === 'zwick' || z.bild === 'plapper' ? gesicht(z.bild) : ''; if (!ui.zielBild.innerHTML) { ui.zielBild.appendChild(dingBild(z.bild || 'stern')); } ui.ziel.classList.remove('w-neu'); void ui.ziel.offsetWidth; ui.ziel.classList.add('w-neu'); }
     t = z.stand ? Math.min(z.stand[0], z.stand[1]) + ' von ' + z.stand[1] : ''; if (hudStand.stand !== t) { hudStand.stand = t; ui.zielStand.textContent = t; ui.zielStand.style.display = t ? '' : 'none'; } }
   v = spielSteht() ? null : vorneWas(); t = v ? v.text + '|' + v.bild : ''; if (hudStand.tun !== t) { hudStand.tun = t; ui.tun.style.display = v ? '' : 'none'; if (v) { leer(ui.tun.firstChild).appendChild(dingBild(v.bild)); ui.tun.lastChild.textContent = v.text; } }
 }
@@ -103,10 +103,10 @@ function redeMalen(wer, laune, text, antworten, wahl) {
   var n = leuteName(wer), r = el('div.w-antworten' + (wahl && antworten.length > 1 ? '.w-wahl' : '')), npc = leuteFinden(wer), b, lesbar = text; if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; }
   leer(ui.rede); antworten.forEach(function (a) { b = knopf(a[0], a[1], wahl ? 'hell' : 'haupt'); if (a[2]) { b.insertBefore(dingBild(a[2]), b.firstChild); } r.appendChild(b); });
   if (wahl) { lesbar += ' ' + antworten.map(function (a) { return a[0]; }).join('. Oder: '); }
-  ui.rede.appendChild(el('div.w-redekasten', {}, [el('div.w-gesicht', { html: LEUTE[wer] || wer === 'zwick' ? gesicht(wer, laune) : '' }), el('div.w-redetext', {}, [n ? el('b.w-name', {}, n) : null, el('p', {}, text), r]), kannLesen ? el('button.w-lesen', { type: 'button', 'aria-label': 'Vorlesen', klick: function () { vorlesen(lesbar); } }, bildEl('ton')) : null]));
-  if (!LEUTE[wer] && wer !== 'zwick') { ui.rede.querySelector('.w-gesicht').style.display = 'none'; }
+  ui.rede.appendChild(el('div.w-redekasten', {}, [el('div.w-gesicht', { html: LEUTE[wer] || wer === 'zwick' || wer === 'plapper' ? gesicht(wer, laune) : '' }), el('div.w-redetext', {}, [n ? el('b.w-name', {}, n) : null, el('p', {}, text), r]), kannLesen ? el('button.w-lesen', { type: 'button', 'aria-label': 'Vorlesen', klick: function () { vorlesen(lesbar); } }, bildEl('ton')) : null]));
+  if (!LEUTE[wer] && wer !== 'zwick' && wer !== 'plapper') { ui.rede.querySelector('.w-gesicht').style.display = 'none'; }
   ui.rede.classList.add('w-da'); redeOffen = { npc: npc, antworten: antworten }; if (npc) { npc.redet = true; npc.redetBis = zeit + 1 + text.length * 0.045; schauZu(npc, ich.px, ich.pz); schauZu(ich, npc.px, npc.pz); }
-  laufRichtung = null; ich.weg = null; b = r.querySelector('button'); if (b && !finger) { b.focus({ preventScroll: true }); } if (spiel.vorlesen) { vorlesen(lesbar); }
+  if (plapper && wer !== 'plapper') { plapperHoert(text); } laufRichtung = null; ich.weg = null; b = r.querySelector('button'); if (b && !finger) { b.focus({ preventScroll: true }); } if (spiel.vorlesen) { vorlesen(lesbar); }
 }
 function redeZu() { if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; } redeOffen = null; ui.rede.classList.remove('w-da'); leer(ui.rede); schweig(); sperre = 0.15; bild.focus({ preventScroll: true }); }
 
@@ -129,7 +129,7 @@ function rucksackZeigen(reiter) {
     if (!endlos()) { inhalt.appendChild(el('div.w-last' + (g > TRAGEN ? '.w-schwer' : ''), {}, [el('div.w-lastbalken', {}, el('i', { style: 'width:' + anteil + '%' })), el('span', {}, g + ' Kilo. ' + (g > TRAGEN * 2 ? 'Viel zu schwer! Du kannst kaum laufen.' : g > TRAGEN ? 'Uff, ganz schön schwer. Du läufst langsam.' : 'Das trägst du leicht.'))])); }
     if (!k.length) { inhalt.appendChild(el('p.w-leise', {}, 'Dein Rucksack ist leer.')); return; }
     inhalt.appendChild(el('div.w-raster', {}, k.map(function (id) { return el('button.w-ding' + (detail === id ? '.w-an' : ''), { type: 'button', 'aria-label': anzahl(id, habe(id)), klick: function () { ton('tipp'); detail = detail === id ? null : id; male(); } }, [dingBild(id), el('b', {}, String(habe(id))), el('span', {}, habe(id) === 1 ? DING[id].n : DING[id].m)]); })));
-    if (detail && habe(detail)) { d = DING[detail]; inhalt.appendChild(el('div.w-detail', {}, [el('p', {}, dingText(detail)), el('div.w-reihe', {}, [d.block ? knopf('Zum Bauen nehmen', function () { waehle(detail); fensterZu(); }, 'haupt') : null, d.fund || d.werkzeug || /^(bauplan|segel|wunschglas|bett|buch)$/.test(detail) ? null : knopf('Eins weglegen', function () { gibWeg(detail, 1); }, 'hell')])])); }
+    if (detail && habe(detail)) { d = DING[detail]; inhalt.appendChild(el('div.w-detail', {}, [el('p', {}, dingText(detail)), el('div.w-reihe', {}, [d.block ? knopf('Zum Bauen nehmen', function () { waehle(detail); fensterZu(); }, 'haupt') : null, d.fund || d.werkzeug || d.fest || /^(bauplan|segel|wunschglas|bett|buch)$/.test(detail) ? null : knopf('Eins weglegen', function () { gibWeg(detail, 1); }, 'hell')])])); }
   }
   male(); fenster('Dein Rucksack', [reihe, inhalt], { breit: 1, neu: male });
 }
@@ -152,8 +152,9 @@ function albumMalen(inhalt) {
 function notizenMalen(inhalt) {
   var z = spiel.daten.zettel || {}, k = Object.keys(z);
   if (k.length && !geld.art) { inhalt.appendChild(el('h3', {}, 'Wer hat was?')); inhalt.appendChild(el('div.w-zettel', {}, k.map(function (w) { return el('div.w-zettelzeile', {}, [el('span.w-kopf', { html: gesicht(w) }), el('b', {}, LEUTE[w].name), el('span', {}, 'hat'), dingBild(z[w][0]), el('span', {}, 'und braucht'), dingBild(z[w][1])]); }))); }
+  if (bittenListe()) { inhalt.appendChild(el('h3', {}, 'Wer braucht heute Hilfe?')); inhalt.appendChild(bittenListe()); }
   if (spiel.gelernt.length) { inhalt.appendChild(el('h3', {}, 'Das weißt du jetzt')); spiel.gelernt.forEach(function (i) { var l = LERNKARTEN[i]; inhalt.appendChild(el('div.w-wissen', {}, [dingBild(l.bild), el('div', {}, [el('b', {}, l.titel), el('p', {}, gross() ? l.g : l.k)])])); }); }
-  if (!k.length && !spiel.gelernt.length) { inhalt.appendChild(el('p.w-leise', {}, 'Noch steht hier nichts. Sprich mit den Leuten auf der Insel!')); }
+  if (!k.length && !spiel.gelernt.length && !bittenListe()) { inhalt.appendChild(el('p.w-leise', {}, 'Noch steht hier nichts. Sprich mit den Leuten auf der Insel!')); }
 }
 
 /* Menü */
@@ -170,7 +171,7 @@ function menueZeigen() {
   fenster('Pause', [l]);
 }
 function befreien() {
-  var o = spiel.daten.heim || ORT.strand, frei = o[2] && !istFest(o[0], o[2], o[1]) && !istFest(o[0], o[2] + 1, o[1]) && istFest(o[0], o[2] - 1, o[1]); hinstellen(ich, o[0], o[1], frei ? o[2] : undefined); ich.weg = null; vorhaben = null; schnittPruefen(ich.x, ich.y, ich.z, true); melde('Zwick hat dich befreit.', 'krebs');
+  var o = spiel.daten.heim || INSEL().start, frei = o[2] && !istFest(o[0], o[2], o[1]) && !istFest(o[0], o[2] + 1, o[1]) && istFest(o[0], o[2] - 1, o[1]); hinstellen(ich, o[0], o[1], frei ? o[2] : undefined); ich.weg = null; vorhaben = null; schnittPruefen(ich.x, ich.y, ich.z, true); melde('Zwick hat dich befreit.', 'krebs');
 }
 function hilfeZeigen() {
   fenster('So wird gespielt', [el('div.w-hilfe', {}, [

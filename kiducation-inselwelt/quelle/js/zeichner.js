@@ -24,9 +24,11 @@ var LAND_PROG = KOPF + 'uniform sampler2D uAtlas; uniform sampler2D uMaske; unif
   'if (uModus > .5 && uModus < 1.5 && m > .7) l = max(l, uInnen * vLicht.x);' +
   'gl_FragColor = vec4(t.rgb * vFarbe.rgb * l, t.a * uDeck); }';
 var MEER_ECKEN = 'attribute vec3 aOrt; attribute vec4 aFarbe; attribute vec4 aLicht; uniform mat4 uMatrix; uniform float uZeit; varying vec2 vMeer; varying vec4 vLicht; varying vec3 vOrt;' +
-  'void main() { vec3 p = aOrt; float r = clamp(min(min(p.x, 96. - p.x), min(p.z, 72. - p.z)) / 5., 0., 1.); p.y += r * (.05 * sin(uZeit * 1.2 + p.x * .8 + p.z * .6) + .04 * sin(uZeit * .9 + p.z * 1.1)); vMeer = aFarbe.xy; vLicht = aLicht; vOrt = aOrt; gl_Position = uMatrix * vec4(p, 1.); }';
+  'void main() { vec3 p = aOrt; float r = clamp(min(min(p.x, 96. - p.x), min(p.z, 72. - p.z)) / 5., 0., 1.); p.y += r * aLicht.x * (.05 * sin(uZeit * 1.2 + p.x * .8 + p.z * .6) + .04 * sin(uZeit * .9 + p.z * 1.1)); vMeer = aFarbe.xy; vLicht = aLicht; vOrt = aOrt; gl_Position = uMatrix * vec4(p, 1.); }';
 var MEER_PROG = KOPF + 'uniform vec3 uGrund; uniform vec3 uSonne; uniform vec3 uLampe; uniform vec4 uTraeger; uniform float uZeit; uniform float uTag; varying vec2 vMeer; varying vec4 vLicht; varying vec3 vOrt;' +
   'void main() { vec2 p = floor(vOrt.xz * 8.) / 8.; float t = uZeit;' +
+  /* Wasserfall: Streifen, die nach unten laufen */
+  'if (vLicht.x < .5) { float a = floor((vOrt.x + vOrt.z) * 6.); float g = 3.2 + 2.2 * fract(sin(a * 7.13) * 43.7); float h = fract(sin(a * 12.9 + floor((vOrt.y + t * g) * 2.2) * 4.1) * 437.58); vec3 c = mix(vec3(.42, .78, .86), vec3(.93, .99, 1.), step(.55, h) * .75 + step(.86, h) * .25); c = mix(c, vec3(1.), smoothstep(11.6, 10.8, vOrt.y) * .8); gl_FragColor = vec4(c * (uGrund * 1.08 + uSonne * mix(.6, 1., vLicht.y)), .9); return; }' +
   'float w = sin(p.x * 1.3 + t * .9 + 1.6 * sin(p.y * 1.1 + t * .5)) * sin(p.y * 1.5 - t * .7 + 1.4 * sin(p.x * .9 - t * .3));' +
   'vec3 f = mix(vec3(.45, .83, .84), vec3(.16, .57, .68), smoothstep(.1, .55, vMeer.x)); f = mix(f, vec3(.10, .44, .57), smoothstep(.55, 1., vMeer.x));' +
   'f += .05 * step(.76, w) + .05 * step(.92, w); f -= .02 * step(w, -.84);' +

@@ -41,6 +41,7 @@ function ton(was) {
       case 'glocke': [880, 1318, 1760].forEach(function (f, i) { note(f, 0, 1.4 - i * 0.3, 'sine', 0.09 / (i + 1)); }); note(880, 0.5, 1.2, 'sine', 0.08); break;
       case 'donner': rausch(0, 1.6, 90, 0.9, 0.6); break;
       case 'schlaf': [523, 440, 392, 330].forEach(function (f, i) { note(f, i * 0.28, 0.6, 'sine', 0.07); }); break;
+      case 'meer': [0, 0.7, 1.4].forEach(function (v) { rausch(v, 1.1, 500, 0.3, 0.6); }); note(392, 0, 0.5, 'sine', 0.06); note(523, 0.4, 0.5, 'sine', 0.06); note(659, 0.8, 0.8, 'sine', 0.06); break;
       case 'tipp': note(480, 0, 0.05, 'triangle', 0.05); break;
       case 'schaf': note(330, 0, 0.35, 'sawtooth', 0.03, 290); break;
       default: break;

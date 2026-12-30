@@ -15,7 +15,7 @@ function kartenWeite() { var s = bild.clientWidth / bild.clientHeight; return kl
 function karteUm() { if (karteAn) { karteAn = false; ui.kn.karte.classList.remove('w-an'); bild.focus({ preventScroll: true }); } else { karteAn = true; laufRichtung = null; ich.weg = null; ui.kn.karte.classList.add('w-an'); passiert('schaut', 'karte', 1); } hudStand.karte = null; }
 function kameraTick(dt) {
   var x, y, z, w, n, s = 1 - Math.exp(-dt * 6), eng = bild.clientWidth / bild.clientHeight < 0.8, w0;
-  if (karteAn) { x = 48; y = 7; z = 37; w = kartenWeite(); n = 1.02; s = 1 - Math.exp(-dt * 5); } else if (startAn) { if (startSchritt === 'figur') { x = ich.px + (eng ? 0 : 1.5); y = ich.py + (eng ? 0.1 : 0.9); z = ich.pz + (eng ? 0.6 : 0); w = 8.5; n = 0.42; } else { w = eng ? 190 : kartenWeite() * 0.9; x = 48 + Math.sin(zeit * 0.05) * 5 - (eng ? 0 : w * 0.16); y = 9; z = 38 + (eng ? 38 : 0); n = 0.86; } }
+  if (karteAn) { x = 48; n = INSEL().karte || [48, 7, 37, 1]; y = n[1]; z = n[2]; w = kartenWeite() * n[3]; n = 1.02; s = 1 - Math.exp(-dt * 5); } else if (startAn) { if (startSchritt === 'figur') { x = ich.px + (eng ? 0 : 1.5); y = ich.py + (eng ? 0.1 : 0.9); z = ich.pz + (eng ? 0.6 : 0); w = 8.5; n = 0.42; } else { w = eng ? 190 : kartenWeite() * 0.9; x = 48 + Math.sin(zeit * 0.05) * 5 - (eng ? 0 : w * 0.16); y = 9; z = 38 + (eng ? 38 : 0); n = 0.86; } }
   else { x = ich.px; y = ich.py + 0.9; z = ich.pz + 0.4; w = kamera.zielWeit * (eng ? 1.12 : 1); n = 0.92 + (kamera.zielWeit < 18 ? (18 - kamera.zielWeit) * -0.03 : 0); if (kamera.fahrt) { x = kamera.fahrt[0]; y = kamera.fahrt[1]; z = kamera.fahrt[2]; w = kamera.fahrt[3] || w; s = 1 - Math.exp(-dt * 2.4); } }
   w0 = schnell(kamera.weit - w) > 25 ? s : s * 1.1; if (sofortBild) { s = w0 = 1; sofortBild = false; }
   kamera.x += (x - kamera.x) * s; kamera.y += (y - kamera.y) * s * 0.8; kamera.z += (z - kamera.z) * s; kamera.weit += (w - kamera.weit) * w0; kamera.neigung += (n - kamera.neigung) * w0; kamera.dreh += ((karteAn || startAn ? Math.round(kamera.zielDreh / 6.2831853) * 6.2831853 + (startAn && startSchritt !== 'figur' ? Math.sin(zeit * 0.07) * 0.3 : 0) : kamera.zielDreh) - kamera.dreh) * s;
@@ -31,7 +31,7 @@ function lochTick(dt) {
 }
 
 /* ---------- Schilder über den Köpfen, Ausrufezeichen, Wegweiser ---------- */
-var tafeln = {}, KARTENNAMEN = [['Mila', 22, 42, 'mila'], ['Bens Werkstatt', 23, 28, 'ben'], ['Adas Bäckerei', 44, 30, 'ada'], ['Frau Wolle', 58, 30, 'wolle'], ['Zeithöhle', 47, 17, 'jonte'], ['Leuchtturm', 80, 20, 'klunker'], ['Baumhaus', 77, 49, 'lin'], ['Steg', 63, 61, 'tarik'], ['Dein Bauplatz', 41, 57, '']];
+var tafeln = {};
 function tafel(k, kl) { var t = tafeln[k]; if (!t) { t = tafeln[k] = { e: el('div.' + kl), an: true, x: 0, y: 0 }; ui.schilder.appendChild(t.e); } t.neu = true; return t; }
 function stellTafel(t, x, y, z, inhalt) { var p = aufSchirm(x, y, z), s = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; if (t.pos !== s) { t.pos = s; t.e.style.transform = s; } if (t.inhalt !== inhalt) { t.inhalt = inhalt; t.e.innerHTML = inhalt; } }
 function schilderTick(dt) {
@@ -40,10 +40,11 @@ function schilderTick(dt) {
   if (z && z.wo && !startAn) { ort = zielOrt(z.wo); }
   if (offen) {
     if (karteAn) { if (Math.abs(kamera.weit - kartenWeite()) < 22) { KARTENNAMEN.forEach(function (n) { if (!n[3] && (aufBauplatz(4) || spiel.frei)) { return; } stellTafel(tafel('k' + n[0], 'w-ortsname'), n[1], n[0] === 'Leuchtturm' ? 13 : 16, n[2] + (n[0] === 'Leuchtturm' ? 4 : -1), n[0]); }); stellTafel(tafel('ich', 'w-bisthier'), ich.px, ich.py + 2, ich.pz, 'Du bist hier'); } }
-    else { leute.forEach(function (l) { if (Math.abs(l.px - ich.px) < 8 && Math.abs(l.pz - ich.pz) < 7 && !redeOffen && !(schnitt.modus === 2)) { stellTafel(tafel('n' + l.id, 'w-namensschild'), l.px, l.py + (l.wer.gross ? 2.35 : 2.1), l.pz, l.wer.name); } }); }
-    if (ort && !redeOffen) { p = aufSchirm(ort[0], ort[1], ort[2]); if (karteAn || (p[0] > 30 && p[0] < b - 30 && p[1] > 60 && p[1] < h - 60)) { t = tafel('ziel', 'w-hier'); stellTafel(t, ort[0], ort[1], ort[2], '<i></i>'); i = typeof z.wo === 'string' && tafeln['n' + z.wo] && tafeln['n' + z.wo].neu; if (t.hoch !== !!i) { t.hoch = !!i; t.e.className = i ? 'w-hier w-hoch' : 'w-hier'; /* sonst verdeckt die Nadel den Namen */ } } }
+    else { leute.forEach(function (l) { if (Math.abs(l.px - ich.px) < 8 && Math.abs(l.pz - ich.pz) < 7 && !redeOffen && !(schnitt.modus === 2)) { stellTafel(tafel('n' + l.id, 'w-namensschild'), l.px, l.py + (l.wer.gross ? 2.35 : 2.1), l.pz, l.wer.name + (bitteVon(l.id) ? '<em>!</em>' : '')); } }); }
+    gaeste.forEach(function (g) { if (g.blase) { stellTafel(tafel('g' + g.nr, 'w-blase'), g.px, g.py + 2.3, g.pz, g.blase); } });
+    if (ort && !redeOffen && !verkauf) { p = aufSchirm(ort[0], ort[1], ort[2]); if (karteAn || (p[0] > 30 && p[0] < b - 30 && p[1] > 60 && p[1] < h - 60)) { t = tafel('ziel', 'w-hier'); stellTafel(t, ort[0], ort[1], ort[2], '<i></i>'); i = typeof z.wo === 'string' && tafeln['n' + z.wo] && tafeln['n' + z.wo].neu; if (t.hoch !== !!i) { t.hoch = !!i; t.e.className = i ? 'w-hier w-hoch' : 'w-hier'; /* sonst verdeckt die Nadel den Namen */ } } }
   }
-  a = ui.wegweiser.style; p = ort && offen && !karteAn && !redeOffen ? aufSchirm(ort[0], ort[1] - 1, ort[2]) : null;
+  a = ui.wegweiser.style; p = ort && offen && !karteAn && !redeOffen && !verkauf ? aufSchirm(ort[0], ort[1] - 1, ort[2]) : null;
   if (p && (p[0] < 30 || p[0] > b - 30 || p[1] < 60 || p[1] > h - 60)) { t = Math.atan2(p[1] - h / 2, p[0] - b / 2); r = Math.min((b / 2 - 46) / Math.max(0.001, Math.abs(Math.cos(t))), (h / 2 - 96) / Math.max(0.001, Math.abs(Math.sin(t)))); a.display = 'block'; a.transform = 'translate(' + (b / 2 + Math.cos(t) * r - 24) + 'px,' + (h / 2 + Math.sin(t) * r - 24) + 'px) rotate(' + (t + Math.PI / 2) + 'rad)'; } else { a.display = 'none'; }
   for (k in tafeln) { t = tafeln[k]; if (t.an !== t.neu) { t.an = t.neu; t.e.style.display = t.neu ? '' : 'none'; } }
   for (i = plusListe.length - 1; i >= 0; i--) { t = plusListe[i]; t.t += dt; if (t.t > 1.5 || startAn) { ui.schilder.removeChild(t.e); plusListe.splice(i, 1); continue; } p = aufSchirm(ich.px, ich.py + 2.1 + t.t * 0.7 + i * 0.75, ich.pz); t.e.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; t.e.style.opacity = t.t > 1.1 ? (1.5 - t.t) / 0.4 : 1; }
@@ -65,7 +66,7 @@ function beweglichesMalen() {
   for (i = 0; i < teilchen.length; i++) { t = teilchen[i]; tl.so = 0.8; tl.hi = 14; tl.la = 0; tl.sx = klemme(Math.floor(t.x), 0, W - 1); tl.sz = klemme(Math.floor(t.z), 0, T - 1); r = t.r * (t.schwebt ? 1 : 1 - t.alt / t.t * 0.6) * 16; figurSetzen(t.x, t.y, t.z, t.alt * 4, 1); kiste(-r, -r, -r, r, r, r, t.f); }
   if (zielFleck) { zielFleck.t -= 0.016; if (zielFleck.t <= 0) { zielFleck = null; } else { d = boden(klemme(zielFleck.x, 0, W - 1), klemme(zielFleck.z, 0, T - 1), Math.min(H - 1, ich.y + 5)); tl.so = 1; tl.hi = 15; tl.la = 15; figurSetzen(zielFleck.x + 0.5, d + 0.05, zielFleck.z + 0.5, 0, 1); r = 4 + zielFleck.t * 8; kiste(-r, 0, -r, r, 0.6, -r + 1.2, '#FFFFFF'); kiste(-r, 0, r - 1.2, r, 0.6, r, '#FFFFFF'); kiste(-r, 0, -r, -r + 1.2, 0.6, r, '#FFFFFF'); kiste(r - 1.2, 0, -r, r, 0.6, r, '#FFFFFF'); } }
   if (LEUCHTFEUER && licht.tag < 0.55 && !schnitt.modus) { ziel = durch.p; tl.so = 1; tl.hi = 15; tl.la = 15; for (i = 0; i < 2; i++) { figurSetzen(LEUCHTFEUER[0] + 0.5, LEUCHTFEUER[1] + 0.5, LEUCHTFEUER[2] + 0.5, zeit * 0.5 + i * Math.PI, 1); teil(0, 0, 0, 0.09); kiste(-7, -7, 24, 7, 7, 420, '#FFF2C0', TEX.strahl); } ziel = null; }
-  fundeFunkeln();
+  fundeFunkeln(); spieleMalen();
   planMalen(); vorschauMalen();
 }
 
@@ -73,7 +74,7 @@ function beweglichesMalen() {
 var letzteZeit = 0;
 function simuliere(dt) {
   zeit += dt; weckerTick(dt); wetterTick(dt); funkenTick(dt);
-  if (!startAn) { if (!spielSteht()) { uhrTick(dt); druckTick(dt); geldTick(dt); } if (!spiel.pause) { spielerTick(dt); leuteTick(dt); if (!schlaeft) { geschichteTick(dt); } } schnittPruefen(ich.vx !== ich.x && ich.t < 0.5 ? ich.vx : ich.x, ich.t < 0.5 ? ich.vy : ich.y, ich.vz !== ich.z && ich.t < 0.5 ? ich.vz : ich.z); } else { bewege(ich, dt); leuteTick(dt); }
+  if (!startAn) { if (!spielSteht()) { uhrTick(dt); druckTick(dt); geldTick(dt); } if (!spiel.pause) { spielerTick(dt); leuteTick(dt); if (!schlaeft) { geschichteTick(dt); } spieleTick(dt); } schnittPruefen(ich.vx !== ich.x && ich.t < 0.5 ? ich.vx : ich.x, ich.t < 0.5 ? ich.vy : ich.y, ich.vz !== ich.z && ich.t < 0.5 ? ich.vz : ich.z); } else { bewege(ich, dt); leuteTick(dt); }
   if (karteAn && schnitt.modus) { schnitt.modus = 0; schnittStand = ''; }
 }
 function zeige(dt) { lichtTick(); lichtNachholen(); netzeNachbauen(false); kameraTick(dt); groesse(); kameraRechnen(); lochTick(dt); beweglichesMalen(); zeichne(); schilderTick(dt); if (!startAn) { hudTick(); blickTick(dt); } }
@@ -86,13 +87,12 @@ function wetterTick(dt) {
 }
 
 /* ---------- Startbildschirm ---------- */
-function weltNeu() { weltFertig = false; geaendert = {}; inselBauen(); weltFertig = true; tuerenSuchen(); }
 function weltLicht() { leeren(sonnig); lichtOffen = null; lichtRechnen(0, W - 1, 0, T - 1); netzMerken(0, W - 1, 0, T - 1); netzeNachbauen(true); }
-function spielNeu() {
-  kamera.fahrt = null;
-  weltNeu(); tasche = {}; leiste = []; gewaehlt = null; truhen = {}; truhen[platz(ORT.sandbank[0], 11, ORT.sandbank[1])] = { glitzer: 6, wollerosa: 4, laterne: 2 }; wecker = []; teilchen = []; arbeit = null; vorhaben = null; flott = 0; geld.art = null; geld.kassen = {}; geld.stufe = 1; geld.verlauf = []; geld.glas = 0; geld.buch = 0; wetter.ziel = wetter.sturm = 0;
+function spielNeu(n) {
+  kamera.fahrt = null; spiel.insel = n || 0;
+  weltNeu(); tasche = {}; leiste = []; gewaehlt = null; truhen = INSEL().truhen(); andere = {}; wecker = []; teilchen = []; arbeit = null; vorhaben = null; flott = 0; geld.art = null; geld.kassen = {}; geld.stufe = 1; geld.verlauf = []; geld.glas = 0; geld.buch = 0; wetter.ziel = wetter.sturm = 0;
   spiel.tag = 1; spiel.uhr = 8.5; spiel.frei = false; spiel.kapitel = 0; spiel.schritt = 0; spiel.daten = {}; spiel.schritte = 0; spiel.wegschritte = 0; spiel.tausche = 0; spiel.kaeufe = 0; spiel.gesetzt = 0; spiel.wuchs = []; spiel.nachwuchs = []; spiel.gelernt = []; spiel.entdeckt = {}; spiel.uhrSteht = false; spiel.nachMitternacht = false;
-  hinstellen(ich, 15, 51); ich.dreh = ich.zielDreh = 0; ich.hand = ''; schnitt.modus = 0; schnittStand = ''; taschenNeu = true;
+  hinstellen(ich, INSEL().start[0], INSEL().start[1]); ich.dreh = ich.zielDreh = 0; ich.hand = ''; schnitt.modus = 0; schnittStand = ''; taschenNeu = true;
 }
 function losSpielen(neu) {
   startAn = false; startSchritt = ''; spiel.an = true; document.getElementById('welt').classList.toggle('w-frei', !!spiel.frei); spiel.pause = false; document.getElementById('welt').classList.remove('w-amstart'); leer(ui.start); ui.start.style.display = 'none'; leuteBauen(); if (!neu) { leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); } weltLicht(); kamera.zielDreh = 0; hudStand = {}; taschenNeu = true; schnittPruefen(ich.x, ich.y, ich.z, true); bild.focus({ preventScroll: true }); geschichteLos(neu); if (neu) { speichern(); }
@@ -114,7 +114,16 @@ function freiFragen() {
 }
 function neuFragen(frei) {
   if (!platzDa()) { return; }
-  startSchritt = ''; ui.start.classList.remove('w-figur'); leer(ui.start); ui.start.appendChild(el('div.w-startkasten', {}, [el('h1', {}, 'Wie alt bist du?'), el('div.w-alter', {}, [['k', '6 bis 9', 'ben'], ['g', '10 bis 14', 'lin']].map(function (a) { return el('button.w-alterknopf.w-alter-' + a[0], { type: 'button', klick: function () { ton('tipp'); spiel.stufe = a[0]; spielNeu(); spiel.stufe = a[0]; spiel.frei = frei; figurFragen(); } }, [el('span', { html: gesicht(a[2]) }), el('strong', {}, a[1]), el('span', {}, 'Jahre')]); })), knopf('Zurück', frei ? freiFragen : startZeigen, 'hell')])); ui.start.querySelector('button').focus({ preventScroll: true });
+  startSchritt = ''; ui.start.classList.remove('w-figur'); leer(ui.start); ui.start.appendChild(el('div.w-startkasten', {}, [el('h1', {}, 'Wie alt bist du?'), el('div.w-alter', {}, [['k', '6 bis 9', 'ben'], ['g', '10 bis 14', 'lin']].map(function (a) { return el('button.w-alterknopf.w-alter-' + a[0], { type: 'button', klick: function () { ton('tipp'); spiel.stufe = a[0]; startInsel = 0; spielNeu(); spiel.stufe = a[0]; spiel.frei = frei; if (frei) { figurFragen(); } else { inselFragen(); } } }, [el('span', { html: gesicht(a[2]) }), el('strong', {}, a[1]), el('span', {}, 'Jahre')]); })), knopf('Zurück', frei ? freiFragen : startZeigen, 'hell')])); ui.start.querySelector('button').focus({ preventScroll: true });
+}
+/* Wer die Muschelinsel schon kennt, kann gleich auf der Papageieninsel anfangen */
+var startInsel = 0;
+function inselFragen() {
+  startSchritt = ''; ui.start.classList.remove('w-figur'); leer(ui.start);
+  ui.start.appendChild(el('div.w-startkasten', {}, [el('h1', {}, 'Wo beginnt deine Reise?'), el('div.w-alter', {}, [[0, 'k', 'muschel', 'Muschelinsel', 'Hier fängt die Geschichte an.'], [1, 'g', 'papagei', 'Papageieninsel', 'Für alle, die weiterreisen.']].map(function (a) { return el('button.w-alterknopf.w-alter-' + a[1] + '.w-insel-' + a[0], { type: 'button', klick: function () { ton('tipp'); startInsel = a[0]; figurFragen(); } }, [bildEl(a[2], '.w-riesig'), el('strong', {}, a[3]), el('span', {}, a[4])]); })), knopf('Zurück', function () { neuFragen(0); }, 'hell')])); ui.start.querySelector('button').focus({ preventScroll: true });
+}
+function aufPapageieninsel() {
+  var s = spiel.stufe; spielNeu(1); spiel.stufe = s; spiel.kapitel = 7; D().boot = 1; D().urkunde = 1; geldFrisch(); ['axt', 'hacke', 'schaufel', 'laterne'].forEach(function (d) { spiel.entdeckt[d] = 1; nimmAuf(d, 1); }); nimmAuf('muschel', 10); geld.basis = geldmenge();
 }
 var WAHL = { haut: ['#F6D7B8', '#EDBE9A', '#D9A077', '#B97A4E', '#8A5636', '#5E3A26'], art: ['kurz', 'strubbel', 'pony', 'zoepfe', 'locken', 'dutt', 'kappe', 'tuch'], haar: ['#1F1512', '#5B3420', '#A5552A', '#E0B04A', '#C9672C', '#8C979B'], kleid: ['#FFC93C', '#ED7807', '#D9534F', '#F2A9C8', '#8B6FC0', '#3F92C4', '#1C8C94', '#5BAE52'] };
 var ARTNAME = { kurz: 'Kurze Haare', strubbel: 'Strubbelhaare', pony: 'Lange Haare', zoepfe: 'Zöpfe', locken: 'Locken', dutt: 'Dutt', kappe: 'Kappe', tuch: 'Kopftuch' };
@@ -127,12 +136,12 @@ function figurFragen() {
     reihe('Hautfarbe', 'haut', function (w) { return el('i', { style: 'background:' + w }); }); reihe('Frisur', 'art', function (w) { return el('span.w-frisur', {}, ARTNAME[w]); }); reihe(aussehen.art === 'tuch' || aussehen.art === 'kappe' ? 'Haarfarbe' : 'Haarfarbe', 'haar', function (w) { return el('i', { style: 'background:' + w }); }); reihe('Kleidung', 'kleid', function (w) { return el('i.w-eckig', { style: 'background:' + w }); });
     k.appendChild(el('div.w-wahlreihe', {}, [el('button.w-wahlknopf.w-wort' + (aussehen.rolli ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(!!aussehen.rolli), klick: function () { ton('tipp'); if (aussehen.rolli) { delete aussehen.rolli; } else { aussehen.rolli = 1; } male(); } }, el('span.w-frisur', {}, 'Mit Rollstuhl')), el('button.w-wahlknopf.w-wort', { type: 'button', klick: function () { ton('tipp'); zufall(); male(); } }, el('span.w-frisur', {}, 'Überrasch mich!'))]));
     k.appendChild(el('div.w-wahlreihe', {}, [el('button.w-wahlknopf.w-wort' + (mitTon ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(mitTon), klick: function () { mitTon = !mitTon; tonAn(mitTon); ton('nimm'); male(); } }, el('span.w-frisur', {}, mitTon ? 'Töne an' : 'Töne aus')), kannLesen ? el('button.w-wahlknopf.w-wort' + (spiel.vorlesen ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(!!spiel.vorlesen), klick: function () { spiel.vorlesen = !spiel.vorlesen; if (spiel.vorlesen) { vorlesen('Ich lese dir alles vor.'); } else { schweig(); } male(); } }, el('span.w-frisur', {}, spiel.vorlesen ? 'Vorlesen an' : 'Vorlesen aus')) : null]));
-    k.appendChild(el('div.w-reihe', {}, [knopf('Zurück', function () { neuFragen(spiel.frei); }, 'hell'), knopf('Los geht’s!', function () { tonAn(mitTon); merkeWunsch(); losSpielen(true); }, 'haupt')]));
+    k.appendChild(el('div.w-reihe', {}, [knopf('Zurück', function () { if (spiel.frei) { neuFragen(spiel.frei); } else { inselFragen(); } }, 'hell'), knopf('Los geht’s!', function () { tonAn(mitTon); merkeWunsch(); if (startInsel) { aufPapageieninsel(); } losSpielen(true); }, 'haupt')]));
   }
   male(); leer(ui.start); ui.start.appendChild(k);
 }
 function erwachseneZeigen() {
-  fenster('Für Erwachsene', [el('p', {}, 'Dieses Spiel gehört zu KidUcation. Kinder von 6 bis 14 Jahren erleben hier selbst, warum Menschen Geld erfunden haben: Sie tauschen, prüfen verschiedene Arten von Geld, graben altes Geld aus, sehen Preise steigen und sparen auf ein Boot.'), el('p', {}, 'Keine Werbung, keine Käufe, kein Chat, keine anderen Spieler. Es wird nichts ins Internet übertragen. Der Spielstand liegt nur im Browser dieses Geräts und lässt sich auf dem Startbildschirm löschen.'), el('p', {}, 'Die Geschichte dauert ungefähr ein bis zwei Stunden und lässt sich jederzeit unterbrechen. Danach kann man einfach weiterbauen. Im freien Spiel gibt es keine Aufgaben, nur die Insel, den Rucksack und ein Sammelalbum.'), el('p.w-leise', { html: 'Lernspiel mit vereinfachten Modellen, keine Anlageberatung. Stand: Dezember 2026.<br><a href="https://bitucation.com/kiducation/" target="_blank" rel="noopener noreferrer">Mehr über KidUcation</a> · <a href="https://bitucation.com/impressum/" target="_blank" rel="noopener noreferrer">Impressum</a> · <a href="https://bitucation.com/datenschutz/" target="_blank" rel="noopener noreferrer">Datenschutz</a>' })]);
+  fenster('Für Erwachsene', [el('p', {}, 'Dieses Spiel gehört zu KidUcation. Kinder von 6 bis 14 Jahren erleben hier selbst, wie Geld funktioniert. Auf der Muschelinsel tauschen sie, prüfen verschiedene Arten von Geld, sehen Preise steigen und sparen auf ein Boot. Auf der Papageieninsel geht es um Gewinn, Geheimnisse, Werbetricks, Steuern, Falschgeld und Schulden.'), el('p', {}, 'Keine Werbung, keine Käufe, kein Chat, keine anderen Spieler. Es wird nichts ins Internet übertragen. Der Spielstand liegt nur im Browser dieses Geräts und lässt sich auf dem Startbildschirm löschen.'), el('p', {}, 'Die Geschichte dauert je Insel ungefähr ein bis zwei Stunden und lässt sich jederzeit unterbrechen. Danach kann man einfach weiterbauen. Im freien Spiel gibt es keine Aufgaben, nur die Insel, den Rucksack und ein Sammelalbum.'), el('p.w-leise', { html: 'Lernspiel mit vereinfachten Modellen, keine Anlageberatung. Stand: Dezember 2026.<br><a href="https://bitucation.com/kiducation/" target="_blank" rel="noopener noreferrer">Mehr über KidUcation</a> · <a href="https://bitucation.com/impressum/" target="_blank" rel="noopener noreferrer">Impressum</a> · <a href="https://bitucation.com/datenschutz/" target="_blank" rel="noopener noreferrer">Datenschutz</a>' })]);
 }
 
 function start() {

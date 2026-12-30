@@ -8,6 +8,9 @@ function benutze(x, y, z) {
     case 'sockel': museum(); break;
     case 'buch': buchZeigen(); break;
     case 'tafel': tafelZeigen(); break;
+    case 'theke': standZeigen(); break;
+    case 'ware': wareZeigen(x, z); break;
+    case 'presse': presseZeigen(); break;
     case 'glocke': ton('glocke'); melde('Ding dong!', 'stern'); passiert('laeutet', 'glocke', 1); break;
     case 'schild': melde(x === BAUPLATZ[0] && z === BAUPLATZ[1] - 1 ? 'Hier darfst du bauen, was du willst!' : 'Auf dem Schild steht: Hier wohnt jemand Nettes.', 'zettel'); break;
     default: break;
@@ -20,7 +23,8 @@ function bettFragen(x, y, z) {
 /* Bildschirm wird dunkel, ein neuer Tag beginnt, der Spielstand wird gesichert */
 function schlafen(danach) {
   schlaeft = true; ton('schlaf'); leer(ui.schwarz); ui.schwarz.appendChild(el('div', {}, [bildEl('mond', '.w-gross'), el('p', {}, 'Gute Nacht!')])); ui.schwarz.classList.add('w-da'); ich.weg = null; laufRichtung = null;
-  warte(1500, function () {
+  var szene = jetzt() && jetzt().nacht; if (szene) { warte(1700, function () { leer(ui.schwarz); ui.schwarz.appendChild(szene()); }); }
+  warte(szene ? 5200 : 1500, function () {
     spiel.uhr = 7; spiel.nachMitternacht = false; spiel.daten.muede = 0; neuerTag(); leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); if (danach) { danach(); }
     leer(ui.schwarz); ui.schwarz.appendChild(el('div', {}, [bildEl('sonne', '.w-gross'), el('p', {}, 'Tag ' + spiel.tag)])); lichtNachholen(); netzeNachbauen(true);
     warte(1300, function () { schlaeft = false; ui.schwarz.classList.remove('w-da'); passiert('wacht_auf', spiel.tag, 1); speichern(); });

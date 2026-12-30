@@ -52,10 +52,10 @@ var LADEN = {
   mila: { verkauft: [['apfel', 3, 1]], kauft: [['fisch', 1, 2]] },
   klunker: { verkauft: [], kauft: [] }
 };
-var EINMAL = { hacke: 1, schaufel: 1, segel: 1 };
+var EINMAL = { hacke: 1, schaufel: 1, segel: 1, axt: 1, angel: 1 };
 function geldmenge() { var k, s = habe('muschel') + geld.glas + geld.buch; for (k in geld.kassen) { s += geld.kassen[k]; } return s; }
 function preis(p) { return Math.max(1, Math.round(p * geld.stufe)); }
-function geldStart(jeder) { var k; geld.art = 'muschel'; for (k in LEUTE) { geld.kassen[k] = jeder; } nimmAuf('muschel', jeder); geld.basis = geldmenge(); geld.stufe = 1; geld.verlauf = [[spiel.tag, preis(2)]]; }
+function geldStart(jeder) { var k; geld.art = 'muschel'; geld.kassen = {}; for (k in LADEN) { geld.kassen[k] = jeder; } nimmAuf('muschel', jeder); geld.basis = geldmenge(); geld.stufe = 1; geld.verlauf = [[spiel.tag, preis(2)]]; }
 function geldRein() { /* Funde vom Strand liegen schon im Rucksack, die Preise folgen von selbst */ }
 /* Die Preise laufen der Muschelmenge langsam hinterher */
 function geldTick(dt) { if (geld.art !== 'muschel') { return; } var z = geldmenge() / geld.basis, a = spiel.daten.preisruhe ? 0 : 1 - Math.exp(-dt / 70); if (Math.abs(z - 1) < 0.12) { z = 1; } geld.stufe += (z - geld.stufe) * a; }
@@ -73,7 +73,7 @@ function ladenZeigen(id) {
       var p = preis(w[2]), n = w[1], da = kaufen ? habe('muschel') >= p : habe(w[0]) >= n && kasse >= p, alt = kaufen && Math.round(w[2]) < p;
       return el('div.w-ware', {}, [dingBild(w[0]), el('div', {}, [el('b', {}, anzahl(w[0], n)), kaufen ? (alt ? el('small', {}, 'früher ' + w[2]) : null) : el('small', {}, 'du hast ' + habe(w[0]))]), el('span.w-preis' + (alt ? '.w-teurer' : ''), {}, [bildEl('muschel'), el('b', {}, String(p))]), el('button.w-knopf.' + (kaufen ? 'w-haupt' : 'w-hell'), { type: 'button', disabled: !da, 'aria-label': anzahl(w[0], n) + (kaufen ? ' kaufen für ' : ' verkaufen für ') + anzahl('muschel', p), klick: function () { handeln(w, p, kaufen); } }, kaufen ? 'Kaufen' : 'Verkaufen')]);
     }
-    var v = L.verkauft.filter(function (w) { return !(EINMAL[w[0]] && habe(w[0])) && !(w[0] === 'segel' && (spiel.daten.segelWeg || spiel.kapitel < 6)); });
+    var v = L.verkauft.filter(function (w) { return !(EINMAL[w[0]] && habe(w[0])) && !(w[0] === 'segel' && (spiel.daten.segelWeg || spiel.kapitel !== 6)); });
     if (v.length) { inhalt.appendChild(el('h3', {}, 'Das kannst du kaufen')); v.forEach(function (w) { inhalt.appendChild(zeile(w, true)); }); }
     if (L.kauft.length) { inhalt.appendChild(el('h3', {}, 'Das kauft ' + LEUTE[id].name + ' dir ab')); L.kauft.forEach(function (w) { inhalt.appendChild(zeile(w, false)); }); }
   }
@@ -83,11 +83,12 @@ function ladenZeigen(id) {
   }
   male(); fenster('Bei ' + LEUTE[id].name, [inhalt], { neu: male });
 }
-function begruessung(id) { var s = geld.stufe; if (s > 1.4) { return id === 'ada' ? 'Alle haben jetzt so viele Muscheln. Darum kostet mein Brot mehr als früher.' : 'Die Preise sind gestiegen. Auch ich muss für alles mehr bezahlen.'; } return { ada: 'Frisches Brot! Und für Äpfel zahle ich gut.', ben: 'Schau dich um! Gutes Werkzeug hält lange.', wolle: 'Willkommen! Bei mir ist alles aus guter Wolle.', jonte: 'Frischer Fisch, heute Morgen gefangen!', tarik: 'Seile, stark wie ein Wal!', lin: 'Ich sammle Schönes vom Strand. Hast du etwas für mich?', mila: 'Die süßesten Äpfel der Insel!', klunker: 'Was willst du?' }[id]; }
+function begruessung(id) { var s = geld.stufe; if (s > 1.4) { return id === 'ada' ? 'Alle haben jetzt so viele Muscheln. Darum kostet mein Brot mehr als früher.' : 'Die Preise sind gestiegen. Auch ich muss für alles mehr bezahlen.'; } return { ada: 'Frisches Brot! Und für Äpfel zahle ich gut.', ben: 'Schau dich um! Gutes Werkzeug hält lange.', wolle: 'Willkommen! Bei mir ist alles aus guter Wolle.', jonte: 'Frischer Fisch, heute Morgen gefangen!', tarik: 'Seile, stark wie ein Wal!', lin: 'Ich sammle Schönes vom Strand. Hast du etwas für mich?', mila: 'Die süßesten Äpfel der Insel!', klunker: spiel.insel ? 'Beste Ware! Etwas teurer, aber dafür von mir!' : 'Was willst du?', noa: 'Orangen, frisch vom Baum! Und für Federn zahle ich gut.', rosa: 'Hier gibt es alles für den Bau!' }[id]; }
 
 /* Die Preistafel auf dem Markt */
-function tafelZeigen() {
+function tafelZeigen(preise) {
   var inhalt = [], v, m; if (geld.art !== 'muschel') { melde(geld.art ? 'Ein Brot kostet heute ' + anzahl(geld.art, spiel.daten.probepreis || 5) + '.' : 'Auf der Tafel steht noch nichts. Es gibt ja kein Geld.', 'zettel'); return; }
+  if (preise !== true) { fenster('Die Tafel', [el('h3.w-oben0', {}, 'Wer braucht heute Hilfe?'), bittenListe(), el('div.w-reihe', {}, [knopf('Alles klar!', function () { fensterZu(); }, 'haupt'), knopf('Preise ansehen', function () { tafelZeigen(true); }, 'hell', 'brot')])]); return; }
   v = geld.verlauf.concat([[spiel.tag, preis(2)]]).filter(function (p, i, a) { return !a[i + 1] || a[i + 1][0] !== p[0]; }).slice(-8); m = Math.max.apply(null, v.map(function (p) { return p[1]; }));
   inhalt.push(el('p', {}, 'So viele Muscheln kostet ein Brot:')); inhalt.push(el('div.w-kurve', {}, v.map(function (p) { return el('div.w-saeule', {}, [el('b', {}, String(p[1])), el('i', { style: 'height:' + (20 + 90 * p[1] / m) + 'px' }), el('span', {}, 'Tag ' + p[0])]); })));
   inhalt.push(el('div.w-kassen', {}, [el('span', {}, [bildEl('muschel'), el('b', {}, tausend(geldmenge()) + ' Muscheln auf der Insel')]), el('span', {}, [bildEl('brot'), el('b', {}, 'jeden Tag 30 Brote')])])); inhalt.push(knopf('Alles klar!', function () { fensterZu(); }, 'haupt')); fenster('Die Preistafel', inhalt);

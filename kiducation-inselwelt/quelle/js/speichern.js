@@ -2,8 +2,7 @@
 var SPEICHER = 'kiducation-inselwelt', platzNr = 0, VERSION = 1;
 function lager() { try { var l = window.localStorage; l.setItem(SPEICHER + '-test', '1'); l.removeItem(SPEICHER + '-test'); return l; } catch (e) { return null; } }
 function paeckchen() {
-  var k = Object.keys(geaendert).map(Number).sort(function (a, b) { return a - b; }), l = 0, t = k.map(function (p) { var s = (p - l).toString(36) + '.' + geaendert[p].toString(36); l = p; return s; }).join(',');
-  return { v: VERSION, wann: Date.now(), spiel: spiel, ich: [ich.x, ich.y, ich.z], aussehen: aussehen, tasche: tasche, leiste: leiste, geld: geld, truhen: truhen, welt: t };
+  return { v: VERSION, wann: Date.now(), spiel: spiel, ich: [ich.x, ich.y, ich.z], aussehen: aussehen, tasche: tasche, leiste: leiste, geld: geld, truhen: truhen, welt: weltPacken(), andere: andere };
 }
 function speichern() {
   var l = lager(), a, p, s; if (!l || !platzNr) { return false; } a = spiel.an; p = spiel.pause; spiel.an = false; spiel.pause = false; s = JSON.stringify(paeckchen()); spiel.an = a; spiel.pause = p;
@@ -13,9 +12,9 @@ function staende() { var l = lager(), i, s, a = []; if (!l) { return a; } for (i
 function loeschen(nr) { var l = lager(); if (l) { l.removeItem(SPEICHER + '-' + nr); } }
 function freierPlatz() { var s = staende(), i; for (i = 1; i < 4; i++) { if (!s.some(function (a) { return a.nr === i; })) { return i; } } return 0; }
 function laden2(s) {
-  var p = 0, k; spielNeu(); platzNr = s.nr; for (k in s.spiel) { spiel[k] = s.spiel[k]; } for (k in s.aussehen) { aussehen[k] = s.aussehen[k]; } if (!s.aussehen.rolli) { delete aussehen.rolli; }
-  tasche = s.tasche; leiste = s.leiste; if (!s.spiel.entdeckt) { spiel.entdeckt = {}; for (k in tasche) { spiel.entdeckt[k] = 1; } } for (k in s.geld) { geld[k] = s.geld[k]; } truhen = s.truhen || {};
-  if (s.welt) { s.welt.split(',').forEach(function (e) { var t = e.split('.'); p += parseInt(t[0], 36); welt[p] = parseInt(t[1], 36); geaendert[p] = welt[p]; }); }
+  var k; spielNeu(s.spiel.insel); platzNr = s.nr; for (k in s.spiel) { spiel[k] = s.spiel[k]; } for (k in s.aussehen) { aussehen[k] = s.aussehen[k]; } if (!s.aussehen.rolli) { delete aussehen.rolli; }
+  tasche = s.tasche; leiste = s.leiste; if (!s.spiel.entdeckt) { spiel.entdeckt = {}; for (k in tasche) { spiel.entdeckt[k] = 1; } } for (k in s.geld) { geld[k] = s.geld[k]; } truhen = s.truhen || {}; andere = s.andere || {};
+  weltAuspacken(s.welt);
   hinstellen(ich, s.ich[0], s.ich[2], s.ich[1]); taschenNeu = true;
 }
 /* Töne und Vorlesen merkt sich das Gerät getrennt vom Spielstand */
