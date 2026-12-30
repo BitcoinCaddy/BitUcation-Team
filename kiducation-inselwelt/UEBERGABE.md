@@ -29,7 +29,7 @@ Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 1. Übernimm den Ordner in unser Repo, neben kiducation. Gibt es ihn dort schon, ersetze ihn ganz. An unserem bisherigen Spiel ändert sich dadurch nichts.
 2. Lass das Prüfprogramm laufen und sag mir, ob alles stimmt.
 3. Zeig mir, wie du die Fassung ohne Kämpfe auf der Kinderseite einbauen würdest: Adresse, Knopf auf der Startseite, Absatz auf der Elternseite, Satz für den Datenschutz. Stell erst live, wenn ich Ja sage.
-4. Führ mich danach Schritt für Schritt durch das Hochladen der vollen Fassung auf bitucation.com.
+4. Führ mich danach Schritt für Schritt durch das Hochladen der vollen Fassung auf bitucation.com und das Einfügen der Kachel auf der Tools-Seite.
 ```
 
 ## Neu in Version 4.1
@@ -37,6 +37,7 @@ Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 - **Zwei fertige Dateien** statt einer, siehe oben. Das Bauskript schreibt immer beide.
 - **Eigene Prüfung für die Kinderseite:** nur zwei Altersstufen, nirgends ein Gegner, eine Waffe oder ein Wort davon. Beide Stufen werden auch dort bis zum Ende durchgespielt.
 - In der vollen Fassung steht unter „Für Erwachsene“, dass es das Spiel ohne Kämpfe auf kids.bitucation.com gibt.
+- **Kachel für bitucation.com/tools/** zum Einfügen in Elementor, mit Bild aus dem Spiel.
 
 ## Neu in Version 4.0
 
@@ -137,6 +138,7 @@ Im freien Spiel gibt es zwei Arten: „Alles ist da“ mit Blöcken ohne Ende un
 | `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.025 KB, komprimiert 322 KB) |
 | `fertig/bitucation/index.html` | volle Fassung für bitucation.com, ebenso groß |
 | `quelle/` | alle Quellen, nur hier etwas ändern |
+| `webseite/kachel-tools-seite.html` | Kachel für bitucation.com/tools/, ein Schnipsel für ein Elementor-HTML-Widget. Das Bild steckt schon darin und liegt als `kachel-bild.webp` daneben |
 | `bauen_welt.py` | baut beide Fassungen, braucht nur Python 3 |
 | `pruefen_welt.js` | prüft alles, braucht Node und Playwright mit Chromium |
 
@@ -237,8 +239,9 @@ Erst die Kinderseite, dann bitucation.com. In der vollen Fassung steht nämlich,
 1. **Nicht in ein Elementor-Widget einfügen.** Das Spiel ist eine ganze Seite von einem Megabyte. In WordPress würde das Aussehen des Themes hineinfunken und die Datenbank unnötig wachsen.
 2. **Als eigener Ordner hochladen:** Im Dateimanager des Hosters oder per FTP neben `wp-content` einen Ordner `insel` anlegen und `fertig/bitucation/index.html` hineinlegen. Das Spiel läuft dann unter `bitucation.com/insel/`. Echte Ordner lässt WordPress mit den üblichen Einstellungen in Ruhe.
 3. **Vorher im Browser nachsehen,** ob es unter dieser Adresse schon eine Seite gibt. Auf der Startseite ist keine verlinkt. Automatisch prüfen ließ es sich nicht, der Server weist solche Abfragen ab.
-4. **Verlinken:** auf `bitucation.com/tools/` eine Kachel mit Link auf `/insel/`. Textvorschlag: „Die Insel ohne Geld. Bau dir eine Welt und versteh dabei, wie Geld funktioniert. Ab 6 Jahren, ab 15 mit Kämpfen.“
-5. **Alterskennzeichnung:** Ob für die Kämpfe eine nötig ist, bitte klären lassen.
+4. **Kachel einfügen:** Die Seite „Tools“ in Elementor öffnen und zwischen Einleitung und Filterleiste ein HTML-Widget ziehen. Den ganzen Inhalt von `webseite/kachel-tools-seite.html` hineinkopieren und speichern. Danach im Plugin WP Fastest Cache den Cache leeren, sonst sehen Besucher weiter die alte Seite. Erst einfügen, wenn das Spiel unter `/insel/` läuft. Liegt es woanders, in der Kachel `href="/insel/"` anpassen.
+5. **Auch in der Liste darunter?** Die kleinen Kacheln dort entstehen offenbar von selbst aus den Unterseiten von „Tools“. Wer das Spiel auch dort sehen will, legt eine Unterseite an und fügt denselben Schnipsel ein. Vorschlag: Titel „Die Insel ohne Geld“, Adresse `insel-ohne-geld`, Kategorie „Verstehen & Lernen“, Symbol 🏝️, Textauszug „Blockspiel ab 6: tauschen, bauen, forschen und dabei Geld verstehen.“ Ohne eigenen Auszug schneidet WordPress den ersten Text irgendwo ab.
+6. **Alterskennzeichnung:** Ob für die Kämpfe eine nötig ist, bitte klären lassen.
 
 ### Datenschutz, für beide Seiten
 
@@ -256,6 +259,7 @@ Immer in `quelle/` ändern, bauen, prüfen und dann **beide** Dateien neu hochla
 - **Spieler ohne Vorwissen, simuliert:** tippen nur auf das, was zu sehen ist. Bei den letzten 150 zufälligen Durchläufen durch alle vier Welten und alle drei Altersstufen kam jeder ans Ende, auf Tablet und Handy, auch durch alle Kämpfe.
 - **Kämpfe:** jede der 25 Szenen einzeln, dazu Licht, Türen, Ohnmacht, Beutel, Heilen und der Schalter. Bei 6 bis 14 taucht nirgends ein Gegner oder eine Waffe auf.
 - **Kinderseite:** 67 Prüfungen an der Fassung ohne Kämpfe, dazu die ganze Geschichte in beiden Altersstufen. Zur Gegenprobe lag dort einmal die volle Fassung, das fiel sofort auf.
+- **Kachel:** in einer lokalen Kopie der echten Tools-Seite mit deren echten Stylesheets, auf vier Breiten von 320 bis 1280 Pixeln. Keines der 851 anderen Elemente der Seite verändert sich. Klick, Finger und Tastatur führen zum Spiel, der kleine Verweis zur Kinderseite. Das Prüfprogramm achtet darauf, dass der Schnipsel nichts von außen lädt.
 - **Freies Spiel** in beiden Arten mit echten Mausklicks: sammeln, fällen, verkaufen, bauen, helfen, segeln, angeln, Geld wechseln, säen, ernten, sparen, Drachen steigen lassen, auf Tilda übers Meer reiten, mit der Rakete fliegen, Achterbahn fahren, speichern und laden.
 - **Sackgassen:** 60 zufällige Durchläufe mit Affen in dieser Version, keiner blieb stecken.
 - **Speichern und Laden** nach jedem Schritt der Geschichte in allen drei Altersstufen, dazu das Laden auf fremden Inseln. Außerdem prüft das Programm, dass nie ein Schritt übersprungen wird.

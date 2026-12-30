@@ -356,6 +356,11 @@ async function daten() {
   /* Texte: deutsche Anführungszeichen paarweise, kein Gedankenstrich, kein gerades Anführungszeichen in Sätzen */
   const quelle = ['kapitel', 'handel', 'geschichte', 'flaschenpost', 'oberflaeche', 'spieler', 'orte', 'start', 'eingabe', 'inseln', 'aufgaben', 'spiele2', 'kapitel2', 'spiele3', 'kapitel3', 'sterne', 'spiele4', 'kapitel4', 'insel4', 'kampf', 'erwachsen'].map((n) => [n, fs.readFileSync(pfad.join(__dirname, 'quelle', 'js', n + '.js'), 'utf8')]);
   quelle.forEach(([n, t]) => { (t.match(/'(?:[^'\\\n]|\\.)*'/g) || []).forEach((s) => { if ((s.match(/„/g) || []).length !== (s.match(/“/g) || []).length && !/„ich|„Ich/.test(s)) { melde(n + ': Anführungszeichen nicht paarweise: ' + s.slice(0, 80)); } if (/[–—]/.test(s)) { melde(n + ': Gedankenstrich: ' + s.slice(0, 80)); } if (/[a-zäöü] ?"[A-ZÄÖÜ]/.test(s) && !/[<=[]/.test(s)) { melde(n + ': gerade Anführungszeichen: ' + s.slice(0, 80)); } }); });
+  /* Kachel für die Tools-Seite: ein Schnipsel für WordPress. Nichts von außen laden und nichts am Rest der Seite verändern */
+  const kachel = fs.readFileSync(pfad.join(__dirname, 'webseite', 'kachel-tools-seite.html'), 'utf8'), stil = (kachel.match(/<style>([\s\S]*?)<\/style>/g) || []).join('\n').replace(/<\/?style>|\/\*[\s\S]*?\*\//g, '').replace(/url\("data:[^"]*"\)/g, 'x');
+  if (/<(!doctype|html|head|body|link|script|iframe)\b/i.test(kachel)) { melde('Kachel: Das ist kein reiner Schnipsel mehr'); } if (/(src\s*=\s*["']?|url\(\s*["']?|@import)\s*(https?:)?\/\//i.test(kachel)) { melde('Kachel: lädt etwas von einer fremden Adresse'); }
+  stil.replace(/@keyframes [\w-]+ \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '').replace(/@media [^{]*\{/g, '').split('}').forEach((s) => { const w = s.split('{')[0].trim(); if (w) { w.split(',').forEach((t) => { if (t.trim().indexOf('#bitu-insel-wrap') !== 0) { melde('Kachel: Regel gilt für die ganze Seite: ' + t.trim()); } }); } });
+  (kachel.match(/<a [^>]*target="_blank"[^>]*>/g) || []).forEach((a) => { if (!/rel="noopener noreferrer"/.test(a)) { melde('Kachel: rel fehlt bei ' + a); } }); if (!/href="\/insel\/"/.test(kachel) || !/href="https:\/\/kids\.bitucation\.com\/"/.test(kachel)) { melde('Kachel: Ein Verweis fehlt'); }
   console.log(`daten: ${r[1]} Dinge, ${r[5]} Blöcke, ${r[2]} Rezepte, ${r[3]} Rätsel in Flaschen, ${r[4]} Schritte`); await zu(p);
 }
 
