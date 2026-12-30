@@ -46,11 +46,11 @@ function hudBauen() {
   ui.oben = el('div.w-oben', {}, [ui.ziel, el('div.w-rechts', {}, [el('div.w-werte', {}, [ui.muscheln, ui.uhr]), el('div.w-knoepfe', {}, [ui.kn.karte, ui.kn.rucksack, ui.kn.menue])])]);
   ui.leiste = el('div.w-leiste', { role: 'toolbar', 'aria-label': 'Bauleiste' }); ui.tun = el('button.w-tun', { type: 'button', klick: function () { vorneTun(); } }, [el('span.w-tunbild'), el('span.w-tuntext')]);
   ui.blick = el('div.w-blick', { 'aria-hidden': 'true' }); ui.meldungen = el('div.w-meldungen', { role: 'status' }); ui.rede = el('div.w-rede', { role: 'dialog', 'aria-live': 'polite' }); ui.fenster = el('div.w-fensterplatz'); ui.ring = el('div.w-ring'); ui.schwarz = el('div.w-schwarz', { 'aria-hidden': 'true' }); ui.regen = el('div.w-regen', { 'aria-hidden': 'true' }); ui.kasse = el('div.w-kasse', { role: 'status' });
-  ui.leben = el('button.w-leben', { type: 'button', klick: function () { if (!spielSteht()) { schnellEssen(); } } }); ui.leben.style.display = 'none'; ui.boss = el('div.w-boss', { 'aria-hidden': 'true' }); ui.rot = el('div.w-rot', { 'aria-hidden': 'true' });
-  [ui.regen, ui.rot, ui.boss, ui.leben, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.kasse, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
+  ui.leben = el('button.w-leben', { type: 'button', klick: function () { if (!spielSteht()) { schnellEssen(); } } }); ui.leben.style.display = 'none'; ui.boss = el('div.w-boss', { 'aria-hidden': 'true' }); ui.rot = el('div.w-rot', { 'aria-hidden': 'true' }); ui.tafel4 = el('div.w-tafel4');
+  [ui.regen, ui.rot, ui.boss, ui.leben, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.kasse, ui.tafel4, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
 }
 function hudKnopf(bild, name, fn) { return el('button.w-hud', { type: 'button', 'aria-label': name, title: name, klick: function () { ton('tipp'); fn(); } }, [bildEl(bild), el('span.w-hudname', {}, name)]); }
-function spielSteht() { return !!(fensterOffen || redeOffen || spiel.pause || karteAn || schlaeft || verkauf); }
+function spielSteht() { return !!(fensterOffen || redeOffen || spiel.pause || karteAn || schlaeft || verkauf || fahrt); }
 
 var hudStand = {};
 /* Alles oben neu malen. Das Ziel erscheint erst, wenn das erste Gespräch vorbei ist */

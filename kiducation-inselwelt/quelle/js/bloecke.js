@@ -118,6 +118,26 @@ tex('melone', function (x, y) { var s = (x + Math.round(Math.sin(y * 0.9) * 0.8)
 tex('tresor_v', function (x, y) { var d = Math.sqrt((x - 7.5) * (x - 7.5) + (y - 7.5) * (y - 7.5)); return x < 1 || y < 1 || x > 14 || y > 14 ? '#5D6E76' : d < 1.6 ? '#FFC93C' : d < 4.6 && (Math.abs(x - 7.5) < 0.9 || Math.abs(y - 7.5) < 0.9) ? '#3F5560' : d > 4.4 && d < 5.8 ? '#3F5560' : (x < 3 && (y === 4 || y === 11)) ? '#3F5560' : '#A9B7BC'; });
 tex('tresor_s', function (x, y) { return x < 1 || y < 1 || x > 14 || y > 14 ? '#5D6E76' : (x === 3 || x === 12) && (y === 3 || y === 12) ? '#5D6E76' : '#A9B7BC'; });
 
+/* Sternenwelt */
+function kachel(rand, flaeche2, punkt) { return function (x, y) { return x < 1 || y < 1 ? heller(rand, 0.25) : x > 14 || y > 14 ? heller(rand, -0.18) : punkt && (x === 3 || x === 12) && (y === 3 || y === 12) ? punkt : hasch(x >> 2, y >> 2, 81) < 0.25 ? heller(flaeche2, 0.06) : flaeche2; }; }
+tex('mond', korn([['#D6CFE4'], ['#C9C1DA', 0.3], ['#E3DDEE', 0.2], ['#B5ABC9', 0.05]], 3));
+tex('mondfels', function (x, y) { var g = korn([['#938CAC'], ['#8780A1', 0.3], ['#A19ABA', 0.25]], 4)(x, y); return (y === 5 && x < 7) || (y === 11 && x > 6) || (x === 7 && y > 4 && y < 12) ? '#787193' : g; });
+tex('platte', kachel('#C3CFD6', '#EDF2F4', '#A9B7BC'));
+tex('metall', kachel('#4C5C6B', '#5F7182', '#8FA2B2'));
+tex('leuchte', function (x, y) { var d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); return d > 6.6 ? '#4FB9CF' : d > 5.4 ? '#BDEFF8' : '#FFFFFF'; });
+tex('sternenweg', function (x, y) { var r = hasch(x, y, 83); return x < 1 || y < 1 || x > 14 || y > 14 ? '#FFD45E' : r > 0.95 ? '#FFFFFF' : r < 0.2 ? '#FFE49A' : '#FFECB8'; });
+tex('kristallboden', korn([['#7A65B6'], ['#6C57A8', 0.3], ['#8A76C6', 0.22], ['#B7A2EB', 0.04]], 3));
+tex('zahlenstein', function (x, y) { var q = '011100100010000010000110000100000000000100'.charAt((x - 5) + (y - 4) * 6); return x > 4 && x < 11 && y > 3 && y < 11 && q === '1' ? '#FFE27A' : x < 1 || y < 1 || x > 14 || y > 14 ? '#5B4699' : hasch(x >> 1, y >> 1, 84) < 0.18 ? '#A98BE8' : '#7F68BE'; });
+tex('kristall', function (x, y) { return (x * 2 + y) % 11 === 3 ? '#FFFFFF' : (x + y * 2) % 9 < 3 ? '#B79CF2' : '#9C7FE0'; });
+tex('wackel_o', function (x, y) { return ((x >> 2) + (y >> 2)) % 2 ? '#F7B8D4' : '#FBD3E4'; });
+tex('wackel_s', function (x, y) { return y < 4 ? ((x >> 2) % 2 ? '#F7B8D4' : '#FBD3E4') : y % 5 === 4 ? '#8ED3C7' : '#A9E3D8'; });
+tex('rohr', function (x, y) { return y < 2 || y > 13 ? '#3FA3BD' : x % 8 === 3 && y > 4 && y < 11 ? '#FFE27A' : '#BDEBF5'; });
+tex('rumpf', function (x, y) { return y === 0 || x === 0 ? '#D5DDE1' : y === 15 ? '#B7C3C7' : hasch(x >> 2, y >> 2, 85) < 0.2 ? '#F4F7F8' : '#FBFCFD'; });
+tex('bullauge', function (x, y) { var d = Math.sqrt((x - 7.5) * (x - 7.5) + (y - 7.5) * (y - 7.5)); return d < 3.6 ? (x + y < 13 ? '#D9F6FB' : '#7CC9E0') : d < 5.6 ? '#ED7807' : y === 0 || x === 0 ? '#D5DDE1' : '#FBFCFD'; });
+tex('duese', function (x, y) { return y > 11 ? (hasch(x, y, 86) < 0.5 ? '#FFB03A' : '#ED7807') : x % 4 === 3 ? '#3F4A57' : '#596675'; });
+tex('helmglas', function (x, y) { return x < 1 || y < 1 || x > 14 || y > 14 ? [255, 255, 255, 135] : x > 9 && y < 7 && x - y > 6 && x - y < 9 ? [255, 255, 255, 120] : [205, 240, 255, 42]; });
+tex('solar', function (x, y) { return x % 5 === 4 || y % 5 === 4 ? '#A9BCC4' : (x + y) % 5 === 1 ? '#5B8EF0' : '#2F5FC0'; });
+
 /* Alle Oberflächen auf einem großen Bild. Um jede liegt ein Rand von 8 Punkten, der sie fortsetzt,
    sonst sieht man zwischen den Blöcken feine Linien von der Nachbaroberfläche */
 function atlasMalen() {
@@ -272,3 +292,32 @@ modell('vogelscheuche', 'Vogelscheuche', [[7, 0, 7, 9, 16, 9, '', '#8A5A3C'], [1
 
 /* ---------- Ab hier: Blöcke der Fassung 4 ---------- */
 modell('geldbeutel', 'Dein verlorener Beutel', [[4, 0, 4.500, 12, 6, 11.500, '', '#A8703F'], [5, 6, 5.500, 11, 8, 10.500, '', '#C08A52'], [6, 8, 6.500, 10, 9, 9.500, '', '#FFC93C'], [4.800, 9, 5.500, 11.200, 11, 10.500, '', '#C08A52'], [6.500, 2, 11.200, 9.500, 5, 11.900, '', '#FFC93C']], { nimm: ['geldbeutel', 1], licht: 7 });
+
+/* ---------- Ab hier: Blöcke der Sternenwelt ---------- */
+wuerfelblock('mond', 'Mondstaub', 'mond', 0, 'schaufel', ['mond', 1], { ton: 1 });
+wuerfelblock('mondfels', 'Mondstein', 'mondfels', 0, 'hacke', ['mondfels', 1], { ton: 1 });
+wuerfelblock('platte', 'Weiße Platte', 'platte', 0, 'hacke', ['platte', 1], { schnell: 1 });
+wuerfelblock('metall', 'Metallplatte', 'metall', 0, 'hacke', ['metall', 1], { schnell: 1 });
+wuerfelblock('leuchte', 'Leuchtplatte', 'leuchte', 0, 'hand', ['leuchte', 1], { licht: 13, schnell: 1 });
+wuerfelblock('sternenweg', 'Sternenstraße', 'sternenweg', 0, '', null, { licht: 10, schnell: 1 });
+wuerfelblock('kristallboden', 'Kristallboden', 'kristallboden', 0, 'hacke', ['mondfels', 1], { ton: 1 });
+wuerfelblock('zahlenstein', 'Zahlenstein', 'zahlenstein', 0, '', null, { tun: 'zahl', licht: 5 });
+modell('kristall', 'Kristall', [[5.500, 0, 5.500, 10.500, 13, 10.500, 'kristall'], [2, 0, 8, 5.500, 7, 11.500, 'kristall'], [10.500, 0, 3.500, 14, 9, 7, 'kristall'], [4.500, 0, 2.500, 7, 5, 5, 'kristall'], [9, 0, 11, 11.500, 6, 13.500, 'kristall'], [6.700, 13, 6.700, 9.300, 15, 9.300, 'weiss', '#E8DCFF']], { fest: 1, mit: 'hacke', gibt: ['kristall', 1], licht: 9 });
+wuerfelblock('wackel', 'Wackelboden', 'wackel_o', 'wackel_s', 'schaufel', ['wackel', 1]);
+wuerfelblock('rohr', 'Blitzröhre', 'rohr', 0, '', null, { licht: 9, schnell: 1 });
+wuerfelblock('rumpf', 'Raketenwand', 'rumpf', 0, 'hacke', ['rumpf', 1]);
+wuerfelblock('bullauge', 'Bullauge', 'bullauge', 'bullauge', 'hacke', ['bullauge', 1], { licht: 6 });
+wuerfelblock('duese', 'Düse', 'metall', 'duese', 'hacke', ['duese', 1], { licht: 8 });
+modell('solar', 'Sonnendach', [[7, 0, 7, 9, 8, 9, '', '#8C979B'], [0, 8, 1, 16, 10, 15, 'solar'], [0, 7, 0, 16, 8, 16, '', '#A9BCC4']], { fest: 1, mit: 'hacke', gibt: ['solar', 1] });
+modell('mast', 'Funkmast', [[4, 0, 4, 12, 3, 12, '', '#5F7182'], [6.500, 3, 6.500, 9.500, 16, 9.500, '', '#A9BCC4'], [5, 7, 5, 11, 8.200, 11, '', '#5F7182']], { fest: 1, tun: 'mast' });
+modell('mastspitze', 'Funkmast', [[7, 0, 7, 9, 11, 9, '', '#A9BCC4'], [3, 5, 7.300, 13, 6.300, 8.700, '', '#5F7182'], [4.500, 8.500, 7.300, 11.500, 9.700, 8.700, '', '#5F7182'], [6, 11, 6, 10, 15, 10, 'flamme']], { fest: 1, licht: 11, hell: 1, tun: 'mast' });
+modell('schuessel', 'Funkschüssel', [[6.500, 0, 6.500, 9.500, 7, 9.500, '', '#8C979B'], [1, 7, 4, 15, 9, 13, '', '#EDF2F4'], [0, 9, 3, 16, 13, 5, '', '#EDF2F4'], [0, 9, 12, 16, 11, 14, '', '#EDF2F4'], [0, 9, 5, 2, 11, 12, '', '#D5DDE1'], [14, 9, 5, 16, 11, 12, '', '#D5DDE1'], [7.300, 9, 8, 8.700, 15, 9.400, '', '#ED7807']], { fest: 1, mit: 'hacke', gibt: ['schuessel', 1] });
+modell('pult', 'Schaltpult', [[1, 0, 3, 15, 9, 13, '', '#5F7182'], [0, 9, 2, 16, 11, 14, '', '#EDF2F4'], [2, 11, 3, 14, 12, 8, '', '#12303A'], [3, 11, 9.500, 5, 12.200, 11.500, '', '#D9412F'], [7, 11, 9.500, 9, 12.200, 11.500, '', '#FFC93C'], [11, 11, 9.500, 13, 12.200, 11.500, '', '#5BAE52']], { fest: 1, tun: 'pult', licht: 4 });
+modell('schiene', 'Schiene', [[1, 0, 2, 3, 1.500, 3.500, '', '#8A5A3C'], [0, 0, 1, 16, 1.200, 3, '', '#8A5A3C'], [0, 0, 7, 16, 1.200, 9, '', '#8A5A3C'], [0, 0, 13, 16, 1.200, 15, '', '#8A5A3C'], [3, 1.200, 0, 5, 3, 16, '', '#C3CFD6'], [11, 1.200, 0, 13, 3, 16, '', '#C3CFD6']], {});
+modell('stuetze', 'Stütze', [[6.500, 0, 6.500, 9.500, 16, 9.500, '', '#FBFCFD'], [6.300, 5, 6.300, 9.700, 9, 9.700, '', '#D9412F']], { fest: 1 });
+modell('splitter', 'Sternsplitter', [[5, 0, 6, 11, 2, 10, 'weiss', '#FFE27A'], [6.500, 0, 4, 9.500, 3, 12, 'weiss', '#FFC93C'], [7, 2, 7, 9, 5, 9, 'weiss', '#FFF7DC']], { nimm: ['splitter', 1], licht: 7 });
+modell('wortstein', 'Wortstein', [[3, 0, 5, 13, 11, 11, 'mondfels'], [2, 0, 4, 14, 2, 12, 'mondfels'], [4.500, 3, 11, 11.500, 9.500, 11.600, '', '#FFFBF3']], { fest: 1, tun: 'wort', licht: 5 });
+modell('limostand', 'Limostand', [[0, 0, 1, 16, 12, 14, '', '#FFC93C'], [0, 12, 0, 16, 14, 16, '', '#FFFFFF'], [2, 14, 5, 5.500, 20, 8.500, '', '#FFD24D'], [2, 20, 5, 5.500, 21, 8.500, '', '#EAF7FB'], [9, 14, 4, 13, 18, 8, '', '#D9412F'], [2, 3, 14, 14, 9, 14.500, '', '#F58A1F']], { fest: 1, tun: 'limo' });
+modell('hundehuette', 'Krümels Hütte', [[1, 0, 2, 15, 9, 15, 'bretter'], [0, 9, 1, 16, 11, 16, 'dach_rot'], [2, 11, 1, 14, 13, 16, 'dach_rot'], [5, 13, 1, 11, 15, 16, 'dach_rot'], [5, 0, 14.500, 11, 7, 15.200, '', '#3A2A25']], { fest: 1 });
+modell('bodenluke', 'Landeplatz', [[0, 0, 0, 16, 1, 16, 'metall'], [2, 1, 2, 14, 1.300, 14, 'leuchte']], { licht: 9, schnell: 1 });
+

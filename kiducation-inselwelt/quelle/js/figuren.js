@@ -106,6 +106,7 @@ function kopfMalen(w, blinzelt, mund) {
 }
 /* w: Aussehen, e: Bewegung { lauf: Schrittweite 0..1, takt, tut, hand, blick } */
 function menschMalen(w, e, x, y, z) {
+  if (imAll) { w = anzugVon(w); }
   var g = w.gross ? 1.12 : 1, s = Math.sin(e.takt) * 0.75 * e.lauf, hub = Math.abs(Math.cos(e.takt)) * 0.7 * e.lauf, atem = Math.sin(zeit * 2.1 + (e.eigen || 0)) * 0.12, schlag = 0, rl = -s, ll = s, ra = 0, la = 0, blinzelt = (zeit + (e.eigen || 0) * 3.7) % 4.3 < 0.13, mund = e.redet && Math.sin(zeit * 11) > -0.1, kopf = 0, bein = w.hose || heller(w.haut, 0);
   figurSetzen(x, y + (w.rolli ? 0 : hub / 16), z, e.dreh, g);
   if (e.tut === 'hackt') { schlag = Math.sin(e.schlag * Math.PI); rl = -2.6 + schlag * 2.2; ra = 0.1; }
@@ -136,11 +137,11 @@ function menschMalen(w, e, x, y, z) {
     if (w.schal) { kiste(-4.900, 12.600, -3.500, 4.900, 15, 3.600, w.schal); kiste(1, 8, 2.800, 3.600, 13, 4, w.schal); }
     if (e.rucksack) { kiste(-3.600, 7, -6, 3.600, 13.600, -2.700, '#A8703F'); kiste(-3.800, 11, -6.300, 3.800, 14, -2.700, '#8A5A3C'); kiste(-0.800, 9.500, -6.600, 0.800, 11.500, -6, '#FFC93C'); }
     /* Arme: links ohne, rechts mit Werkzeug */
-    teil(-5.900, 13.300 + h + atem, 0, ll, -0.08 + (la || 0)); kiste(-1.500, -3.500, -1.700, 1.500, 0.800, 1.700, w.kleid); kiste(-1.400, -7.500, -1.600, 1.400, -3.500, 1.600, w.haut);
-    teil(5.900, 13.300 + h + atem, 0, rl, 0.08 + (ra || 0)); kiste(-1.500, -3.500, -1.700, 1.500, 0.800, 1.700, w.kleid); kiste(-1.400, -7.500, -1.600, 1.400, -3.500, 1.600, w.haut);
+    teil(-5.900, 13.300 + h + atem, 0, ll, -0.08 + (la || 0)); kiste(-1.500, -3.500, -1.700, 1.500, 0.800, 1.700, w.kleid); kiste(-1.400, -7.500, -1.600, 1.400, -3.500, 1.600, w.aermel || w.haut);
+    teil(5.900, 13.300 + h + atem, 0, rl, 0.08 + (ra || 0)); kiste(-1.500, -3.500, -1.700, 1.500, 0.800, 1.700, w.kleid); kiste(-1.400, -7.500, -1.600, 1.400, -3.500, 1.600, w.aermel || w.haut);
     if (e.hand) { handDing(e.hand); }
     kopf = e.redet ? Math.sin(zeit * 5) * 0.05 : e.tut === 'pflueckt' ? -0.25 : 0;
-    teil(0, 14.200 + h + atem, 0, kopf + (e.nickt || 0), 0, e.blick || 0); kopfMalen(w, blinzelt, mund);
+    teil(0, 14.200 + h + atem, 0, kopf + (e.nickt || 0), 0, e.blick || 0); kopfMalen(w, blinzelt, mund); if (w.all) { helmMalen(/^(hut|haube|zoepfe|locken|helm)$/.test(w.art) ? 8.400 : 7.300, w.art === 'haube' ? 15.500 : 12.800, -1.600); }
   }
 }
 function rolliMalen() {

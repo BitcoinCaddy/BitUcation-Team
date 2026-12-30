@@ -13,7 +13,10 @@ function tritt(x, z, y, kopffrei, tief) {
   return -1;
 }
 function nachbar(x, y, z, dx, dz, tief) {
-  var frei = !istFest(x, y + 2, z), c, a, b; c = tritt(x + dx, z + dz, y, frei, dx && dz ? 0 : tief); if (c < 0) { return -1; }
+  var frei = !istFest(x, y + 2, z), c, a, b;
+  /* Wenig Schwerkraft: geradeaus auch zwei Stufen auf einmal */
+  if (imAll && frei && !(dx && dz) && !istFest(x, y + 3, z) && istFest(x + dx, y + 1, z + dz) && !istFest(x + dx, y + 2, z + dz) && !istFest(x + dx, y + 3, z + dz) && x + dx > 0 && z + dz > 0 && x + dx < W - 1 && z + dz < T - 1) { return y + 2; }
+  c = tritt(x + dx, z + dz, y, frei, dx && dz ? 0 : tief); if (c < 0) { return -1; }
   if (c > y && istFest(x + dx, c + 1, z + dz)) { return -1; }
   if (dx && dz) { a = tritt(x + dx, z, y, frei); b = tritt(x, z + dz, y, frei); if (a < 0 || b < 0 || Math.abs(a - y) > 1 || Math.abs(b - y) > 1 || Math.abs(c - y) > 1) { return -1; } }
   return c;
@@ -54,7 +57,7 @@ function schritt(l, dx, dz, tempo, tief) {
   var c = nachbar(l.x, l.y, l.z, dx, dz, tief), s;
   l.zielDreh = Math.atan2(dx, dz); if (c < 0) { return false; }
   s = schwimmt ? (hol(l.x + dx, c, l.z + dz) === B.wasser ? 1.3 : 0.65) : hol(l.x + dx, c, l.z + dz) === B.wasser ? 0.55 : BLOCK[hol(l.x + dx, c - 1, l.z + dz)].schnell ? 1.18 : 1;
-  l.vx = l.x; l.vy = l.y; l.vz = l.z; l.x += dx; l.z += dz; l.y = c; l.t = 0; l.dauer = (dx && dz ? 1.414 : 1) / (tempo * s) + Math.max(0, l.vy - c - STUFE_RUNTER) * 0.06; l.schritte = (l.schritte || 0) + 1; return true;
+  l.vx = l.x; l.vy = l.y; l.vz = l.z; l.x += dx; l.z += dz; l.y = c; l.t = 0; l.dauer = (dx && dz ? 1.414 : 1) / (tempo * s) + Math.max(0, l.vy - c - STUFE_RUNTER) * 0.06; if (imAll) { l.dauer *= 1.12; } l.schritte = (l.schritte || 0) + 1; return true;
 }
 /* Ist der Boden weg, fällt man hinunter */
 function fallen(l) { var y; if (l.t < 1 || istFest(l.x, l.y - 1, l.z) || hol(l.x, l.y - 1, l.z) === B.wasser) { return false; } for (y = l.y - 1; y > 1 && !istFest(l.x, y - 1, l.z); y--) { /* weiter hinunter */ } l.vx = l.x; l.vz = l.z; l.vy = l.y; l.y = y; l.t = 0; l.dauer = 0.12 + 0.07 * (l.vy - y); l.weg = null; return true; }
@@ -63,7 +66,7 @@ function bewege(l, dt) {
   if (l.t < 1) {
     l.t = Math.min(1, l.t + dt / l.dauer); a = l.t; h = l.y - l.vy;
     l.px = mitte(l.vx, l.x, a) + 0.5; l.pz = mitte(l.vz, l.z, a) + 0.5;
-    l.py = h > 0 ? mitte(l.vy, l.y, weich(a * 1.5)) + Math.sin(a * Math.PI) * 0.12 : h < 0 ? mitte(l.vy, l.y, Math.pow(klemme(a * 1.4 - 0.4, 0, 1), 1.6)) : l.y;
+    l.py = h > 0 ? mitte(l.vy, l.y, weich(a * 1.5)) + Math.sin(a * Math.PI) * (imAll ? 0.45 : 0.12) : h < 0 ? mitte(l.vy, l.y, Math.pow(klemme(a * 1.4 - 0.4, 0, 1), 1.6)) : l.y; if (imAll && h <= 0) { l.py += Math.sin(a * Math.PI) * 0.16; }
     l.lauf = Math.min(1, l.lauf + dt * 8); l.takt += dt * 11 * Math.min(1.5, 0.2 / l.dauer + 0.3);
   } else { l.px = l.x + 0.5; l.pz = l.z + 0.5; l.py = l.y; }
   d = (l.zielDreh - l.dreh) % (Math.PI * 2); if (d > Math.PI) { d -= Math.PI * 2; } if (d < -Math.PI) { d += Math.PI * 2; } l.dreh += d * Math.min(1, dt * 14);

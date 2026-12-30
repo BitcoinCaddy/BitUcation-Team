@@ -10,7 +10,8 @@ var SONNE = [-0.52, 1, 0.42];              /* von hier kommt das Licht */
 
 function platz(x, y, z) { return x + z * W + y * LAGE; }
 function drin(x, y, z) { return x >= 0 && z >= 0 && y >= 0 && x < W && z < T && y < H; }
-function hol(x, y, z) { return drin(x, y, z) ? welt[platz(x, y, z)] : y < MEER ? B.wasser : 0; }
+var imAll = false;                         /* In der Sternenwelt gibt es kein Meer, nur Leere, und man springt doppelt so hoch */
+function hol(x, y, z) { return drin(x, y, z) ? welt[platz(x, y, z)] : y < MEER && !imAll ? B.wasser : 0; }
 function info(x, y, z) { return BLOCK[hol(x, y, z)]; }
 function istDicht(x, y, z) { return drin(x, y, z) && !!BLOCK[welt[platz(x, y, z)]].dicht; }
 function istFest(x, y, z) { return drin(x, y, z) ? !!BLOCK[welt[platz(x, y, z)]].fest : true; }

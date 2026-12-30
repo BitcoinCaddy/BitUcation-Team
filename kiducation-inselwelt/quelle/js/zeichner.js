@@ -37,6 +37,18 @@ var MEER_PROG = KOPF + 'uniform vec3 uGrund; uniform vec3 uSonne; uniform vec3 u
   'float e = max(0., 1. - distance(vOrt, uTraeger.xyz) / 9.);' +
   'vec3 l = uGrund * 1.08 + uSonne * mix(.72, 1., vLicht.y) + uLampe * (vLicht.z * vLicht.z * .9 + e * e * uTraeger.w * .7) * (1. - .9 * uTag); gl_FragColor = vec4(f * l * .97, a); }';
 
+/* Sternenhimmel hinter allem: eine Fläche über das ganze Bild. Aus der Blickrichtung wird ein Punkt auf einer Ebene tief unten, die sich ein wenig mitbewegt */
+var ALL_ECKEN = 'attribute vec3 aOrt; varying vec2 vP; void main() { vP = aOrt.xy; gl_Position = vec4(aOrt.xy, .99995, 1.); }';
+var ALL_PROG = KOPF + 'uniform mat4 uUmkehr; uniform vec2 uWeg; uniform float uZeit; uniform float uTag; varying vec2 vP;' +
+  'float z(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }' +
+  'float r(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(z(i), z(i + vec2(1., 0.)), f.x), mix(z(i + vec2(0., 1.)), z(i + vec2(1., 1.)), f.x), f.y); }' +
+  'void main() { vec4 a = uUmkehr * vec4(vP, -1., 1.), b = uUmkehr * vec4(vP, 1., 1.); vec3 d = normalize(b.xyz / b.w - a.xyz / a.w); vec2 q = d.xz / max(.22, -d.y) * 46. + uWeg, k = floor(q * 2.) / 2.;' +
+  'float n = r(k * .045) * .6 + r(k * .12 + 7.) * .4; vec3 c = mix(vec3(.035, .032, .105), vec3(.15, .075, .27), smoothstep(.42, .8, n)); c = mix(c, vec3(.05, .17, .30), smoothstep(.5, .85, r(k * .06 + 31.)) * .65);' +
+  'for (int i = 0; i < 2; i++) { float g = i == 0 ? 1.1 : .42; vec2 o = floor(q * g + float(i) * 17.); float h = z(o); if (h > .93) { vec2 m = fract(q * g + float(i) * 17.) - .5 - (vec2(z(o + 3.1), z(o + 9.7)) - .5) * .6; float s = max(abs(m.x), abs(m.y)); float w = .65 + .35 * sin(uZeit * (1. + h * 2.) + h * 90.); float gr = (i == 0 ? .06 : .04) + .035 * fract(h * 57.); c += step(s, gr) * w * mix(vec3(.75, .85, 1.), vec3(1., .9, .65), fract(h * 91.)) * (i == 0 ? .8 : 1.1); } }' +
+  /* Die Erde */
+  'vec2 e = (k - vec2(-27., -44.)) / 15.; float l = length(e); if (l < 1.) { float hoch = sqrt(1. - l * l); vec2 u = e / (.55 + .45 * hoch) * 2.1 + vec2(uZeit * .006, 0.); float t = r(u * 1.3 + 4.) * .6 + r(u * 3.1 + 11.) * .4; vec3 f = t > .54 ? mix(vec3(.36, .62, .30), vec3(.72, .66, .42), step(.66, t)) : mix(vec3(.10, .36, .62), vec3(.16, .52, .72), step(.44, t)); f = mix(f, vec3(.95), step(.62, r(u * 2.2 + vec2(uZeit * .02, 40.))) * .75); float li = clamp(.35 + dot(vec3(e.x, hoch, e.y), normalize(vec3(-.5, .75, .35))), .12, 1.); c = f * li; } else { c += vec3(.25, .5, .8) * smoothstep(1.16, 1., l) * .55; }' +
+  'gl_FragColor = vec4(c * (.72 + .28 * uTag), 1.); }';
+
 function shader(art, text) {
   var s = gl.createShader(art); gl.shaderSource(s, text); gl.compileShader(s);
   if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) { throw new Error('Shader: ' + gl.getShaderInfoLog(s)); }
@@ -61,7 +73,7 @@ function bildchen(b, h, art, daten, klein) {
 function zeichnerStart(c) {
   var i, l, o = { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false };
   leinwand = c; gl = c.getContext('webgl', o) || c.getContext('experimental-webgl', o); if (!gl) { return false; }
-  prog.land = programm(ECKEN_PROG, LAND_PROG); prog.meer = programm(MEER_ECKEN, MEER_PROG);
+  prog.land = programm(ECKEN_PROG, LAND_PROG); prog.meer = programm(MEER_ECKEN, MEER_PROG); prog.all = programm(ALL_ECKEN, ALL_PROG);
   atlasBild = bildchen(ATLAS, ATLAS, gl.RGBA, atlasMalen(), true); maskenBild = bildchen(W, T, gl.ALPHA, schnitt.maske, false);
   l = new Uint16Array(16000 * 6); for (i = 0; i < 16000; i++) { l[i * 6] = i * 4; l[i * 6 + 1] = i * 4 + 1; l[i * 6 + 2] = i * 4 + 2; l[i * 6 + 3] = i * 4; l[i * 6 + 4] = i * 4 + 2; l[i * 6 + 5] = i * 4 + 3; }
   stifte = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, stifte); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, l, gl.STATIC_DRAW);
@@ -71,7 +83,7 @@ function zeichnerStart(c) {
   return true;
 }
 /* Beweglich: Figuren und lose Dinge. Durchsichtig: Schatten, Vorschau beim Bauen */
-var lebend = { p: new Puffer(24000), gl: null }, durch = { p: new Puffer(6000), gl: null }, weitMeer = null;
+var lebend = { p: new Puffer(24000), gl: null }, durch = { p: new Puffer(6000), gl: null }, weitMeer = null, himmelsflaeche = null;
 function weitMeerBauen() {
   var p = new Puffer(16), r = 260, y = MEER + 0.82;
   [[-r, -r, W + r, 0], [-r, T, W + r, T + r], [-r, 0, 0, T], [W, 0, W + r, T]].forEach(function (q) {
@@ -79,6 +91,7 @@ function weitMeerBauen() {
     p.ecke(q[2], y, q[1], 0, 0, 255, 0, 0, 0, 255, 255, 0, 255, 0, 0); p.ecke(q[0], y, q[1], 0, 0, 255, 0, 0, 0, 255, 255, 0, 255, 0, 0);
   });
   weitMeer = gl.createBuffer(); laden(weitMeer, p, gl.STATIC_DRAW);
+  p.n = 0; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { p.ecke(q[0], q[1], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }); himmelsflaeche = gl.createBuffer(); laden(himmelsflaeche, p, gl.STATIC_DRAW);
 }
 function laden(b, p, art) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(p.roh, 0, p.n * ECKE), art); }
 function anlegen(pr, b) {
@@ -116,9 +129,10 @@ function gemeinsam(pr) {
 function zeichne() {
   var u = prog.land.u, i, x, z, weit = kamera.weit * 0.95 + 16, sicht = [], hoehle = schnitt.modus === 2;
   gl.viewport(0, 0, leinwand.width, leinwand.height);
-  if (hoehle) { gl.clearColor(0.075, 0.065, 0.11, 1); } else { gl.clearColor(0.10 * licht.grund[0] * 1.6, 0.44 * licht.grund[1] * 1.4, 0.57 * licht.grund[2] * 1.3, 1); }
+  if (hoehle || imAll) { gl.clearColor(0.075, 0.065, 0.11, 1); } else { gl.clearColor(0.10 * licht.grund[0] * 1.6, 0.44 * licht.grund[1] * 1.4, 0.57 * licht.grund[2] * 1.3, 1); }
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   for (i = 0; i < FX * FZ; i++) { x = (i % FX + 0.5) * FELD - kamera.x; z = (Math.floor(i / FX) + 0.5) * FELD - kamera.z; if (Math.sqrt(x * x + z * z) < weit * Math.max(1, leinwand.width / leinwand.height * 0.72)) { sicht.push(feldPuffer[i]); } }
+  if (imAll && !hoehle) { gl.useProgram(prog.all.p); gl.uniformMatrix4fv(prog.all.u.uUmkehr, false, kamera.umkehr); gl.uniform2f(prog.all.u.uWeg, kamera.x * 0.15, kamera.z * 0.15); gl.uniform1f(prog.all.u.uZeit, zeit % 3600); gl.uniform1f(prog.all.u.uTag, licht.tag); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, stifte); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); malen(prog.all, himmelsflaeche, 4); gl.enable(gl.DEPTH_TEST); }
   gemeinsam(prog.land);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlasBild); gl.uniform1i(u.uAtlas, 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, maskenBild); gl.uniform1i(u.uMaske, 1);
@@ -131,7 +145,7 @@ function zeichne() {
   gl.uniform1f(u.uSchnitt, schnitt.hoehe + 1.4);
   laden(lebend.gl, lebend.p, gl.DYNAMIC_DRAW); malen(prog.land, lebend.gl, lebend.p.n);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-  if (!hoehle) {
+  if (!hoehle && !imAll) {
     gemeinsam(prog.meer); gl.uniform1f(prog.meer.u.uTag, licht.tag);
     for (i = 0; i < sicht.length; i++) { malen(prog.meer, sicht[i].meer, sicht[i].m); }
     malen(prog.meer, weitMeer, 16); gl.useProgram(prog.land.p);

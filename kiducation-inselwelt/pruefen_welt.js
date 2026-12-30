@@ -7,7 +7,7 @@
    Teile:
      daten       Gibt es zu jedem Ding ein Bild, passen Rezepte, Läden und Tauschkette zusammen, stimmen die Anführungszeichen?
      insel       Kommt man auf allen Inseln überall hin, ist die Höhle verschlossen, trennt der Fluss wirklich, hat jeder Platz zum Stehen?
-     geschichte  Ein Roboter spielt alle neunzehn Kapitel in beiden Altersstufen durch, in zufälliger Reihenfolge und mit falschen Antworten
+     geschichte  Ein Roboter spielt alle 26 Kapitel in allen drei Altersstufen durch, in zufälliger Reihenfolge und mit falschen Antworten
      speichern   Wie geschichte, aber nach jedem Schritt wird gespeichert, neu geladen und von dort weitergespielt
      affe        Ein Affe tippt, gräbt, baut, verkauft und wirft weg, wie er will. Danach muss die Geschichte noch zu schaffen sein
      kind        Ein Kind ohne Vorwissen tippt nur auf Nadel, Pfeil, Knopf und Fenster. Kommt es bis zum Ende jeder Insel?
@@ -69,7 +69,7 @@ const ROBOTER = String.raw`(function () {
       if (w.querySelector('.w-regel')) { a = [].slice.call(w.querySelectorAll('.w-regel')); i = a.filter(function (b) { return !b.querySelector('.w-haken'); }); if (i.length) { klick(i[0]); } else { klick(a[Math.floor(Math.random() * 3)]); klick(ui.fenster.querySelector('.w-haupt')); } return; }
       if (w.querySelector('.w-pruefen') && !w.querySelector('.w-antworten')) { a = w.querySelectorAll('.w-pruefen button'); klick(a[Math.floor(Math.random() * a.length)]); return; }
       if (w.querySelector('.w-angebote') && !w.querySelector('.w-antworten')) { a = w.querySelectorAll('.w-regler button'); klick(a[a.length - 1]); return; }
-      if (fensterOffen.fest && !w.querySelector('.w-haupt, .w-antworten button')) { return; } a = [].slice.call(w.querySelectorAll('.w-haupt, .w-antworten button')).filter(function (b) { return !b.disabled; }); if (a.length) { klick(a[Math.floor(Math.random() * a.length)]); } else { fensterZu(); } return;
+      if (fensterOffen.fest && !w.querySelector('.w-haupt, .w-antworten button, .w-tafelreihe')) { return; } a = [].slice.call(w.querySelectorAll('.w-haupt, .w-antworten button, .w-tafelreihe')).filter(function (b) { return !b.disabled; }); if (a.length) { klick(a[Math.floor(Math.random() * a.length)]); } else { fensterZu(); } return;
     }
     if (kaempft() && (kampfTakt() || szene)) { return; }
     if (arbeit || ich.t < 1 || (ich.weg && ich.weg.length) || !z) { return; }
@@ -81,7 +81,7 @@ const ROBOTER = String.raw`(function () {
     if (spiel.insel === 1) { s = jetzt(); if (s.plan) { if (planNah()) { planBauen(); } else { hin(z.wo); } return; } if (s.saft && habe('orange') >= 4 && amStand()) { standZeigen(); return; } if (/^Entziffere/.test(z.text)) { geheimZeigen(); return; } if (/^Findet eine/.test(z.text)) { regelZeigen(); return; } if (/^Hilf Tarik/.test(z.text)) { leihenZeigen(leihenFertig); return; }
       if (/^Grab/.test(z.text) && z.wo[0] === schatzOrt()[0]) { geheZu(z.wo[0], GRUND, z.wo[2], 1, function () { abbauen(z.wo[0], GRUND, z.wo[2]); }); return; } if (s.fische) { if (abstand(73, 65) < 3 && angelOrt()) { angelStart(); } else { hin(z.wo); } return; } if (/^Läute/.test(z.text) && D().plaetze && D().plaetze.rosa) { kasseZeigen(); return; }
       if (s.saft && habe('orange') < 4 && orangeNah()) { hin(orangeNah()); return; } if (/neue Orangen wachsen/.test(z.text)) { R.muede = 1; hin(bettWo()); return; } }
-    if (spiel.insel === 2 && ziel3(z)) { return; }
+    if (spiel.insel === 2 && ziel3(z)) { return; } if (/^Steig in die Rakete|^Flieg /.test(z.text)) { if (amRakete()) { raketeFragen(); } else { zurRakete(); } return; } if (spiel.insel === 3 && ziel4(z)) { return; }
     if (/^Steig in dein Boot/.test(z.text)) { geheNach(function (a, b, c) { return a === 64 && c === 64; }, 64, 64, null); return; }
     if (/^Säge/.test(z.text)) { machRezept('bretter'); return; }
     if (/^Bau dein Haus/.test(z.text) && D().bauart && !D().nachPlan) { zwickFragen(); return; }
@@ -107,7 +107,7 @@ const ROBOTER = String.raw`(function () {
   /* Schildkröteninsel: Fenster, die mehr brauchen als einen Klick auf den ersten Knopf. Ab und zu macht der Roboter absichtlich etwas falsch */
   function regler(w, soll) { var a = w.querySelectorAll('.w-regler button'), n = +w.querySelector('.w-regler strong').textContent; if (n < soll && !a[1].disabled) { return klick(a[1]); } return n > soll ? klick(a[0]) : false; }
   function fenster3(w) {
-    var a, i, s, c, t, wer; if (spiel.insel !== 2) { return false; }
+    var a, i, s, c, t, wer; if (w.querySelector('.w-sorte')) { a = [].slice.call(w.querySelectorAll('.w-haupt')).filter(function (b) { return !b.disabled && !/Beet/.test(b.textContent); }); if (a.length && !w.querySelector('.w-kursreihe') && Math.random() < 0.6) { klick(a[0]); } else { a = w.querySelectorAll('.w-sorte'); klick(a[Math.floor(Math.random() * a.length)]); } return true; } if (spiel.insel !== 2) { return false; }
     if (w.querySelector('.w-sorten')) { a = [].slice.call(w.querySelectorAll('.w-kursreihe button')); if (a.length && Math.random() < 0.1) { klick(a[1]); } a = w.querySelectorAll('.w-sorte'); klick(a[Math.floor(Math.random() * a.length)]); return true; }
     if (w.querySelector('.w-kursreihe')) { a = [].slice.call(w.querySelectorAll('.w-reihe .w-haupt')).filter(function (b) { return !b.disabled; }); i = spiel.kapitel === 13 && spiel.schritt < 3 ? eisFehlt() - habe('perle') : 1 - habe('perle'); if (i > 0 && a.length) { if (!regler(w, i)) { klick(a[0]); } } else { fensterZu(); } return true; }
     if (w.querySelector('.w-kurstafel') && w.querySelector('.w-regler')) { c = nachStufe(KUNDEN)[D().kunde || 0]; s = c.zurueck ? c.hat * c.je : c.hat / c.je * (c.paar || 1); if (R.patzer !== D().kunde) { if (regler(w, s - 1)) { return true; } R.patzer = D().kunde; } else if (regler(w, s)) { return true; } klick(w.querySelector('.w-haupt')); return true; }
@@ -116,6 +116,20 @@ const ROBOTER = String.raw`(function () {
     if (w.querySelector('.w-preisuhr') && w.querySelector('.w-antworten')) { a = [].slice.call(w.querySelectorAll('.w-antworten button')); s = D().uhrstand; i = s > 1 ? 0 : s < -1 ? a.length - 1 : Math.floor(a.length / 2); klick(a[Math.random() < 0.2 ? Math.floor(Math.random() * a.length) : i]); return true; }
     return false;
   }
+  /* Sternenwelt: Masten verbinden, Fracht laden, hämmern, den Blitz tragen */
+  function ziel4(z) {
+    var s = jetzt(), n, p, i, j, k, m, g, t, b, w; if (!s) { return false; } if (netzSturm || (fracht && fracht.flug)) { return true; }
+    if (s.netzspiel) { n = netz(); p = gross() ? [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 3], [1, 4], [2, 5]] : [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]];
+      if (!R.netzfalsch && n.kabel.length > 4) { R.netzfalsch = 1; netzTesten(); return true; } p = p.filter(function (q) { return !n.kabel.some(function (k) { return k[0] === Math.min(q[0], q[1]) && k[1] === Math.max(q[0], q[1]); }); }); if (!p.length) { netzTesten(); return true; } i = n.wahl < 0 ? p[0][0] : null; if (i === null) { m = p.filter(function (q) { return q.indexOf(n.wahl) >= 0; })[0]; i = m ? m[0] === n.wahl ? m[1] : m[0] : n.wahl; } geheZu(MASTEN[i][0], 13, MASTEN[i][1], 1, function () { mastZeigen(MASTEN[i][0], MASTEN[i][1]); }); return true; }
+    if (/^Fang Krümel/.test(z.text)) { hin(z.wo); return true; } if (s.wortspiel) { i = woerter().da; if (i >= wortZahl()) { return true; } if (!R.wortfalsch) { R.wortfalsch = 1; i = 3; } p = WORTPLATZ[i]; geheZu(p[0], wortHoehe(i), p[1], 1, function () { wortZeigen(p[0], p[1]); }); return true; }
+    if (fracht) { k = fracht.kisten; b = -1; w = 0; for (m = 0; m < 1 << k.length; m++) { g = t = 0; for (i = 0; i < k.length; i++) { if (m & 1 << i) { g += k[i].g; t += k[i].t; } } j = fracht.ziel === 'voll' ? g : t; if (g <= fracht.platz && j > b) { b = j; w = m; } } if (!R.frachtfalsch) { R.frachtfalsch = 1; kisteLegen(k[0]); frachtStarten(); return true; } for (i = 0; i < k.length; i++) { if (k[i].drin && !(w & 1 << i)) { kisteLegen(k[i]); return true; } } for (i = 0; i < k.length; i++) { if (!k[i].drin && w & 1 << i) { kisteTippen(k[i]); return true; } } if (k.some(function (q) { return q.drin && q.weg < 1; })) { return true; } frachtStarten(); return true; }
+    if (s.suchspiel) { if (!suche) { return true; } p = ZAHLENPLATZ.slice().sort(function (a, c) { return abstand(a[0], a[1]) - abstand(c[0], c[1]); })[0]; geheZu(p[0], 13, p[1], 1, function () { zahlSuchen(p[0], p[1]); }); return true; }
+    if (s.blitzspiel) { if (!blitzlauf || blitzlauf.warte) { return true; } i = blitzlauf.weg[blitzlauf.weg.length - 1]; m = blitzWeg(i); if (Math.random() < 0.12) { m = ROEHREN.filter(function (q) { return q[0] === i || q[1] === i; })[0]; m = m[0] === i ? m[1] : m[0]; } p = KNOTEN[m]; k = ROEHREN.filter(function (q) { return q.indexOf(i) >= 0 && q.indexOf(m) >= 0 && q.indexOf(i) < 2 && q.indexOf(m) < 2; })[0]; ich.weg = roehrenLauf(k, i, m); return true; }
+    if (/^Fahr mit der/.test(z.text)) { if (!fahrt) { if (abstand(49, 9) < 3) { pultZeigen(49, 9); } else { hin([49, 14, 9]); } } return true; } return false;
+  }
+  /* Der nächste Knoten auf einem Weg, der für den Blitz noch frei ist */
+  function blitzWeg(i) { var l = [[i]], ge = {}, q, a, r, n; ge[i] = 1; blitzlauf.weg.forEach(function (w) { if (w !== i) { ge[w] = 0; } }); while (l.length) { q = l.shift(); a = q[q.length - 1]; if (a === 5) { return q[1]; } for (r = 0; r < ROEHREN.length; r++) { n = ROEHREN[r][0] === a ? ROEHREN[r][1] : ROEHREN[r][1] === a ? ROEHREN[r][0] : -1; if (n >= 0 && !ge[n] && passt(r, a) >= blitzKauf()[2]) { ge[n] = 1; l.push(q.concat(n)); } } } return blitzlauf.weg[Math.max(0, blitzlauf.weg.length - 2)]; }
+  function roehrenLauf(r, von, nach) { var w = wegSuchen(ich.x, ich.y, ich.z, KNOTEN[nach][1], KNOTEN[nach][2], function (x, y, z) { return x === KNOTEN[nach][1] && z === KNOTEN[nach][2]; }, 9000); return w ? w.weg : null; }
   function ziel3(z) {
     var s = jetzt(), o, i; if (!s) { return false; } if (werkstatt) { return true; }
     if (s.plan) { if (s.planNah()) { planBauen(); } else { hin(z.wo); } return true; }
@@ -133,7 +147,7 @@ const ROBOTER = String.raw`(function () {
   R.spiele = function (sek) { var n = Math.round(sek * 30), i; for (i = 0; i < n; i++) { simuliere(1 / 30); if (R.stop && R.stop()) { break; } if (i % 5 === 0) { R.takt(); lichtNachholen(); } } return R.log.splice(0); };
 })();`;
 const ANTWORTEN = "window.__robot.wahl = function (t, a) { var i = a.map(function (b) { return b.textContent; }); return /Bens Plan/.test(t) && i.indexOf('Nach Bens Plan') >= 0 ? i.indexOf('Nach Bens Plan') : i.indexOf('Zeig mir doch Bens Plan') >= 0 ? i.indexOf('Zeig mir doch Bens Plan') : i.indexOf('Weiter nach Bens Plan') >= 0 ? 0 : /Willst du ablegen/.test(t) ? i.indexOf('Leinen los!') : /trotzdem schlafen/.test(t) ? i.indexOf(window.__robot.muede ? 'Ja, gute Nacht!' : 'Nein, noch nicht') : -1; }";
-const AB = +(process.env.AB || 0), KARTEN = [19, 12, 6][AB];
+const AB = +(process.env.AB || 0), KARTEN = [26, 19, 13, 6][AB];
 async function durchspielen(stufe, reihe, laden) {
   const p = await seite(900, 640), wer = ({ k: '6 bis 9', g: '10 bis 14', e: '15 bis 99' })[stufe] + (laden ? ' mit Laden' : ''), anfang = Date.now(); let alt = '', gleich = 0, schritte = 0, geladen = 0, letzter = '';
   await neuesSpiel(p, stufe, 0, AB); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, 'window.__robot.probe = ' + JSON.stringify(reihe));
@@ -146,10 +160,10 @@ async function durchspielen(stufe, reihe, laden) {
     if (laden && kurz !== letzter && !(await ev(p, 'schlaeft||!!arbeit||!!redeOffen||!!fensterOffen'))) { /* speichern, zum Anfang, laden: Ist alles noch da? */
       letzter = kurz; const vor = await ev(p, 'speichern();JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,ich.x,ich.y,ich.z,aussehen.haar,Object.keys(geaendert).length])'); await ev(p, 'zumAnfang()'); await p.click('text=/^Weiterspielen/'); const nach = await ev(p, 'JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,ich.x,ich.y,ich.z,aussehen.haar,Object.keys(geaendert).length])'); if (vor !== nach && !(await ev(p, 'spiel.kapitel===6&&spiel.schritt>4'))) { melde(wer + ': Nach dem Laden ist etwas anders bei ' + kurz + '\n    ' + vor + '\n    ' + nach); } geladen++;
     }
-    if (await ev(p, '!!D().urkunde3')) { break; }
+    if (await ev(p, '!!D().urkunde4')) { break; }
     if (fehler.length > 8) { break; }
   }
-  const da = await ev(p, 'JSON.stringify([!!D().urkunde3,spiel.gelernt.length,(zeit/60).toFixed(0),spiel.tag,spiel.tausche])').then(JSON.parse), soll = KARTEN; if (!da[0] || da[1] !== soll) { melde(wer + ': Ende nicht erreicht, ' + da[1] + ' von ' + soll + ' Lernkarten'); }
+  const da = await ev(p, 'JSON.stringify([!!D().urkunde4,spiel.gelernt.length,(zeit/60).toFixed(0),spiel.tag,spiel.tausche])').then(JSON.parse), soll = KARTEN; if (!da[0] || da[1] !== soll) { melde(wer + ': Ende nicht erreicht, ' + da[1] + ' von ' + soll + ' Lernkarten'); }
   console.log(`geschichte ${wer}: ${KARTEN} Kapitel in ${da[2]} Spielminuten, ${da[3]} Tage, ${da[4]}-mal getauscht${laden ? ', ' + geladen + '-mal gespeichert und geladen' : ''} (${Math.round((Date.now() - anfang) / 1000)} s)`); await zu(p);
 }
 const mische = (l) => l.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
@@ -273,7 +287,7 @@ async function daten() {
     KAPITEL.forEach(function (c, a) { c.schritte.forEach(function (s, b) { if (s.bild && typeof s.bild === 'string' && !LEUTE[s.bild] && !BILD[s.bild] && !DING[s.bild]) { m.push('Bild zum Ziel fehlt: ' + s.bild); } if (typeof s.wo === 'string' && s.wo !== 'tilda' && !LEUTE[s.wo]) { m.push('Ziel zeigt auf niemanden: ' + s.wo); } }); });
     LERNKARTEN.forEach(function (l) { bild(l.bild, 'Lernkarte'); }); WARE.forEach(function (w) { if (!BILD[w[0]]) { m.push('Ware ohne Bild: ' + w[0]); } }); ALBUM.forEach(function (g) { (g[1] || []).forEach(function (d) { if (!DING[d]) { m.push('Album kennt nicht: ' + d); } }); });
     ['gleich', 'Anteil', 'Maut'].forEach(function (n, r) { var s = RAT.reduce(function (a, q) { return a + zahltNach(q, r); }, 0); if (s !== 30) { m.push('Regel ' + n + ' ergibt ' + s + ' statt 30'); } RAT.forEach(function (q) { if (zahltNach(q, r) > q[1]) { m.push(q[0] + ' kann Regel ' + n + ' nicht bezahlen'); } }); }); for (k in FUNDTEXT) { if (!FUNDZEIT[k] || !DING[k]) { m.push('Fundstück unvollständig: ' + k); } }
-    FLASCHEN.forEach(function (f) { if (f[2].length < 2 || !f[3]) { m.push('Flaschenpost unvollständig: ' + f[1]); } }); i = spiel.insel; INSELN.forEach(function (I, n) { spiel.insel = n; I.leute.forEach(function (k) { if (!(jeInsel(HALLO, HALLO2, HALLO3, k) || []).length || !(jeInsel(ERZAEHL, ERZAEHL2, ERZAEHL3, k) || []).length || !WER[k]) { m.push('Texte fehlen auf ' + I.name + ': ' + k); } }); }); spiel.insel = i;
+    FLASCHEN.forEach(function (f) { if (f[2].length < 2 || !f[3]) { m.push('Flaschenpost unvollständig: ' + f[1]); } }); i = spiel.insel; INSELN.forEach(function (I, n) { spiel.insel = n; I.leute.forEach(function (k) { if (!(jeInsel([HALLO, HALLO2, HALLO3, HALLO4], k) || []).length || !(jeInsel([ERZAEHL, ERZAEHL2, ERZAEHL3, ERZAEHL4], k) || []).length || !WER[k]) { m.push('Texte fehlen auf ' + I.name + ': ' + k); } }); }); spiel.insel = i;
     /* Fassung 15 bis 99 */
     for (k in GEGNER) { if (!BILD['g_' + k] || !GEGNER[k].n || !GEGNER[k].was) { m.push('Gegner unvollständig: ' + k); } GEGNER[k].beute.forEach(function (b) { if (!DING[b[0]]) { m.push('Beute unbekannt: ' + b[0]); } }); if (GEGNER[k].ruft && !GEGNER[GEGNER[k].ruft[0]]) { m.push('Helfer unbekannt: ' + k); } }
     for (k in KAMPF) { i = k.split('.'); if (!KAPITEL[i[0] - 1] || !KAPITEL[i[0] - 1].schritte[i[1]]) { m.push('Kampfszene ohne Schritt: ' + k); } KAMPF[k].gegner.forEach(function (g) { if (!GEGNER[g[0]]) { m.push('Kampfszene mit unbekanntem Gegner: ' + k); } }); (KAMPF[k].gibt || []).concat(KAMPF[k].lohn || []).forEach(function (g) { if (!DING[g[0]]) { m.push('Kampfszene schenkt Unbekanntes: ' + k); } }); KAMPF[k].vor.concat(KAMPF[k].nach).forEach(function (z) { if (!hatGesicht(z[0]) || !leuteName(z[0]) || !z[2]) { m.push('Kampfszene mit kaputter Zeile: ' + k); } }); }

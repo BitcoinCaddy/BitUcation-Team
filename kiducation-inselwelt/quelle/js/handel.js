@@ -54,8 +54,8 @@ var LADEN = {
 };
 var EINMAL = { hacke: 1, schaufel: 1, segel: 1, axt: 1, angel: 1 };
 /* Jede Insel hat ihr eigenes Geld: Muscheln oder Perlen. In Kapitel 3 steht hier auch einmal etwas anderes zur Probe */
-function geldDa() { return geld.art === 'muschel' || geld.art === 'perle'; }
-function muenze() { return geld.art === 'perle' ? 'perle' : 'muschel'; }
+function geldDa() { return geld.art === 'muschel' || geld.art === 'perle' || geld.art === 'stern'; }
+function muenze() { return geld.art === 'perle' || geld.art === 'stern' ? geld.art : 'muschel'; }
 function brotPreis() { return preis(LADEN.ada ? LADEN.ada.verkauft[0][2] : 2); }
 function geldmenge() { var k, s = habe(muenze()) + geld.glas + geld.buch; for (k in geld.kassen) { s += geld.kassen[k]; } return s; }
 function preis(p) { return Math.max(1, Math.round(p * geld.stufe)); }

@@ -18,6 +18,11 @@ function benutze(x, y, z) {
     case 'tresor': tresorZeigen(); break;
     case 'hebel': hebelZeigen(); break;
     case 'station': stationZeigen(x, z); break;
+    case 'mast': mastZeigen(x, z); break;
+    case 'zahl': zahlSuchen(x, z); break;
+    case 'wort': wortZeigen(x, z); break;
+    case 'pult': pultZeigen(x, z); break;
+    case 'limo': limoZeigen(); break;
     case 'glocke': ton('glocke'); melde('Ding dong!', 'stern'); passiert('laeutet', 'glocke', 1); break;
     case 'schild': melde(x === BAUPLATZ[0] && z === BAUPLATZ[1] - 1 ? 'Hier darfst du bauen, was du willst!' : 'Auf dem Schild steht: Hier wohnt jemand Nettes.', 'zettel'); break;
     default: break;

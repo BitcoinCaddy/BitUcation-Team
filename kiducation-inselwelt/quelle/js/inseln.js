@@ -64,7 +64,7 @@ var INSELN = [  { name: 'Muschelinsel', bauen: inselBauen, ort: ORT, bauplatz: B
 function falter(p, i) { return { tier: 'falter', px: p[0], py: 13, pz: p[1], mx: p[0], mz: p[1], eigen: i * 2.1, dreh: 0, farbe: ['#FFC93C', '#F2A9C8', '#5BB3D0', '#FFFFFF', '#ED7807'][i % 5] }; }
 function INSEL() { return INSELN[spiel.insel || 0]; }
 /* Alles, was es nur einmal gibt, zeigt auf die geladene Insel */
-function inselEinrichten() { var i = INSEL(); ORT = i.ort; BAUPLATZ = i.bauplatz; TAGPLATZ = i.tag; NACHTPLATZ = i.nacht; LADEN = i.laden; KARTENNAMEN = i.namen; LEUCHTFEUER = null; SOCKEL.length = 0; suchStand = {}; if (bild) { bild.setAttribute('aria-label', 'Die ' + i.name); } }
+function inselEinrichten() { var i = INSEL(); ORT = i.ort; BAUPLATZ = i.bauplatz; TAGPLATZ = i.tag; NACHTPLATZ = i.nacht; LADEN = i.laden; KARTENNAMEN = i.namen; LEUCHTFEUER = null; SOCKEL.length = 0; suchStand = {}; imAll = !!i.all; dinge3d = []; if (bild) { bild.setAttribute('aria-label', 'Die ' + i.name); } }
 function weltNeu() { weltFertig = false; geaendert = {}; inselEinrichten(); INSEL().bauen(); weltFertig = true; tuerenSuchen(); }
 
 /* In der Geschichte gehören Brücke und Saftstand den Leuten. Im freien Spiel darf man auch dort bauen */
@@ -79,17 +79,18 @@ function geldFrisch() { geld = { art: INSEL().geld || 'muschel', basis: 100, kas
 function inselWechseln(n) {
   var a; andere[spiel.insel] = { welt: weltPacken(), truhen: truhen, geld: geld, wuchs: spiel.wuchs, nachwuchs: spiel.nachwuchs, heim: D().heim, tag: spiel.tag };
   reitenAus(); D().tilda = null; spiel.insel = n; weltNeu(); a = andere[n]; delete andere[n]; D().plaetze = null; vorhaben = null; arbeit = null; teilchen = []; wetter.ziel = wetter.sturm = 0;
+  if (n === 3 && spiel.frei) { sternGeschenk(20); }
   if (a) { weltAuspacken(a.welt); truhen = a.truhen; geld = a.geld; spiel.wuchs = a.wuchs; spiel.nachwuchs = a.nachwuchs; D().heim = a.heim; if (spiel.tag > a.tag) { nachwachsen(); } if (!geld.art && (spiel.frei || spiel.kapitel > 6)) { geldFrisch(); } } else { truhen = INSEL().truhen(); spiel.wuchs = []; spiel.nachwuchs = []; D().heim = null; geldFrisch(); if (n === 1 && spiel.frei) { standPlan().forEach(function (p) { setze(p[0], p[1], p[2], B[p[3]]); }); } if (n === 2 && spiel.frei) { tresorStellen(20); } }
-  gaeste = []; werkstatt = null; flieger = null; gegnerWeg(); schutzSetzen();
+  gaeste = []; werkstatt = null; flieger = null; gegnerWeg(); schutzSetzen(); raketeAufstellen();
   hinstellen(ich, INSEL().steg[0], INSEL().steg[1]); ich.zielDreh = ich.dreh = 0; leuteBauen(); leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); schnitt.modus = 0; schnittStand = ''; weltLicht(); sofortBild = true; anzeigeNeu();
 }
 
 /* ---------- Mit dem Boot unterwegs ---------- */
-function bootDa() { return !!(D().boot || spiel.frei) && !D().abfahrt; }
+function bootDa() { return !imAll && !!(D().boot || spiel.frei) && !D().abfahrt; }
 function amBoot() { var e = INSEL().einstieg; return bootDa() && ich.x >= e[0] && ich.x <= e[2] && ich.z >= e[1] && ich.z <= e[3] && Math.abs(ich.z + 0.5 - INSEL().boot[2]) < 3.6; }
 function bootFragen() {
   if (!spiel.frei && spiel.insel === 0 && !D().urkunde) { ablegenFragen(); return; }
-  var a = []; INSELN.forEach(function (i, n) { if (n !== spiel.insel) { a.push(['Auf zur ' + i.name + '!', function () { segeln(n); }, 'boot']); } }); a.push(['Ich bleibe noch hier', function () { }, 'haus']); frage('zwick', '', 'Der Wind steht gut. Wohin segeln wir?', a);
+  var a = []; INSELN.forEach(function (i, n) { if (n !== spiel.insel && !i.all) { a.push(['Auf zur ' + i.name + '!', function () { segeln(n); }, 'boot']); } }); a.push(['Ich bleibe noch hier', function () { }, 'haus']); frage('zwick', '', 'Der Wind steht gut. Wohin segeln wir?', a);
 }
 function zumBoot() { var s = INSEL().steg; if (amBoot()) { bootFragen(); return; } geheNach(function (a, b, c) { return Math.abs(a - s[0]) < 2 && Math.abs(c - s[1]) < 2; }, s[0], s[1], bootFragen); }
 function segeln(n) {
@@ -101,6 +102,7 @@ function segeln(n) {
 function angekommen() {
   var s; if (spiel.frei) { return; } if (spiel.insel === 1 && spiel.kapitel === 6 && D().urkunde) { spiel.kapitel = 7; spiel.schritt = 0; kapitelBanner(); losgehen(); return; }
   if (spiel.insel === 2 && spiel.kapitel === 12 && D().urkunde2) { spiel.kapitel = 13; spiel.schritt = 0; kapitelBanner(); losgehen(); return; }
+  if (spiel.insel === 3 && spiel.kapitel === 19 && D().rakete) { spiel.kapitel = 20; spiel.schritt = 0; kapitelBanner(); losgehen(); return; }
   s = jetzt(); if (s && s.wieder) { s.wieder(); }
 }
 /* Wohin geht die Geschichte weiter, wenn hier alles geschafft ist? */

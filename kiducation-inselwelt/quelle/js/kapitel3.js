@@ -176,7 +176,7 @@ KAPITEL.push(
       });
     } } },
     { ziel: 'Komm zum Drachenfest auf den Perlenplatz', bild: 'party', wo: [44, 12, 47, 3], tipp: 'Alle warten schon auf dem Perlenplatz. Heute ist auch Tildas Geburtstag!', los: function () { D().fest = 2; stelleAlle(FESTRUNDE3, true); tildaHin(44, 48); ton('glocke'); }, wieder: function () { D().fest = 2; stelleAlle(FESTRUNDE3, true); tildaHin(44, 48); }, fertig: function () { return Math.abs(ich.x - 44) < 5 && Math.abs(ich.z - 47) < 5; } },
-    { ziel: null, los: fest3, wieder: function () { if (!D().urkunde3) { fest3(); } }, tipp: 'Alle drei Inseln gehören jetzt dir. Bau, handle und entdecke weiter!' }
+    { ziel: null, los: fest3, wieder: function () { if (!D().urkunde3) { fest3(); } else { alleHeim(); naechster(); } }, tipp: 'Alle drei Inseln gehören jetzt dir. Bau, handle und entdecke weiter!' }
   ] }
 );
 function fest3() {
@@ -186,7 +186,7 @@ function fest3() {
 function urkundeZeigen3() {
   D().urkunde3 = 1; speichern(); urkundenFenster(gross() ? 'Du kennst dich jetzt aus mit Wechselkursen, Arbeitsteilung, Banken, Risiko, Versicherungen und der Zentralbank.' : 'Du weißt jetzt, was eine Bank macht, warum man zusammen schneller ist und warum man nicht alles in ein Beet pflanzt!',
     [[spiel.tag, 'Tage'], [spiel.schritte, 'Schritte'], [spiel.gesetzt, 'Blöcke gebaut'], [summe(garten().ernte), 'Körbe geerntet'], [D().hebelgruen || 0, 'Monate im grünen Bereich']], 2, 'Alle drei Inseln gehören jetzt dir. Und nachts leuchtet ein Stern viel heller als die anderen. Wer weiß, wohin die nächste Reise geht?',
-    [knopf('Zurück auf die Insel', function () { fensterZu(true); kamera.fahrt = null; alleHeim(); melde('Mit deinem Boot kommst du jederzeit zu allen Inseln.', 'boot'); }, 'haupt')]);
+    [knopf('Zurück auf die Insel', function () { fensterZu(true); kamera.fahrt = null; alleHeim(); melde('Mit deinem Boot kommst du jederzeit zu allen Inseln.', 'boot'); naechster(); }, 'haupt')]);
 }
 
 LERNKARTEN.push(

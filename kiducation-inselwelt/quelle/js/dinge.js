@@ -81,6 +81,25 @@ var DING = {
   s_erdbeere: { n: 'Erdbeersamen', m: 'Erdbeersamen', der: 'der', kg: 0, bild: 'samen', saat: 'erdbeere' },
   eis: { n: 'Eis', m: 'Eis', der: 'das', kg: 0.1, tage: 1, bild: 'eis' },
   drachen: { n: 'Drachen', m: 'Drachen', der: 'der', kg: 0.2, bild: 'drachen' },
+  /* Sternenwelt */
+  stern: { n: 'Sterntaler', m: 'Sterntaler', der: 'der', kg: 0.02, bild: 'sterngeld' },
+  splitter: { n: 'Sternsplitter', m: 'Sternsplitter', der: 'der', kg: 0.05, bild: 'sternschnuppe' },
+  kristall: { n: 'Kristall', m: 'Kristalle', der: 'der', kg: 0.4, block: 'kristall', bild: 'kristall' },
+  mond: { n: 'Mondstaub', m: 'Mondstaub', der: 'der', kg: 0.3, block: 'mond' },
+  mondfels: { n: 'Mondstein', m: 'Mondsteine', der: 'der', kg: 0.5, block: 'mondfels' },
+  platte: { n: 'weiße Platte', m: 'weiße Platten', der: 'die', kg: 0.4, block: 'platte' },
+  metall: { n: 'Metallplatte', m: 'Metallplatten', der: 'die', kg: 0.5, block: 'metall' },
+  leuchte: { n: 'Leuchtplatte', m: 'Leuchtplatten', der: 'die', kg: 0.4, block: 'leuchte' },
+  wackel: { n: 'Wackelboden', m: 'Wackelboden', der: 'der', kg: 0.3, block: 'wackel' },
+  solar: { n: 'Sonnendach', m: 'Sonnendächer', der: 'das', kg: 0.6, block: 'solar' },
+  schuessel: { n: 'Funkschüssel', m: 'Funkschüsseln', der: 'die', kg: 0.6, block: 'schuessel' },
+  rumpf: { n: 'Raketenwand', m: 'Raketenwände', der: 'die', kg: 0.5, block: 'rumpf' },
+  bullauge: { n: 'Bullauge', m: 'Bullaugen', der: 'das', kg: 0.5, block: 'bullauge' },
+  duese: { n: 'Düse', m: 'Düsen', der: 'die', kg: 0.6, block: 'duese' },
+  keks: { n: 'Mondkeks', m: 'Mondkekse', der: 'der', kg: 0.1, bild: 'keks' },
+  limo: { n: 'Limo', m: 'Limos', der: 'die', kg: 0.3, bild: 'limo' },
+  knochen: { n: 'Knochen', m: 'Knochen', der: 'der', kg: 0.1, bild: 'knochen' },
+  raketenplan: { n: 'Raketenplan', m: 'Raketenpläne', der: 'der', kg: 0, bild: 'bauplan', fest: 1 },
   /* Nur für 15 bis 99, siehe kampf.js */
   knueppel: { n: 'Knüppel', m: 'Knüppel', der: 'der', kg: 0.5, bild: 'knueppel', waffe: 1 },
   holzschwert: { n: 'Holzschwert', m: 'Holzschwerter', der: 'das', kg: 0.5, bild: 'holzschwert', waffe: 1 },
@@ -107,7 +126,7 @@ var DING = {
 [['weiss', 'weiße'], ['rot', 'rote'], ['orange', 'orange'], ['gelb', 'gelbe'], ['gruen', 'grüne'], ['blau', 'blaue'], ['lila', 'lila'], ['rosa', 'rosa']].forEach(function (d) { DING['wolle' + d[0]] = { n: d[1] + ' Wolle', m: d[1] + ' Wolle', der: 'die', kg: 0.2, block: 'wolle' + d[0], wolle: 1 }; });
 
 /* Was man essen kann und wie viele Sekunden man danach schneller läuft */
-var ESSEN = { apfel: 10, beeren: 5, brot: 20, orange: 10, ananas: 15, kokos: 12, melone: 15, karotte: 10, kaktus: 10, erdbeere: 6, eis: 30, suppe: 15 };
+var ESSEN = { apfel: 10, beeren: 5, brot: 20, orange: 10, ananas: 15, kokos: 12, melone: 15, karotte: 10, kaktus: 10, erdbeere: 6, eis: 30, suppe: 15, keks: 12, limo: 25 };
 
 var ZAHLWORT = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
 function tausend(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -148,6 +167,7 @@ var ALBUM = [
   ['Von den Leuten', ['brot', 'fisch', 'muetze', 'seil', 'topf', 'wolleweiss'], 'Frag die Leute auf der Insel. Manches kannst du tauschen, manches kaufen.'],
   ['Papageieninsel', ['orange', 'kokos', 'ananas', 'feder', 'liane', 'bambus', 'tempel', 'stiefel'], 'Dorthin kommst du mit dem Boot.'],
   ['Schildkröteninsel', ['perle', 'moos', 'melone', 'karotte', 'kaktus', 'erdbeere', 'eis', 'drachen', 'marmor', 'goldblock'], 'Auch dorthin bringt dich dein Boot. Im Garten kannst du selbst etwas pflanzen.'],
+  ['Sternenwelt', ['stern', 'splitter', 'mond', 'mondfels', 'kristall', 'platte', 'metall', 'leuchte', 'wackel', 'solar', 'keks', 'limo'], 'Dorthin kommst du nur mit einer Rakete. Sie steht auf der Schildkröteninsel.'],
   ['Selbst gebaut', ['bretter', 'werkbank', 'bett', 'tuer', 'zaun', 'tisch', 'truhe', 'glas', 'ziegel', 'putz', 'rot', 'pflaster', 'laterne', 'regal', 'fass', 'schild', 'ofen', 'bank', 'markise', 'dachrot', 'dachorange', 'dachsee', 'dachblau', 'dachlila', 'dachdunkel', 'wollerot', 'wolleorange', 'wollegelb', 'wollegruen', 'wolleblau', 'wollelila', 'wollerosa', 'acker', 'vogelscheuche'], 'In der Werkstatt siehst du, was du dafür brauchst.']
 ];
 function albumGruppen() { return ALBUM.map(function (g) { return g[1] ? g : [g[0], fundListe().map(function (f) { return f[0]; }).reverse(), g[2]]; }); }
@@ -167,7 +187,8 @@ var REZEPT = [
   ['glas', 2, { sand: 2, stock: 1 }, 1], ['ziegel', 4, { lehm: 2, stock: 1 }, 1], ['putz', 4, { sand: 2, kiesel: 1 }, 1], ['rot', 4, { lehm: 1, sand: 1, blume: 1 }, 1], ['pflaster', 4, { stein: 2 }, 1], ['laterne', 2, { stock: 2, kohle: 1 }, 1],
   ['regal', 1, { bretter: 5 }, 1], ['bank', 1, { bretter: 2 }, 1], ['markise', 4, { wolle: 2, stock: 1 }, 1], ['seil', 1, { liane: 4 }, 0], ['fass', 1, { bretter: 4 }, 1], ['schild', 1, { bretter: 1, stock: 1 }, 1], ['ofen', 1, { stein: 6 }, 1],
   ['wollerot', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollegelb', 2, { wolleweiss: 2, blume: 1 }, 1], ['wolleblau', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollegruen', 2, { wolleweiss: 2, blume: 1 }, 1], ['wolleorange', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollelila', 2, { wolleweiss: 2, beeren: 2 }, 1], ['wollerosa', 2, { wolleweiss: 2, beeren: 1 }, 1],
-  ['acker', 4, { erde: 3, stroh: 1 }, 0], ['marmor', 4, { stein: 2, kiesel: 2 }, 1], ['drachen', 1, { stock: 2, palmblatt: 4, seil: 1 }, 1], ['vogelscheuche', 1, { stock: 2, stroh: 4 }, 1]
+  ['acker', 4, { erde: 3, stroh: 1 }, 0], ['marmor', 4, { stein: 2, kiesel: 2 }, 1], ['drachen', 1, { stock: 2, palmblatt: 4, seil: 1 }, 1], ['vogelscheuche', 1, { stock: 2, stroh: 4 }, 1],
+  ['platte', 4, { mondfels: 2, mond: 2 }, 1], ['metall', 4, { mondfels: 3, kohle: 1 }, 1], ['leuchte', 2, { splitter: 1, glas: 1 }, 1], ['solar', 1, { metall: 1, glas: 2 }, 1], ['schuessel', 1, { metall: 2, platte: 2 }, 1], ['rumpf', 4, { platte: 4, metall: 1 }, 1], ['bullauge', 1, { rumpf: 1, glas: 1 }, 1], ['duese', 1, { metall: 3, kohle: 2 }, 1]
 ];
 function zutatDa(k, n) { return k === 'wolle' ? wolleGesamt() >= n : habe(k) >= n; }
 function kannBauen(r) { var k; for (k in r[2]) { if (!zutatDa(k, r[2][k])) { return false; } } return !r[3] || endlos() || werkbankNah(); }

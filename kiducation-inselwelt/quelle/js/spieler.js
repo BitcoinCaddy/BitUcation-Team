@@ -33,7 +33,7 @@ function geheZu(x, y, z, weit, dann, hoch) {
 function spielerTick(dt) {
   var r, p, v, b;
   if (flott > 0) { flott -= dt; } if (sperre > 0) { sperre -= dt; }
-  bewege(ich, dt);
+  bewege(ich, dt); if (imAll) { auffangen(); }
   if (arbeit) { arbeit.t += dt; ich.schlag = klemme(arbeit.t / arbeit.dauer, 0, 1); ich.tut = arbeit.tut; if (!arbeit.traf && arbeit.t >= arbeit.dauer * 0.55) { arbeit.traf = true; arbeit.treffer(); } if (arbeit && arbeit.t >= arbeit.dauer) { b = arbeit; arbeit = null; ich.tut = ''; if (b.danach) { b.danach(); } } return; }
   if (ich.t < 1) { return; } if (fallen(ich)) { if (vorhaben) { ich.weg = []; vorhaben = { dann: vorhaben.neu || vorhaben.dann }; } return; } /* Nach dem Fall sucht es sich einen neuen Weg */
   if (spielSteht() || sperre > 0) { ich.lauf = Math.max(0, ich.lauf - dt * 6); return; }
@@ -181,7 +181,7 @@ function istNacht() { return spiel.uhr >= 20.5 || spiel.uhr < 5.5; }
 function lichtTick() {
   var i = 0, a, b, t, k, w = wetter.sturm; while (i < LICHTPLAN.length - 2 && LICHTPLAN[i + 1][0] <= spiel.uhr) { i++; } a = LICHTPLAN[i]; b = LICHTPLAN[i + 1]; t = klemme((spiel.uhr - a[0]) / (b[0] - a[0]), 0, 1);
   for (k = 0; k < 3; k++) { licht.grund[k] = mitte(mitte(a[1][k], b[1][k], t), [0.25, 0.31, 0.44][k], w * 0.85) + wetter.blitz * 0.8; licht.sonne[k] = mitte(a[2][k], b[2][k], t) * (1 - w); }
-  licht.tag = mitte(a[3], b[3], t) * (1 - w * 0.8); licht.wolken = 1 - w * 0.5;
+  licht.tag = mitte(a[3], b[3], t) * (1 - w * 0.8); licht.wolken = imAll ? 0 : 1 - w * 0.5;
   licht.innen[0] = 0.86; licht.innen[1] = 0.82; licht.innen[2] = 0.76;
   licht.traeger[0] = ich.px; licht.traeger[1] = ich.py + 1; licht.traeger[2] = ich.pz; licht.traeger[3] = habe('laterne') || endlos() ? 1.35 : schnitt.modus === 2 ? 0.4 : 0.22;
 }
@@ -191,13 +191,13 @@ function uhrTick(dt) {
   if (spiel.nachMitternacht && spiel.uhr >= 6) { spiel.nachMitternacht = false; neuerTag(); }
 }
 /* Blumen, Stöcke, Federn und so weiter kommen nach zwei Tagen wieder */
-function merkeWuchs(x, y, z, d) { if (hol(x, y - 1, z) === B.acker) { return; } /* Im Beet muss man selbst neu säen */ if (d.kreuz !== undefined || ['stock', 'seestern', 'kiesel', 'feder', 'kokos', 'kaktus', 'melone'].indexOf(d.nimm[0]) >= 0) { spiel.wuchs.push([x, y, z, d.nr, spiel.tag + 2]); } }
+function merkeWuchs(x, y, z, d) { if (hol(x, y - 1, z) === B.acker) { return; } /* Im Beet muss man selbst neu säen */ if (d.kreuz !== undefined || ['stock', 'seestern', 'kiesel', 'feder', 'kokos', 'kaktus', 'melone', 'splitter'].indexOf(d.nimm[0]) >= 0) { spiel.wuchs.push([x, y, z, d.nr, spiel.tag + 2]); } }
 /* Ist der alte Platz bebaut oder weggegraben, findet sich in der Nähe ein neuer */
 function neuerPlatz(n, weit) {
   var i, x, y, z, u, d = BLOCK[n[3]]; if (d.haengt) { return false; }
   for (i = 0; i < 90; i++) {
     x = n[0] + Math.floor((Math.random() * 2 - 1) * weit); z = n[2] + Math.floor((Math.random() * 2 - 1) * weit); if (x < 3 || z < 3 || x > W - 4 || z > T - 4 || gehoert(x, z) || (x === ich.x && z === ich.z)) { continue; }
-    y = boden(x, z); u = hol(x, y - 1, z); if (!hol(x, y, z) && y < 20 && (u === B.gras || (u === B.sand && d.kreuz === undefined))) { setze(x, y, z, n[3]); return true; }
+    y = boden(x, z); u = hol(x, y - 1, z); if (!hol(x, y, z) && y < 20 && (u === B.gras || (u === B.sand && d.kreuz === undefined) || (imAll && (u === B.mond || u === B.wackel || u === B.kristallboden)))) { setze(x, y, z, n[3]); return true; }
   }
   return false;
 }
@@ -228,6 +228,7 @@ function neuerTag() {
 }
 /* Jeden Morgen spült das Meer etwas an */
 function strandMorgen() {
+  if (imAll) { sternMorgen(); return; }
   var n = 0, i, x, z, wie = spiel.daten.flut ? 0 : 5, fl = false;
   for (i = 0; i < 900 && n < wie; i++) { x = 3 + Math.floor(Math.random() * (W - 6)); z = 3 + Math.floor(Math.random() * (T - 6)); if (hol(x, 10, z) === B.sand && !hol(x, 11, z) && !gehoert(x, z)) { setze(x, 11, z, !fl ? B.flasche : n % 2 ? B.seestern : spiel.insel === 2 ? B.auster : B.muschel); fl = true; n++; } }
 }

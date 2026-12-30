@@ -4,8 +4,10 @@ var TAGPLATZ = { mila: [24, 48], ben: [23, 32], ada: [46, 40], wolle: [55, 40], 
 var NACHTPLATZ = { mila: [22, 42, 12], ben: [23, 28, 12], ada: [44, 31, 12], wolle: [58, 31, 12], jonte: [38, 21, 12], tarik: [60, 57], lin: [77, 50, 17], klunker: [80, 21, 12] };
 function leuteName(id) { return id === 'zwick' ? 'Zwick' : id === 'plapper' ? 'Plapper' : id === 'tilda' ? 'Tilda' : LEUTE[id] ? LEUTE[id].name : GEGNER[id] ? GEGNER[id].n : ''; }
 function leuteFinden(id) { var i; if (id === 'zwick') { return zwick; } if (id === 'plapper') { return plapper; } if (id === 'tilda') { return tilda; } for (i = 0; i < leute.length; i++) { if (leute[i].id === id) { return leute[i]; } } return null; }
+/* Blip ist im ersten Raketenkapitel zu Gast auf der Schildkröteninsel */
+function inselLeute() { return INSEL().leute.concat(spiel.insel === 2 && !spiel.frei && spiel.kapitel === 19 ? ['blip'] : []); }
 function leuteBauen() {
-  leute = INSEL().leute.map(function (id, i) { var p = TAGPLATZ[id]; return laeufer(p[0], p[1], { id: id, wer: LEUTE[id], eigen: i * 1.3, pause: i * 0.7, ziel: null }); });
+  leute = inselLeute().map(function (id, i) { var p = TAGPLATZ[id]; return laeufer(p[0], p[1], { id: id, wer: LEUTE[id], eigen: i * 1.3, pause: i * 0.7, ziel: null }); });
   zwick = laeufer(ich.x + 1, ich.z, { id: 'zwick', wer: { name: 'Zwick' } });
   tiere = INSEL().tiere(); plapper = spiel.insel === 1 ? { id: 'plapper', wer: { name: 'Plapper' }, px: ich.x + 2.5, pz: ich.z - 1.5, py: boden(klemme(ich.x + 2, 0, W - 1), klemme(ich.z - 2, 0, T - 1)), dreh: 0, zielDreh: 0, takt: 0, pause: 2, eigen: 3 } : null;
   var h = D().tilda || TILDAPLATZ; tilda = spiel.insel === 2 ? laeufer(h[0], h[1], { id: 'tilda', wer: { name: 'Tilda' }, pause: 2, y: h[2] === undefined ? standplatz(h[0], h[1]) : h[2] }) : null;
@@ -87,28 +89,37 @@ var TIERTICK = {
     }
     if (t.pause < 0) { t.pause = 1 + Math.random() * 4; i = RICHTUNG[Math.floor(Math.random() * 4)]; if (hol(t.x + i[0], 10, t.z + i[1]) === B.sand && !hol(t.x + i[0], 11, t.z + i[1])) { schritt(t, i[0], i[1], 2.5); } else { t.zielDreh = Math.random() * 6; } }
   },
+  /* Krümel tollt über den Mond. Läuft er weg, weicht er dem Kind aus. Suchroboter rollen herum und hämmern */
+  hund: function (t, dt) {
+    var i, r, c, best = null, d, m = -1; bewege(t, dt); if (t.redet && zeit > t.redetBis) { t.redet = false; } if (t.t < 1 || fallen(t)) { return; } t.lauf = Math.max(0, t.lauf - dt * 5); t.pause -= dt; if (t.pause > 0) { return; }
+    if (t.flieht) { if (abstand(t.x, t.z) > 6) { t.pause = 0.3; return; } for (i = 0; i < 8; i++) { r = RICHTUNG[i]; c = nachbar(t.x, t.y, t.z, r[0], r[1]); if (c < 0 || hol(t.x + r[0], c, t.z + r[1]) || !t.darf(t.x + r[0], t.z + r[1])) { continue; } d = Math.sqrt(Math.pow(t.x + r[0] - ich.px, 2) + Math.pow(t.z + r[1] - ich.pz, 2)) + Math.random() * 0.8; if (d > m) { m = d; best = r; } } if (best) { schritt(t, best[0], best[1], t.tempo || 4.2); } else { t.pause = 0.2; } return; }
+    t.pause = 0.4 + Math.random() * 2.5; r = RICHTUNG[Math.floor(Math.random() * 4)]; c = nachbar(t.x, t.y, t.z, r[0], r[1]); if (c > 0 && !hol(t.x + r[0], c, t.z + r[1]) && t.darf(t.x + r[0], t.z + r[1])) { schritt(t, r[0], r[1], 3); }
+  },
+  robo: function (t, dt) { var r, c; bewege(t, dt); if (t.t < 1 || fallen(t)) { return; } t.lauf = Math.max(0, t.lauf - dt * 5); t.pause -= dt; if (t.pause > 0) { return; } t.hackt = !t.hackt && Math.random() < 0.5; t.pause = t.hackt ? 1.5 + Math.random() * 2 : 0.3 + Math.random(); if (t.hackt) { return; } r = RICHTUNG[Math.floor(Math.random() * 4)]; c = nachbar(t.x, t.y, t.z, r[0], r[1]); if (c > 0 && !hol(t.x + r[0], c, t.z + r[1]) && t.darf(t.x + r[0], t.z + r[1])) { schritt(t, r[0], r[1], 2.6); } },
   /* Junge Schildkröten krabbeln am Strand herum */
   kroete: function (t, dt) { var r; bewege(t, dt); if (t.t < 1) { return; } t.lauf = Math.max(0, t.lauf - dt * 4); t.pause -= dt; if (t.pause > 0) { return; } t.pause = 0.6 + Math.random() * 4; r = RICHTUNG[Math.floor(Math.random() * 4)]; if (hol(t.x + r[0], 10, t.z + r[1]) === B.sand && !hol(t.x + r[0], 11, t.z + r[1])) { schritt(t, r[0], r[1], 0.7); } },
   falter: function (t) { var a = zeit * 0.5 + t.eigen; t.px = t.mx + Math.sin(a) * 3 + Math.sin(a * 2.7) * 1.2; t.pz = t.mz + Math.cos(a * 0.8) * 2.4 + Math.cos(a * 2.1); t.py = 13.1 + Math.sin(a * 3.1) * 0.5; t.dreh = Math.cos(a) > 0 ? 1.4 : -1.4; }
 };
 function wesenMalen() {
   var i, l, s = kamera.weit * 0.9 + 12; function nah(e) { return Math.abs(e.px - kamera.x) < s * 1.3 && Math.abs(e.pz - kamera.z) < s && !(schnitt.modus === 2 && !schnitt.maske[klemme(Math.floor(e.px), 0, W - 1) + klemme(Math.floor(e.pz), 0, T - 1) * W]); }
-  for (i = 0; i < leute.length; i++) { l = leute[i]; if (nah(l)) { figurLicht(l, l.px, l.py, l.pz); menschMalen(l.wer, l, l.px, l.py, l.pz); schattenFleck(l.px, l.py + 0.02, l.pz, 0.5); } }
-  if (nah(zwick)) { figurLicht(zwick, zwick.px, zwick.py, zwick.pz); krebsMalen(zwick, zwick.px, zwick.py, zwick.pz); schattenFleck(zwick.px, zwick.py + 0.02, zwick.pz, 0.4); }
+  for (i = 0; i < leute.length; i++) { l = leute[i]; if (nah(l)) { figurLicht(l, l.px, l.py, l.pz); if (l.wer.robo) { blipMalen(l, l.px, l.py, l.pz); } else if (l.wer.alien) { quibuMalen(l, l.px, l.py, l.pz); } else { menschMalen(l.wer, l, l.px, l.py, l.pz); } schattenFleck(l.px, l.py + 0.02, l.pz, 0.5); } }
+  if (nah(zwick)) { figurLicht(zwick, zwick.px, zwick.py, zwick.pz); krebsMalen(zwick, zwick.px, zwick.py, zwick.pz); if (imAll) { teil(0, 0, 0); helmMalen(5.800, 10.600, 1); } schattenFleck(zwick.px, zwick.py + 0.02, zwick.pz, 0.4); }
   if (plapper && nah(plapper)) { figurLicht(plapper, plapper.px, plapper.py, plapper.pz); papageiMalen(plapper, plapper.px, plapper.py, plapper.pz); schattenFleck(plapper.px, plapper.fliegt ? boden(klemme(Math.floor(plapper.px), 0, W - 1), klemme(Math.floor(plapper.pz), 0, T - 1)) + 0.03 : plapper.py + 0.02, plapper.pz, 0.3); }
   if (tilda && nah(tilda)) { figurLicht(tilda, tilda.px, tilda.py, tilda.pz); schildkroeteMalen(tilda, tilda.px, tilda.py + (tilda.schwimmt ? 0.42 : 0), tilda.pz, 1.15); if (!tilda.schwimmt) { schattenFleck(tilda.px, tilda.py + 0.02, tilda.pz, 0.85); } }
-  tiere.forEach(function (t) { if (!nah(t) || (schnitt.modus === 2)) { return; } figurLicht(t, t.px, t.py, t.pz); if (t.tier === 'kroete') { schildkroeteMalen(t, t.px, t.py, t.pz, 0.42); schattenFleck(t.px, t.py + 0.02, t.pz, 0.32); } else if (t.tier === 'papagei') { papageiMalen(t, t.px, t.py, t.pz); if (!t.fliegt) { schattenFleck(t.px, t.py + 0.02, t.pz, 0.28); } } else if (t.tier === 'schaf') { schafMalen(t, t.px, t.py, t.pz); schattenFleck(t.px, t.py + 0.02, t.pz, 0.55); } else if (t.tier === 'moewe') { moeweMalen(t, t.px, t.py, t.pz); schattenFleck(t.px, t.fliegt ? boden(klemme(Math.floor(t.px), 0, W - 1), klemme(Math.floor(t.pz), 0, T - 1), 16) + 0.03 : t.py + 0.02, t.pz, 0.3); } else { falterMalen(t, t.px, t.py, t.pz); } });
+  tiere.forEach(function (t) { if (!nah(t) || (schnitt.modus === 2)) { return; } figurLicht(t, t.px, t.py, t.pz); if (t.tier === 'hund') { hundMalen(t, t.px, t.py, t.pz); schattenFleck(t.px, t.py + 0.02, t.pz, 0.4); } else if (t.tier === 'robo') { suchroboMalen(t, t.px, t.py, t.pz); schattenFleck(t.px, t.py + 0.02, t.pz, 0.4); } else if (t.tier === 'kroete') { schildkroeteMalen(t, t.px, t.py, t.pz, 0.42); schattenFleck(t.px, t.py + 0.02, t.pz, 0.32); } else if (t.tier === 'papagei') { papageiMalen(t, t.px, t.py, t.pz); if (!t.fliegt) { schattenFleck(t.px, t.py + 0.02, t.pz, 0.28); } } else if (t.tier === 'schaf') { schafMalen(t, t.px, t.py, t.pz); schattenFleck(t.px, t.py + 0.02, t.pz, 0.55); } else if (t.tier === 'moewe') { moeweMalen(t, t.px, t.py, t.pz); schattenFleck(t.px, t.fliegt ? boden(klemme(Math.floor(t.px), 0, W - 1), klemme(Math.floor(t.pz), 0, T - 1), 16) + 0.03 : t.py + 0.02, t.pz, 0.3); } else { falterMalen(t, t.px, t.py, t.pz); } });
 }
+/* Kisten und andere Sachen, die nicht aus Blöcken sind, sich aber antippen lassen: px, py, pz, h: Höhe, r: halbe Breite, tun */
+var dinge3d = [];
 /* Trifft der Strahl unter dem Finger ein Wesen? Zwick und Plapper sind immer in der Nähe. Wer gerade baut, soll nicht dauernd aus Versehen mit ihnen reden */
 function wesenTreffer(s) {
   var best = null, t, r = finger ? 0.7 : 0.5; function pruef(e, h, b) { t = trifftKasten(s, e.px - b, e.py, e.pz - b, e.px + b, e.py + h, e.pz + b); if (t >= 0 && (!best || t < best.t)) { best = { t: t, wer: e }; } }
   gegner.forEach(function (g) { pruef(g, 1.3 * g.groesse, Math.max(r, 0.5 * g.groesse)); }); if (best) { best.t -= 2; return best; } /* Gegner gehen vor */
-  leute.forEach(function (l) { pruef(l, 1.9, r); }); if (!gewaehlt) { pruef(zwick, 0.7, 0.5); if (plapper) { pruef(plapper, 0.9, 0.45); } if (tilda && !ich.reitet) { pruef(tilda, 1, 0.75); } } tiere.forEach(function (e) { if (e.tier === 'schaf') { pruef(e, 1, 0.6); } }); return best;
+  leute.forEach(function (l) { pruef(l, 1.9, r); }); if (!gewaehlt) { pruef(zwick, 0.7, 0.5); if (plapper) { pruef(plapper, 0.9, 0.45); } if (tilda && !ich.reitet) { pruef(tilda, 1, 0.75); } } tiere.forEach(function (e) { if (e.tier === 'schaf' || e.tier === 'hund') { pruef(e, 1, 0.6); } }); dinge3d.forEach(function (e) { pruef(e, e.h, e.r); }); return best;
 }
 /* Wer vorn steht, ist gemeint. Nur Zwick und Plapper drängeln sich nicht vor, wenn dahinter etwas zum Sammeln oder Benutzen ist */
 function wesenVorn(w, b) { return w && (!b || (w.t < b.t + 0.7 && !((w.wer === zwick || w.wer === plapper || w.wer === tilda) && (b.d.nimm || b.d.ernte || b.d.tun || echterBaum(b.x, b.y, b.z))))) ? w.wer : null; }
 function ansprechen(l) {
-  if (l.art && GEGNER[l.art]) { angreifen(l); return; }
+  if (l.art && GEGNER[l.art]) { angreifen(l); return; } if (l.tun3) { l.tun3(l); return; } if (l.tier === 'hund') { hundAntippen(l); return; }
   if (l === tilda) { geheZu(l.x, l.y, l.z, 2, function () { schauZu(ich, l.px, l.pz); tildaFragen(); }); return; } if (l === zwick) { zwickFragen(); return; } if (l === plapper) { plapperSagt(); return; } if (l.tier === 'schaf') { geheZu(l.x, l.y, l.z, 1, function () { schauZu(ich, l.px, l.pz); ton('schaf'); melde(['Mäh!', 'Das Schaf kaut und schaut dich an.', 'Mäh? Mäh!'][Math.floor(Math.random() * 3)], 'wolleweiss'); }); return; }
   geheZu(l.x, l.y, l.z, 2, function () { if (abstand(l.x, l.z) > 3) { ansprechen(l); return; } l.weg = null; sprich(l.id); });
 }

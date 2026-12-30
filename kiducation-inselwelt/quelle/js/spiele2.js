@@ -263,9 +263,9 @@ function angelTick(dt) {
 }
 
 /* ---------- Läuft und malt mit, was gerade gespielt wird ---------- */
-function spieleTick(dt) { if (verkauf) { verkaufTick(dt); } if (angel) { angelTick(dt); } spiele3Tick(dt); drachenTick(dt); }
+function spieleTick(dt) { if (verkauf) { verkaufTick(dt); } if (angel) { angelTick(dt); } spiele3Tick(dt); spiele4Tick(dt); drachenTick(dt); }
 function spieleMalen() {
-  var d; spiele3Malen(); if (spiel.insel !== 1) { if (angel) { posMalen(); } return; }
+  var d; spiele3Malen(); spiele4Malen(); if (spiel.insel !== 1) { if (angel) { posMalen(); } return; }
   gaeste.forEach(function (g) { figurLicht(g, g.px, g.py, g.pz); menschMalen(g.wer, g, g.px, g.py, g.pz); schattenFleck(g.px, g.py + 0.02, g.pz, 0.5); });
   if (Math.abs(ich.x - 75) < 22 && Math.abs(ich.z - 32) < 16) { warenListe().forEach(function (w, i) { var p = WARENPLATZ[i]; if (hol(p[0], GRUND + 1, p[1]) === B.podest) { wareMalen(w[0], p[0] + 0.5, GRUND + 1.82, p[1] + 0.5); } }); }
   d = !spiel.frei && spiel.kapitel < 12 ? 0 : spiel.frei || D().taufe ? 2 : 1; if (d && !startAn) { tl.so = 1; tl.hi = 15; tl.la = 0; bootZeichnen(WERKSTATTBOOT[0], WERKSTATTBOOT[1] + Math.sin(zeit * 1.1 + 2) * 0.05, WERKSTATTBOOT[2], '#1C8C94', d === 2, 'fisch'); }

@@ -29,7 +29,7 @@ var GEGNER = {
 /* Waffen vom stärksten zum schwächsten: [Ding, Schaden]. Benutzt wird immer die beste. Jeder Punkt Rüstung hält ein Zehntel ab */
 var WAFFEN = [['sternenklinge', 9], ['kristallschwert', 6], ['steinschwert', 4], ['holzschwert', 3], ['knueppel', 2], ['axt', 2], ['hacke', 2]], RUESTUNG = { wollweste: 1, holzschild: 1, panzer: 2, kristallhelm: 1 };
 /* Was heilt wie viel? */
-var HEILT = { apfel: 3, beeren: 2, brot: 7, orange: 4, ananas: 6, kokos: 5, melone: 6, karotte: 4, kaktus: 4, erdbeere: 3, eis: 6, suppe: 14 };
+var HEILT = { apfel: 3, beeren: 2, brot: 7, orange: 4, ananas: 6, kokos: 5, melone: 6, karotte: 4, kaktus: 4, erdbeere: 3, eis: 6, suppe: 14, keks: 6, limo: 5 };
 /* Nur für 15 bis 99: neue Rezepte und Waren. Aufbau wie REZEPT und LADEN */
 var KAMPFREZEPT = [['knueppel', 1, { stock: 2 }, 0], ['holzschwert', 1, { bretter: 3, stock: 1 }, 0], ['steinschwert', 1, { stein: 6, stock: 1 }, 1], ['kristallschwert', 1, { glitzer: 5, stock: 1, kohle: 2 }, 1], ['sternenklinge', 1, { kristall: 8, glitzer: 2 }, 1], ['schleuder', 1, { stock: 2, liane: 2 }, 0], ['holzschild', 1, { bretter: 6 }, 1], ['wollweste', 1, { wolle: 6 }, 1], ['panzer', 1, { stein: 8, muschel: 10 }, 1], ['kristallhelm', 1, { glitzer: 4 }, 1], ['suppe', 1, { fisch: 1, beeren: 2 }, 1]];
 var KAMPFWAREN = [
@@ -73,7 +73,7 @@ function brutTick(dt) {
   n = gegner.filter(function (g) { return !g.geschichte; }).length; if (n >= Math.min(2 + Math.floor(meineStufe() / 2), 6)) { return; }
   for (i = 0; i < 14; i++) {
     a = Math.random() * 6.283; r = h ? 5 + Math.random() * 5 : 8 + Math.random() * 5; x = Math.round(ich.x + Math.cos(a) * r); z = Math.round(ich.z + Math.sin(a) * r); if (x < 3 || z < 3 || x > W - 4 || z > T - 4 || gehoert(x, z)) { continue; } y = platzHoehe(x, z, ich.y); if (y < 0 || !finster(x, y, z)) { continue; }
-    if (!h && [B.gras, B.sand, B.erde, B.weg, B.moos, B.mond, B.mondstaub].indexOf(hol(x, y - 1, z)) < 0) { continue; } if (h) { w = wegSuchen(ich.x, ich.y, ich.z, x, z, function (p, q, t) { return p === x && t === z && q === y; }, 300); if (!w || !w.da) { continue; } }
+    if (!h && [B.gras, B.sand, B.erde, B.weg, B.moos, B.mond, B.mondfels, B.kristallboden, B.wackel].indexOf(hol(x, y - 1, z)) < 0) { continue; } if (h) { w = wegSuchen(ich.x, ich.y, ich.z, x, z, function (p, q, t) { return p === x && t === z && q === y; }, 300); if (!w || !w.da) { continue; } }
     art = brutArt(h); gegnerSetzen(art, x, z, y); return;
   }
 }
@@ -166,6 +166,7 @@ function gegnerSchritt(g, zx, zz, weg, tempo) {
 }
 function gegnerTick(g, dt) {
   var d = GEGNER[g.art], ab, hoch, p, w, n; g.alt += dt; g.zuckt = Math.max(0, (g.zuckt || 0) - dt); g.groesse += ((d.gross || 1) * (d.waechst ? 0.6 + Math.min(1.5, g.alt * 0.075) : 1) - g.groesse) * Math.min(1, dt * 5); bewege(g, dt); if (g.t < 1 || (!d.fliegt && fallen(g))) { return; } g.lauf = Math.max(0, g.lauf - dt * 5); g.pause -= dt;
+  if (imAll && g.y < 3) { if (g.geschichte) { umsetzen(g); } else { gegner.splice(gegner.indexOf(g), 1); } return; }
   ab = Math.max(Math.abs(g.x - ich.x), Math.abs(g.z - ich.z)); hoch = Math.abs(g.y - ich.y); if (g.wacht) { if (ab > d.sicht) { return; } g.wacht = 0; }
   if (g.geschichte && !(d.getarnt && !g.wach)) { if (g.wox !== g.x || g.woz !== g.z || reicht(g)) { g.wox = g.x; g.woz = g.z; g.steht = 0; } g.steht = (g.steht || 0) + dt; g.lang = reicht(g) ? 0 : (g.lang || 0) + dt; if (g.lang > 26 || ((g.steht > 7 || ab > 18) && (schnitt.modus === 2 || himmel[platz(ich.x, klemme(ich.y + 1, 0, H - 1), ich.z)] > 8))) { umsetzen(g); return; } }
   if (!g.geschichte && (ab > 22 || (!istNacht() && schnitt.modus !== 2 && himmel[platz(g.x, klemme(g.y, 0, H - 1), g.z)] > 8))) { gegner.splice(gegner.indexOf(g), 1); if (ab < 22) { funken(g.px, g.py + 0.6, g.pz, '#B9C6E8', 9, 1.6); } return; }

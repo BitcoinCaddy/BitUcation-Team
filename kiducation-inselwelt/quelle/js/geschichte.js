@@ -6,7 +6,7 @@
 var D = function () { return spiel.daten; };
 function jetzt() { var k = !spiel.frei && KAPITEL[spiel.kapitel]; return k && (k.insel || 0) === spiel.insel ? k.schritte[spiel.schritt] : null; }
 function wert(v) { return typeof v === 'function' ? v() : v; }
-function zielJetzt() { var s = jetzt(), t; if (szeneLaeuft()) { return szeneZiel(); } if (spiel.frei) { return { text: 'Dein Sammelalbum', bild: 'buch', stand: albumStand(), wo: null }; } if (!s && naechsteInsel() >= 0 && naechsteInsel() !== spiel.insel) { return { text: 'Segle zur ' + INSELN[naechsteInsel()].name, bild: 'boot', wo: uebersMeer(INSEL().bootWo) }; } if (!s) { return null; } t = wert(s.ziel); return t ? { text: t, bild: wert(s.bild), stand: wert(s.stand), wo: uebersMeer(wert(s.wo)) } : null; }
+function zielJetzt() { var s = jetzt(), t; if (szeneLaeuft()) { return szeneZiel(); } if (spiel.frei) { return { text: 'Dein Sammelalbum', bild: 'buch', stand: albumStand(), wo: null }; } if (!s && naechsteInsel() >= 0 && naechsteInsel() !== spiel.insel) { return reiseZiel(naechsteInsel()); } if (!s) { return null; } t = wert(s.ziel); return t ? { text: t, bild: wert(s.bild), stand: wert(s.stand), wo: uebersMeer(wert(s.wo)) } : null; }
 /* Wer auf der kleinen Schildkröte steht, braucht Tilda für den Rückweg */
 function uebersMeer(wo) { var o; if (spiel.insel !== 2 || !wo || ich.reitet || kleineSchildkroete(ich.x, ich.z) > 2.5) { return wo; } o = zielOrt(wo); return o && kleineSchildkroete(o[0] - 0.5, o[2] - 0.5) < 2.5 ? wo : 'tilda'; }
 /* Wo steht der Pfeil? Leute laufen herum, Orte sind fest */
@@ -43,17 +43,19 @@ function geschichteLos(neu) {
 /* ---------- Mit jemandem reden ---------- */
 function sprich(id) {
   var s = jetzt(), f = s && s.spricht && s.spricht[id], l = leuteFinden(id); schauZu(ich, l.px, l.pz); if (szene && gegner.length) { melde('Erst müssen die Gegner weg!', 'herz'); ton('nein'); return; } if (f) { f(); return; }
-  var a = [], g = angebot(id), h; if (g) { a.push(['Tauschen', function () { tauschen(id); }, 'tausch']); } if (geldDa() && LADEN[id].verkauft.concat(LADEN[id].kauft).length) { a.push(['Einkaufen', function () { ladenZeigen(id); }, muenze()]); } if (DIENST[id] && spiel.insel === 2) { a.unshift(DIENST[id]()); }
-  h = bitteAntwort(id); if (h) { a.unshift(h); } a.push(['Erzähl mir etwas!', function () { erzaehl(id); }, 'sprechblase']); a.push(['Tschüss!', function () { }, 'hand']); frage(id, 'froh', istNacht() ? 'Huch, so spät noch unterwegs?' : (h = jeInsel(HALLO, HALLO2, HALLO3, id))[(spiel.tag + spiel.schritte) % h.length], a);
+  var a = [], g = angebot(id), h; if (g) { a.push(['Tauschen', function () { tauschen(id); }, 'tausch']); } if (geldDa() && LADEN[id] && LADEN[id].verkauft.concat(LADEN[id].kauft).length) { a.push(['Einkaufen', function () { ladenZeigen(id); }, muenze()]); } if (DIENST[id] && spiel.insel === 2) { a.unshift(DIENST[id]()); }
+  h = bitteAntwort(id); if (h) { a.unshift(h); } a.push(['Erzähl mir etwas!', function () { erzaehl(id); }, 'sprechblase']); a.push(['Tschüss!', function () { }, 'hand']); frage(id, 'froh', istNacht() ? 'Huch, so spät noch unterwegs?' : (h = jeInsel([HALLO, HALLO2, HALLO3, HALLO4], id))[(spiel.tag + spiel.schritte) % h.length], a);
 }
 /* Texte, die auf jeder Insel anders sind. Fehlt etwas, gilt der Text der ersten Insel */
-function jeInsel(a, b, c, id) { var l = [a, b, c][spiel.insel]; return l[id] || a[id] || b[id]; }
+function jeInsel(l, id) { return l[spiel.insel][id] || l[0][id] || l[1][id] || l[3][id]; }
+/* In die Sternenwelt kommt man nur mit der Rakete und die steht auf der Schildkröteninsel */
+function reiseZiel(n) { var r = raketenOrt(), ueber = n === 3 && spiel.insel !== 2 ? 2 : spiel.insel === 3 ? 2 : n; if (spiel.insel === 3 || (n === 3 && spiel.insel === 2)) { return { text: spiel.insel === 3 ? 'Flieg zurück zur Schildkröteninsel' : 'Flieg zur Sternenwelt', bild: 'rakete', wo: [r[0], raketenHoehe(), r[1], 11] }; } return { text: 'Segle zur ' + INSELN[ueber].name, bild: 'boot', wo: uebersMeer(INSEL().bootWo) }; }
 var erzaehlt = {};
-function erzaehl(id) { var l = jeInsel(ERZAEHL, ERZAEHL2, ERZAEHL3, id), i = (erzaehlt[id] === undefined ? spiel.tag : erzaehlt[id] + 1) % l.length; erzaehlt[id] = i; rede([[id, l[i][1] || 'froh', l[i][0]]]); }
-function zwickFragen() { var s = jetzt(), t = s && wert(s.tipp); if (!t) { t = spiel.frei ? mischen([FREITIPP, FREITIPP2, FREITIPP3][spiel.insel])[0] : 'Schau dich um! Am Strand findest du manchmal eine Flaschenpost.'; } if (spielSteht()) { return; } if (szeneLaeuft()) { t = GEGNER[KAMPF[szene.key].gegner[0][0]].was; rede([['zwick', '', 'Tippe einen Gegner an, dann schlägst du zu. Beim roten Ausrufezeichen gehst du schnell einen Schritt weg. Essen gibt dir Leben zurück.'], ['zwick', '', t]]); return; } zwick.redet = true; zwick.redetBis = zeit + 2; if (s && s.zwick && s.zwick(t)) { return; } if (s && s.hilfe && s.hilfe()) { frage('zwick', 'froh', t, [s.hilfe(), ['Alles klar!', function () { }, 'daumen']]); return; } rede([['zwick', 'froh', t]]); }
+function erzaehl(id) { var l = jeInsel([ERZAEHL, ERZAEHL2, ERZAEHL3, ERZAEHL4], id), i = (erzaehlt[id] === undefined ? spiel.tag : erzaehlt[id] + 1) % l.length; erzaehlt[id] = i; rede([[id, l[i][1] || 'froh', l[i][0]]]); }
+function zwickFragen() { var s = jetzt(), t = s && wert(s.tipp); if (!t) { t = spiel.frei ? mischen([FREITIPP, FREITIPP2, FREITIPP3, FREITIPP4][spiel.insel])[0] : 'Schau dich um! Am Strand findest du manchmal eine Flaschenpost.'; } if (spielSteht()) { return; } if (szeneLaeuft()) { t = GEGNER[KAMPF[szene.key].gegner[0][0]].was; rede([['zwick', '', 'Tippe einen Gegner an, dann schlägst du zu. Beim roten Ausrufezeichen gehst du schnell einen Schritt weg. Essen gibt dir Leben zurück.'], ['zwick', '', t]]); return; } zwick.redet = true; zwick.redetBis = zeit + 2; if (s && s.zwick && s.zwick(t)) { return; } if (s && s.hilfe && s.hilfe()) { frage('zwick', 'froh', t, [s.hilfe(), ['Alles klar!', function () { }, 'daumen']]); return; } rede([['zwick', 'froh', t]]); }
 
 /* ---------- Lernkarten ---------- */
-var INSELZEICHEN = ['muschel', 'feder', 'perle'];
+var INSELZEICHEN = ['muschel', 'feder', 'perle', 'sterngeld'];
 function lernen(i, danach) {
   var l = LERNKARTEN[i], w = erwachsen() && WISSEN[i], zu = w ? function () { meisterfrage(i, danach); } : danach; if (spiel.gelernt.indexOf(i) < 0) { spiel.gelernt.push(i); } ton('fest'); leute.forEach(function (m) { if (abstand(m.x, m.z) < 9) { m.jubel = 2.5; } });
   fenster(l.titel, [el('div.w-lernkarte', {}, [dingBild(l.bild, '.w-riesig'), el('p', {}, kartenText(i))]), el('div.w-stempel', { 'aria-label': spiel.gelernt.length + ' von ' + LERNKARTEN.length + ' Karten' }, LERNKARTEN.map(function (k, j) { return (k.insel || 0) !== (l.insel || 0) ? null : el('i' + (spiel.gelernt.indexOf(j) >= 0 ? '.w-an' : ''), { html: icon(INSELZEICHEN[k.insel || 0]) }); })), w ? el('div.w-reihe', {}, [knopf('Weiter', function () { fensterZu(); }, 'haupt'), knopf('Mehr wissen', function () { mehrZeigen(i, zu); }, 'hell', 'lupe')]) : knopf('Weiter', function () { fensterZu(); }, 'haupt')], { zu: zu });
@@ -191,7 +193,7 @@ function bootMalen() {
   var b = D().boot || spiel.frei, x, z, y, o = INSEL().boot;
   tl.so = 1; tl.hi = 15; tl.la = 0;
   if (!spiel.insel && (Math.abs(ich.px - 12) < 26 || startAn)) { tl.sx = 12; tl.sz = 54; figurSetzen(11.4, 10.72 + Math.sin(zeit) * 0.03, 54.6, 0.5, 1); kiste(-13, 0, -9, -8, 3, 9, '#B07B45'); kiste(-7, 0.6, -11, -2, 3.4, 7, '#A06C3A'); kiste(1, -0.500, -6, 6, 2.200, 11, '#B98350'); teil(10, 1, 4, 0, 0.3, 0.6); kiste(-2.500, 0, -7, 2.500, 2.600, 8, '#A06C3A'); teil(-4, 3, -4, 0, 1.2); kiste(-1, 0, -1, 1, 16, 1, '#8A5A3C'); }
-  if (!b || startAn) { return; } y = o[1] + Math.sin(zeit * 1.3) * 0.04; x = o[0]; z = o[2]; if (D().abfahrt) { z += D().abfahrt * D().abfahrt * 0.09; x += Math.sin(D().abfahrt * 0.3) * D().abfahrt * 0.12; }
+  if (!b || startAn || imAll) { return; } y = o[1] + Math.sin(zeit * 1.3) * 0.04; x = o[0]; z = o[2]; if (D().abfahrt) { z += D().abfahrt * D().abfahrt * 0.09; x += Math.sin(D().abfahrt * 0.3) * D().abfahrt * 0.12; }
   bootZeichnen(x, y, z, '#ED7807', true, 'streifen');
   if (D().abfahrt) { ich.px = x; ich.pz = z - 0.35; ich.py = y + 0.2; ich.dreh = 0; ich.lauf = 0; zwick.px = x + 0.1; zwick.pz = z + 1.1; zwick.py = y + 0.45; zwick.dreh = 0; }
 }
