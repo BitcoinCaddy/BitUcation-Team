@@ -105,6 +105,14 @@ def plugin(ziel):
     liste = {}
     for ordner, n, daten in stimmdateien():
         liste.setdefault(ordner, {})[n] = [len(daten), hashlib.sha256(daten).hexdigest()]
+    gemerkt = os.path.join(HIER, 'wordpress', 'stimmen.json')
+    if liste:
+        with open(gemerkt, 'w', encoding='utf-8') as f:
+            json.dump(liste, f, indent=0)
+    else:       # Ohne die großen Ordner gilt die Liste vom letzten Mal, das Plugin holt die Dateien ja selbst
+        print('Hinweis: Die Ordner stimmen und stimmen-ab15 fehlen hier. Das Plugin bekommt die zuletzt gemerkte Liste.')
+        with open(gemerkt, encoding='utf-8') as f:
+            liste = json.load(f)
     packe(ziel, 'bitucation-insel', [('bitucation-insel.php', php), ('kachel.html', lies('..', 'webseite', 'kachel-tools-seite.html')), ('stimmen.json', json.dumps(liste, indent=0)),
                                      ('spiel/index.html', baue('bitucation')), ('spiel/index.php', '<?php // Hier gibt es nichts zu sehen\n')])
 
@@ -127,6 +135,8 @@ if __name__ == '__main__':
         for name in FASSUNGEN:
             schreibe(os.path.join(HIER, 'fertig', name, 'index.html'), baue(name))
         for name, bauer in (('bitucation-insel.zip', plugin), ('bitucation-insel-stimmen.zip', stimmenplugin)):
+            if bauer is stimmenplugin and not any(True for _ in stimmdateien()):
+                continue
             bauer(os.path.join(HIER, 'fertig', name))
             print('Geschrieben: fertig/%s (%d KB)' % (name, os.path.getsize(os.path.join(HIER, 'fertig', name)) // 1024))
     elif wunsch[0] == '--probe' and len(wunsch) in (2, 3) and (wunsch[2:] or ['bitucation'])[0] in FASSUNGEN:

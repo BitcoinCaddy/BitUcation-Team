@@ -695,6 +695,7 @@ async function webserver(spiel, ohne) {
 }
 async function vorlesen() {
   let n = 0; const soll = (gut, t) => { n++; if (!gut) { melde('Vorlesen: ' + t); } }, wo = {}, ORDNERNAMEN = ['stimmen', 'stimmen-ab15'];
+  if (!ORDNERNAMEN.some((o) => fs.existsSync(pfad.join(__dirname, o)))) { console.log('vorlesen: übersprungen. Die Ordner stimmen und stimmen-ab15 fehlen, im ZIP sind sie nicht dabei. Sie liegen im Repository'); return; }
   for (const o of ORDNERNAMEN) {
     const lies = (x) => fs.readFileSync(pfad.join(__dirname, o, x)); if (!fs.existsSync(pfad.join(__dirname, o, 'liste.json'))) { melde('Vorlesen: Der Ordner ' + o + ' fehlt'); return; } const namen = ['LIZENZ.txt', 'liste.json'];
     for (const p of JSON.parse(lies('liste.json')).pakete) {

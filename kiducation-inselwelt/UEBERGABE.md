@@ -321,14 +321,14 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 
 ## Geprüft
 
-- **Chromium, Firefox 162 und WebKit 2.52** (die Technik von Safari): In Chromium alle 26 Kapitel in allen drei Altersstufen, in den beiden anderen mit dieser Version die ganze Sternenwelt.
+- **Chromium, Firefox 162 und WebKit 2.52** (die Technik von Safari): In Chromium alle 26 Kapitel in allen drei Altersstufen, in den beiden anderen die ganze Sternenwelt. Stimmen und Musik laufen in allen dreien.
 - **Spieler ohne Vorwissen, simuliert:** tippen nur auf das, was zu sehen ist. Bei den letzten 150 zufälligen Durchläufen durch alle vier Welten und alle drei Altersstufen kam jeder ans Ende, auf Tablet und Handy, auch durch alle Kämpfe.
 - **Kämpfe:** jede der 25 Szenen einzeln, dazu Licht, Türen, Ohnmacht, Beutel, Heilen und der Schalter. Bei 6 bis 14 taucht nirgends ein Gegner oder eine Waffe auf.
 - **Kinderseite:** 67 Prüfungen an der Fassung ohne Kämpfe, dazu die ganze Geschichte in beiden Altersstufen. Zur Gegenprobe lag dort einmal die volle Fassung, das fiel sofort auf.
 - **Stimmen:** Jede Aufnahme hat eine Spracherkennung gegengehört. Was sie nicht verstand, wurde neu gesprochen. Am Ende blieben eine Handvoll von 5463 Sätzen mit einer echten Abweichung. Ein Messverfahren von Microsoft, das Sprachqualität wie menschliche Testhörer bewertet, kommt je nach Figur auf 3,5 bis 4,1 von 5 Punkten. Alle sprechen in einem Tempo, bei dem Kinder mitkommen.
 - **Vorlesen im Spiel:** Der Roboter spielt alle Kapitel in allen Altersstufen, zu über 99 Prozent der gelesenen Sätze gibt es eine Aufnahme. Was fehlt, sind Sätze mit seltenen Zufallszahlen. Geprüft ist auch, was ohne Stimmenordner oder mit halb fehlenden Dateien passiert.
 - **Musik:** jedes Stück als Tondatei gerechnet und gemessen. Die Saiten stimmen auf ein Hundertstel Halbton, nichts übersteuert, die Lautstärke liegt rund 20 Dezibel unter den Stimmen.
-- **Plugin:** in einem echten WordPress 6.5 hochgeladen, aktiviert, durch eine neue Version ersetzt, abgeschaltet und gelöscht. Dazu alle Hinweise, das Holen der Stimmen, eine tote Quelle, ein verfälschtes Archiv und ein Aufruf durch Fremde.
+- **Plugin:** in einem echten WordPress 6.5 hochgeladen, die Stimmen wirklich von GitHub geholt, aktiviert, durch eine neue Version ersetzt, abgeschaltet und gelöscht. Dazu alle Hinweise, eine tote Quelle, ein verfälschtes Archiv und ein Aufruf durch Fremde.
 - **Kachel:** in einer lokalen Kopie der echten Tools-Seite mit deren echten Stylesheets, auf vier Breiten von 320 bis 1280 Pixeln. Keines der 851 anderen Elemente der Seite verändert sich. Klick, Finger und Tastatur führen zum Spiel, der kleine Verweis zur Kinderseite. Das Prüfprogramm achtet darauf, dass der Schnipsel nichts von außen lädt.
 - **Freies Spiel** in beiden Arten mit echten Mausklicks: sammeln, fällen, verkaufen, bauen, helfen, segeln, angeln, Geld wechseln, säen, ernten, sparen, Drachen steigen lassen, auf Tilda übers Meer reiten, mit der Rakete fliegen, Achterbahn fahren, speichern und laden.
 - **Sackgassen:** 60 zufällige Durchläufe mit Affen in dieser Version, keiner blieb stecken.
