@@ -4,7 +4,10 @@
     fertig/kinderseite/index.html    für kids.bitucation.com: 6 bis 9 und 10 bis 14 Jahre, ohne Kämpfe
     fertig/bitucation/index.html     für bitucation.com: dazu 15 bis 99 Jahre, mit Kämpfen
 
-    python3 bauen_welt.py                              schreibt beide
+Dazu kommt fertig/bitucation-insel.zip, ein WordPress-Plugin mit der vollen Fassung und der Kachel. In WordPress
+hochladen und aktivieren, dann läuft das Spiel unter bitucation.com/insel/.
+
+    python3 bauen_welt.py                              schreibt alles
     python3 bauen_welt.py --probe DATEI [kinderseite]  schreibt eine Prüffassung, bei der man von außen an das Innere
                                                        kommt (window.__welt). Für pruefen_welt.js, nie veröffentlichen
 
@@ -13,12 +16,15 @@ Es braucht nur Python 3, keine weiteren Pakete.
 import os
 import re
 import sys
+import zipfile
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 # Die Reihenfolge ist wichtig: Jede Datei benutzt, was weiter oben steht
 SKRIPTE = [l for l in """grund ton bilder bilder3 bilder4 bloecke welt netz zeichner figuren figuren4 insel insel2 insel3 insel4 dinge laufen speichern oberflaeche handel orte spieler leute kampf inseln aufgaben sterne eingabe flaschenpost geschichte spiele2 spiele3 spiele4 kapitel kapitel2 kapitel3 kapitel4 erwachsen start""".split()]
 
 
+VERSION = '4.2'
+STAND = '30.12.2026'
 # Der einzige Unterschied im Spiel ist der Schalter MIT_KAMPF aus grund.js
 SCHALTER = 'var MIT_KAMPF = 1;'
 FASSUNGEN = {
@@ -60,11 +66,32 @@ def baue(name, probe=False):
     if '</script' in js.lower():
         raise SystemExit('Im Skript steht ein schließendes script-Tag')
     seite = lies('seite.html')
-    for marke, inhalt in (('{{BESCHREIBUNG}}', fassung['beschreibung']), ('{{FASSUNG}}', fassung['name']), ('{{SCHRIFT}}', lies('schrift.css').strip()), ('{{STIL}}', lies('stil.css').strip()), ('{{SKRIPT}}', js)):
+    for marke, inhalt in (('{{BESCHREIBUNG}}', fassung['beschreibung']), ('{{FASSUNG}}', fassung['name']), ('{{VERSION}}', VERSION), ('{{STAND}}', STAND), ('{{SCHRIFT}}', lies('schrift.css').strip()), ('{{STIL}}', lies('stil.css').strip()), ('{{SKRIPT}}', js)):
         if seite.count(marke) != 1:
             raise SystemExit('Marke fehlt oder ist doppelt: ' + marke)
         seite = seite.replace(marke, inhalt)
     return seite
+
+
+def plugin(ziel):
+    """Das WordPress-Plugin. Feste Zeitangaben, damit gleicher Inhalt immer dieselbe Datei ergibt."""
+    with open(os.path.join(HIER, 'wordpress', 'bitucation-insel.php'), encoding='utf-8') as f:
+        php = f.read().replace('{{VERSION}}', VERSION)
+    with open(os.path.join(HIER, 'webseite', 'kachel-tools-seite.html'), encoding='utf-8') as f:
+        kachel = f.read()
+    inhalt = [('bitucation-insel.php', php.encode('utf-8')), ('kachel.html', kachel.encode('utf-8')), ('spiel/index.html', baue('bitucation').encode('utf-8'))]
+    inhalt += [(n + '/index.php', b'<?php // Hier gibt es nichts zu sehen\n') for n in ('spiel', 'stimmen')]
+    stimmen = os.path.join(HIER, 'stimmen')
+    for n in sorted(os.listdir(stimmen)) if os.path.isdir(stimmen) else []:
+        if n.endswith(('.json', '.bin', '.txt')):
+            with open(os.path.join(stimmen, n), 'rb') as f:
+                inhalt.append(('stimmen/' + n, f.read()))
+    with zipfile.ZipFile(ziel, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for name, daten in inhalt:
+            i = zipfile.ZipInfo('bitucation-insel/' + name, (2026, 12, 30, 12, 0, 0))
+            i.compress_type = zipfile.ZIP_STORED if name.endswith('.bin') else zipfile.ZIP_DEFLATED
+            i.external_attr = 0o644 << 16
+            z.writestr(i, daten)
 
 
 if __name__ == '__main__':
@@ -79,3 +106,7 @@ if __name__ == '__main__':
         with open(ziel, 'w', encoding='utf-8') as f:
             f.write(text)
         print('Geschrieben: %s (%d KB)' % (ziel if probe else os.path.relpath(ziel, HIER), len(text.encode('utf-8')) // 1024))
+    if not probe:
+        ziel = os.path.join(HIER, 'fertig', 'bitucation-insel.zip')
+        plugin(ziel)
+        print('Geschrieben: %s (%d KB)' % (os.path.relpath(ziel, HIER), os.path.getsize(ziel) // 1024))
