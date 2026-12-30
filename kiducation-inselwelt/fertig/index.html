@@ -2725,12 +2725,28 @@ function blockFarbe(d) { var t = d.s !== undefined ? d.s : d.kaesten ? d.kaesten
 function liegtHerum(d) { return !!d.nimm && !d.haengt && !!DING[d.nimm[0]]; }
 function ersetzbar(x, y, z) { var d = info(x, y, z); return d.leer || d.wasser || d.id === 'halme' || d.id === 'farn' || d.id === 'setzling'; }
 /* Einen Block aus dem Rucksack hinstellen */
+/* Ein Bett braucht zwei Felder hintereinander. Passt es dort nicht, wo das Kind hintippt, r\u00FCckt es an den n\u00E4chsten freien Platz, am liebsten unter ein Dach */
+function bettGeht(x, y, z) {
+  function frei(b) { return x > 1 && b > 1 && x < W - 2 && b < T - 2 && ersetzbar(x, y, b) && !info(x, y, b).wasser && istFest(x, y - 1, b) && !(ich.x === x && ich.z === b) && (endlos() || !gehoert(x, b)) && !leute.some(function (l) { return l.x === x && l.z === b && Math.abs(l.y - y) < 2; }); }
+  return frei(z) && (frei(z + 1) || frei(z - 1));
+}
+/* W\u00FCrde das Bett dem Kind den Ausgang versperren? */
+function bettSperrt(x, y, z) {
+  var u = platz(x, y, z), v = platz(x, y, z + (ersetzbar(x, y, z + 1) && istFest(x, y - 1, z + 1) && !(ich.x === x && ich.z === z + 1) ? 1 : -1)), a = welt[u], b = welt[v], w, vor;
+  function raus() { var r = wegSuchen(ich.x, ich.y, ich.z, ich.x, ich.z + 9, function (p, q, s) { return Math.max(Math.abs(p - ich.x), Math.abs(s - ich.z)) > 7; }, 1500); return !!r && r.da; }
+  vor = raus(); if (!vor) { return false; } welt[u] = welt[v] = B.bettkopf; w = raus(); welt[u] = a; welt[v] = b; return !w;
+}
+function bettPlatz(x, y, z) {
+  var a, b, w, best = null, m = 9, h, dach; for (a = -2; a < 3; a++) { for (b = -2; b < 3; b++) { if (!bettGeht(x + a, y, z + b) || bettSperrt(x + a, y, z + b) || Math.max(Math.abs(x + a - ich.x), Math.abs(z + b - ich.z)) > 5) { continue; } dach = 0; for (h = y + 1; h < y + 8 && !dach; h++) { dach = istFest(x + a, h, z + b) ? 1 : 0; } w = Math.abs(a) + Math.abs(b) + (dach ? 0 : 2); if (w < m) { m = w; best = [x + a, y, z + b]; } } } return best;
+}
 function hinsetzen(x, y, z, id) {
   var nr = B[DING[id].block], d = BLOCK[nr], hier = x === ich.x && z === ich.z, i, e;
+  if (d.id === 'bettkopf' && !endlos() && (!bettGeht(x, y, z) || Math.abs(y - ich.y) > 1 || bettSperrt(x, y, z))) { e = bettPlatz(x, Math.abs(y - ich.y) > 1 ? ich.y : y, z) || bettPlatz(ich.x, ich.y, ich.z); if (e) { return hinsetzen(e[0], e[1], e[2], id); } }
   if (!drin(x, y, z) || x < 2 || z < 2 || x > W - 3 || z > T - 3 || y > H - 4) { melde('Hier ist die Welt zu Ende.', 'boot'); return false; }
   if (!endlos() && !habe(id)) { return false; } if (!darfHier(x, y, z, true)) { return false; } if (liegtHerum(info(x, y, z))) { aufheben(x, y, z); } if (!ersetzbar(x, y, z)) { melde('Da steht schon etwas. Bau daneben!', id); ton('nein'); return false; }
   for (i = 0; i < leute.length; i++) { e = leute[i]; if (e.x === x && e.z === z && (y === e.y || y === e.y + 1)) { melde('Da steht gerade ' + leuteName(e.id) + '. Warte kurz oder bau daneben.', 'sprechblase'); return false; } }
   if (hier && (y === ich.y || y === ich.y + 1)) { if (y !== ich.y || !d.fest || istFest(x, ich.y + 2, z) || istFest(x, ich.y + 1, z)) { melde('Da stehst du selbst. Geh einen Schritt zur Seite!', 'fuesse'); ton('nein'); return false; } hinstellen(ich, x, z, y + 1); }
+  if (d.id === 'werkbank' && Math.abs(y - ich.y) > 1 && !endlos()) { melde('Da oben kommst du nicht an die Werkbank. Stell sie neben dich auf den Boden!', 'werkbank'); ton('nein'); return false; }
   if (d.id === 'tuer') { if (!ersetzbar(x, y + 1, z)) { melde('Eine T\u00FCr braucht zwei Felder Platz nach oben.', 'haus'); return false; } setze(x, y, z, B.tuer); setze(x, y + 1, z, B.tueroben); tuerenSuchen(); } else if (d.id === 'bettkopf') { if (Math.abs(y - ich.y) > 1 && !endlos()) { melde('Da oben kommst du nicht ins Bett. Stell es neben dich auf den Boden!', 'bett'); return false; } if (ersetzbar(x, y, z + 1) && istFest(x, y - 1, z + 1) && !(ich.x === x && ich.z === z + 1)) { setze(x, y, z, B.bettkopf); setze(x, y, z + 1, B.bettfuss); } else if (ersetzbar(x, y, z - 1) && istFest(x, y - 1, z - 1) && !(ich.x === x && ich.z === z - 1)) { setze(x, y, z - 1, B.bettkopf); setze(x, y, z, B.bettfuss); } else { melde('Ein Bett braucht zwei freie Felder.', 'bett'); return false; } } else { setze(x, y, z, nr); }
   platzMachen(x, y, z); if (!endlos()) { gibWeg(id, 1); } spiel.gesetzt++; ton('setz'); schauZu(ich, x + 0.5, z + 0.5); funken(x + 0.5, y + 0.1, z + 0.5, '#FFF7E6', 4, 1); arbeite('baut', 0.14, function () { }); passiert('setzt', id, 1, x, y, z); return true;
 }
@@ -3115,19 +3131,35 @@ function druckTick(dt) {
 }
 function ringZeigen(a) { var s = ui.ring.style; if (!a || !druck) { s.display = 'none'; return; } s.display = 'block'; s.left = druck.x + 'px'; s.top = druck.y + 'px'; s.background = 'conic-gradient(#ED7807 ' + Math.round(a * 360) + 'deg, rgba(255,251,243,.75) 0)'; }
 
+/* Kinder tippen auf die orange Nadel und auf den Pfeil am Rand. Beides hei\u00DFt: Geh zum Ziel und tu dort, was zu tun ist */
+function nadelGetroffen(px, py) {
+  var z, o, p; if (gewaehlt || karteAn || spielSteht()) { return false; } if (pfeilOrt && Math.abs(px - pfeilOrt[0]) < 34 && Math.abs(py - pfeilOrt[1]) < 34) { return true; }
+  if (!tafeln.ziel || !tafeln.ziel.an) { return false; } z = zielJetzt(); o = z && z.wo ? zielOrt(z.wo) : null; if (!o) { return false; } p = aufSchirm(o[0], o[1], o[2]); return Math.abs(px - p[0]) < 27 && py > p[1] - (tafeln.ziel.hoch ? 78 : 58) && py < p[1] + 4;
+}
+function zumZiel() {
+  var z = zielJetzt(), o = z && z.wo, l, x, y, w, i, d; if (!o) { return; } if (typeof o === 'string') { l = leuteFinden(o); if (l) { ansprechen(l); } return; }
+  x = Math.floor(o[0]); w = Math.floor(o[2]); for (i = 0; i < 3; i++) { y = Math.floor(o[1]) + [0, 1, -1][i]; d = info(x, y, w); if (d.nimm || d.ernte || d.tun || d.id === 'fund' || d.id === 'geroell' || d.id === 'schatz' || echterBaum(x, y, w)) { tippeAuf({ x: x, y: y, z: w, d: d, seite: [0, 0, 0] }); return; } }
+  function da(a, b, c) { return Math.max(Math.abs(a - x), Math.abs(c - w)) <= 1 && Math.abs(b - o[1]) < 3; } if (da(ich.x, ich.y, ich.z)) { zwickFragen(); return; } /* schon da: Dann erkl\u00E4rt Zwick, was hier zu tun ist */
+  zielFleck = { x: x, z: w, t: 0.5 }; geheNach(da, x, w, null);
+}
 function tippen(px, py) {
-  var s = strahl(px, py), b = blockTreffer(s), w = wesenTreffer(s), d, t, q, x, y, z, r;
+  if (nadelGetroffen(px, py)) { zumZiel(); return; }
+  var s = strahl(px, py), b = blockTreffer(s), w = wesenTreffer(s), t, q, r;
   if (wesenVorn(w, b)) { ansprechen(w.wer); return; }
   if (bootDa() && !gewaehlt) { q = INSEL().boot; r = trifftKasten(s, q[0] - 0.8, q[1], q[2] - 1.5, q[0] + 0.8, q[1] + 3.6, q[2] + 1.7); if (r >= 0 && (!b || r < b.t + 0.3)) { zumBoot(); return; } }
   if (b && b.d.wasser && habe('angel') && !gewaehlt && wasserTiefe(b.x, b.z) > 1 && abstand(b.x, b.z) < 5 && angelOrt()) { if (angel) { if (angel.phase === 'biss') { angelZiehen(); } } else { schauZu(ich, b.x + 0.5, b.z + 0.5); angelStart(); } return; }
-  if (!b) { t = (MEER - s.y) / s.dy; laufeZu(Math.floor(s.x + s.dx * t), Math.floor(s.z + s.dz * t)); return; } d = b.d;
+  if (!b) { t = (MEER - s.y) / s.dy; laufeZu(Math.floor(s.x + s.dx * t), Math.floor(s.z + s.dz * t)); return; } tippeAuf(b);
+}
+function tippeAuf(b) {
+  var d = b.d, t, q, w, x, y, z, r;
   if (gewaehlt && !d.tun) { setzeAn(b); return; }
   if (d.nimm) { geheZu(b.x, b.y, b.z, 1, function () { if (info(b.x, b.y, b.z).nimm) { aufheben(b.x, b.y, b.z); } }, d.haengt ? 14 : 0); return; }
   /* Kinder zielen nicht genau: Ein Tipp auf die Bl\u00E4tter daneben pfl\u00FCckt den n\u00E4chsten Apfel in der N\u00E4he */
   if (d.blatt && !d.ernte) { t = null; w = 9; for (q = 0; q < 125; q++) { x = b.x + q % 5 - 2; y = b.y + Math.floor(q / 5) % 5 - 2; z = b.z + Math.floor(q / 25) - 2; if (info(x, y, z).ernte === 'apfel') { r = Math.abs(x - b.x) + Math.abs(y - b.y) + Math.abs(z - b.z); if (r < w) { w = r; t = [x, y, z]; } } } if (t) { b = { x: t[0], y: t[1], z: t[2] }; d = info(t[0], t[1], t[2]); } }
   if (d.ernte) { geheZu(b.x, b.y, b.z, 2, function () { ernten(b.x, b.y, b.z); }, 14); return; }
   if (echterBaum(b.x, b.y, b.z)) { geheZu(b.x, b.y, b.z, 2, function () { faellen(b.x, b.y, b.z); }, 14); return; }
-  if (d.tun) { geheZu(b.x, b.y, b.z, 1, function () { schauZu(ich, b.x + 0.5, b.z + 0.5); benutze(b.x, b.y, b.z); }); return; }
+  if (d.id === 'schatz') { geheZu(b.x, b.y, b.z, 1, function () { schauZu(ich, b.x + 0.5, b.z + 0.5); abbauen(b.x, b.y, b.z); }); return; } /* das rote Kreuz */
+  if (d.tun) { geheZu(b.x, b.y, b.z, d.tun === 'bett' ? 2 : 1, function () { schauZu(ich, b.x + 0.5, b.z + 0.5); benutze(b.x, b.y, b.z); }); return; }
   if (d.mit === 'hacke' && (!b.seite[1] || b.y >= ich.y) && (habe('hacke') || d.id === 'geroell' || d.id === 'fund') && !endlos() && !gehoertAnderen(b.x, b.z, d)) { geheZu(b.x, b.y, b.z, 1, function () { abbauen(b.x, b.y, b.z); }); return; }
   laufeZu(b.x + (b.seite[1] ? 0 : b.seite[0]), b.z + (b.seite[1] ? 0 : b.seite[2]));
 }
@@ -3144,7 +3176,7 @@ function setzeAn(b) {
 
 /* Mit der Maus: Was liegt unter dem Zeiger und was passiert, wenn ich klicke? */
 function blickText() {
-  var s, b, w, d; if (finger || !mausOrt || spielSteht() || druck) { return ''; } s = strahl(mausOrt[0], mausOrt[1]); b = blockTreffer(s); w = wesenTreffer(s);
+  var s, b, w, d; if (finger || !mausOrt || spielSteht() || druck) { return ''; } if (nadelGetroffen(mausOrt[0], mausOrt[1])) { return 'Hier geht es weiter'; } s = strahl(mausOrt[0], mausOrt[1]); b = blockTreffer(s); w = wesenTreffer(s);
   if (wesenVorn(w, b)) { return w.wer.tier === 'schaf' ? 'Schaf' : w.wer === zwick ? 'Zwick: um Rat fragen' : w.wer === plapper ? 'Plapper: ansprechen' : w.wer.wer.name + ': reden'; } if (!b || gewaehlt) { return ''; } d = b.d;
   if (d.nimm) { return d.id === 'flasche' ? 'Flaschenpost: \u00F6ffnen' : d.name + ': aufheben'; } if (d.ernte) { return d.name + ': pfl\u00FCcken'; }
   if (echterBaum(b.x, b.y, b.z)) { return gehoert(b.x, b.z) && !endlos() ? d.name + ' von ' + BESITZER[gehoert(b.x, b.z)] : d.name + (habe('axt') || endlos() ? ': f\u00E4llen' : ': daf\u00FCr brauchst du eine Axt'); } if (d.id === 'fund' || d.id === 'geroell') { return d.name + (habe('hacke') ? '' : ' Daf\u00FCr brauchst du eine Spitzhacke.'); } if (d.tun && TUNNAME[d.tun]) { return d.name; } if (d.kaesten && d.name) { return d.name; } return '';
@@ -3158,7 +3190,7 @@ function vorneWas() {
   if (ich.reitet && abstieg()) { return { text: 'Absteigen', bild: 'schildkroete', tun: absteigen }; } /* Pfl\u00FCcken und reden geht auch vom Panzer aus: einfach antippen */
   var best = null, d = 9, v = vorne(), i, x, y, z, b, q, r, s = jetzt(); if (angel) { return angelKnopf(); } if (planAn() && planNah() && planOffen().length) { return { text: 'Nach Plan bauen', bild: 'bauplan', tun: planBauen }; } if (s && s.knopf && (r = s.knopf())) { return r; } leute.forEach(function (l) { q = Math.max(Math.abs(l.px - ich.px), Math.abs(l.pz - ich.pz)); if (q < 2.1 && Math.abs(l.py - ich.py) < 2 && q < d) { d = q; best = l; } }); if (amBoot() && !best) { return { text: 'Einsteigen', bild: 'boot', tun: bootFragen }; } if (best) { r = best; return { text: 'Reden', bild: 'sprechblase', tun: function () { ansprechen(r); } }; }
   if (tilda && !ich.reitet && darfReiten() && !gewaehlt && abstand(tilda.x, tilda.z) < 3 && Math.abs(tilda.y - ich.y) < 3) { return { text: 'Aufsteigen', bild: 'schildkroete', tun: aufsteigen }; }
-  for (i = 0; i < 6; i++) { x = ich.x + (i < 3 ? v[0] : 0); z = ich.z + (i < 3 ? v[1] : 0); y = ich.y + [0, 1, -1, 0, 1, -1][i]; b = info(x, y, z); if (i === 5 || (i === 2 && !b.nimm)) { continue; } r = dranTun(x, y, z, b); if (r) { return r; } }
+  for (i = 0; i < 6; i++) { x = ich.x + (i < 3 ? v[0] : 0); z = ich.z + (i < 3 ? v[1] : 0); y = ich.y + [0, 1, -1, 0, 1, -1][i]; b = info(x, y, z); if ((i === 5 || (i === 2 && !b.nimm)) && b.id !== 'schatz') { continue; } r = dranTun(x, y, z, b); if (r) { return r; } }
   if (!endlos() || !gewaehlt) { for (y = 0; y < 6; y++) { for (i = 0; i < 25; i++) { x = ich.x + (i % 5) - 2; z = ich.z + Math.floor(i / 5) - 2; b = info(x, ich.y + y, z); if (b.ernte || b.nimm && Math.abs(x - ich.x) < 2 && Math.abs(z - ich.z) < 2 && y < 1) { return dranTun(x, ich.y + y, z, b); } } } }
   if (!gewaehlt && !ich.reitet && habe('angel') && angelOrt()) { return { text: 'Angeln', bild: 'angel', tun: angelStart }; }
   if (gewaehlt) { x = ich.x + v[0]; z = ich.z + v[1]; for (y = ich.y - 1; y < ich.y + 3; y++) { if (ersetzbar(x, y, z) && istFest(x, y - 1, z)) { q = y; return { text: 'Bauen', bild: gewaehlt, tun: function () { hinsetzen(x, q, z, gewaehlt); } }; } } }
@@ -3166,6 +3198,7 @@ function vorneWas() {
 }
 function dranTun(x, y, z, b) {
   if (b.nimm) { return { text: 'Nehmen', bild: b.id === 'flasche' ? 'zettel' : b.nimm[0], tun: function () { aufheben(x, y, z); } }; } if (b.ernte) { return { text: 'Pfl\u00FCcken', bild: b.ernte, tun: function () { ernten(x, y, z); } }; } if (echterBaum(x, y, z)) { return { text: 'F\u00E4llen', bild: 'axt', tun: function () { faellen(x, y, z); } }; }
+  if (b.id === 'schatz') { return { text: 'Graben', bild: 'schaufel', tun: function () { abbauen(x, y, z); } }; }
   if (b.tun && TUNNAME[b.tun]) { return { text: TUNNAME[b.tun][0], bild: TUNNAME[b.tun][1], tun: function () { benutze(x, y, z); } }; }
   if (b.mit === 'hacke' && (habe('hacke') || b.id === 'geroell' || b.id === 'fund') && !gehoertAnderen(x, z, b)) { return { text: 'Hacken', bild: 'hacke', tun: function () { abbauen(x, y, z); } }; } return null;
 }
@@ -3273,7 +3306,7 @@ function sprich(id) {
 function jeInsel(a, b, c, id) { var l = [a, b, c][spiel.insel]; return l[id] || a[id] || b[id]; }
 var erzaehlt = {};
 function erzaehl(id) { var l = jeInsel(ERZAEHL, ERZAEHL2, ERZAEHL3, id), i = (erzaehlt[id] === undefined ? spiel.tag : erzaehlt[id] + 1) % l.length; erzaehlt[id] = i; rede([[id, l[i][1] || 'froh', l[i][0]]]); }
-function zwickFragen() { var s = jetzt(), t = s && wert(s.tipp); if (!t) { t = spiel.frei ? mischen([FREITIPP, FREITIPP2, FREITIPP3][spiel.insel])[0] : 'Schau dich um! Am Strand findest du manchmal eine Flaschenpost.'; } if (spielSteht()) { return; } zwick.redet = true; zwick.redetBis = zeit + 2; if (s && s.zwick && s.zwick(t)) { return; } rede([['zwick', 'froh', t]]); }
+function zwickFragen() { var s = jetzt(), t = s && wert(s.tipp); if (!t) { t = spiel.frei ? mischen([FREITIPP, FREITIPP2, FREITIPP3][spiel.insel])[0] : 'Schau dich um! Am Strand findest du manchmal eine Flaschenpost.'; } if (spielSteht()) { return; } zwick.redet = true; zwick.redetBis = zeit + 2; if (s && s.zwick && s.zwick(t)) { return; } if (s && s.hilfe && s.hilfe()) { frage('zwick', 'froh', t, [s.hilfe(), ['Alles klar!', function () { }, 'daumen']]); return; } rede([['zwick', 'froh', t]]); }
 
 /* ---------- Lernkarten ---------- */
 var INSELZEICHEN = ['muschel', 'feder', 'perle'];
@@ -3359,7 +3392,23 @@ function fundListe() { return gross() ? [['f_bitcoin', 0, -2], ['f_euro', 0, 2],
 function fundOrt(f) { var k = KAMMERN[f[1]]; return [k[0] + f[2], k[2], k[1] - k[4]]; }
 function fundeLegen() { fundListe().forEach(function (f) { var o = fundOrt(f); if (!(D().funde || []).some(function (g) { return g === f[0]; })) { setze(o[0], o[1], o[2], B.fund); } }); }
 function fundBergen(x, y, z) { var f = fundListe().filter(function (g) { var o = fundOrt(g); return o[0] === x && o[1] === y && o[2] === z; })[0]; if (!f) { return; } (D().funde || (D().funde = [])).push(f[0]); nimmAuf(f[0], 1); plus(f[0], 1); ton('fund'); fenster(DING[f[0]].n.charAt(0).toUpperCase() + DING[f[0]].n.slice(1) + '!', [el('div.w-lernkarte', {}, [dingBild(f[0], '.w-riesig'), el('p', {}, FUNDTEXT[f[0]])]), el('p.w-leise', {}, 'Gefunden in der ' + ['obersten', 'zweiten', 'dritten', 'vierten', 'untersten'][f[1]] + ' Kammer.'), knopf('Einstecken', function () { fensterZu(); }, 'haupt')]); passiert('birgt', f[0], 1); }
-function naechsterFund() { var l = fundListe().filter(function (f) { return (D().funde || []).indexOf(f[0]) < 0; }); if (!l.length) { return null; } if (schnitt.modus !== 2 && l[0][1] === 0) { return [46, 12, 19]; } if (schnitt.modus !== 2) { return [46, 12, 19]; } l = fundOrt(l[0]); return [l[0], l[1], l[2], 1.6]; }
+function naechsterFund() { var l = fundListe().filter(function (f) { return (D().funde || []).indexOf(f[0]) < 0; }); if (!l.length) { return null; } if (schnitt.modus !== 2) { return [46, 12, 16]; } /* ein St\u00FCck im Eingang, damit das Kind wirklich hineingeht */
+  var f = l[0][0], g = fundStand; if (g.wer === f && zeit >= g.t && zeit - g.t < 1 && (!g.stein || hol(g.ort[0], g.ort[1], g.ort[2]) === B.geroell)) { return g.ort; } l = fundOrt(l[0]);
+  g = geroellVor(l); fundStand = { wer: f, t: zeit, stein: !!g, ort: g || [l[0], l[1], l[2], 1.6] }; return fundStand.ort;
+}
+/* Versperrt Ger\u00F6ll den Weg zum n\u00E4chsten Fund, zeigt die Nadel auf den ersten Brocken, an den das Kind herankommt. Gesucht wird nur unter der Erde */
+var fundStand = { wer: '', t: -9 };
+function geroellVor(l) {
+  var offen = [[ich.x, ich.y, ich.z]], da = {}, i, n, c, x, z, y, h, dach, g = null, u = null; function fern(q) { return Math.abs(q[0] - l[0]) + Math.abs(q[2] - l[2]); } function naeher(alt, a, b, e) { var q = [a, b, e, 1.4]; return !alt || fern(q) < fern(alt) ? q : alt; } da[platz(ich.x, ich.y, ich.z)] = 1;
+  for (n = 0; n < offen.length && n < 1200; n++) {
+    c = offen[n]; if (Math.max(Math.abs(c[0] - l[0]), Math.abs(c[2] - l[2])) <= 1 && Math.abs(c[1] - l[1]) < 3) { return null; }
+    for (i = 0; i < 4; i++) {
+      x = c[0] + RICHTUNG[i][0]; z = c[2] + RICHTUNG[i][1]; for (h = 0; h < 3; h++) { if (hol(x, c[1] + h, z) === B.geroell) { g = naeher(g, x, c[1] + h, z); break; } } if (hol(x, c[1] - 1, z) === B.geroell) { u = naeher(u, x, c[1] - 1, z); }
+      y = nachbar(c[0], c[1], c[2], RICHTUNG[i][0], RICHTUNG[i][1]); if (y < 1 || da[platz(x, y, z)]) { continue; } dach = false; for (h = 2; h < 12 && !dach; h++) { dach = istFest(x, y + h, z); } if (dach) { da[platz(x, y, z)] = 1; offen.push([x, y, z]); }
+    }
+  }
+  return g || u || (hol(ich.x, ich.y - 1, ich.z) === B.geroell ? [ich.x, ich.y - 1, ich.z, 1.4] : null); /* erst, was im Weg steht, dann, worauf man steht: Die G\u00E4nge f\u00FChren nach unten */
+}
 function museum() {
   var s = jetzt(), alle = fundListe().map(function (f) { return f[0]; }).reverse(), n = alle.length, plaetze = [], inhalt = el('div'), spruch = 'Stell das \u00E4lteste Geld nach links und das neueste nach rechts.', gut = false;
   if (D().museum) { museumZeigen(alle); return; } if (spiel.frei && alle.some(function (f) { return !habe(f); })) { melde('Hier kannst du altes Geld aus der Zeith\u00F6hle ausstellen. Du hast ' + (D().funde || []).length + ' von ' + n + ' St\u00FCcken gefunden.', 'gold'); return; } if (!spiel.frei && (!s || !s.museum)) { melde('Hier will Opa Jonte einmal altes Geld ausstellen.', 'gold'); return; } plaetze = alle.map(function () { return null; });
@@ -3775,6 +3824,7 @@ function alleinNaechste() { return TEAM[spiel.stufe].stationen[D().handgriff || 
 function stationZeigen(x) {
   var s = jetzt(), st = STATIONEN.filter(function (q) { return q[1] === x; })[0], l = TEAM[spiel.stufe].stationen; if (!st) { return; }
   if (!s || !s.allein) { if (s && s.team) { teamZeigen(); return; } melde('Hier wird ' + { st_schneiden: 'Papier geschnitten', st_kleben: 'geklebt', st_malen: 'gemalt', st_knoten: 'die Schnur geknotet' }[st[0]] + '.', STATION[st[0]][1]); return; }
+  if (!alleinNaechste()) { return; } /* schon alles fertig */
   if (st[0] !== alleinNaechste()) { ton('nein'); melde(l.indexOf(st[0]) < 0 ? 'Diesen Tisch brauchst du heute nicht.' : 'Erst kommt etwas anderes: ' + STATION[alleinNaechste()][0] + '!', STATION[alleinNaechste()][1]); return; }
   if (!D().alleinSeit) { D().alleinSeit = Math.max(0.01, zeit); } arbeite('baut', 1.7, function () { ton('holz'); funken(x + 0.5, GRUND + 2.2, STATIONZ + 0.5, DRACHENFARBEN[(D().handgriff || 0) % 6][0], 8, 1.4); }, function () { D().handgriff = (D().handgriff || 0) + 1; hudStand.ziel = null; ton('setz'); if (D().handgriff >= l.length) { D().alleinZeit = Math.max(8, Math.round(zeit - D().alleinSeit)); ton('fest'); } });
 }
@@ -4156,6 +4206,28 @@ function nebenbei() {
 }
 
 /* ---------- Die Kapitel ---------- */
+/* Zwicks Tipp kann gleich helfen: eine zus\u00E4tzliche Antwort, die das Richtige \u00F6ffnet oder in die Hand gibt */
+function werkstattHilfe() { return ['Werkstatt \u00F6ffnen', function () { rucksackZeigen('werkstatt'); }, 'hammer']; }
+function nimmHilfe(d) { return ['In die Hand nehmen', function () { waehle(d); }, d]; }
+/* Ein Bett braucht mehrere Handgriffe. Das Ziel oben zeigt immer nur den n\u00E4chsten */
+var BETTSCHRITT = {
+  holz: ['F\u00E4ll noch einen Baum', 'holz', 'Dir fehlen noch Bretter. Daf\u00FCr brauchst du einen Stamm.'], saegen: ['S\u00E4ge Holz zu Brettern', 'bretter', 'Aus einem Stamm werden in der Werkstatt vier Bretter.'],
+  werkbank: ['Bau dir eine Werkbank', 'werkbank', 'F\u00FCr ein Bett brauchst du zuerst eine Werkbank. Die machst du aus vier Brettern.'], stellen: ['Stell deine Werkbank auf', 'werkbank', 'W\u00E4hle unten die Werkbank aus und tippe dorthin, wo sie stehen soll.'],
+  bett: ['Bau dir ein Bett', 'bett', 'Stell dich an die Werkbank. Ein Bett braucht vier Bretter und drei Kn\u00E4uel Wolle.']
+};
+/* Wo gibt es gerade etwas zu verdienen? Erst \u00C4pfel pfl\u00FCcken, dann einen ganzen Schwung zu Ada bringen */
+function kasseHat(id) { return (geld.kassen[id] || 0) >= 2; }
+function verdienstZiel() {
+  var a = leuteFinden('ada'), o; if (kasseHat('ada')) { if (habe('apfel') >= (a && abstand(a.x, a.z) < 7 ? 3 : 9)) { return 'ada'; } o = apfelbaum(); if (o) { return o; } }
+  if (kasseHat('wolle')) { return habe('blume') >= 5 ? 'wolle' : blumeNah(); } return bettOrt();
+}
+function verdienstTipp() { return kasseHat('ada') ? 'Verdiene Muscheln: Ada kauft \u00C4pfel und Beeren, Frau Wolle Blumen, Ben Holz, Opa Jonte Steine und Lin Seesterne.' : kasseHat('wolle') ? 'Ada hat heute keine Muscheln mehr. Aber Frau Wolle kauft dir Blumen ab.' : 'Alle haben ihre Muscheln schon ausgegeben. Schlaf eine Nacht, dann haben sie wieder welche.'; }
+var bankStand = { t: -9, ort: null };
+function eigeneWerkbank() { /* nur eine, an die das Kind auch herankommt */
+  var o, w; if (zeit >= bankStand.t && zeit - bankStand.t < 1.5) { return bankStand.ort; } o = naechsterBlock('werkbank', function (d, x, y, z) { return d.id === 'werkbank' && !gehoert(x, z); });
+  if (o) { w = wegSuchen(ich.x, ich.y, ich.z, o[0], o[2], function (a, b, c) { return Math.max(Math.abs(a - o[0]), Math.abs(c - o[2])) <= 4 && b - o[1] > -3 && b - o[1] < 2; }, 5000); if (!w || !w.da) { o = null; } } bankStand = { t: zeit, ort: o }; return o;
+}
+function bettSchritt() { if (habe('werkbank')) { return 'stellen'; } if (habe('bretter') < 4) { return habe('holz') ? 'saegen' : 'holz'; } return werkbankNah() || eigeneWerkbank() ? 'bett' : 'werkbank'; }
 var KAPITEL = [
   { titel: 'Die Insel ohne Geld', schritte: [
     { ziel: 'Lauf zu Mila', bild: 'mila', wo: 'mila', tipp: 'Tippe auf den Boden, dann l\u00E4ufst du dorthin. Mila steht bei ihren Apfelb\u00E4umen. Folge dem orangen Pfeil!',
@@ -4170,7 +4242,7 @@ var KAPITEL = [
   { titel: 'Ein Dach \u00FCber dem Kopf', schritte: [
     { ziel: 'F\u00E4lle B\u00E4ume f\u00FCr dein Haus', bild: 'axt', wo: baumNah, stand: function () { return [Math.floor(holzWert() / 4), HOLZZIEL / 4]; }, fertig: function () { return holzWert() >= HOLZZIEL; }, tipp: 'Tippe auf einen Baumstamm. Mit der Axt geht das ganz leicht. Milas Apfelb\u00E4ume lassen wir lieber stehen!',
       los: function () { var n = spiel.wegschritte, t = D().kette || spiel.tausche; D().axtTausche = t; nimmAuf('bauplan', 1); rede([['ben', 'strahlt', 'Endlich warme Ohren! Viel Spa\u00DF mit der Axt.'], ['zwick', '', 'Puh! F\u00FCr eine einzige Axt bist du ' + tausend(n) + ' Schritte gelaufen und hast ' + t + '-mal getauscht.']], function () { lernen(0, function () { rede([['ben', 'froh', 'Mit der Axt kannst du B\u00E4ume f\u00E4llen. Aus St\u00E4mmen werden Bretter und aus Brettern ein Haus!'], ['ben', 'froh', 'Ich schenke dir meinen Bauplan. Auf der Wiese im S\u00FCden ist Platz f\u00FCr dich.']]); }); }); } },
-    { ziel: 'S\u00E4ge die St\u00E4mme zu Brettern', bild: 'bretter', stand: function () { return [habe('bretter') + (D().verbaut || 0), 50]; }, fertig: function () { return habe('bretter') + (D().verbaut || 0) >= 50 ; }, immer: function () { if (!spielSteht() && !habe('holz') && habe('bretter') + (D().verbaut || 0) < 50) { zurueckZu(0); } }, tipp: '\u00D6ffne deinen Rucksack und dann die Werkstatt. Aus einem Stamm werden vier Bretter.', bei: verbautMerken },
+    { ziel: 'S\u00E4ge die St\u00E4mme zu Brettern', bild: 'bretter', hilfe: werkstattHilfe, stand: function () { return [habe('bretter') + (D().verbaut || 0), 50]; }, fertig: function () { return habe('bretter') + (D().verbaut || 0) >= 50 ; }, immer: function () { if (!spielSteht() && !habe('holz') && habe('bretter') + (D().verbaut || 0) < 50) { zurueckZu(0); } }, tipp: '\u00D6ffne deinen Rucksack und dann die Werkstatt. Aus einem Stamm werden vier Bretter.', bei: verbautMerken },
     { ziel: 'Bau dein Haus auf dem Bauplatz', bild: 'haus',
       /* Wer selbst bauen wollte, kann es sich jederzeit anders \u00FCberlegen, und umgekehrt */
       zwick: function (t) { if (!D().bauart) { return false; } if (D().nachPlan) { frage('zwick', '', t, [['Weiter nach Bens Plan', function () { }, 'bauplan'], ['Ich denke mir lieber selbst etwas aus', function () { D().nachPlan = 0; }, 'hammer']]); } else { frage('zwick', '', t, [['Ich schaffe das!', function () { }, 'hammer'], ['Zeig mir doch Bens Plan', function () { D().nachPlan = 1; }, 'bauplan']]); } return true; },
@@ -4180,8 +4252,8 @@ var KAPITEL = [
     { ziel: 'Besorge drei Kn\u00E4uel Wolle f\u00FCr ein Bett', bild: 'wolleweiss', wo: function () { return D().wolleGefragt && habe('blume') < 5 ? blumeNah() : 'wolle'; }, stand: function () { return D().wolleGefragt && !wolleGesamt() ? [habe('blume'), 5] : null; }, fertig: function () { return wolleGesamt() >= 3 || habe('bett') > 0 || !!bettOrt(); },
       los: function () { ton('ja'); rede([['zwick', '', 'Ein eigenes Haus! Jetzt fehlt nur noch ein Bett. Daf\u00FCr brauchst du Wolle.', 'Du hast Holz in ein Zuhause verwandelt. Mit Arbeit macht man aus Dingen etwas Wertvolleres.']]); }, tipp: function () { return D().wolleGefragt ? (habe('blume') < 5 ? 'Frau Wolle m\u00F6chte f\u00FCnf Blumen. Auf den Wiesen wachsen genug!' : 'Bring Frau Wolle die Blumen.') : 'Frag Frau Wolle am Markt nach Wolle.'; },
       spricht: { wolle: function () { if (D().wolleGefragt) { tauschen('wolle'); return; } rede([['wolle', 'froh', 'Drei Kn\u00E4uel Wolle f\u00FCr ein Bett? Aber gern!'], ['wolle', 'froh', 'Bring mir daf\u00FCr f\u00FCnf Blumen. Damit f\u00E4rbe ich meine Wolle.']], function () { D().wolleGefragt = 1; tauschen('wolle'); }); } } },
-    { ziel: 'Bau dir ein Bett', bild: 'bett', fertig: function () { return habe('bett') > 0 || !!bettOrt(); }, immer: function () { if (!spielSteht() && wolleGesamt() < 3 && !habe('bett') && !bettOrt()) { zurueckZu(3); } }, tipp: function () { return !werkbankNah() && !habe('werkbank') ? 'F\u00FCr ein Bett brauchst du eine Werkbank. Die machst du aus vier Brettern in deiner Werkstatt.' : habe('werkbank') ? 'Stell deine Werkbank auf und tippe sie an.' : 'Tippe auf die Werkbank. Ein Bett braucht vier Bretter und drei Kn\u00E4uel Wolle.' + (habe('bretter') < 4 ? ' Dir fehlen noch Bretter!' : ''); }, wo: function () { return habe('bretter') < 8 && !habe('holz') && !habe('werkbank') && !werkbankNah() ? baumNah() : null; } },
-    { ziel: 'Stell das Bett in dein Haus und schlaf dich aus', bild: 'mond', immer: function () { if (!spielSteht() && !arbeit && !habe('bett') && !bettOrt()) { zurueckZu(4); } }, wo: function () { return bettOrt() || [40, 12, 57, 2]; }, tipp: function () { return habe('bett') ? 'W\u00E4hle unten das Bett aus und tippe dorthin, wo es stehen soll.' : 'Tippe auf dein Bett. Morgen ist ein neuer Tag!'; }, los: function () { spiel.uhr = Math.max(spiel.uhr, 17.4); D().muede = 1; }, bei: function (was, ding) { if (was === 'setzt' && ding === 'bett') { D().heim = [ich.x, ich.z, ich.y]; } if (was === 'wacht_auf') { D().heim = [ich.x, ich.z, ich.y]; lernen(1, naechster); } } }
+    { ziel: function () { return BETTSCHRITT[bettSchritt()][0]; }, bild: function () { return BETTSCHRITT[bettSchritt()][1]; }, hilfe: function () { var s = bettSchritt(); return s === 'stellen' ? nimmHilfe('werkbank') : s === 'holz' ? null : werkstattHilfe(); }, fertig: function () { return habe('bett') > 0 || !!bettOrt(); }, immer: function () { if (!spielSteht() && wolleGesamt() < 3 && !habe('bett') && !bettOrt()) { zurueckZu(3); } }, tipp: function () { return BETTSCHRITT[bettSchritt()][2]; }, wo: function () { var s = bettSchritt(); return s === 'holz' ? baumNah() : s === 'bett' && !werkbankNah() ? eigeneWerkbank() : null; } },
+    { ziel: 'Stell das Bett in dein Haus und schlaf dich aus', bild: 'mond', immer: function () { if (!spielSteht() && !arbeit && !habe('bett') && !bettOrt()) { zurueckZu(4); } }, wo: function () { return bettOrt() || [40, 12, 57, 2]; }, hilfe: function () { return habe('bett') ? nimmHilfe('bett') : null; }, tipp: function () { return habe('bett') ? 'W\u00E4hle unten das Bett aus und tippe dorthin, wo es stehen soll.' : 'Tippe auf dein Bett. Morgen ist ein neuer Tag!'; }, los: function () { spiel.uhr = Math.max(spiel.uhr, 17.4); D().muede = 1; }, bei: function (was, ding) { if (was === 'setzt' && ding === 'bett') { D().heim = [ich.x, ich.z, ich.y]; } if (was === 'wacht_auf') { D().heim = [ich.x, ich.z, ich.y]; lernen(1, naechster); } } }
   ] },
   { titel: 'Womit sollen wir bezahlen?', schritte: [
     { ziel: 'Lauf zum Markt', bild: 'stern', wo: [50, 12, 42, 2], fertig: function () { return Math.abs(ich.x - 50) < 5 && Math.abs(ich.z - 41) < 5; }, tipp: 'Der Marktplatz ist mitten auf der Insel.', los: function () { D().probe = {}; stelleAlle(MARKTRUNDE, true); ton('glocke'); rede([['zwick', '', 'H\u00F6rst du die Glocke? Auf dem Markt gibt es Streit. Komm schnell!']]); } },
@@ -4214,15 +4286,15 @@ var KAPITEL = [
     { ziel: 'Rede mit Mila vor deinem Haus', bild: 'mila', wo: 'mila', tipp: 'Mila wartet auf der Wiese vor deinem Bauplatz.', spricht: { mila: function () { rede([['mila', 'traurig', 'Komisch! K\u00E4pt\u2019n Klunker kauft heute den halben Markt leer. Er sagt, im Buch geh\u00F6rt ihm so viel.'], ['mila', 'denkt', gross() ? 'Und Frau Wolle hat pl\u00F6tzlich weniger als gestern. Da stimmt doch etwas nicht!' : 'Gestern hatte er noch zehn Muscheln. Da stimmt doch etwas nicht!'], ['mila', 'froh', 'Zum Gl\u00FCck haben sich ein paar von uns gestern alles abgeschrieben. Hier ist mein Zettel. Frag auch die anderen!']], function () { D().zettelDa = ['mila']; plusText('Zettel von Mila', 'zettel'); alleHeim(); naechster(); }); } } },
     { ziel: 'Sammle die Zettel der anderen ein', bild: 'zettel', wo: function () { return BUCHLEUTE().filter(function (i) { return D().zettelDa.indexOf(i) < 0; })[0]; }, stand: function () { return [D().zettelDa.length, BUCHLEUTE().length]; }, fertig: function () { return D().zettelDa.length >= BUCHLEUTE().length; }, tipp: function () { return 'Frag ' + LEUTE[BUCHLEUTE().filter(function (i) { return D().zettelDa.indexOf(i) < 0; })[0] || 'ada'].name + ' nach dem Zettel.'; }, spricht: { ben: function () { zettelHolen('ben', 'Klar habe ich mitgeschrieben! Bei Klunker wei\u00DF man nie.'); }, ada: function () { zettelHolen('ada', 'Ja, ich schreibe mir immer alles auf. Hier, nimm!'); }, lin: function () { zettelHolen('lin', 'Ich habe alles in mein Tagebuch gemalt. Hier ist die Seite.'); } } },
     { ziel: 'Vergleiche die Zettel mit dem Buch im Leuchtturm', bild: 'buch', buch: 1, wo: [80, 12, 19, 2], tipp: 'Das Buch liegt unten im Leuchtturm im Nordosten.', spricht: { klunker: function () { rede([['klunker', 'frech', 'Das Buch? Das stimmt! Schau ruhig nach, wenn du mir nicht glaubst.']]); } } },
-    { ziel: function () { return 'Mach ' + (gross() ? 'vier' : 'drei') + ' Inselb\u00FCcher'; }, bild: 'buch', stand: function () { return [habe('buch'), BUCHLEUTE().length]; }, fertig: function () { return habe('buch') >= BUCHLEUTE().length; }, wo: function () { var n = BUCHLEUTE().length - habe('buch'); return habe('palmblatt') < 2 * n ? palmeNah() : habe('stock') < n ? stockNah() : null; }, tipp: 'Ein Buch machst du in der Werkstatt in deinem Rucksack: aus zwei Palmbl\u00E4ttern und einem Stock.', los: function () { rede([['klunker', 'staunt', '\u00C4h \u2026 da ist mir wohl der Stift ausgerutscht!'], ['mila', 'denkt', 'Von wegen! Solange nur einer das Buch hat, kann er hineinschreiben, was er will.'], ['mila', 'strahlt', 'Ich habe eine Idee: Jeder bekommt das gleiche Buch! Dann merken wir sofort, wenn einer schummelt.']]); hinstellen(leuteFinden('mila'), 81, 25); } },
+    { hilfe: werkstattHilfe, ziel: function () { return 'Mach ' + (gross() ? 'vier' : 'drei') + ' Inselb\u00FCcher'; }, bild: 'buch', stand: function () { return [habe('buch'), BUCHLEUTE().length]; }, fertig: function () { return habe('buch') >= BUCHLEUTE().length; }, wo: function () { var n = BUCHLEUTE().length - habe('buch'); return habe('palmblatt') < 2 * n ? palmeNah() : habe('stock') < n ? stockNah() : null; }, tipp: 'Ein Buch machst du in der Werkstatt in deinem Rucksack: aus zwei Palmbl\u00E4ttern und einem Stock.', los: function () { rede([['klunker', 'staunt', '\u00C4h \u2026 da ist mir wohl der Stift ausgerutscht!'], ['mila', 'denkt', 'Von wegen! Solange nur einer das Buch hat, kann er hineinschreiben, was er will.'], ['mila', 'strahlt', 'Ich habe eine Idee: Jeder bekommt das gleiche Buch! Dann merken wir sofort, wenn einer schummelt.']]); hinstellen(leuteFinden('mila'), 81, 25); } },
     { ziel: 'Verteil die B\u00FCcher', bild: 'buch', wo: function () { return BUCHLEUTE().filter(function (i) { return (D().hatBuch || []).indexOf(i) < 0; })[0]; }, stand: function () { return [(D().hatBuch || []).length, BUCHLEUTE().length]; }, fertig: function () { return (D().hatBuch || []).length >= BUCHLEUTE().length; }, tipp: 'Jeder soll das gleiche Buch bekommen.', los: function () { D().hatBuch = []; }, spricht: { mila: function () { buchGeben('mila', 'Danke! Ab heute schreibe ich jede Muschel mit.'); }, ben: function () { buchGeben('ben', 'Mein eigenes Inselbuch! Das lege ich unters Kopfkissen.'); }, ada: function () { buchGeben('ada', 'Prima! Jetzt kann mir keiner mehr etwas vormachen.'); }, lin: function () { buchGeben('lin', 'Sch\u00F6n! Ich male noch Sterne auf den Umschlag.'); } } },
     { ziel: 'L\u00E4ute die Glocke auf dem Markt', bild: 'stern', wo: [50, 12, 39, 2], tipp: 'Die Glocke h\u00E4ngt mitten auf dem Marktplatz.', bei: function (was) { if (was === 'laeutet') { stelleAlle(MARKTRUNDE, true); rede([['klunker', 'frech', 'Zahltag! Gebt mir meine Muscheln. In meinem Buch stehen tausend f\u00FCr mich!'], ['mila', 'froh', 'Moment. Wir schauen alle nach!']], schummelRunde); } } }
   ] },
   { titel: 'Dein Boot', schritte: [
     { ziel: 'Sprich mit Tarik am Steg', bild: 'tarik', wo: 'tarik', tipp: 'Tarik baut Boote. Du findest ihn am Steg im S\u00FCden.', los: function () { alleHeim(); D().plaetze = { klunker: [53, 46, null, 'still', 0] }; }, spricht: { tarik: function () { rede([['tarik', 'froh', 'Ein Boot? Das bauen wir zusammen!'], ['tarik', 'froh', 'Bring mir ein Segel, zwei Seile und 24 Bretter. Seile kannst du bei mir kaufen.'], ['tarik', 'denkt', 'So ein Segel ist teuer. Lin im Baumhaus wei\u00DF, wie man auf etwas Gro\u00DFes spart.']], naechster); } } },
     { ziel: 'Hol dir Lins Spartipp', bild: 'lin', wo: 'lin', tipp: 'Lin wohnt im Baumhaus im Osten.', spricht: { lin: function () { rede([['lin', 'froh', 'Du sparst auf ein Segel? Dann nimm mein Wunschglas!'], ['lin', 'froh', 'Jede Muschel kommt ins Glas. So siehst du, wie dein Wunsch w\u00E4chst.'], ['lin', 'denkt', 'Und wenn dich unterwegs ein Eis lockt: Du entscheidest! Dann dauert es nur ein bisschen l\u00E4nger.']], function () { nimmAuf('wunschglas', 1); plus('wunschglas', 1); naechster(); }); } } },
-    { ziel: function () { return habe('muschel') >= preis(18) ? 'Kauf das Segel bei Frau Wolle' : 'Spar auf das Segel'; }, bild: function () { return habe('muschel') >= preis(18) ? 'segel' : 'wunschglas'; }, wo: function () { return habe('muschel') >= preis(18) ? 'wolle' : null; }, stand: function () { return [habe('muschel'), preis(18)]; }, fertig: function () { return habe('segel') > 0; }, tipp: function () { return habe('muschel') >= preis(18) ? 'Dein Wunschglas ist voll! Auf zu Frau Wolle.' : 'Verdiene Muscheln: Ada kauft \u00C4pfel und Beeren, Frau Wolle Blumen, Ben Holz, Opa Jonte Steine und Lin Seesterne.'; } },
-    { ziel: function () { return habe('seil') < 2 ? 'Kauf zwei Seile bei Tarik' : 'Besorge 24 Bretter'; }, bild: function () { return habe('seil') < 2 ? 'seil' : 'bretter'; }, wo: function () { return habe('seil') < 2 ? (habe('muschel') >= preis(4) ? 'tarik' : null) : habe('holz') ? null : baumNah(); }, stand: function () { return habe('seil') < 2 ? [habe('seil'), 2] : [habe('bretter'), 24]; }, fertig: function () { return habe('seil') >= 2 && habe('bretter') >= 24; }, tipp: function () { return habe('seil') < 2 ? 'Tarik verkauft Seile. Wenn dir Muscheln fehlen, verkauf etwas auf dem Markt.' : 'F\u00E4lle B\u00E4ume und s\u00E4ge die St\u00E4mme zu Brettern.'; } },
+    { ziel: function () { return habe('muschel') >= preis(18) ? 'Kauf das Segel bei Frau Wolle' : 'Spar auf das Segel'; }, bild: function () { return habe('muschel') >= preis(18) ? 'segel' : 'wunschglas'; }, wo: function () { return habe('muschel') >= preis(18) ? 'wolle' : verdienstZiel(); }, stand: function () { return [habe('muschel'), preis(18)]; }, fertig: function () { return habe('segel') > 0; }, tipp: function () { return habe('muschel') >= preis(18) ? 'Dein Wunschglas ist voll! Auf zu Frau Wolle.' : verdienstTipp(); } },
+    { ziel: function () { return habe('seil') < 2 ? 'Kauf zwei Seile bei Tarik' : 'Besorge 24 Bretter'; }, bild: function () { return habe('seil') < 2 ? 'seil' : 'bretter'; }, wo: function () { return habe('seil') < 2 ? (habe('muschel') >= preis(4) ? 'tarik' : verdienstZiel()) : habe('holz') ? null : baumNah(); }, hilfe: function () { return habe('seil') >= 2 && habe('holz') ? werkstattHilfe() : null; }, stand: function () { return habe('seil') < 2 ? [habe('seil'), 2] : [habe('bretter'), 24]; }, fertig: function () { return habe('seil') >= 2 && habe('bretter') >= 24; }, tipp: function () { return habe('seil') < 2 ? (habe('muschel') >= preis(4) ? 'Tarik verkauft Seile. Er steht am Steg.' : verdienstTipp()) : 'F\u00E4lle B\u00E4ume und s\u00E4ge die St\u00E4mme zu Brettern.'; } },
     { ziel: 'Bring alles zu Tarik', bild: 'tarik', wo: 'tarik', immer: function () { if (!spielSteht() && !D().segelWeg && (habe('seil') < 2 || habe('bretter') < 24)) { zurueckZu(3); } }, tipp: 'Tarik wartet am Steg.', spricht: { tarik: function () { if (habe('seil') < 2 || habe('bretter') < 24 || !habe('segel')) { rede([['tarik', 'denkt', 'Mir fehlt noch etwas: ein Segel, zwei Seile und 24 Bretter.']]); return; } gibWeg('seil', 2); gibWeg('bretter', 24); gibWeg('segel', 1); D().segelWeg = 1; rede([['tarik', 'strahlt', 'Alles da! Dann packen wir es an.']], function () { schlaeft = true; leer(ui.schwarz); ui.schwarz.appendChild(el('div', {}, [bildEl('hammer', '.w-gross'), el('p', {}, 'Ihr s\u00E4gt, h\u00E4mmert und knotet \u2026')])); ui.schwarz.classList.add('w-da'); [300, 700, 1100, 1600].forEach(function (t) { warte(t, function () { ton('holz'); }); }); warte(2300, function () { D().boot = 1; schlaeft = false; ui.schwarz.classList.remove('w-da'); ton('fest'); wackeln(0.2); rede([['tarik', 'strahlt', 'Da schwimmt es! Dein eigenes Boot, selbst verdient und selbst gebaut.']], function () { lernen(6, naechster); }); }); }); } } },
     { ziel: 'Steig in dein Boot', bild: 'boot', wo: [66, 11, 64, 4], tipp: 'Lauf auf den Steg. Dein Boot liegt rechts daneben.', los: function () { abschiedStellen(); }, wieder: function () { abschiedStellen(); }, fertig: function () { return ich.z > 61 && ich.x > 61 && ich.x < 66 && !D().gefragt; }, bei: null },
     { ziel: function () { return D().urkunde ? 'Segle zur Papageieninsel' : 'Steig in dein Boot'; }, bild: 'boot', wo: [66, 11, 64, 4], los: abschied, wieder: function () { if (D().abfahrt) { D().abfahrt = 0; hinstellen(ich, 63, 62); } D().nichtJetzt = 0; }, tipp: function () { return D().urkunde ? 'Dein Boot liegt am Steg im S\u00FCden. Tippe es an, dann segeln wir los!' : 'Lauf auf den Steg, dann kannst du ablegen.'; }, immer: function () { if (!D().urkunde && !D().abfahrt && !spielSteht() && !D().nichtJetzt && ich.z > 60 && ich.x > 61 && ich.x < 66) { ablegenFragen(); } if (ich.z < 58) { D().nichtJetzt = 0; } } }
@@ -4733,7 +4805,7 @@ function lochTick(dt) {
 }
 
 /* ---------- Schilder \u00FCber den K\u00F6pfen, Ausrufezeichen, Wegweiser ---------- */
-var tafeln = {};
+var tafeln = {}, pfeilOrt = null;
 function tafel(k, kl) { var t = tafeln[k]; if (!t) { t = tafeln[k] = { e: el('div.' + kl), an: true, x: 0, y: 0 }; ui.schilder.appendChild(t.e); } t.neu = true; return t; }
 function stellTafel(t, x, y, z, inhalt) { var p = aufSchirm(x, y, z), s = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; if (t.pos !== s) { t.pos = s; t.e.style.transform = s; } if (t.inhalt !== inhalt) { t.inhalt = inhalt; t.e.innerHTML = inhalt; } }
 /* Ortsnamen auf der Karte: nie \u00FCber den Rand hinaus. \u201EDu bist hier\u201C rutscht unter einen Namen, der im Weg ist */
@@ -4754,7 +4826,7 @@ function schilderTick(dt) {
     if (ort && !redeOffen && !verkauf) { p = aufSchirm(ort[0], ort[1], ort[2]); if (karteAn || (p[0] > 30 && p[0] < b - 30 && p[1] > 60 && p[1] < h - 60)) { t = tafel('ziel', 'w-hier'); stellTafel(t, ort[0], ort[1], ort[2], '<i></i>'); i = typeof z.wo === 'string' && tafeln['n' + z.wo] && tafeln['n' + z.wo].neu; if (t.hoch !== !!i) { t.hoch = !!i; t.e.className = i ? 'w-hier w-hoch' : 'w-hier'; /* sonst verdeckt die Nadel den Namen */ } } }
   }
   a = ui.wegweiser.style; p = ort && offen && !karteAn && !redeOffen && !verkauf ? aufSchirm(ort[0], ort[1] - 1, ort[2]) : null;
-  if (p && (p[0] < 30 || p[0] > b - 30 || p[1] < 60 || p[1] > h - 60)) { t = Math.atan2(p[1] - h / 2, p[0] - b / 2); r = Math.min((b / 2 - 46) / Math.max(0.001, Math.abs(Math.cos(t))), (h / 2 - 96) / Math.max(0.001, Math.abs(Math.sin(t)))); a.display = 'block'; a.transform = 'translate(' + (b / 2 + Math.cos(t) * r - 24) + 'px,' + (h / 2 + Math.sin(t) * r - 24) + 'px) rotate(' + (t + Math.PI / 2) + 'rad)'; } else { a.display = 'none'; }
+  if (p && (p[0] < 30 || p[0] > b - 30 || p[1] < 60 || p[1] > h - 60)) { t = Math.atan2(p[1] - h / 2, p[0] - b / 2); r = Math.min((b / 2 - 46) / Math.max(0.001, Math.abs(Math.cos(t))), (h / 2 - 96) / Math.max(0.001, Math.abs(Math.sin(t)))); pfeilOrt = [b / 2 + Math.cos(t) * r, h / 2 + Math.sin(t) * r]; a.display = 'block'; a.transform = 'translate(' + (b / 2 + Math.cos(t) * r - 24) + 'px,' + (h / 2 + Math.sin(t) * r - 24) + 'px) rotate(' + (t + Math.PI / 2) + 'rad)'; } else { a.display = 'none'; pfeilOrt = null; }
   for (k in tafeln) { t = tafeln[k]; if (t.an !== t.neu) { t.an = t.neu; t.e.style.display = t.neu ? '' : 'none'; } }
   for (i = plusListe.length - 1; i >= 0; i--) { t = plusListe[i]; t.t += dt; if (t.t > 1.5 || startAn) { ui.schilder.removeChild(t.e); plusListe.splice(i, 1); continue; } p = aufSchirm(ich.px, ich.py + 2.1 + t.t * 0.7 + i * 0.75, ich.pz); t.e.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; t.e.style.opacity = t.t > 1.1 ? (1.5 - t.t) / 0.4 : 1; }
 }

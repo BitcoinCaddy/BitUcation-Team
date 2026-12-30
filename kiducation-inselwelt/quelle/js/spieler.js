@@ -148,12 +148,28 @@ function blockFarbe(d) { var t = d.s !== undefined ? d.s : d.kaesten ? d.kaesten
 function liegtHerum(d) { return !!d.nimm && !d.haengt && !!DING[d.nimm[0]]; }
 function ersetzbar(x, y, z) { var d = info(x, y, z); return d.leer || d.wasser || d.id === 'halme' || d.id === 'farn' || d.id === 'setzling'; }
 /* Einen Block aus dem Rucksack hinstellen */
+/* Ein Bett braucht zwei Felder hintereinander. Passt es dort nicht, wo das Kind hintippt, rückt es an den nächsten freien Platz, am liebsten unter ein Dach */
+function bettGeht(x, y, z) {
+  function frei(b) { return x > 1 && b > 1 && x < W - 2 && b < T - 2 && ersetzbar(x, y, b) && !info(x, y, b).wasser && istFest(x, y - 1, b) && !(ich.x === x && ich.z === b) && (endlos() || !gehoert(x, b)) && !leute.some(function (l) { return l.x === x && l.z === b && Math.abs(l.y - y) < 2; }); }
+  return frei(z) && (frei(z + 1) || frei(z - 1));
+}
+/* Würde das Bett dem Kind den Ausgang versperren? */
+function bettSperrt(x, y, z) {
+  var u = platz(x, y, z), v = platz(x, y, z + (ersetzbar(x, y, z + 1) && istFest(x, y - 1, z + 1) && !(ich.x === x && ich.z === z + 1) ? 1 : -1)), a = welt[u], b = welt[v], w, vor;
+  function raus() { var r = wegSuchen(ich.x, ich.y, ich.z, ich.x, ich.z + 9, function (p, q, s) { return Math.max(Math.abs(p - ich.x), Math.abs(s - ich.z)) > 7; }, 1500); return !!r && r.da; }
+  vor = raus(); if (!vor) { return false; } welt[u] = welt[v] = B.bettkopf; w = raus(); welt[u] = a; welt[v] = b; return !w;
+}
+function bettPlatz(x, y, z) {
+  var a, b, w, best = null, m = 9, h, dach; for (a = -2; a < 3; a++) { for (b = -2; b < 3; b++) { if (!bettGeht(x + a, y, z + b) || bettSperrt(x + a, y, z + b) || Math.max(Math.abs(x + a - ich.x), Math.abs(z + b - ich.z)) > 5) { continue; } dach = 0; for (h = y + 1; h < y + 8 && !dach; h++) { dach = istFest(x + a, h, z + b) ? 1 : 0; } w = Math.abs(a) + Math.abs(b) + (dach ? 0 : 2); if (w < m) { m = w; best = [x + a, y, z + b]; } } } return best;
+}
 function hinsetzen(x, y, z, id) {
   var nr = B[DING[id].block], d = BLOCK[nr], hier = x === ich.x && z === ich.z, i, e;
+  if (d.id === 'bettkopf' && !endlos() && (!bettGeht(x, y, z) || Math.abs(y - ich.y) > 1 || bettSperrt(x, y, z))) { e = bettPlatz(x, Math.abs(y - ich.y) > 1 ? ich.y : y, z) || bettPlatz(ich.x, ich.y, ich.z); if (e) { return hinsetzen(e[0], e[1], e[2], id); } }
   if (!drin(x, y, z) || x < 2 || z < 2 || x > W - 3 || z > T - 3 || y > H - 4) { melde('Hier ist die Welt zu Ende.', 'boot'); return false; }
   if (!endlos() && !habe(id)) { return false; } if (!darfHier(x, y, z, true)) { return false; } if (liegtHerum(info(x, y, z))) { aufheben(x, y, z); } if (!ersetzbar(x, y, z)) { melde('Da steht schon etwas. Bau daneben!', id); ton('nein'); return false; }
   for (i = 0; i < leute.length; i++) { e = leute[i]; if (e.x === x && e.z === z && (y === e.y || y === e.y + 1)) { melde('Da steht gerade ' + leuteName(e.id) + '. Warte kurz oder bau daneben.', 'sprechblase'); return false; } }
   if (hier && (y === ich.y || y === ich.y + 1)) { if (y !== ich.y || !d.fest || istFest(x, ich.y + 2, z) || istFest(x, ich.y + 1, z)) { melde('Da stehst du selbst. Geh einen Schritt zur Seite!', 'fuesse'); ton('nein'); return false; } hinstellen(ich, x, z, y + 1); }
+  if (d.id === 'werkbank' && Math.abs(y - ich.y) > 1 && !endlos()) { melde('Da oben kommst du nicht an die Werkbank. Stell sie neben dich auf den Boden!', 'werkbank'); ton('nein'); return false; }
   if (d.id === 'tuer') { if (!ersetzbar(x, y + 1, z)) { melde('Eine Tür braucht zwei Felder Platz nach oben.', 'haus'); return false; } setze(x, y, z, B.tuer); setze(x, y + 1, z, B.tueroben); tuerenSuchen(); } else if (d.id === 'bettkopf') { if (Math.abs(y - ich.y) > 1 && !endlos()) { melde('Da oben kommst du nicht ins Bett. Stell es neben dich auf den Boden!', 'bett'); return false; } if (ersetzbar(x, y, z + 1) && istFest(x, y - 1, z + 1) && !(ich.x === x && ich.z === z + 1)) { setze(x, y, z, B.bettkopf); setze(x, y, z + 1, B.bettfuss); } else if (ersetzbar(x, y, z - 1) && istFest(x, y - 1, z - 1) && !(ich.x === x && ich.z === z - 1)) { setze(x, y, z - 1, B.bettkopf); setze(x, y, z, B.bettfuss); } else { melde('Ein Bett braucht zwei freie Felder.', 'bett'); return false; } } else { setze(x, y, z, nr); }
   platzMachen(x, y, z); if (!endlos()) { gibWeg(id, 1); } spiel.gesetzt++; ton('setz'); schauZu(ich, x + 0.5, z + 0.5); funken(x + 0.5, y + 0.1, z + 0.5, '#FFF7E6', 4, 1); arbeite('baut', 0.14, function () { }); passiert('setzt', id, 1, x, y, z); return true;
 }

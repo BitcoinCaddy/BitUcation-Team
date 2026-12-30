@@ -49,7 +49,7 @@ function sprich(id) {
 function jeInsel(a, b, c, id) { var l = [a, b, c][spiel.insel]; return l[id] || a[id] || b[id]; }
 var erzaehlt = {};
 function erzaehl(id) { var l = jeInsel(ERZAEHL, ERZAEHL2, ERZAEHL3, id), i = (erzaehlt[id] === undefined ? spiel.tag : erzaehlt[id] + 1) % l.length; erzaehlt[id] = i; rede([[id, l[i][1] || 'froh', l[i][0]]]); }
-function zwickFragen() { var s = jetzt(), t = s && wert(s.tipp); if (!t) { t = spiel.frei ? mischen([FREITIPP, FREITIPP2, FREITIPP3][spiel.insel])[0] : 'Schau dich um! Am Strand findest du manchmal eine Flaschenpost.'; } if (spielSteht()) { return; } zwick.redet = true; zwick.redetBis = zeit + 2; if (s && s.zwick && s.zwick(t)) { return; } rede([['zwick', 'froh', t]]); }
+function zwickFragen() { var s = jetzt(), t = s && wert(s.tipp); if (!t) { t = spiel.frei ? mischen([FREITIPP, FREITIPP2, FREITIPP3][spiel.insel])[0] : 'Schau dich um! Am Strand findest du manchmal eine Flaschenpost.'; } if (spielSteht()) { return; } zwick.redet = true; zwick.redetBis = zeit + 2; if (s && s.zwick && s.zwick(t)) { return; } if (s && s.hilfe && s.hilfe()) { frage('zwick', 'froh', t, [s.hilfe(), ['Alles klar!', function () { }, 'daumen']]); return; } rede([['zwick', 'froh', t]]); }
 
 /* ---------- Lernkarten ---------- */
 var INSELZEICHEN = ['muschel', 'feder', 'perle'];
@@ -135,7 +135,23 @@ function fundListe() { return gross() ? [['f_bitcoin', 0, -2], ['f_euro', 0, 2],
 function fundOrt(f) { var k = KAMMERN[f[1]]; return [k[0] + f[2], k[2], k[1] - k[4]]; }
 function fundeLegen() { fundListe().forEach(function (f) { var o = fundOrt(f); if (!(D().funde || []).some(function (g) { return g === f[0]; })) { setze(o[0], o[1], o[2], B.fund); } }); }
 function fundBergen(x, y, z) { var f = fundListe().filter(function (g) { var o = fundOrt(g); return o[0] === x && o[1] === y && o[2] === z; })[0]; if (!f) { return; } (D().funde || (D().funde = [])).push(f[0]); nimmAuf(f[0], 1); plus(f[0], 1); ton('fund'); fenster(DING[f[0]].n.charAt(0).toUpperCase() + DING[f[0]].n.slice(1) + '!', [el('div.w-lernkarte', {}, [dingBild(f[0], '.w-riesig'), el('p', {}, FUNDTEXT[f[0]])]), el('p.w-leise', {}, 'Gefunden in der ' + ['obersten', 'zweiten', 'dritten', 'vierten', 'untersten'][f[1]] + ' Kammer.'), knopf('Einstecken', function () { fensterZu(); }, 'haupt')]); passiert('birgt', f[0], 1); }
-function naechsterFund() { var l = fundListe().filter(function (f) { return (D().funde || []).indexOf(f[0]) < 0; }); if (!l.length) { return null; } if (schnitt.modus !== 2 && l[0][1] === 0) { return [46, 12, 19]; } if (schnitt.modus !== 2) { return [46, 12, 19]; } l = fundOrt(l[0]); return [l[0], l[1], l[2], 1.6]; }
+function naechsterFund() { var l = fundListe().filter(function (f) { return (D().funde || []).indexOf(f[0]) < 0; }); if (!l.length) { return null; } if (schnitt.modus !== 2) { return [46, 12, 16]; } /* ein Stück im Eingang, damit das Kind wirklich hineingeht */
+  var f = l[0][0], g = fundStand; if (g.wer === f && zeit >= g.t && zeit - g.t < 1 && (!g.stein || hol(g.ort[0], g.ort[1], g.ort[2]) === B.geroell)) { return g.ort; } l = fundOrt(l[0]);
+  g = geroellVor(l); fundStand = { wer: f, t: zeit, stein: !!g, ort: g || [l[0], l[1], l[2], 1.6] }; return fundStand.ort;
+}
+/* Versperrt Geröll den Weg zum nächsten Fund, zeigt die Nadel auf den ersten Brocken, an den das Kind herankommt. Gesucht wird nur unter der Erde */
+var fundStand = { wer: '', t: -9 };
+function geroellVor(l) {
+  var offen = [[ich.x, ich.y, ich.z]], da = {}, i, n, c, x, z, y, h, dach, g = null, u = null; function fern(q) { return Math.abs(q[0] - l[0]) + Math.abs(q[2] - l[2]); } function naeher(alt, a, b, e) { var q = [a, b, e, 1.4]; return !alt || fern(q) < fern(alt) ? q : alt; } da[platz(ich.x, ich.y, ich.z)] = 1;
+  for (n = 0; n < offen.length && n < 1200; n++) {
+    c = offen[n]; if (Math.max(Math.abs(c[0] - l[0]), Math.abs(c[2] - l[2])) <= 1 && Math.abs(c[1] - l[1]) < 3) { return null; }
+    for (i = 0; i < 4; i++) {
+      x = c[0] + RICHTUNG[i][0]; z = c[2] + RICHTUNG[i][1]; for (h = 0; h < 3; h++) { if (hol(x, c[1] + h, z) === B.geroell) { g = naeher(g, x, c[1] + h, z); break; } } if (hol(x, c[1] - 1, z) === B.geroell) { u = naeher(u, x, c[1] - 1, z); }
+      y = nachbar(c[0], c[1], c[2], RICHTUNG[i][0], RICHTUNG[i][1]); if (y < 1 || da[platz(x, y, z)]) { continue; } dach = false; for (h = 2; h < 12 && !dach; h++) { dach = istFest(x, y + h, z); } if (dach) { da[platz(x, y, z)] = 1; offen.push([x, y, z]); }
+    }
+  }
+  return g || u || (hol(ich.x, ich.y - 1, ich.z) === B.geroell ? [ich.x, ich.y - 1, ich.z, 1.4] : null); /* erst, was im Weg steht, dann, worauf man steht: Die Gänge führen nach unten */
+}
 function museum() {
   var s = jetzt(), alle = fundListe().map(function (f) { return f[0]; }).reverse(), n = alle.length, plaetze = [], inhalt = el('div'), spruch = 'Stell das älteste Geld nach links und das neueste nach rechts.', gut = false;
   if (D().museum) { museumZeigen(alle); return; } if (spiel.frei && alle.some(function (f) { return !habe(f); })) { melde('Hier kannst du altes Geld aus der Zeithöhle ausstellen. Du hast ' + (D().funde || []).length + ' von ' + n + ' Stücken gefunden.', 'gold'); return; } if (!spiel.frei && (!s || !s.museum)) { melde('Hier will Opa Jonte einmal altes Geld ausstellen.', 'gold'); return; } plaetze = alle.map(function () { return null; });

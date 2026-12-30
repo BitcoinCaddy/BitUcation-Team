@@ -93,6 +93,7 @@ function alleinNaechste() { return TEAM[spiel.stufe].stationen[D().handgriff || 
 function stationZeigen(x) {
   var s = jetzt(), st = STATIONEN.filter(function (q) { return q[1] === x; })[0], l = TEAM[spiel.stufe].stationen; if (!st) { return; }
   if (!s || !s.allein) { if (s && s.team) { teamZeigen(); return; } melde('Hier wird ' + { st_schneiden: 'Papier geschnitten', st_kleben: 'geklebt', st_malen: 'gemalt', st_knoten: 'die Schnur geknotet' }[st[0]] + '.', STATION[st[0]][1]); return; }
+  if (!alleinNaechste()) { return; } /* schon alles fertig */
   if (st[0] !== alleinNaechste()) { ton('nein'); melde(l.indexOf(st[0]) < 0 ? 'Diesen Tisch brauchst du heute nicht.' : 'Erst kommt etwas anderes: ' + STATION[alleinNaechste()][0] + '!', STATION[alleinNaechste()][1]); return; }
   if (!D().alleinSeit) { D().alleinSeit = Math.max(0.01, zeit); } arbeite('baut', 1.7, function () { ton('holz'); funken(x + 0.5, GRUND + 2.2, STATIONZ + 0.5, DRACHENFARBEN[(D().handgriff || 0) % 6][0], 8, 1.4); }, function () { D().handgriff = (D().handgriff || 0) + 1; hudStand.ziel = null; ton('setz'); if (D().handgriff >= l.length) { D().alleinZeit = Math.max(8, Math.round(zeit - D().alleinSeit)); ton('fest'); } });
 }

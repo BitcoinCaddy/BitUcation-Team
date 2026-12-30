@@ -10,6 +10,7 @@
      geschichte  Ein Roboter spielt alle dreizehn Kapitel in beiden Altersstufen durch, in zufälliger Reihenfolge und mit falschen Antworten
      speichern   Wie geschichte, aber nach jedem Schritt wird gespeichert, neu geladen und von dort weitergespielt
      affe        Ein Affe tippt, gräbt, baut, verkauft und wirft weg, wie er will. Danach muss die Geschichte noch zu schaffen sein
+     kind        Ein Kind ohne Vorwissen tippt nur auf Nadel, Pfeil, Knopf und Fenster. Kommt es bis zum Ende jeder Insel?
      hausbau     Ein Haus nur durch Antippen, ohne Bauplan: Wird es erst mit Dach anerkannt?
      frei        Beide Arten des freien Spiels: Lässt sich alles sammeln, verkaufen, bauen und wieder laden?
      perlen      Freies Spiel auf der Schildkröteninsel: wechseln, säen, ernten, essen, sparen, Drachen, auf Tilda übers Meer
@@ -84,11 +85,11 @@ const ROBOTER = String.raw`(function () {
     if (/^Bau dein Haus/.test(z.text) && D().bauart && !D().nachPlan) { zwickFragen(); return; }
     if (/^Bau dein Haus/.test(z.text)) { if (!aufBauplatz(1)) { hin([40, 12, 59]); } else if (planAn()) { if (!habe('bretter')) { if (habe('holz')) { machRezept('bretter'); } else { hin(baumNah()); } } else { planBauen(); } } return; }
     if (/^Besorge drei Knäuel/.test(z.text) && typeof z.wo !== 'string') { hin(z.wo); return; }
-    if (/^Bau dir ein Bett/.test(z.text)) { if (habe('bretter') < 4 && habe('holz')) { machRezept('bretter'); return; } if (werkbankNah()) { if (habe('bretter') < 4) { hin(baumNah()); return; } machRezept('bett'); return; } if (habe('werkbank')) { if (ich.x !== 41 || ich.z !== 60) { hin([41, 12, 60]); if (ich.weg && ich.weg.length) { return; } } for (i = 0; i < 9; i++) { if (hinsetzen(ich.x - 1 + i % 3, ich.y, ich.z - 1 + Math.floor(i / 3), 'werkbank')) { break; } } return; } if (habe('bretter') < 4) { hin(baumNah()); return; } machRezept('werkbank'); return; }
+    if (spiel.kapitel === 1 && spiel.schritt === 4) { if (habe('bretter') < 4 && habe('holz')) { machRezept('bretter'); return; } if (werkbankNah()) { if (habe('bretter') < 4) { hin(baumNah()); return; } machRezept('bett'); return; } if (habe('werkbank')) { if (ich.x !== 41 || ich.z !== 60) { hin([41, 12, 60]); if (ich.weg && ich.weg.length) { return; } } for (i = 0; i < 9; i++) { if (hinsetzen(ich.x - 1 + i % 3, ich.y, ich.z - 1 + Math.floor(i / 3), 'werkbank')) { break; } } return; } if (habe('bretter') < 4) { hin(baumNah()); return; } machRezept('werkbank'); return; }
     if (/^Stell das Bett/.test(z.text) && habe('bett')) { if (ich.x !== 40 || ich.z !== 57) { geheNach(function (a, b, c) { return a === 40 && c === 57; }, 40, 57, null); return; } if (!(hinsetzen(39, 12, 56, 'bett') || hinsetzen(41, 12, 56, 'bett'))) { for (i = 0; i < 25 && habe('bett'); i++) { hinsetzen(ich.x - 2 + i % 5, ich.y, ich.z - 2 + Math.floor(i / 5), 'bett'); } } return; }
     if (/Spitzhacke$/.test(z.text) && /Verdiene/.test(z.text)) { if (habe('apfel') >= 3 && abstand(leuteFinden('ada').x, leuteFinden('ada').z) < 3) { kaufe('ada', 'apfel', false); return; } if (habe('apfel') >= 12 || (habe('apfel') >= 3 && !apfelbaum())) { ansprechen(leuteFinden('ada')); } else { hin(apfelbaum()); } return; }
     if (/^Kauf dir bei Ben/.test(z.text)) { if (abstand(leuteFinden('ben').x, leuteFinden('ben').z) < 3) { kaufe('ben', 'hacke', true); } else { ansprechen(leuteFinden('ben')); } return; }
-    if (/^Spar auf das Segel/.test(z.text) || (/^Kauf zwei Seile/.test(z.text) && typeof z.wo !== 'string')) { verdienen(); return; }
+    if (/^Spar auf das Segel/.test(z.text) || (/^Kauf zwei Seile/.test(z.text) && habe('muschel') < preis(4))) { verdienen(); return; }
     if (/^Kauf das Segel bei Frau Wolle/.test(z.text) && spiel.kapitel === 6) { if (abstand(leuteFinden('wolle').x, leuteFinden('wolle').z) < 3) { kaufe('wolle', 'segel', true); } else { ansprechen(leuteFinden('wolle')); } return; }
     if (/^Kauf zwei Seile/.test(z.text)) { if (abstand(leuteFinden('tarik').x, leuteFinden('tarik').z) < 3) { kaufe('tarik', 'seil', true); } else { ansprechen(leuteFinden('tarik')); } return; }
     if (/^Besorge 24/.test(z.text) && habe('holz')) { machRezept('bretter'); return; }
@@ -171,6 +172,40 @@ async function affe() {
       if (s === alt) { if (++gleich > 40) { melde(wer + ': Nach dem Toben geht es nicht weiter bei ' + s + ' ' + await ev(p, 'JSON.stringify({ich:[ich.x,ich.y,ich.z],ziel:zielJetzt()&&zielJetzt().text,wo:zielJetzt()&&zielJetzt().wo,rede:ui.rede.textContent.slice(0,90),fenster:ui.fenster.textContent.slice(0,90)})')); break; } } else { gleich = 0; alt = s; } if (await ev(p, ENDE)) { break; }
     }
     const e = await ev(p, 'JSON.stringify([' + ENDE + ',(zeit/60).toFixed(0),spiel.gesetzt,Object.keys(geaendert).length])').then(JSON.parse); if (!e[0] && !fehler.some((f) => f.indexOf('Affe ' + saat) >= 0)) { melde(wer + ' wird nicht fertig. Zuletzt:\n    ' + logs.slice(-8).join('\n    ')); } console.log(`affe ${wer}: ${tobt}-mal getobt, ${e[0] ? 'Geschichte trotzdem geschafft' : 'Geschichte NICHT geschafft'}, ${e[1]} Spielminuten, ${e[3]} Blöcke verändert`); await zu(p);
+  }));
+}
+
+/* ---------- kind: tippt nur auf das, was zu sehen ist ----------
+   Anders als der Roboter kennt dieses Kind keine Lösungen. Es tippt auf die Nadel, den Pfeil, den Kasten mit dem Ziel, den großen Knopf und in Fenster.
+   Bleibt es hängen, fehlt an dieser Stelle ein Hinweis. */
+const KIND = `(function () {
+  function dreh(s, bis) { for (var i = 0; i < s * 30; i++) { simuliere(1 / 30); if (i % 5 === 0) { lichtNachholen(); } if (bis && bis()) { return; } } }
+  function ruht() { return redeOffen || fensterOffen || (!arbeit && ich.t >= 1 && !(ich.weg && ich.weg.length) && !vorhaben); }
+  function knopfMit(css, test) { return [].slice.call(ui.fenster.querySelectorAll(css)).filter(function (e) { return !e.disabled && test(e.getAttribute('aria-label') || ''); })[0]; }
+  window.__kind = function () {
+    var z = zielJetzt(), d = z && DING[z.bild], o, s, v, x, y, r, b = bild.clientWidth, h = bild.clientHeight, w = fensterOffen && fensterOffen.e;
+    if (w && w.querySelector('[aria-label$=" herstellen"]')) { v = d ? knopfMit('[aria-label$=" herstellen"]', function (t) { return t.indexOf(d.m) >= 0 || t.indexOf(d.n) >= 0; }) : null; if (v) { v.click(); } else { fensterZu(); } dreh(0.2); return 'Werkstatt'; }
+    if (w && w.querySelector('.w-ware')) { v = (d && knopfMit('.w-ware .w-knopf', function (t) { return t.indexOf(d.n + ' kaufen') >= 0; })) || knopfMit('.w-ware .w-knopf', function (t) { return t.indexOf('verkaufen') >= 0; }); if (v && Math.random() < 0.9) { v.click(); } else { fensterZu(); } dreh(0.3); return 'Laden'; }
+    if (redeOffen || w || schlaeft || werkstatt || verkauf || angel) { window.__robot.takt(); dreh(0.3); return 'Fenster'; }
+    if (arbeit || ich.t < 1 || (ich.weg && ich.weg.length)) { dreh(0.4); return ''; }
+    kameraTick(1); kameraRechnen(); lochTick(1); schilderTick(0.01); v = vorneWas();
+    if (v && (v.text !== 'Bauen' || gewaehlt) && Math.random() < (v.text === 'Reden' ? 0.3 : 0.55)) { vorneTun(); dreh(0.5); return 'Knopf ' + v.text; }
+    o = z && z.wo ? zielOrt(z.wo) : null;
+    if (!o && z && Math.random() < 0.4) { ui.ziel.click(); dreh(0.3); return 'Zielkasten'; } if (!o) { tippen(b * (0.2 + Math.random() * 0.6), h * (0.3 + Math.random() * 0.4)); dreh(1.5); return 'irgendwohin'; }
+    s = aufSchirm(o[0], o[1], o[2]);
+    if (s[0] > 25 && s[0] < b - 25 && s[1] > 70 && s[1] < h - 110) { tippen(s[0] + (Math.random() - 0.5) * 30, s[1] - (Math.random() < 0.7 ? 26 : -8) + (Math.random() - 0.5) * 20); dreh(6, ruht); return 'Nadel'; }
+    if (pfeilOrt && Math.random() < 0.5) { tippen(pfeilOrt[0] + (Math.random() - 0.5) * 30, pfeilOrt[1] + (Math.random() - 0.5) * 30); dreh(9, ruht); return 'Pfeil getippt'; }
+    x = s[0] - b / 2; y = s[1] - h / 2; r = Math.min((b / 2 - 60) / Math.max(1, Math.abs(x)), (h / 2 - 130) / Math.max(1, Math.abs(y)), 1) * (0.5 + Math.random() * 0.5); tippen(b / 2 + x * r + (Math.random() - 0.5) * 60, h / 2 + y * r + (Math.random() - 0.5) * 60); dreh(5, ruht); return 'Pfeil';
+  };
+})()`;
+async function kind() {
+  await Promise.all([['k', 0], ['g', 0], ['k', 1], ['g', 1], ['k', 2], ['g', 2]].map(async ([stufe, ab], nr) => {
+    const handy = Math.random() < 0.5, p = await seite(handy ? 390 : 1000, handy ? 844 : 700), wer = `Kind (${stufe === 'k' ? '6 bis 9' : '10 bis 14'}, Insel ${ab + 1}, ${handy ? 'Handy' : 'Tablet'})`, ende = '!!D().' + ['urkunde', 'urkunde2', 'urkunde3'][ab]; await neuesSpiel(p, stufe, 0, ab); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, KIND);
+    let n = 0, letzter = '', seit = 0, fertig = false; const was = {};
+    while (!fertig && seit < 900) {
+      JSON.parse(await ev(p, '(function(){var l=[],i;for(i=0;i<8;i++){l.push([spiel.kapitel+1+"."+spiel.schritt,__kind()])}return JSON.stringify(l)})()')).forEach(([k, w]) => { n++; if (k !== letzter) { letzter = k; seit = 0; Object.keys(was).forEach((q) => delete was[q]); } seit++; if (w) { was[w] = (was[w] || 0) + 1; } }); fertig = await ev(p, ende);
+    }
+    if (!fertig) { melde(`${wer} kommt nicht weiter bei ${letzter}: ${await ev(p, 'JSON.stringify([[ich.x,ich.y,ich.z],zielJetzt()])')} ${JSON.stringify(was)}`); } console.log(`kind: ${wer} ${fertig ? 'schafft die Insel mit ' + n + '-mal Tippen und Warten' : 'hängt'}, ${await ev(p, '(zeit/60).toFixed(0)')} Spielminuten`); await zu(p);
   }));
 }
 
@@ -479,7 +514,7 @@ async function groessen() {
 }
 
 (async () => {
-  const teile = { daten, insel, geschichte, speichern, affe, hausbau, frei, perlen, klicks, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
+  const teile = { daten, insel, geschichte, speichern, affe, kind, hausbau, frei, perlen, klicks, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
   execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); browser = await chromium.launch();
   const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { melde(t + ' abgebrochen: ' + String(e.message).split('\n').slice(0, 4).join(' ').slice(0, 300) + ' ' + ((String(e.stack).match(/pruefen_welt\.js:\d+/) || [''])[0])); } };

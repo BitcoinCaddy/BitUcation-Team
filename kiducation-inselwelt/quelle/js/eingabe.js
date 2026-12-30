@@ -50,19 +50,35 @@ function druckTick(dt) {
 }
 function ringZeigen(a) { var s = ui.ring.style; if (!a || !druck) { s.display = 'none'; return; } s.display = 'block'; s.left = druck.x + 'px'; s.top = druck.y + 'px'; s.background = 'conic-gradient(#ED7807 ' + Math.round(a * 360) + 'deg, rgba(255,251,243,.75) 0)'; }
 
+/* Kinder tippen auf die orange Nadel und auf den Pfeil am Rand. Beides heißt: Geh zum Ziel und tu dort, was zu tun ist */
+function nadelGetroffen(px, py) {
+  var z, o, p; if (gewaehlt || karteAn || spielSteht()) { return false; } if (pfeilOrt && Math.abs(px - pfeilOrt[0]) < 34 && Math.abs(py - pfeilOrt[1]) < 34) { return true; }
+  if (!tafeln.ziel || !tafeln.ziel.an) { return false; } z = zielJetzt(); o = z && z.wo ? zielOrt(z.wo) : null; if (!o) { return false; } p = aufSchirm(o[0], o[1], o[2]); return Math.abs(px - p[0]) < 27 && py > p[1] - (tafeln.ziel.hoch ? 78 : 58) && py < p[1] + 4;
+}
+function zumZiel() {
+  var z = zielJetzt(), o = z && z.wo, l, x, y, w, i, d; if (!o) { return; } if (typeof o === 'string') { l = leuteFinden(o); if (l) { ansprechen(l); } return; }
+  x = Math.floor(o[0]); w = Math.floor(o[2]); for (i = 0; i < 3; i++) { y = Math.floor(o[1]) + [0, 1, -1][i]; d = info(x, y, w); if (d.nimm || d.ernte || d.tun || d.id === 'fund' || d.id === 'geroell' || d.id === 'schatz' || echterBaum(x, y, w)) { tippeAuf({ x: x, y: y, z: w, d: d, seite: [0, 0, 0] }); return; } }
+  function da(a, b, c) { return Math.max(Math.abs(a - x), Math.abs(c - w)) <= 1 && Math.abs(b - o[1]) < 3; } if (da(ich.x, ich.y, ich.z)) { zwickFragen(); return; } /* schon da: Dann erklärt Zwick, was hier zu tun ist */
+  zielFleck = { x: x, z: w, t: 0.5 }; geheNach(da, x, w, null);
+}
 function tippen(px, py) {
-  var s = strahl(px, py), b = blockTreffer(s), w = wesenTreffer(s), d, t, q, x, y, z, r;
+  if (nadelGetroffen(px, py)) { zumZiel(); return; }
+  var s = strahl(px, py), b = blockTreffer(s), w = wesenTreffer(s), t, q, r;
   if (wesenVorn(w, b)) { ansprechen(w.wer); return; }
   if (bootDa() && !gewaehlt) { q = INSEL().boot; r = trifftKasten(s, q[0] - 0.8, q[1], q[2] - 1.5, q[0] + 0.8, q[1] + 3.6, q[2] + 1.7); if (r >= 0 && (!b || r < b.t + 0.3)) { zumBoot(); return; } }
   if (b && b.d.wasser && habe('angel') && !gewaehlt && wasserTiefe(b.x, b.z) > 1 && abstand(b.x, b.z) < 5 && angelOrt()) { if (angel) { if (angel.phase === 'biss') { angelZiehen(); } } else { schauZu(ich, b.x + 0.5, b.z + 0.5); angelStart(); } return; }
-  if (!b) { t = (MEER - s.y) / s.dy; laufeZu(Math.floor(s.x + s.dx * t), Math.floor(s.z + s.dz * t)); return; } d = b.d;
+  if (!b) { t = (MEER - s.y) / s.dy; laufeZu(Math.floor(s.x + s.dx * t), Math.floor(s.z + s.dz * t)); return; } tippeAuf(b);
+}
+function tippeAuf(b) {
+  var d = b.d, t, q, w, x, y, z, r;
   if (gewaehlt && !d.tun) { setzeAn(b); return; }
   if (d.nimm) { geheZu(b.x, b.y, b.z, 1, function () { if (info(b.x, b.y, b.z).nimm) { aufheben(b.x, b.y, b.z); } }, d.haengt ? 14 : 0); return; }
   /* Kinder zielen nicht genau: Ein Tipp auf die Blätter daneben pflückt den nächsten Apfel in der Nähe */
   if (d.blatt && !d.ernte) { t = null; w = 9; for (q = 0; q < 125; q++) { x = b.x + q % 5 - 2; y = b.y + Math.floor(q / 5) % 5 - 2; z = b.z + Math.floor(q / 25) - 2; if (info(x, y, z).ernte === 'apfel') { r = Math.abs(x - b.x) + Math.abs(y - b.y) + Math.abs(z - b.z); if (r < w) { w = r; t = [x, y, z]; } } } if (t) { b = { x: t[0], y: t[1], z: t[2] }; d = info(t[0], t[1], t[2]); } }
   if (d.ernte) { geheZu(b.x, b.y, b.z, 2, function () { ernten(b.x, b.y, b.z); }, 14); return; }
   if (echterBaum(b.x, b.y, b.z)) { geheZu(b.x, b.y, b.z, 2, function () { faellen(b.x, b.y, b.z); }, 14); return; }
-  if (d.tun) { geheZu(b.x, b.y, b.z, 1, function () { schauZu(ich, b.x + 0.5, b.z + 0.5); benutze(b.x, b.y, b.z); }); return; }
+  if (d.id === 'schatz') { geheZu(b.x, b.y, b.z, 1, function () { schauZu(ich, b.x + 0.5, b.z + 0.5); abbauen(b.x, b.y, b.z); }); return; } /* das rote Kreuz */
+  if (d.tun) { geheZu(b.x, b.y, b.z, d.tun === 'bett' ? 2 : 1, function () { schauZu(ich, b.x + 0.5, b.z + 0.5); benutze(b.x, b.y, b.z); }); return; }
   if (d.mit === 'hacke' && (!b.seite[1] || b.y >= ich.y) && (habe('hacke') || d.id === 'geroell' || d.id === 'fund') && !endlos() && !gehoertAnderen(b.x, b.z, d)) { geheZu(b.x, b.y, b.z, 1, function () { abbauen(b.x, b.y, b.z); }); return; }
   laufeZu(b.x + (b.seite[1] ? 0 : b.seite[0]), b.z + (b.seite[1] ? 0 : b.seite[2]));
 }
@@ -79,7 +95,7 @@ function setzeAn(b) {
 
 /* Mit der Maus: Was liegt unter dem Zeiger und was passiert, wenn ich klicke? */
 function blickText() {
-  var s, b, w, d; if (finger || !mausOrt || spielSteht() || druck) { return ''; } s = strahl(mausOrt[0], mausOrt[1]); b = blockTreffer(s); w = wesenTreffer(s);
+  var s, b, w, d; if (finger || !mausOrt || spielSteht() || druck) { return ''; } if (nadelGetroffen(mausOrt[0], mausOrt[1])) { return 'Hier geht es weiter'; } s = strahl(mausOrt[0], mausOrt[1]); b = blockTreffer(s); w = wesenTreffer(s);
   if (wesenVorn(w, b)) { return w.wer.tier === 'schaf' ? 'Schaf' : w.wer === zwick ? 'Zwick: um Rat fragen' : w.wer === plapper ? 'Plapper: ansprechen' : w.wer.wer.name + ': reden'; } if (!b || gewaehlt) { return ''; } d = b.d;
   if (d.nimm) { return d.id === 'flasche' ? 'Flaschenpost: öffnen' : d.name + ': aufheben'; } if (d.ernte) { return d.name + ': pflücken'; }
   if (echterBaum(b.x, b.y, b.z)) { return gehoert(b.x, b.z) && !endlos() ? d.name + ' von ' + BESITZER[gehoert(b.x, b.z)] : d.name + (habe('axt') || endlos() ? ': fällen' : ': dafür brauchst du eine Axt'); } if (d.id === 'fund' || d.id === 'geroell') { return d.name + (habe('hacke') ? '' : ' Dafür brauchst du eine Spitzhacke.'); } if (d.tun && TUNNAME[d.tun]) { return d.name; } if (d.kaesten && d.name) { return d.name; } return '';
@@ -93,7 +109,7 @@ function vorneWas() {
   if (ich.reitet && abstieg()) { return { text: 'Absteigen', bild: 'schildkroete', tun: absteigen }; } /* Pflücken und reden geht auch vom Panzer aus: einfach antippen */
   var best = null, d = 9, v = vorne(), i, x, y, z, b, q, r, s = jetzt(); if (angel) { return angelKnopf(); } if (planAn() && planNah() && planOffen().length) { return { text: 'Nach Plan bauen', bild: 'bauplan', tun: planBauen }; } if (s && s.knopf && (r = s.knopf())) { return r; } leute.forEach(function (l) { q = Math.max(Math.abs(l.px - ich.px), Math.abs(l.pz - ich.pz)); if (q < 2.1 && Math.abs(l.py - ich.py) < 2 && q < d) { d = q; best = l; } }); if (amBoot() && !best) { return { text: 'Einsteigen', bild: 'boot', tun: bootFragen }; } if (best) { r = best; return { text: 'Reden', bild: 'sprechblase', tun: function () { ansprechen(r); } }; }
   if (tilda && !ich.reitet && darfReiten() && !gewaehlt && abstand(tilda.x, tilda.z) < 3 && Math.abs(tilda.y - ich.y) < 3) { return { text: 'Aufsteigen', bild: 'schildkroete', tun: aufsteigen }; }
-  for (i = 0; i < 6; i++) { x = ich.x + (i < 3 ? v[0] : 0); z = ich.z + (i < 3 ? v[1] : 0); y = ich.y + [0, 1, -1, 0, 1, -1][i]; b = info(x, y, z); if (i === 5 || (i === 2 && !b.nimm)) { continue; } r = dranTun(x, y, z, b); if (r) { return r; } }
+  for (i = 0; i < 6; i++) { x = ich.x + (i < 3 ? v[0] : 0); z = ich.z + (i < 3 ? v[1] : 0); y = ich.y + [0, 1, -1, 0, 1, -1][i]; b = info(x, y, z); if ((i === 5 || (i === 2 && !b.nimm)) && b.id !== 'schatz') { continue; } r = dranTun(x, y, z, b); if (r) { return r; } }
   if (!endlos() || !gewaehlt) { for (y = 0; y < 6; y++) { for (i = 0; i < 25; i++) { x = ich.x + (i % 5) - 2; z = ich.z + Math.floor(i / 5) - 2; b = info(x, ich.y + y, z); if (b.ernte || b.nimm && Math.abs(x - ich.x) < 2 && Math.abs(z - ich.z) < 2 && y < 1) { return dranTun(x, ich.y + y, z, b); } } } }
   if (!gewaehlt && !ich.reitet && habe('angel') && angelOrt()) { return { text: 'Angeln', bild: 'angel', tun: angelStart }; }
   if (gewaehlt) { x = ich.x + v[0]; z = ich.z + v[1]; for (y = ich.y - 1; y < ich.y + 3; y++) { if (ersetzbar(x, y, z) && istFest(x, y - 1, z)) { q = y; return { text: 'Bauen', bild: gewaehlt, tun: function () { hinsetzen(x, q, z, gewaehlt); } }; } } }
@@ -101,6 +117,7 @@ function vorneWas() {
 }
 function dranTun(x, y, z, b) {
   if (b.nimm) { return { text: 'Nehmen', bild: b.id === 'flasche' ? 'zettel' : b.nimm[0], tun: function () { aufheben(x, y, z); } }; } if (b.ernte) { return { text: 'Pflücken', bild: b.ernte, tun: function () { ernten(x, y, z); } }; } if (echterBaum(x, y, z)) { return { text: 'Fällen', bild: 'axt', tun: function () { faellen(x, y, z); } }; }
+  if (b.id === 'schatz') { return { text: 'Graben', bild: 'schaufel', tun: function () { abbauen(x, y, z); } }; }
   if (b.tun && TUNNAME[b.tun]) { return { text: TUNNAME[b.tun][0], bild: TUNNAME[b.tun][1], tun: function () { benutze(x, y, z); } }; }
   if (b.mit === 'hacke' && (habe('hacke') || b.id === 'geroell' || b.id === 'fund') && !gehoertAnderen(x, z, b)) { return { text: 'Hacken', bild: 'hacke', tun: function () { abbauen(x, y, z); } }; } return null;
 }

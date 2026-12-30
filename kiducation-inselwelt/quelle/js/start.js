@@ -31,7 +31,7 @@ function lochTick(dt) {
 }
 
 /* ---------- Schilder über den Köpfen, Ausrufezeichen, Wegweiser ---------- */
-var tafeln = {};
+var tafeln = {}, pfeilOrt = null;
 function tafel(k, kl) { var t = tafeln[k]; if (!t) { t = tafeln[k] = { e: el('div.' + kl), an: true, x: 0, y: 0 }; ui.schilder.appendChild(t.e); } t.neu = true; return t; }
 function stellTafel(t, x, y, z, inhalt) { var p = aufSchirm(x, y, z), s = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; if (t.pos !== s) { t.pos = s; t.e.style.transform = s; } if (t.inhalt !== inhalt) { t.inhalt = inhalt; t.e.innerHTML = inhalt; } }
 /* Ortsnamen auf der Karte: nie über den Rand hinaus. „Du bist hier“ rutscht unter einen Namen, der im Weg ist */
@@ -52,7 +52,7 @@ function schilderTick(dt) {
     if (ort && !redeOffen && !verkauf) { p = aufSchirm(ort[0], ort[1], ort[2]); if (karteAn || (p[0] > 30 && p[0] < b - 30 && p[1] > 60 && p[1] < h - 60)) { t = tafel('ziel', 'w-hier'); stellTafel(t, ort[0], ort[1], ort[2], '<i></i>'); i = typeof z.wo === 'string' && tafeln['n' + z.wo] && tafeln['n' + z.wo].neu; if (t.hoch !== !!i) { t.hoch = !!i; t.e.className = i ? 'w-hier w-hoch' : 'w-hier'; /* sonst verdeckt die Nadel den Namen */ } } }
   }
   a = ui.wegweiser.style; p = ort && offen && !karteAn && !redeOffen && !verkauf ? aufSchirm(ort[0], ort[1] - 1, ort[2]) : null;
-  if (p && (p[0] < 30 || p[0] > b - 30 || p[1] < 60 || p[1] > h - 60)) { t = Math.atan2(p[1] - h / 2, p[0] - b / 2); r = Math.min((b / 2 - 46) / Math.max(0.001, Math.abs(Math.cos(t))), (h / 2 - 96) / Math.max(0.001, Math.abs(Math.sin(t)))); a.display = 'block'; a.transform = 'translate(' + (b / 2 + Math.cos(t) * r - 24) + 'px,' + (h / 2 + Math.sin(t) * r - 24) + 'px) rotate(' + (t + Math.PI / 2) + 'rad)'; } else { a.display = 'none'; }
+  if (p && (p[0] < 30 || p[0] > b - 30 || p[1] < 60 || p[1] > h - 60)) { t = Math.atan2(p[1] - h / 2, p[0] - b / 2); r = Math.min((b / 2 - 46) / Math.max(0.001, Math.abs(Math.cos(t))), (h / 2 - 96) / Math.max(0.001, Math.abs(Math.sin(t)))); pfeilOrt = [b / 2 + Math.cos(t) * r, h / 2 + Math.sin(t) * r]; a.display = 'block'; a.transform = 'translate(' + (b / 2 + Math.cos(t) * r - 24) + 'px,' + (h / 2 + Math.sin(t) * r - 24) + 'px) rotate(' + (t + Math.PI / 2) + 'rad)'; } else { a.display = 'none'; pfeilOrt = null; }
   for (k in tafeln) { t = tafeln[k]; if (t.an !== t.neu) { t.an = t.neu; t.e.style.display = t.neu ? '' : 'none'; } }
   for (i = plusListe.length - 1; i >= 0; i--) { t = plusListe[i]; t.t += dt; if (t.t > 1.5 || startAn) { ui.schilder.removeChild(t.e); plusListe.splice(i, 1); continue; } p = aufSchirm(ich.px, ich.py + 2.1 + t.t * 0.7 + i * 0.75, ich.pz); t.e.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; t.e.style.opacity = t.t > 1.1 ? (1.5 - t.t) / 0.4 : 1; }
 }
