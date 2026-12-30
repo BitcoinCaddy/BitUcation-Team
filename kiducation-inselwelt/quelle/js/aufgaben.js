@@ -29,9 +29,12 @@ function bitteAntwort(id) {
 }
 function bitteAbgeben(b) {
   if (!gibWeg(b[1], b[2])) { return; } var k = geld.kassen[b[0]] || 0, von = Math.min(k, b[3]); geld.kassen[b[0]] = k - von; geld.basis += b[3] - von; nimmAuf('muschel', b[3]); plus('muschel', b[3]); (D().bitten || (D().bitten = [])).push(spiel.insel + '.' + spiel.tag + '.' + b[0]); if (D().bitten.length > 40) { D().bitten.splice(0, 20); }
-  D().geholfen = (D().geholfen || 0) + 1; ton('fest'); konfetti(); passiert('hilft', b[0], 1); rede([[b[0], 'strahlt', 'Vielen Dank! Genau das hat mir gefehlt.']]);
+  var alt = rang(); D().geholfen = (D().geholfen || 0) + 1; ton('fest'); konfetti(); passiert('hilft', b[0], 1); rede([[b[0], 'strahlt', 'Vielen Dank! Genau das hat mir gefehlt.']].concat(rang() !== alt ? [['zwick', '', 'Dein neuer Titel: ' + rang() + '! Den hast du dir verdient.']] : []));
 }
+/* Wer oft hilft, bekommt einen neuen Titel */
+var RANG = [[25, 'Insellegende'], [12, 'Kluger Delfin'], [5, 'Treue Schildkröte'], [1, 'Flinke Krabbe']];
+function rang() { var n = D().geholfen || 0, r = RANG.filter(function (q) { return n >= q[0]; })[0]; return r ? r[1] : ''; }
 function bittenListe() {
   var l = bittenHeute(); if (!l.length) { return null; }
-  return el('div', {}, l.map(function (b) { var da = bitteErledigt(b), n = habe(b[1]); return el('div.w-bitte' + (da ? '.w-erledigt' : ''), {}, [el('span.w-kopf', { html: gesicht(b[0], da ? 'strahlt' : 'froh') }), el('div', {}, [el('b', {}, bitteText(b)), el('small', {}, da ? 'Erledigt. Danke!' : b[4])]), dingBild(b[1]), el('span.w-zutat' + (da || n >= b[2] ? '' : '.w-fehlt'), {}, el('b', {}, da ? 'fertig' : Math.min(n, b[2]) + '/' + b[2])), el('span.w-preis', {}, [bildEl('muschel'), el('b', {}, String(b[3]))])]); }));
+  return el('div', {}, l.map(function (b) { var da = bitteErledigt(b), n = habe(b[1]); return el('div.w-bitte' + (da ? '.w-erledigt' : ''), {}, [el('span.w-kopf', { html: gesicht(b[0], da ? 'strahlt' : 'froh') }), el('div', {}, [el('b', {}, bitteText(b)), el('small', {}, da ? 'Erledigt. Danke!' : b[4])]), dingBild(b[1]), el('span.w-zutat' + (da || n >= b[2] ? '' : '.w-fehlt'), {}, el('b', {}, da ? 'fertig' : Math.min(n, b[2]) + '/' + b[2])), el('span.w-preis', {}, [bildEl('muschel'), el('b', {}, String(b[3]))])]); }).concat(D().geholfen ? [el('p.w-leise.w-rang', {}, 'Du hast ' + D().geholfen + '-mal geholfen. Dein Titel: ' + rang())] : []));
 }

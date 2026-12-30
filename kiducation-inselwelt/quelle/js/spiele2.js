@@ -26,12 +26,12 @@ function standZeigen() {
   var s = saft(), w = SAFT[SAFTWETTER[s.runde % 4]], inhalt = el('div'), extra = false, darf = jetzt() && jetzt().saft || spiel.frei || spiel.kapitel > 7; if (!darf) { melde('Der Stand ist noch nicht fertig.', 'becher'); return; }
   function male() {
     var max = Math.min(12, habe('orange')), je = extra ? 2 : 1; s.becher = klemme(s.becher, 1, Math.max(1, max)); leer(inhalt);
-    inhalt.appendChild(el('div.w-tauschkopf', {}, [bildEl(w.bild, '.w-gross'), el('div.w-spruch', { role: 'status' }, w.text + (konkurrenz() ? ' Käpt’n Klunker hat nebenan auch einen Stand. Bei ihm kostet ein Becher ' + KLUNKERPREIS + ' Muscheln.' : ''))]));
+    inhalt.appendChild(el('div.w-tauschkopf', {}, [bildEl(w.bild, '.w-gross'), el('div.w-spruch', { role: 'status' }, w.text + (konkurrenz() ? ' Nebenan verkauft Käpt’n Klunker einen Becher für ' + KLUNKERPREIS + ' Muscheln.' : ''))]));
     if (!max) { inhalt.appendChild(el('p.w-brief', {}, 'Du hast keine Orangen mehr. Pflück dir neue in Noas Garten.')); inhalt.appendChild(knopf('Alles klar!', function () { fensterZu(); }, 'haupt')); return; }
     inhalt.appendChild(el('div.w-regler', {}, [el('span', {}, [bildEl('becher'), el('b', {}, 'Wie viele Becher?')]), el('div', {}, [anzahlKnopf('−', 'Ein Becher weniger', function () { s.becher--; male(); }, s.becher < 2), el('strong', {}, String(s.becher)), anzahlKnopf('+', 'Ein Becher mehr', function () { s.becher++; male(); }, s.becher >= max)])]));
     inhalt.appendChild(el('div.w-regler', {}, [el('span', {}, [bildEl('muschel'), el('b', {}, 'Was kostet ein Becher?')]), el('div', {}, [1, 2, 3, 4, 5].map(function (p) { return el('button.w-knopf.w-rund.' + (s.preis === p ? 'w-haupt' : 'w-hell'), { type: 'button', 'aria-pressed': String(s.preis === p), 'aria-label': anzahl('muschel', p), klick: function () { ton('tipp'); s.preis = p; male(); } }, String(p)); }))]));
-    if (konkurrenz()) { inhalt.appendChild(el('button.w-knopf.w-breitknopf.' + (extra ? 'w-haupt' : 'w-hell'), { type: 'button', 'aria-pressed': String(extra), klick: function () { ton('tipp'); extra = !extra; male(); } }, [bildEl('ananas'), el('span', {}, 'Mit frischer Ananas: schmeckt besser, kostet dich aber 1 Muschel mehr je Becher')])); }
-    inhalt.appendChild(el('p.w-leise', {}, (s.runde ? 'Beim letzten Mal hast du ' + (s.letztes === 1 ? 'einen' : s.letztes || 'keinen') + ' Becher verkauft. ' : '') + 'Am Ende bezahlst du ' + anzahl('muschel', s.becher * je) + ' für die Becher.' + (habe('orange') < 12 ? ' Deine Orangen reichen für ' + habe('orange') + ' Becher.' : '')));
+    if (konkurrenz()) { inhalt.appendChild(el('button.w-knopf.w-breitknopf.' + (extra ? 'w-haupt' : 'w-hell'), { type: 'button', 'aria-pressed': String(extra), klick: function () { ton('tipp'); extra = !extra; male(); } }, [bildEl('ananas'), el('span', {}, 'Mit frischer Ananas. Schmeckt besser, kostet dich aber eine Muschel mehr.')])); }
+    inhalt.appendChild(el('p.w-leise', {}, 'Kosten: ' + s.becher * je + ' Muscheln. ' + (s.runde ? 'Zuletzt verkauft: ' + (s.letztes || 0) + ' Becher. ' : '') + (habe('orange') < 12 ? 'Deine Orangen reichen für ' + habe('orange') + ' Becher.' : '')));
     inhalt.appendChild(knopf('Stand öffnen!', function () { fensterZu(true); verkaufStart(extra); }, 'haupt', 'becher'));
   }
   male(); fenster('Dein Saftstand', [inhalt]);
@@ -41,7 +41,7 @@ function verkaufStart(ananas) {
   hinstellen(ich, STANDORT[0] + 1, STANDORT[1] - 1); ich.zielDreh = ich.dreh = 0; waehle(null); if (w === 'regen') { wetter.ziel = 0.55; } if (d) { D().plaetze = D().plaetze || {}; D().plaetze.klunker = [STANDORT[0] + 9, STANDORT[1] - 1, null, 'still', 0]; hinstellen(leuteFinden('klunker'), STANDORT[0] + 9, STANDORT[1] - 1); [0, 1].forEach(function (i) { setze(STANDORT[0] + 9 + i, GRUND + 1, STANDORT[1], B.tisch); }); } ton('glocke'); kasseMalen();
 }
 function kasseMalen() {
-  leer(ui.kasse); ui.kasse.classList.toggle('w-da', !!verkauf); if (!verkauf) { return; }
+  leer(ui.kasse); ui.kasse.classList.toggle('w-da', !!verkauf); document.getElementById('welt').classList.toggle('w-verkauf', !!verkauf); if (!verkauf) { return; }
   ui.kasse.appendChild(el('span', {}, [bildEl('becher'), el('b', {}, String(verkauf.da))])); ui.kasse.appendChild(el('span', {}, [bildEl('muschel'), el('b', {}, String(verkauf.ein))])); ui.kasse.appendChild(el('button.w-knopf.w-hell', { type: 'button', 'aria-pressed': String(verkauf.tempo > 1), klick: function () { ton('tipp'); verkauf.tempo = verkauf.tempo > 1 ? 1 : 3; kasseMalen(); } }, verkauf.tempo > 1 ? 'Langsamer' : 'Schneller'));
 }
 /* Gäste kommen über den Strand, schauen auf den Preis und kaufen oder gehen weiter */
@@ -87,10 +87,10 @@ function scheibenBild(n) {
 function geheimZeigen() {
   var g = geheim(), t = GEHEIMTEXT[g.ort][spiel.stufe], code = verschieben(t, g.dreh), n = 0, inhalt = el('div'), spruch = gross() ? 'Dreh an der Scheibe, bis du Lins Nachricht lesen kannst. Außen steht der geheime Buchstabe, innen der echte.' : 'Lin sagt: Dreh, bis außen über dem A ein ' + String.fromCharCode(65 + g.dreh) + ' steht. Dann kannst du alles lesen!', frage2 = false;
   function male() {
-    leer(inhalt); inhalt.appendChild(el('p', { role: 'status' }, spruch));
-    inhalt.appendChild(el('div.w-geheimtext', { 'aria-label': 'Nachricht: ' + verschieben(code, -n) }, code.split(' ').map(function (w) { return el('span', {}, w.split('').map(function (c) { return el('i', {}, [el('small', {}, c), el('b', {}, verschieben(c, -n))]); })); })));
-    if (frage2) { inhalt.appendChild(el('p.w-brief', {}, 'Wo hat Lin ihre Kiste vergraben?')); inhalt.appendChild(el('div.w-antworten.w-wahl', {}, mischen(['Vor dem Tempel', 'Beim Wasserfall', 'Unter der Schule']).map(function (a) { return knopf(a, function () { if (a === GEHEIMTEXT[g.ort].wo) { ton('ja'); fensterZu(true); naechster(); } else { ton('nein'); frage2 = false; spruch = 'Lies noch einmal ganz genau! Dreh weiter, bis echte Wörter dastehen.'; male(); } }, 'hell'); }))); return; }
-    inhalt.appendChild(el('div.w-scheibe', {}, [anzahlKnopf('◀', 'Zurückdrehen', function () { n = (n + 25) % 26; male(); }), el('div.w-scheibenbild', { html: scheibenBild(n) }), anzahlKnopf('▶', 'Weiterdrehen', function () { n = (n + 1) % 26; male(); })])); inhalt.appendChild(knopf('Ich kann es lesen!', function () { frage2 = true; male(); }, 'haupt', 'lupe'));
+    var links = el('div'); leer(inhalt); links.appendChild(el('p', { role: 'status' }, spruch));
+    links.appendChild(el('div.w-geheimtext', { 'aria-label': 'Nachricht: ' + verschieben(code, -n) }, code.split(' ').map(function (w) { return el('span', {}, w.split('').map(function (c) { return el('i', {}, [el('small', {}, c), el('b', {}, verschieben(c, -n))]); })); })));
+    if (frage2) { inhalt.appendChild(links); inhalt.appendChild(el('p.w-brief', {}, 'Wo hat Lin ihre Kiste vergraben?')); inhalt.appendChild(el('div.w-antworten.w-wahl', {}, mischen(['Vor dem Tempel', 'Beim Wasserfall', 'Unter der Schule']).map(function (a) { return knopf(a, function () { if (a === GEHEIMTEXT[g.ort].wo) { ton('ja'); fensterZu(true); naechster(); } else { ton('nein'); frage2 = false; spruch = 'Lies noch einmal ganz genau! Dreh weiter, bis echte Wörter dastehen.'; male(); } }, 'hell'); }))); return; }
+    links.appendChild(knopf('Ich kann es lesen!', function () { frage2 = true; male(); }, 'haupt', 'lupe')); inhalt.appendChild(el('div.w-geheimteile', {}, [links, el('div.w-scheibe', {}, [anzahlKnopf('◀', 'Zurückdrehen', function () { n = (n + 25) % 26; male(); }), el('div.w-scheibenbild', { html: scheibenBild(n) }), anzahlKnopf('▶', 'Weiterdrehen', function () { n = (n + 1) % 26; male(); })])]));
   }
   male(); fenster('Lins Geheimschrift', [inhalt], { breit: 1 });
 }
@@ -155,20 +155,22 @@ var REGEL = [
 ];
 function zahltNach(r, regel) { return regel === 0 ? 5 : regel === 1 ? r[4] : r[5]; }
 function kasseZeigen() {
-  var inhalt = el('div'), n = 0, phase = 0, text = 'Rosa braucht 30 Muscheln. Wer gibt freiwillig etwas dazu?', offen = true;
+  var inhalt = el('div'), n = 0, phase = 0, text = 'Rosa braucht 30 Muscheln. Wer gibt freiwillig etwas dazu?', k;
   function summe() { return RAT.reduce(function (s, r, i) { return s + (i < n ? r[phase ? 3 : 2] : 0); }, 0); }
   function male() {
-    if (!offen) { return; } leer(inhalt); inhalt.appendChild(el('p', { role: 'status' }, text));
+    leer(inhalt); inhalt.appendChild(el('p', { role: 'status' }, text));
     inhalt.appendChild(el('div.w-ratsliste', {}, RAT.map(function (r, i) { return el('div.w-ratszeile' + (i < n ? '' : '.w-wartet'), {}, [el('span.w-kopf', { html: gesicht(r[0], i < n && r[0] === 'klunker' ? 'frech' : phase && i < n && r[3] < r[2] ? 'traurig' : 'froh') }), el('span', {}, LEUTE[r[0]].name), el('b' + (phase && r[3] < r[2] ? '.w-weniger' : ''), {}, i < n ? String(r[phase ? 3 : 2]) : '')]); })));
     inhalt.appendChild(el('div.w-topf', {}, [bildEl('muschel'), el('div.w-balken', {}, el('i', { style: 'width:' + summe() / 30 * 100 + '%' })), el('b', {}, summe() + ' von 30')]));
-    if (phase === 2) { inhalt.appendChild(knopf('Wir brauchen eine Regel!', function () { offen = false; fensterZu(true); naechster(); }, 'haupt')); }
+    inhalt.appendChild(knopf(phase ? 'Wir brauchen eine Regel!' : 'Weiter', weiter, 'haupt'));
   }
+  function einer() { if (n === RAT.length) { return; } n++; ton(RAT[n - 1][2] ? 'muschel' : 'nein'); if (n === RAT.length) { text = 'Klunker sagt: „Ich gebe nichts. Aber ruft mich, wenn die Brücke fertig ist!“'; } }
+  /* Die Muscheln kommen von selbst nacheinander, weiter geht es erst auf Knopfdruck */
+  function vonSelbst() { if (!fensterOffen || fensterOffen.e !== k || n === RAT.length) { return; } einer(); male(); warte(650, vonSelbst); }
   function weiter() {
-    if (!offen || !fensterOffen) { return; }
-    if (n < RAT.length) { n++; ton(RAT[n - 1][2] ? 'muschel' : 'nein'); if (n === RAT.length) { text = 'Klunker sagt: „Ich gebe nichts. Aber ruft mich, wenn die Brücke fertig ist!“'; warte(3200, weiter); } else { warte(650, weiter); } male(); return; }
-    phase = 2; ton('nein'); text = 'Ben sagt: „Wenn Klunker nichts gibt, gebe ich auch nichts!“ Und schon wollen die anderen auch weniger geben.'; male();
+    if (n < RAT.length) { while (n < RAT.length) { einer(); } male(); return; } if (phase) { fensterZu(true); naechster(); return; }
+    phase = 1; ton('nein'); text = 'Ben sagt: „Wenn Klunker nichts gibt, gebe ich auch nichts!“ Und schon wollen die anderen auch weniger geben.'; male();
   }
-  male(); fenster('Die Sammelkasse', [inhalt], { fest: 1 }); warte(1100, weiter);
+  male(); k = fenster('Die Sammelkasse', [inhalt], { fest: 1 }); warte(1100, vonSelbst);
 }
 function regelZeigen() {
   var inhalt = el('div'), an = -1, da = {};

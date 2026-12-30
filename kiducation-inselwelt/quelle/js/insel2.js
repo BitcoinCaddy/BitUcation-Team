@@ -122,9 +122,9 @@ function inselBauen2() {
   for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) {
     y = standplatz(x, z); if (hol(x, y, z) || y >= H - 2) { continue; } r = z1(); d = hol(x, y - 1, z); h = dschungel(x, z);
     if (d === B.gras && !(x >= BAUPLATZ2[0] && x <= BAUPLATZ2[2] && z >= BAUPLATZ2[1] && z <= BAUPLATZ2[3])) {
-      if (h && r < 0.13) { setze(x, y, z, B.farn); } else if (r < 0.05 + rauschen(x / 5, z / 5, 115) * 0.1) { setze(x, y, z, B.halme); } else if (r > 0.96 && rauschen(x / 6, z / 6, 116) > 0.35) { setze(x, y, z, B[['blumepink', 'blumegelb', 'blumepink', 'blumerot'][Math.floor(rauschen(x / 4, z / 4, 117) * 3.99)]]); } else if (r > 0.945 && r < 0.952 && !geschuetzt[x + z * W]) { setze(x, y, z, B.beeren); } else if (r > 0.933 && r < 0.945) { setze(x, y, z, B.stock); } else if (h && r > 0.915 && r < 0.927 && !geschuetzt[x + z * W]) { setze(x, y, z, B.ananas); } else if (r > 0.9 && r < 0.9035 + (Math.abs(x - 17) + Math.abs(z - 21) < 12 ? 0.03 : 0)) { setze(x, y, z, B.feder); }
+      if (h && r < 0.13) { setze(x, y, z, B.farn); } else if (r < 0.05 + rauschen(x / 5, z / 5, 115) * 0.1) { setze(x, y, z, B.halme); } else if (r > 0.96 && rauschen(x / 6, z / 6, 116) > 0.35) { setze(x, y, z, B[['blumepink', 'blumegelb', 'blumepink', 'blumerot'][Math.floor(rauschen(x / 4, z / 4, 117) * 3.99)]]); } else if (r > 0.945 && r < 0.952 && !geschuetzt[x + z * W]) { setze(x, y, z, B.beeren); } else if (r > 0.933 && r < 0.945) { setze(x, y, z, B.stock); } else if (h && r > 0.915 && r < 0.927 && !geschuetzt[x + z * W]) { setze(x, y, z, B.ananas); } else if (r > 0.9 && r < 0.905 + (Math.abs(x - 17) + Math.abs(z - 21) < 13 ? 0.05 : 0)) { setze(x, y, z, B.feder); }
     }
     if (d === B.sand && y === 11) { if (r < 0.012) { setze(x, y, z, B.kiesel); } else if (r < 0.018) { setze(x, y, z, B.seestern); } else if (r < 0.028) { setze(x, y, z, B.stock); } else if (r < 0.031) { setze(x, y, z, B.feder); } }
-    if (d === B.fels && y > 14 && r < 0.05 && Math.abs(x - 17) + Math.abs(z - 21) < 9) { setze(x, y, z, B.feder); }
+    if (d === B.fels && y > 13 && r < 0.12 && Math.abs(x - 17) + Math.abs(z - 21) < 9) { setze(x, y, z, B.feder); }
   } }
 }

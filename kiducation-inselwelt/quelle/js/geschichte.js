@@ -30,7 +30,7 @@ function geschichteLos(neu) {
     if (!geld.art) { geldStart(14); gibWeg('muschel', 6); geld.basis = geldmenge(); }
     if (neu) {
       hinstellen(ich, INSEL().frei[0], INSEL().frei[1]); hinstellen(zwick, ich.x + 1, ich.z); spiel.uhr = 10; fundeLegen(); if (!endlos()) { ['axt', 'hacke', 'schaufel', 'laterne'].forEach(function (d) { spiel.entdeckt[d] = 1; nimmAuf(d, 1); }); }
-      melde(endlos() ? 'Alles hier gehört dir. Wähle unten einen Block und bau los!' : 'Axt, Spitzhacke, Schaufel und Laterne hast du schon. Den Rest sammelst du!', 'hammer'); melde('Tippe an, was du haben willst. Es kommt in deinen Rucksack und ins Album.', 'rucksack');
+      melde(endlos() ? 'Alles hier gehört dir. Wähle unten einen Block und bau los!' : 'Axt, Spitzhacke, Schaufel und Laterne hast du schon. Den Rest sammelst du!', 'hammer'); melde('Tippe an, was du haben willst. Es kommt in deinen Rucksack und ins Album.', 'rucksack'); melde('Am Steg im Süden liegt dein Boot. Damit kommst du zur Papageieninsel!', 'boot');
     }
     sofortBild = true; return;
   }
@@ -96,8 +96,13 @@ function planOffen() { return planListe().filter(function (p) { return p[3] && !
 /* Plan mit fertigem Material: je Tippen vier Blöcke */
 function planSetzen(viele) {
   var o = planOffen(), n = 0; function frei(p) { return !(p[0] === ich.x && p[2] === ich.z && (p[1] === ich.y || p[1] === ich.y + 1)) && !leute.some(function (l) { return l.x === p[0] && l.z === p[2] && (l.y === p[1] || l.y + 1 === p[1]); }); }
-  function eins() { var i = 0, p, alt; while (i < o.length && !frei(o[i])) { i++; } p = o[i]; if (!p) { return; } o.splice(i, 1); alt = info(p[0], p[1], p[2]); if (alt.gibt && alt.kreuz === undefined) { nimmAuf(alt.gibt[0], alt.gibt[1]); } setze(p[0], p[1], p[2], B[p[3]]); spiel.gesetzt++; ton('setz'); schauZu(ich, p[0] + 0.5, p[2] + 0.5); funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#D9A468', 4, 1.2); if (++n < viele && o.length) { arbeite('baut', 0.12, eins); } }
+  function eins() { var i = 0, p, alt; while (i < o.length && !frei(o[i])) { i++; } p = o[i]; if (!p) { if (o.length) { beiseite(); } return; } o.splice(i, 1); alt = info(p[0], p[1], p[2]); if (alt.gibt && alt.kreuz === undefined) { nimmAuf(alt.gibt[0], alt.gibt[1]); } setze(p[0], p[1], p[2], B[p[3]]); spiel.gesetzt++; ton('setz'); schauZu(ich, p[0] + 0.5, p[2] + 0.5); funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#D9A468', 4, 1.2); if (++n < viele && o.length) { arbeite('baut', 0.12, eins); } }
   arbeite('baut', 0.12, eins);
+}
+/* Steht das Kind genau dort, wo noch etwas hinsoll, tritt es ein Stück zur Seite */
+function beiseite() {
+  var l = planListe(), r, a, b, y; function belegt(x, z) { return l.some(function (p) { return p[0] === x && p[2] === z; }); }
+  for (r = 1; r < 7; r++) { for (a = -r; a <= r; a++) { for (b = -r; b <= r; b++) { if (Math.max(Math.abs(a), Math.abs(b)) !== r || belegt(ich.x + a, ich.z + b) || !drin(ich.x + a, 1, ich.z + b)) { continue; } y = standplatz(ich.x + a, ich.z + b); if (Math.abs(y - ich.y) < 3 && hol(ich.x + a, y, ich.z + b) !== B.wasser) { hinstellen(ich, ich.x + a, ich.z + b, y); return; } } } }
 }
 function planBauen() {
   if (jetzt() && jetzt().plan) { planSetzen(4); return; }

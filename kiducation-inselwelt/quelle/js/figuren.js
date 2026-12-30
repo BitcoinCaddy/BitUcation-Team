@@ -22,7 +22,7 @@ function teil(px, py, pz, rx, rz, ry) {
   /* Helligkeit der sechs Seiten: oben, vorn, rechts, links, hinten */
   l = Math.sqrt(tm[3] * tm[3] + tm[4] * tm[4] + tm[5] * tm[5]) || 1;
   n = [[3, 1], [6, 1], [0, 1], [0, -1], [6, -1]];
-  for (i = 0; i < 5; i++) { a = tm[n[i][0]] * n[i][1] / l; b = tm[n[i][0] + 1] * n[i][1] / l; c = tm[n[i][0] + 2] * n[i][1] / l; tf[i] = 0.93 + 0.07 * b + 0.05 * c; ts[i] = Math.max(0, a * SN[0] + b * SN[1] + c * SN[2]) / SN[1]; if (ts[i] > 1) { ts[i] = 1; } }
+  for (i = 0; i < 5; i++) { a = tm[n[i][0]] * n[i][1] / l; b = tm[n[i][0] + 1] * n[i][1] / l; c = tm[n[i][0] + 2] * n[i][1] / l; /* höchstens 1, sonst läuft das Byte über und die Fläche wird schwarz */ tf[i] = Math.min(1, 0.93 + 0.07 * b + 0.05 * c); ts[i] = Math.max(0, a * SN[0] + b * SN[1] + c * SN[2]) / SN[1]; if (ts[i] > 1) { ts[i] = 1; } }
 }
 var kx = new Float32Array(8), ky = new Float32Array(8), kz = new Float32Array(8);
 

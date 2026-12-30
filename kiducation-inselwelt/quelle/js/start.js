@@ -11,7 +11,7 @@ var schaerfe = 2, bildZeit = 0, bildZahl = 0;
 function schaerfeTick(dt) { bildZeit += dt; bildZahl++; if (bildZeit < 2.5) { return; } var f = bildZahl / bildZeit; bildZeit = 0; bildZahl = 0; if (f < 27 && schaerfe > 0.75) { schaerfe = Math.max(0.75, Math.min(schaerfe, window.devicePixelRatio || 1) * 0.8); } }
 
 function kameraDrehen(r) { kamera.zielDreh += r * Math.PI / 2; }
-function kartenWeite() { var s = bild.clientWidth / bild.clientHeight; return klemme(Math.max(92, 172 / s), 92, 260); }
+function kartenWeite() { var s = bild.clientWidth / bild.clientHeight; return klemme(Math.max(92, 172 / s), 92, 300); }
 function karteUm() { if (karteAn) { karteAn = false; ui.kn.karte.classList.remove('w-an'); bild.focus({ preventScroll: true }); } else { karteAn = true; laufRichtung = null; ich.weg = null; ui.kn.karte.classList.add('w-an'); passiert('schaut', 'karte', 1); } hudStand.karte = null; }
 function kameraTick(dt) {
   var x, y, z, w, n, s = 1 - Math.exp(-dt * 6), eng = bild.clientWidth / bild.clientHeight < 0.8, w0;
@@ -95,7 +95,7 @@ function spielNeu(n) {
   hinstellen(ich, INSEL().start[0], INSEL().start[1]); ich.dreh = ich.zielDreh = 0; ich.hand = ''; schnitt.modus = 0; schnittStand = ''; taschenNeu = true;
 }
 function losSpielen(neu) {
-  startAn = false; startSchritt = ''; spiel.an = true; document.getElementById('welt').classList.toggle('w-frei', !!spiel.frei); spiel.pause = false; document.getElementById('welt').classList.remove('w-amstart'); leer(ui.start); ui.start.style.display = 'none'; leuteBauen(); if (!neu) { leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); } weltLicht(); kamera.zielDreh = 0; hudStand = {}; taschenNeu = true; schnittPruefen(ich.x, ich.y, ich.z, true); bild.focus({ preventScroll: true }); geschichteLos(neu); if (neu) { speichern(); }
+  startAn = false; startSchritt = ''; spiel.an = true; document.getElementById('welt').classList.toggle('w-frei', !!spiel.frei); spiel.pause = false; document.getElementById('welt').classList.remove('w-amstart'); leer(ui.start); ui.start.style.display = 'none'; schutzSetzen(); leuteBauen(); if (!neu) { leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); } weltLicht(); kamera.zielDreh = 0; hudStand = {}; taschenNeu = true; schnittPruefen(ich.x, ich.y, ich.z, true); bild.focus({ preventScroll: true }); geschichteLos(neu); if (neu) { speichern(); }
 }
 function zumAnfang() { fensterZu(true); redeZu(); spiel.an = false; startAn = true; karteAn = false; schnitt.modus = 0; schnittStand = ''; spielNeu(); leuteBauen(); weltLicht(); startZeigen(); }
 function startZeigen() {
@@ -120,7 +120,7 @@ function neuFragen(frei) {
 var startInsel = 0;
 function inselFragen() {
   startSchritt = ''; ui.start.classList.remove('w-figur'); leer(ui.start);
-  ui.start.appendChild(el('div.w-startkasten', {}, [el('h1', {}, 'Wo beginnt deine Reise?'), el('div.w-alter', {}, [[0, 'k', 'muschel', 'Muschelinsel', 'Hier fängt die Geschichte an.'], [1, 'g', 'papagei', 'Papageieninsel', 'Für alle, die weiterreisen.']].map(function (a) { return el('button.w-alterknopf.w-alter-' + a[1] + '.w-insel-' + a[0], { type: 'button', klick: function () { ton('tipp'); startInsel = a[0]; figurFragen(); } }, [bildEl(a[2], '.w-riesig'), el('strong', {}, a[3]), el('span', {}, a[4])]); })), knopf('Zurück', function () { neuFragen(0); }, 'hell')])); ui.start.querySelector('button').focus({ preventScroll: true });
+  ui.start.appendChild(el('div.w-startkasten', {}, [el('h1', {}, 'Wo beginnt deine Reise?'), el('div.w-alter.w-inselwahl', {}, [[0, 'k', 'muschel', 'Muschelinsel', 'Hier fängt die Geschichte an.'], [1, 'g', 'papagei', 'Papageieninsel', 'Für alle, die weiterreisen.']].map(function (a) { return el('button.w-alterknopf.w-alter-' + a[1] + '.w-insel-' + a[0], { type: 'button', klick: function () { ton('tipp'); startInsel = a[0]; figurFragen(); } }, [bildEl(a[2], '.w-riesig'), el('strong', {}, a[3]), el('span', {}, a[4])]); })), knopf('Zurück', function () { neuFragen(0); }, 'hell')])); ui.start.querySelector('button').focus({ preventScroll: true });
 }
 function aufPapageieninsel() {
   var s = spiel.stufe; spielNeu(1); spiel.stufe = s; spiel.kapitel = 7; D().boot = 1; D().urkunde = 1; geldFrisch(); ['axt', 'hacke', 'schaufel', 'laterne'].forEach(function (d) { spiel.entdeckt[d] = 1; nimmAuf(d, 1); }); nimmAuf('muschel', 10); geld.basis = geldmenge();
@@ -141,7 +141,7 @@ function figurFragen() {
   male(); leer(ui.start); ui.start.appendChild(k);
 }
 function erwachseneZeigen() {
-  fenster('Für Erwachsene', [el('p', {}, 'Dieses Spiel gehört zu KidUcation. Kinder von 6 bis 14 Jahren erleben hier selbst, wie Geld funktioniert. Auf der Muschelinsel tauschen sie, prüfen verschiedene Arten von Geld, sehen Preise steigen und sparen auf ein Boot. Auf der Papageieninsel geht es um Gewinn, Geheimnisse, Werbetricks, Steuern, Falschgeld und Schulden.'), el('p', {}, 'Keine Werbung, keine Käufe, kein Chat, keine anderen Spieler. Es wird nichts ins Internet übertragen. Der Spielstand liegt nur im Browser dieses Geräts und lässt sich auf dem Startbildschirm löschen.'), el('p', {}, 'Die Geschichte dauert je Insel ungefähr ein bis zwei Stunden und lässt sich jederzeit unterbrechen. Danach kann man einfach weiterbauen. Im freien Spiel gibt es keine Aufgaben, nur die Insel, den Rucksack und ein Sammelalbum.'), el('p.w-leise', { html: 'Lernspiel mit vereinfachten Modellen, keine Anlageberatung. Stand: Dezember 2026.<br><a href="https://bitucation.com/kiducation/" target="_blank" rel="noopener noreferrer">Mehr über KidUcation</a> · <a href="https://bitucation.com/impressum/" target="_blank" rel="noopener noreferrer">Impressum</a> · <a href="https://bitucation.com/datenschutz/" target="_blank" rel="noopener noreferrer">Datenschutz</a>' })]);
+  fenster('Für Erwachsene', [el('p', {}, 'Dieses Spiel gehört zu KidUcation. Kinder von 6 bis 14 Jahren erleben hier selbst, wie Geld funktioniert. Auf der Muschelinsel tauschen sie, prüfen verschiedene Arten von Geld, sehen Preise steigen und sparen auf ein Boot. Auf der Papageieninsel geht es um Gewinn, Geheimnisse, Werbetricks, Steuern, Falschgeld und Schulden.'), el('p', {}, 'Keine Werbung, keine Käufe, kein Chat, keine anderen Spieler. Es wird nichts ins Internet übertragen. Der Spielstand liegt nur im Browser dieses Geräts und lässt sich auf dem Startbildschirm löschen.'), el('p', {}, 'Jede Insel dauert ungefähr eine Stunde, mit Umwegen auch länger. Man kann jederzeit unterbrechen und danach einfach weiterbauen. Im freien Spiel gibt es keine Aufgaben, nur die Insel, den Rucksack und ein Sammelalbum.'), el('p.w-leise', { html: 'Lernspiel mit vereinfachten Modellen, keine Anlageberatung. Stand: Dezember 2026.<br><a href="https://bitucation.com/kiducation/" target="_blank" rel="noopener noreferrer">Mehr über KidUcation</a> · <a href="https://bitucation.com/impressum/" target="_blank" rel="noopener noreferrer">Impressum</a> · <a href="https://bitucation.com/datenschutz/" target="_blank" rel="noopener noreferrer">Datenschutz</a>' })]);
 }
 
 function start() {

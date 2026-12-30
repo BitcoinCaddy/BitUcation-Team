@@ -27,7 +27,7 @@ var INSELN = [
     } },
   { name: 'Papageieninsel', bauen: inselBauen2, ort: ORT2, bauplatz: BAUPLATZ2, start: [16, 60], frei: [28, 52], karte: [48, 8, 34, 1.06], steg: [16, 60], boot: [19.8, 10.72, 61], einstieg: [14, 56, 19, 68], bootWo: [19, 11, 61, 4], bettWo: [35, 12, 48, 2],
     leute: ['noa', 'rosa', 'ben', 'lin', 'wolle', 'ada', 'tarik', 'klunker'], tag: TAGPLATZ2, nacht: NACHTPLATZ2, laden: LADEN2,
-    namen: [['Hafen', 16, 60, '-'], ['Noa', 21, 41, 'noa'], ['Deine Hütte', 35, 48, '-'], ['Saftstand', 28, 57, '-'], ['Furt', 51, 26, '-'], ['Brücke', 50, 45, '-'], ['Ratsplatz', 63, 45, '-'], ['Druckerei', 60, 32, '-'], ['Kaufhaus', 75, 31, '-'], ['Schule', 79, 49, '-'], ['Werft', 67, 54, 'tarik'], ['Lin', 67, 20, 'lin'], ['Tempel', 79, 12, '-'], ['Wasserfall', 49, 14, '-'], ['Papageienfelsen', 17, 21, '-']],
+    namen: [['Hafen', 16, 60, '-'], ['Noa', 21, 41, 'noa'], ['Deine Hütte', 35, 48, '-'], ['Saftstand', 28, 57, '-'], ['Furt', 51, 26, '-'], ['Brücke', 50, 45, '-'], ['Ratsplatz', 63, 45, '-'], ['Druckerei', 60, 32, '-'], ['Kaufhaus', 75, 31, '-'], ['Schule', 79, 49, '-'], ['Werft', 67, 54, 'tarik'], ['Lin', 67, 20, 'lin'], ['Tempel', 79, 12, '-'], ['Wasserfall', 49, 14, '-'], ['Papageienfelsen', 20, 21, '-']],
     fern: function () { return false; },
     truhen: function () { var t = {}; t[platz(78, 14, 12)] = { glitzer: 4, feder: 3, kokos: 2 }; t[platz(37, 12, 49)] = { laterne: 2, wolleweiss: 3 }; return t; },
     tiere: function () {
@@ -42,6 +42,9 @@ function INSEL() { return INSELN[spiel.insel || 0]; }
 function inselEinrichten() { var i = INSEL(); ORT = i.ort; BAUPLATZ = i.bauplatz; TAGPLATZ = i.tag; NACHTPLATZ = i.nacht; LADEN = i.laden; KARTENNAMEN = i.namen; LEUCHTFEUER = null; SOCKEL.length = 0; suchStand = {}; if (bild) { bild.setAttribute('aria-label', 'Die ' + i.name); } }
 function weltNeu() { weltFertig = false; geaendert = {}; inselEinrichten(); INSEL().bauen(); weltFertig = true; tuerenSuchen(); }
 
+/* In der Geschichte gehören Brücke und Saftstand den Leuten. Im freien Spiel darf man auch dort bauen */
+function schutzSetzen() { if (spiel.insel === 1 && !spiel.frei) { besitz('Dorf', BRUECKE[0], BRUECKE[1], BRUECKE[2], BRUECKE[3]); besitz('Noa', STANDORT[0] - 1, STANDORT[1] - 2, STANDORT[0] + 4, STANDORT[1] + 1); } }
+
 /* ---------- Was auf den anderen Inseln gerade ist ---------- */
 var andere = {};
 function weltPacken() { var l = 0; return Object.keys(geaendert).map(Number).sort(function (a, b) { return a - b; }).map(function (p) { var s = (p - l).toString(36) + '.' + geaendert[p].toString(36); l = p; return s; }).join(','); }
@@ -52,6 +55,7 @@ function inselWechseln(n) {
   var a; andere[spiel.insel] = { welt: weltPacken(), truhen: truhen, geld: geld, wuchs: spiel.wuchs, nachwuchs: spiel.nachwuchs, heim: D().heim, tag: spiel.tag };
   spiel.insel = n; weltNeu(); a = andere[n]; delete andere[n]; D().plaetze = null; vorhaben = null; arbeit = null; teilchen = []; wetter.ziel = wetter.sturm = 0;
   if (a) { weltAuspacken(a.welt); truhen = a.truhen; geld = a.geld; spiel.wuchs = a.wuchs; spiel.nachwuchs = a.nachwuchs; D().heim = a.heim; if (spiel.tag > a.tag) { nachwachsen(); } if (!geld.art && (spiel.frei || spiel.kapitel > 6)) { geldFrisch(); } } else { truhen = INSEL().truhen(); spiel.wuchs = []; spiel.nachwuchs = []; D().heim = null; geldFrisch(); if (n === 1 && spiel.frei) { standPlan().forEach(function (p) { setze(p[0], p[1], p[2], B[p[3]]); }); } }
+  schutzSetzen();
   hinstellen(ich, INSEL().steg[0], INSEL().steg[1]); ich.zielDreh = ich.dreh = 0; leuteBauen(); leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); schnitt.modus = 0; schnittStand = ''; weltLicht(); sofortBild = true; hudStand = {}; taschenNeu = true;
 }
 
