@@ -11,6 +11,7 @@
      speichern   Wie geschichte, aber nach jedem Schritt wird gespeichert, neu geladen und von dort weitergespielt
      affe        Ein Affe tippt, gräbt, baut, verkauft und wirft weg, wie er will. Danach muss die Geschichte noch zu schaffen sein
      hausbau     Ein Haus nur durch Antippen, ohne Bauplan: Wird es erst mit Dach anerkannt?
+     frei        Beide Arten des freien Spiels: Lässt sich alles sammeln, verkaufen, bauen und wieder laden?
      bedienung   Echte Mausklicks, Tasten und Finger bei laufendem Spiel
      groessen    Alle Fenster auf fünf Bildschirmgrößen: Ragt etwas hinaus? Ist ein Knopf zu klein?
 
@@ -30,7 +31,8 @@ async function seite(breite, hoehe, o) {
   if (!o.laeuft) { await p.addInitScript(() => { window.__stumm = true; }); } await p.goto('file://' + PROBE); return p;
 }
 const ev = (p, t) => p.evaluate((t) => window.__welt.ev(t), t), zu = (p) => p.context().close();
-async function neuesSpiel(p, stufe, frei) { await p.click(frei ? 'text=Frei bauen' : 'text=Neues Abenteuer'); await p.click('.w-alter-' + stufe); await p.click('text=Los geht'); }
+/* frei: 1 alle Blöcke sind da, 2 selbst sammeln */
+async function neuesSpiel(p, stufe, frei) { await p.click(frei ? 'text=Freies Spiel' : 'text=Neues Abenteuer'); if (frei) { await p.click('.w-frei-' + frei); } await p.click('.w-alter-' + stufe); await p.click('text=Los geht'); }
 
 /* ---------- Der Roboter läuft im Spiel mit und tut, was ein Kind täte, das den Hinweisen folgt ---------- */
 const ROBOTER = String.raw`(function () {
@@ -115,7 +117,7 @@ const AFFE = `window.__affe = function (sek) {
     if (b.length) { b[x(b.length)].click(); continue; } if (redeOffen || fensterOffen) { throw new Error('Fenster ohne Knopf: ' + (ui.rede.textContent || ui.fenster.textContent).slice(0, 90)); }
     if (karteAn) { karteUm(); continue; }
     if (r < 0.5) { tippen(x(bild.clientWidth), x(bild.clientHeight)); } else if (r < 0.62) { vorneTun(); } else if (r < 0.74) { vorneWeg(); } else if (r < 0.82) { k = leiste.filter(function (q) { return habe(q); }); waehle(Math.random() < 0.3 ? null : k[x(k.length)] || null); }
-    else if (r < 0.9) { laufRichtung = [x(3) - 1, x(3) - 1]; if (!laufRichtung[0] && !laufRichtung[1]) { laufRichtung = null; } } else if (r < 0.93) { laufRichtung = null; } else if (r < 0.96) { rucksackZeigen(['rucksack', 'werkstatt', 'notizen'][x(3)]); } else if (r < 0.965) { kameraDrehen(1); } else if (r < 0.97) { menueZeigen(); } else if (r < 0.98) { ansprechen(leute[x(leute.length)]); }
+    else if (r < 0.9) { laufRichtung = [x(3) - 1, x(3) - 1]; if (!laufRichtung[0] && !laufRichtung[1]) { laufRichtung = null; } } else if (r < 0.93) { laufRichtung = null; } else if (r < 0.96) { rucksackZeigen(['rucksack', 'werkstatt', 'notizen', 'album'][x(4)]); } else if (r < 0.965) { kameraDrehen(1); } else if (r < 0.97) { menueZeigen(); } else if (r < 0.98) { ansprechen(leute[x(leute.length)]); }
     if (!(ich.px > 0 && ich.px < W && ich.pz > 0 && ich.pz < T && ich.y > 0 && ich.y < H) || isNaN(gewicht()) || isNaN(geldmenge()) || geldmenge() < 0) { throw new Error('Unmöglicher Zustand: ' + [ich.px, ich.y, ich.pz, gewicht(), geldmenge()]); }
   }
   laufRichtung = null; waehle(null); kamera.zielDreh = 0; if (karteAn) { karteUm(); } return 1;
@@ -187,7 +189,7 @@ async function bedienung() {
   const ort = (p) => ev(p, '[ich.x,ich.y,ich.z]'), punkt = (p, x, y, z) => ev(p, `aufSchirm(${x},${y},${z}).slice(0,2)`), block = (p, x, y, z) => ev(p, `info(${x},${y},${z}).id`), pause = (p, ms) => p.waitForTimeout(ms); let n = 0;
   const soll = (gut, t) => { n++; if (!gut) { melde('Bedienung: ' + t); } }, ruhe = async (p) => { for (let i = 0; i < 40 && !(await ev(p, 'ich.t>=1&&!(ich.weg&&ich.weg.length)&&!arbeit&&!laufRichtung')); i++) { await pause(p, 60); } await pause(p, 350); };
   async function maus() {
-    const p = await seite(1000, 700, { laeuft: true }); await neuesSpiel(p, 'k', true); await pause(p, 1200); await ruhe(p); let o = await ort(p), q;
+    const p = await seite(1000, 700, { laeuft: true }); await neuesSpiel(p, 'k', 1); await pause(p, 1200); await ruhe(p); let o = await ort(p), q;
     q = await punkt(p, 44.5, 12, 51.5); await p.mouse.click(q[0], q[1]); await ruhe(p); o = await ort(p); soll(o[0] === 44 && o[2] === 51, 'Klick auf den Boden führt nicht hin, sondern nach ' + o);
     for (const [t, dx, dz] of [['ArrowLeft', -1, 0], ['w', 0, -1], ['ArrowRight', 1, 0], ['s', 0, 1]]) { const a = await ort(p); await p.keyboard.down(t); await pause(p, 420); await p.keyboard.up(t); await ruhe(p); const b = await ort(p); soll(Math.sign(b[0] - a[0]) === dx && Math.sign(b[2] - a[2]) === dz, 'Taste ' + t + ' läuft falsch: ' + a + ' nach ' + b); }
     o = await ort(p); await p.mouse.move(500, 350); await p.mouse.down(); await p.mouse.move(500, 150, { steps: 5 }); await pause(p, 600); await p.mouse.up(); await ruhe(p); q = await ort(p); soll(q[2] < o[2], 'Ziehen nach oben läuft nicht nach oben');
@@ -200,7 +202,7 @@ async function bedienung() {
     await p.click('.w-mehr'); await pause(p, 200); await p.click('.w-ding:has-text("Blaue"), .w-ding:has-text("blaue")'); soll(/blau/.test(await ev(p, 'String(gewaehlt)')), 'Blockfenster wählt nicht'); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await pause(p, 200); soll(await ev(p, '!!fensterOffen'), 'Esc öffnet die Pause nicht'); await p.click('text=Töne einschalten'); await pause(p, 300); await ev(p, "['schritt','platsch','nimm','muschel','holz','stein','erde','setz','faellt','nein','ja','fest','fund','glocke','donner','schlaf','tipp','schaf'].forEach(ton)"); soll(await ev(p, '!AK||laut'), 'Töne gehen beim Abspielen aus'); await zu(p);
   }
   async function fingern() {
-    const p = await seite(420, 800, { laeuft: true, finger: true }); await neuesSpiel(p, 'k', true); await pause(p, 1200); await ruhe(p); let q = await punkt(p, 38.5, 12, 54.5), o; await p.touchscreen.tap(q[0], q[1]); await ruhe(p); o = await ort(p); soll(o[0] === 38 && o[2] === 54, 'Antippen führt nicht hin, sondern nach ' + o); soll(await ev(p, 'finger'), 'Finger nicht erkannt');
+    const p = await seite(420, 800, { laeuft: true, finger: true }); await neuesSpiel(p, 'k', 1); await pause(p, 1200); await ruhe(p); let q = await punkt(p, 38.5, 12, 54.5), o; await p.touchscreen.tap(q[0], q[1]); await ruhe(p); o = await ort(p); soll(o[0] === 38 && o[2] === 54, 'Antippen führt nicht hin, sondern nach ' + o); soll(await ev(p, 'finger'), 'Finger nicht erkannt');
     await ev(p, 'hinstellen(ich,41,56)'); await ruhe(p); await p.click('.w-fach:nth-child(3)'); q = await punkt(p, 39.5, 12, 54.5); await p.touchscreen.tap(q[0], q[1]); await ruhe(p); soll(await block(p, 39, 12, 54) === 'stein', 'Antippen setzt keinen Block'); await zu(p);
   }
   async function reden() { /* Gespräch und Tausch nur mit der Tastatur */
@@ -211,6 +213,43 @@ async function bedienung() {
     await p.keyboard.press('r'); await pause(p, 250); soll(await ev(p, '!!fensterOffen'), 'Taste R öffnet den Rucksack nicht'); await p.keyboard.press('Escape'); await pause(p, 200); soll(!(await ev(p, '!!fensterOffen')), 'Esc schließt den Rucksack nicht'); await zu(p);
   }
   await Promise.all([maus(), fingern(), reden()]); console.log(`bedienung: ${n} Eingaben mit Maus, Tasten und Finger geprüft`);
+}
+
+/* ---------- frei: beide Arten des freien Spiels mit echten Klicks ---------- */
+async function frei() {
+  let n = 0; const album = [];
+  await Promise.all([1, 2].map(async (art) => {
+    const p = await seite(1000, 700, { laeuft: true }), wer = art === 1 ? 'Freies Spiel, alles da' : 'Freies Spiel, selbst sammeln', soll = (gut, t) => { n++; if (!gut) { melde(wer + ': ' + t); } }, hat = (d) => ev(p, `habe(${JSON.stringify(d)})`);
+    const ruhe = async () => { for (let i = 0; i < 60 && !(await ev(p, 'ich.t>=1&&!(ich.weg&&ich.weg.length)&&!arbeit&&!laufRichtung')); i++) { await p.waitForTimeout(60); } await p.waitForTimeout(120); };
+    await neuesSpiel(p, 'k', art); await p.waitForTimeout(500); soll(await ev(p, "spiel.frei===" + art + "&&geld.art==='muschel'&&habe('muschel')===8"), 'Start ohne Muscheln'); soll(await ev(p, "habe('axt')+habe('hacke')") === (art === 2 ? 2 : 0), 'Falsches Werkzeug am Anfang');
+    /* Etwas suchen, das man auf dem Bildschirm wirklich sieht, und anklicken. Das Kind steht dafür ein paar Felder davor */
+    async function hol(name, ding, test, vorher) {
+      if (vorher) { await ev(p, vorher); } const davor = await hat(ding);
+      const orte = await ev(p, `(function(){var x,y,z,d,l=[],a,b,w;for(y=10;y<18;y++){for(z=6;z<T-8;z++){for(x=6;x<W-6;x++){d=info(x,y,z);if(${test}){for(a=3;a<5;a++){b=standplatz(x,z+a);if(Math.abs(b-y)<5&&b<14&&hol(x,b,z+a)===0&&!gehoert(x,z+a)){w=wegSuchen(x,b,z+a,41,52,function(e,f,g){return e===41&&g===52},4000);if(w&&w.da){l.push([Math.abs(x-41)+Math.abs(z-52),x,z+a])}break}}}}}}return JSON.stringify(l.sort(function(q,r){return q[0]-r[0]}).slice(0,60))})()`).then(JSON.parse); let gesehen = 0;
+      for (let v = 0; v < orte.length && v < 60 && !(await hat(ding) > davor); v += 6) {
+        await ev(p, `redeZu();fensterZu(true);waehle(null);hinstellen(ich,${orte[v][1]},${orte[v][2]});hinstellen(zwick,${orte[v][1]},${orte[v][2]});sofortBild=true`); await ruhe(); await p.waitForTimeout(200);
+        const l = await ev(p, `(function(){var x,y,z,q,b,d,l=[];for(y=10;y<20;y++){for(z=Math.max(1,ich.z-9);z<Math.min(T-1,ich.z+7);z++){for(x=Math.max(1,ich.x-10);x<Math.min(W-1,ich.x+10);x++){d=info(x,y,z);if(!(${test})){continue}q=aufSchirm(x+.5,y+(d.dicht?.5:.2),z+(d.dicht?1:.5));if(q[0]>70&&q[0]<930&&q[1]>150&&q[1]<540&&!wesenTreffer(strahl(q[0],q[1]))){b=blockTreffer(strahl(q[0],q[1]));if(b&&b.x===x&&b.y===y&&b.z===z){l.push([Math.abs(x-ich.x)+Math.abs(z-ich.z),q[0],q[1]])}}}}}return JSON.stringify(l.sort(function(a,b){return a[0]-b[0]}).slice(0,3))})()`).then(JSON.parse); gesehen += l.length;
+        for (const q of l) { await p.mouse.move(q[1], q[2]); await p.waitForTimeout(100); await p.mouse.click(q[1], q[2]); await p.waitForTimeout(120); await ruhe(); if (await hat(ding) > davor) { break; } }
+      }
+      soll(gesehen > 0, name + ' ist nirgends zu sehen'); soll(await hat(ding) > davor, name + ' lässt sich nicht einsammeln');
+    }
+    await hol('Apfel', 'apfel', "d.ernte==='apfel'"); await hol('Muschel', 'muschel', "d.id==='muschel'", "[[13,49],[14,52],[17,49]].forEach(function(q){setze(q[0],standplatz(q[0],q[1]),q[1],B.muschel)})"); await hol('Blume', 'blume', "d.nimm&&d.nimm[0]==='blume'"); await hol('Stock', 'stock', "d.id==='stock'"); await hol('Palmblatt', 'palmblatt', "d.ernte==='palmblatt'&&y<18"); await hol('Baum', 'holz', "echterBaum(x,y,z)&&!gehoert(x,z)");
+    if (art === 2) { await hol('Stein', 'stein', "d.id==='stein'&&!gehoert(x,z)&&y>11"); }
+    /* Im Album und in der Anzeige oben */
+    soll(await ev(p, 'albumStand()[0]') >= 6, 'Album zählt nicht mit'); await p.click('.w-ziel'); await p.waitForTimeout(150); soll(await p.locator('.w-albumding:not(.w-geheim)').count() >= 6, 'Album zeigt nichts'); await p.keyboard.press('Escape');
+    /* Verkaufen, kaufen und bauen */
+    await ev(p, "nimmAuf('apfel',9);ladenZeigen('ada')"); const m = await hat('muschel'); await p.click('[aria-label*="Äpfel verkaufen"]'); soll(await hat('muschel') > m, 'Ada kauft keine Äpfel'); await p.click('[aria-label*="Brot kaufen"]'); soll(await hat('brot') === 1, 'Ada verkauft kein Brot'); await p.keyboard.press('Escape');
+    const holz = await hat('holz'); await p.keyboard.press('b'); await p.waitForTimeout(150); await p.click('[aria-label*="Bretter herstellen"]'); soll(await hat('bretter') === 4 && await hat('holz') === holz - 1, 'Aus Holz werden keine Bretter'); await p.keyboard.press('Escape');
+    /* Bretter setzen: unbegrenzt oder aus dem Rucksack. Abgebautes kommt immer in den Rucksack */
+    await ev(p, "hinstellen(ich,41,57);sofortBild=true"); await p.waitForTimeout(200); await ev(p, "hinsetzen(43,12,57,'bretter')"); await ruhe(); soll(await hat('bretter') === (art === 1 ? 4 : 3), 'Beim Bauen stimmt der Vorrat nicht: ' + await hat('bretter')); await ev(p, 'abbauen(43,12,57)'); await ruhe(); soll(await hat('bretter') === (art === 1 ? 5 : 4), 'Abgebautes kommt nicht in den Rucksack');
+    /* Eine Blockhütte aus Stämmen fällt nicht wie ein Baum um */
+    await ev(p, "[[39,12],[39,13],[40,12],[40,13]].forEach(function(q){setze(q[0],q[1],54,B.stamm)})"); const h2 = await hat('holz'); await ev(p, 'hinstellen(ich,40,56);abbauen(40,13,54)'); await ruhe(); await p.waitForTimeout(400); soll(await hat('holz') === h2 + 1 && await ev(p, 'hol(39,12,54)===B.stamm'), 'Eine Wand aus Stämmen fällt ganz um');
+    /* Speichern und laden */
+    await ev(p, 'speichern();zumAnfang()'); const vor = await p.locator('text=/freies Spiel/').count(); soll(vor === 1, 'Spielstand fehlt auf dem Startbildschirm'); const a1 = JSON.stringify([await ev(p, "habe('apfel')")]); await p.click('text=/freies Spiel/'); await p.waitForTimeout(400); soll(a1 === '[0]' && await hat('apfel') > 0 && await ev(p, 'spiel.frei') === art && await ev(p, 'albumStand()[0]') >= 8, 'Nach dem Laden fehlt etwas'); album.push(await ev(p, 'albumStand().join(" von ")')); await zu(p);
+    /* Ein Affe tobt sich aus, dabei darf nichts abstürzen */
+    const q = await seite(900, 640); await neuesSpiel(q, art === 1 ? 'g' : 'k', art); await ev(q, AFFE); for (let i = 0; i < 6; i++) { try { await q.evaluate((s) => window.__affe(s), 40); } catch (e) { melde(wer + ' mit Affe: ' + String(e.message).split('\n')[0]); break; } } n++; await zu(q);
+  }));
+  console.log(`frei: ${n} Prüfungen in beiden Arten, im Album ${album.join(' und ')}`);
 }
 
 /* ---------- hausbau ---------- */
@@ -229,9 +268,9 @@ async function hausbau() {
 /* ---------- groessen ---------- */
 const GROESSEN = [[1280, 800], [768, 1024], [844, 390], [360, 740], [320, 568]];
 const SZENEN = [
-  ['Start', ''], ['Alter', 'neuFragen(false)'], ['Figur', 'spiel.stufe="g";spielNeu();spiel.stufe="g";figurFragen()'], ['Los', 'losSpielen(true)'],
+  ['Start', ''], ['Freiwahl', 'freiFragen()'], ['Alter', 'neuFragen(false)'], ['Figur', 'spiel.stufe="g";spielNeu();spiel.stufe="g";figurFragen()'], ['Los', 'losSpielen(true)'],
   ['Gespräch', 'redeZu();rede([["jonte","froh","In diesem Berg liegt altes Geld aus aller Welt. Aber Geröll versperrt den Weg.","So machen es auch Archäologen: Was unten liegt, lag zuerst da."]],function(){})'], ['Auswahl', 'D().probe={};geldWaehlen()'], ['Rätsel', 'raetsel("ada","Und wer hat beim Muschelregen den größten Vorteil?","Wer die neuen Muscheln als Erster ausgibt.",["Wer als Letzter einkaufen geht.","Wer vorher am meisten gespart hat."],"Ja",null)'],
-  ['Tauschen', 'redeZu();nimmAuf("apfel",8);nimmAuf("stock",3);nimmAuf("palmblatt",12);nimmAuf("seestern",1);tauschen("ada")'], ['Rucksack', 'nimmAuf("bretter",142);nimmAuf("holz",9);nimmAuf("wollerosa",3);nimmAuf("dachsee",12);nimmAuf("hacke",1);nimmAuf("laterne",2);nimmAuf("blume",6);nimmAuf("stein",22);nimmAuf("kohle",4);rucksackZeigen("rucksack")'], ['Werkstatt', 'rucksackZeigen("werkstatt")'], ['Notizen', 'D().zettel={ben:["axt","muetze"],wolle:["muetze","seil"],tarik:["seil","fisch"]};spiel.gelernt=[0,1,2,3];rucksackZeigen("notizen")'],
+  ['Tauschen', 'redeZu();nimmAuf("apfel",8);nimmAuf("stock",3);nimmAuf("palmblatt",12);nimmAuf("seestern",1);tauschen("ada")'], ['Rucksack', 'nimmAuf("bretter",142);nimmAuf("holz",9);nimmAuf("wollerosa",3);nimmAuf("dachsee",12);nimmAuf("hacke",1);nimmAuf("laterne",2);nimmAuf("blume",6);nimmAuf("stein",22);nimmAuf("kohle",4);rucksackZeigen("rucksack")'], ['Werkstatt', 'rucksackZeigen("werkstatt")'], ['Notizen', 'D().zettel={ben:["axt","muetze"],wolle:["muetze","seil"],tarik:["seil","fisch"]};spiel.gelernt=[0,1,2,3];rucksackZeigen("notizen")'], ['Album', 'rucksackZeigen("album")'],
   ['Laden', 'geldStart(14);geld.stufe=2;ladenZeigen("ben")'], ['Tafel', 'geld.verlauf=[[2,2],[3,2],[4,2],[5,4],[6,4]];spiel.tag=7;tafelZeigen()'], ['Museum', 'fensterZu(true);spiel.kapitel=3;spiel.schritt=2;fundListe().forEach(function(f){nimmAuf(f[0],1)});museum()'], ['Buch', 'fensterZu(true);spiel.kapitel=5;spiel.schritt=4;buchZeigen()'], ['Bücher', 'fensterZu(true);schummelRunde()'], ['Lernkarte', 'fensterZu(true);lernen(5)'], ['Pause', 'fensterZu(true);redeZu();menueZeigen()'], ['Hilfe', 'hilfeZeigen()'], ['Urkunde', 'spiel.gelernt=[0,1,2,3,4,5,6];spiel.schritte=12873;urkundeZeigen()'], ['Flaschenpost', 'fensterZu(true);D().post=0;flascheOeffnen()'],
   ['Spiel', 'fensterZu(true);redeZu();spiel.kapitel=5;spiel.schritt=4;D().zettelDa=["mila"];hudStand={};melde("Das gehört allen im Dorf. Bau lieber woanders!","haus")'], ['Karte', 'karteUm()'], ['Blöcke', 'karteUm();alleBloecke()'], ['Erwachsene', 'erwachseneZeigen()']
 ];
@@ -250,11 +289,11 @@ async function groessen() {
 }
 
 (async () => {
-  const teile = { daten, insel, geschichte, speichern, affe, hausbau, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
+  const teile = { daten, insel, geschichte, speichern, affe, hausbau, frei, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
   execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); browser = await chromium.launch();
   const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { melde(t + ' abgebrochen: ' + String(e.message).split('\n')[0]); } };
-  /* Die Bedienung braucht flüssige Bilder, deshalb läuft sie allein */
-  if (los.includes('bedienung')) { await tu('bedienung'); } await Promise.all(los.filter((t) => t !== 'bedienung').map(tu));
+  /* Echte Klicks brauchen flüssige Bilder, deshalb laufen diese beiden Teile vor den anderen */
+  await Promise.all(los.filter((t) => t === 'bedienung' || t === 'frei').map(tu)); await Promise.all(los.filter((t) => t !== 'bedienung' && t !== 'frei').map(tu));
   await browser.close(); fs.rmSync(ORDNER, { recursive: true, force: true }); console.log(fehler.length ? fehler.length + ' Fehler' : 'Alles in Ordnung'); process.exit(fehler.length ? 1 : 0);
 })();

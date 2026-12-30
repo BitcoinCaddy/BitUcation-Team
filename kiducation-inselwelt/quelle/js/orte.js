@@ -14,7 +14,7 @@ function benutze(x, y, z) {
   }
 }
 function bettFragen(x, y, z) {
-  if (spiel.frei) { spiel.uhr = istNacht() ? 8 : 21; return; } if (gehoert(x, z)) { melde('Das ist nicht dein Bett. Bau dir ein eigenes!', 'bett'); return; }
+  if (endlos()) { frage('zwick', 'froh', 'Willst du schlafen?', [['Ja, bis zum Morgen', function () { schlafen(); }, 'sonne'], ['Nur bis zum Abend', function () { spiel.uhr = 20.6; }, 'mond'], ['Nein', function () { }]]); return; } if (gehoert(x, z)) { melde('Das ist nicht dein Bett. Bau dir ein eigenes!', 'bett'); return; }
   if (!istNacht() && spiel.uhr < 18 && !spiel.daten.muede) { frage('zwick', 'froh', 'Es ist noch hell. Willst du trotzdem schlafen, bis es Morgen wird?', [['Ja, gute Nacht!', function () { schlafen(); }], ['Nein, noch nicht', function () { }]]); return; } schlafen();
 }
 /* Bildschirm wird dunkel, ein neuer Tag beginnt, der Spielstand wird gesichert */
@@ -27,7 +27,7 @@ function schlafen(danach) {
   });
 }
 function truheZeigen(x, y, z) {
-  if (gehoert(x, z) && !spiel.frei) { melde('Diese Truhe gehört dir nicht.', 'kiste'); return; } var k = platz(x, y, z), t = truhen[k] || (truhen[k] = {}), inhalt = el('div');
+  if (gehoert(x, z) && !endlos()) { melde('Diese Truhe gehört dir nicht.', 'kiste'); return; } var k = platz(x, y, z), t = truhen[k] || (truhen[k] = {}), inhalt = el('div');
   function male() {
     leer(inhalt); inhalt.appendChild(el('h3', {}, 'In der Truhe')); inhalt.appendChild(raster(Object.keys(t), function (d) { return t[d]; }, function (d) { nimmAuf(d, t[d]); delete t[d]; male(); }, 'Die Truhe ist leer.'));
     inhalt.appendChild(el('h3', {}, 'In deinem Rucksack')); inhalt.appendChild(raster(Object.keys(tasche).filter(function (d) { return !DING[d].werkzeug; }), habe, function (d) { var n = habe(d); if (DING[d].tage) { n = habe(d); } gibWeg(d, n); t[d] = (t[d] || 0) + n; male(); }, 'Dein Rucksack ist leer.'));

@@ -40,7 +40,7 @@ function hudBauen() {
   var w = document.getElementById('welt');
   ui.schilder = el('div.w-schilder', { 'aria-hidden': 'true' }); ui.wegweiser = el('div.w-wegweiser', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 64 64"><path d="M32 6l20 26H40v24H24V32H12z" fill="#ED7807" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>' });
   ui.zielBild = el('span.w-zielbild'); ui.zielText = el('span.w-zieltext'); ui.zielStand = el('span.w-zielstand');
-  ui.ziel = el('button.w-ziel', { type: 'button', klick: function () { ton('tipp'); zwickFragen(); } }, [ui.zielBild, el('span.w-zielmitte', {}, [ui.zielText, ui.zielStand])]);
+  ui.ziel = el('button.w-ziel', { type: 'button', klick: function () { ton('tipp'); if (spiel.frei) { rucksackZeigen('album'); } else { zwickFragen(); } } }, [ui.zielBild, el('span.w-zielmitte', {}, [ui.zielText, ui.zielStand])]);
   ui.muscheln = el('div.w-geld'); ui.uhr = el('div.w-uhr');
   ui.kn = { karte: hudKnopf('schatzkarte', 'Karte', karteUm), rucksack: hudKnopf('rucksack', 'Rucksack', function () { rucksackZeigen('rucksack'); }), menue: hudKnopf('menue', 'Menü', menueZeigen) };
   ui.oben = el('div.w-oben', {}, [ui.ziel, el('div.w-rechts', {}, [el('div.w-werte', {}, [ui.muscheln, ui.uhr]), el('div.w-knoepfe', {}, [ui.kn.karte, ui.kn.rucksack, ui.kn.menue])])]);
@@ -65,13 +65,13 @@ function hudTick() {
   v = spielSteht() ? null : vorneWas(); t = v ? v.text + '|' + v.bild : ''; if (hudStand.tun !== t) { hudStand.tun = t; ui.tun.style.display = v ? '' : 'none'; if (v) { leer(ui.tun.firstChild).appendChild(dingBild(v.bild)); ui.tun.lastChild.textContent = v.text; } }
 }
 function leisteMalen() {
-  var l = spiel.frei ? freiListe() : leiste.filter(function (id) { return habe(id); });
+  var l = endlos() ? freiListe() : leiste.filter(function (id) { return habe(id); });
   leer(ui.leiste); ui.leiste.style.display = l.length ? '' : 'none'; if (!l.length) { return; }
   ui.leiste.appendChild(el('button.w-fach' + (gewaehlt ? '' : '.w-an'), { type: 'button', 'aria-pressed': String(!gewaehlt), 'aria-label': 'Hand: laufen und sammeln', klick: function () { ton('tipp'); waehle(null); } }, bildEl('hand')));
   l.forEach(function (id) {
-    ui.leiste.appendChild(el('button.w-fach' + (gewaehlt === id ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(gewaehlt === id), 'aria-label': DING[id].m + (spiel.frei ? '' : ', ' + habe(id)), title: DING[id].m, klick: function () { ton('tipp'); waehle(gewaehlt === id ? null : id); } }, [dingBild(id), spiel.frei ? null : el('b', {}, String(habe(id)))]));
+    ui.leiste.appendChild(el('button.w-fach' + (gewaehlt === id ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(gewaehlt === id), 'aria-label': DING[id].m + (endlos() ? '' : ', ' + habe(id)), title: DING[id].m, klick: function () { ton('tipp'); waehle(gewaehlt === id ? null : id); } }, [dingBild(id), endlos() ? null : el('b', {}, String(habe(id)))]));
   });
-  if (spiel.frei) { ui.leiste.appendChild(el('button.w-fach.w-mehr', { type: 'button', 'aria-label': 'Alle Blöcke zeigen', klick: function () { ton('tipp'); alleBloecke(); } }, [bildEl('kisteoffen')])); }
+  if (endlos()) { ui.leiste.appendChild(el('button.w-fach.w-mehr', { type: 'button', 'aria-label': 'Alle Blöcke zeigen', klick: function () { ton('tipp'); alleBloecke(); } }, [bildEl('kisteoffen')])); }
 }
 function waehle(id) { gewaehlt = id; if (id && !spiel.daten.bauhilfe) { spiel.daten.bauhilfe = 1; melde('Tippe dorthin, wo der Block hin soll. Lange drücken baut ihn wieder ab.', 'hammer'); } leisteMalen(); }
 
@@ -121,12 +121,12 @@ function fensterZu(ersetzen) { var f = fensterOffen; if (!f) { return; } fenster
 function rucksackZeigen(reiter) {
   var inhalt = el('div'), reihe = el('div.w-reiter', { role: 'tablist' }), detail = null;
   function male() {
-    leer(inhalt); leer(reihe); [['rucksack', 'Rucksack', 'rucksack'], ['werkstatt', 'Werkstatt', 'hammer'], ['notizen', 'Notizen', 'zettel']].forEach(function (r) { reihe.appendChild(el('button.w-reiterknopf' + (r[0] === reiter ? '.w-an' : ''), { type: 'button', role: 'tab', 'aria-selected': String(r[0] === reiter), klick: function () { ton('tipp'); reiter = r[0]; male(); } }, [bildEl(r[2]), el('span', {}, r[1])])); });
-    if (reiter === 'rucksack') { tascheMalen(); } else if (reiter === 'werkstatt') { werkstattMalen(inhalt, male); } else { notizenMalen(inhalt); }
+    leer(inhalt); leer(reihe); [['rucksack', 'Rucksack', 'rucksack'], ['werkstatt', 'Werkstatt', 'hammer'], ['notizen', 'Notizen', 'zettel'], ['album', 'Album', 'buch']].forEach(function (r) { reihe.appendChild(el('button.w-reiterknopf' + (r[0] === reiter ? '.w-an' : ''), { type: 'button', role: 'tab', 'aria-selected': String(r[0] === reiter), klick: function () { ton('tipp'); reiter = r[0]; male(); } }, [bildEl(r[2]), el('span', {}, r[1])])); });
+    if (reiter === 'rucksack') { tascheMalen(); } else if (reiter === 'werkstatt') { werkstattMalen(inhalt, male); } else if (reiter === 'album') { albumMalen(inhalt); } else { notizenMalen(inhalt); }
   }
   function tascheMalen() {
     var g = Math.round(gewicht()), k = Object.keys(tasche), anteil = Math.min(100, g / (TRAGEN * 2) * 100), d;
-    if (!spiel.frei) { inhalt.appendChild(el('div.w-last' + (g > TRAGEN ? '.w-schwer' : ''), {}, [el('div.w-lastbalken', {}, el('i', { style: 'width:' + anteil + '%' })), el('span', {}, g + ' Kilo. ' + (g > TRAGEN * 2 ? 'Viel zu schwer! Du kannst kaum laufen.' : g > TRAGEN ? 'Uff, ganz schön schwer. Du läufst langsam.' : 'Das trägst du leicht.'))])); }
+    if (!endlos()) { inhalt.appendChild(el('div.w-last' + (g > TRAGEN ? '.w-schwer' : ''), {}, [el('div.w-lastbalken', {}, el('i', { style: 'width:' + anteil + '%' })), el('span', {}, g + ' Kilo. ' + (g > TRAGEN * 2 ? 'Viel zu schwer! Du kannst kaum laufen.' : g > TRAGEN ? 'Uff, ganz schön schwer. Du läufst langsam.' : 'Das trägst du leicht.'))])); }
     if (!k.length) { inhalt.appendChild(el('p.w-leise', {}, 'Dein Rucksack ist leer.')); return; }
     inhalt.appendChild(el('div.w-raster', {}, k.map(function (id) { return el('button.w-ding' + (detail === id ? '.w-an' : ''), { type: 'button', 'aria-label': anzahl(id, habe(id)), klick: function () { ton('tipp'); detail = detail === id ? null : id; male(); } }, [dingBild(id), el('b', {}, String(habe(id))), el('span', {}, habe(id) === 1 ? DING[id].n : DING[id].m)]); })));
     if (detail && habe(detail)) { d = DING[detail]; inhalt.appendChild(el('div.w-detail', {}, [el('p', {}, dingText(detail)), el('div.w-reihe', {}, [d.block ? knopf('Zum Bauen nehmen', function () { waehle(detail); fensterZu(); }, 'haupt') : null, d.fund || d.werkzeug || /^(bauplan|segel|wunschglas|bett|buch)$/.test(detail) ? null : knopf('Eins weglegen', function () { gibWeg(detail, 1); }, 'hell')])])); }
@@ -135,11 +135,19 @@ function rucksackZeigen(reiter) {
 }
 function dingText(id) { var d = DING[id], t; t = d.tage ? 'Hält nur ' + d.tage + ' Tage, dann verdirbt ' + (d.der === 'die' ? 'sie' : d.der === 'das' ? 'es' : 'er') + '.' : d.werkzeug ? 'Dein Werkzeug. Du benutzt es von selbst.' : d.kg > 4 ? 'Geht nie kaputt, ist aber furchtbar schwer.' : d.block ? 'Damit kannst du bauen.' : 'Hält lange.'; return (d.n.charAt(0).toUpperCase() + d.n.slice(1)) + '. ' + t; }
 function werkstattMalen(inhalt, neu) {
-  var nah = werkbankNah(); inhalt.appendChild(el('p.w-leise', {}, nah || spiel.frei ? 'Hier an der Werkbank kannst du alles bauen.' : 'Bretter und eine Werkbank gehen überall. Für alles andere musst du neben einer Werkbank stehen.'));
+  var nah = werkbankNah(); inhalt.appendChild(el('p.w-leise', {}, nah || endlos() ? 'Hier an der Werkbank kannst du alles bauen.' : 'Bretter und eine Werkbank gehen überall. Für alles andere musst du neben einer Werkbank stehen.'));
   inhalt.appendChild(el('div.w-rezepte', {}, REZEPT.concat(extraRezepte()).map(function (r) {
     var ok = kannBauen(r), z = Object.keys(r[2]).map(function (k) { var da = k === 'wolle' ? wolleGesamt() : habe(k); return el('span.w-zutat' + (da >= r[2][k] ? '' : '.w-fehlt'), {}, [dingBild(k === 'wolle' ? 'wolleweiss' : k), el('b', {}, Math.min(da, 99) + '/' + r[2][k])]); });
     return el('div.w-rezept' + (ok ? '' : '.w-geht-nicht'), {}, [dingBild(r[0]), el('div', {}, [el('b', {}, anzahl(r[0], r[1])), el('div.w-zutaten', {}, z)]), el('button.w-knopf.w-haupt', { type: 'button', disabled: !ok, 'aria-label': anzahl(r[0], r[1]) + ' herstellen', klick: function () { if (rezeptBauen(r)) { ton('holz'); passiert('stellt_her', r[0], r[1]); neu(); } } }, 'Bauen')]);
   })));
+}
+/* Das Sammelalbum: Was man schon einmal hatte, ist bunt, alles andere nur ein Schatten */
+function albumMalen(inhalt) {
+  var s = albumStand(); inhalt.appendChild(el('p.w-leise', {}, 'Du hast schon ' + s[0] + ' von ' + s[1] + ' Dingen entdeckt.'));
+  albumGruppen().forEach(function (g) {
+    var n = g[1].filter(entdeckt).length; inhalt.appendChild(el('h3', {}, g[0] + ': ' + n + ' von ' + g[1].length)); if (n < g[1].length) { inhalt.appendChild(el('p.w-leise.w-albumtipp', {}, g[2])); }
+    inhalt.appendChild(el('div.w-raster', {}, g[1].map(function (id) { var da = entdeckt(id); return el('div.w-ding.w-albumding' + (da ? '' : '.w-geheim'), {}, [dingBild(id), el('span', {}, da ? DING[id].n : '?')]); })));
+  });
 }
 function notizenMalen(inhalt) {
   var z = spiel.daten.zettel || {}, k = Object.keys(z);

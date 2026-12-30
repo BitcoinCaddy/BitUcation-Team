@@ -78,7 +78,7 @@ function nimmAuf(id, n, tag) {
   for (i = 0; i < l.length; i++) { if (l[i][1] === t) { l[i][0] += n; break; } }
   if (i === l.length) { l.push([n, t]); l.sort(function (a, b) { return a[1] - b[1]; }); }
   if (DING[id].block && leiste.indexOf(id) < 0) { leiste.push(id); }
-  taschenNeu = true;
+  taschenNeu = true; entdecke(id);
 }
 function gibWeg(id, n) { /* das Älteste zuerst */
   var l = tasche[id], w; if (habe(id) < n) { return false; }
@@ -91,6 +91,24 @@ var taschenNeu = true;
 function wolleGesamt() { var k, n = 0; for (k in tasche) { if (DING[k].wolle) { n += habe(k); } } return n; }
 function gibWolle(n) { var k, w; for (k in tasche) { if (DING[k] && DING[k].wolle && n > 0) { w = Math.min(n, habe(k)); gibWeg(k, w); n -= w; } } }
 
+/* ---------- Sammelalbum: alles, was man schon einmal im Rucksack hatte ---------- */
+var ALBUM = [
+  ['Am Strand', ['muschel', 'seestern', 'kiesel', 'stock', 'palmblatt', 'sand'], 'Schau dich am Strand um. Jeden Morgen spült das Meer etwas an.'],
+  ['Wiese und Wald', ['apfel', 'beeren', 'blume', 'holz', 'stroh', 'erde', 'lehm'], 'Tippe Bäume, Büsche, Blumen und hohes Gras an.'],
+  ['Im Berg', ['stein', 'kohle', 'glitzer'], 'Dafür brauchst du eine Spitzhacke.'],
+  ['Altes Geld', null, 'Es steckt tief in der Zeithöhle.'],
+  ['Von den Leuten', ['brot', 'fisch', 'muetze', 'seil', 'topf', 'wolleweiss'], 'Frag die Leute auf der Insel. Manches kannst du tauschen, manches kaufen.'],
+  ['Selbst gebaut', ['bretter', 'werkbank', 'bett', 'tuer', 'zaun', 'tisch', 'truhe', 'glas', 'ziegel', 'putz', 'rot', 'pflaster', 'laterne', 'regal', 'fass', 'schild', 'ofen', 'dachrot', 'dachorange', 'dachsee', 'dachblau', 'dachlila', 'wollerot', 'wolleorange', 'wollegelb', 'wollegruen', 'wolleblau', 'wollelila', 'wollerosa'], 'In der Werkstatt siehst du, was du dafür brauchst.']
+];
+function albumGruppen() { return ALBUM.map(function (g) { return g[1] ? g : [g[0], fundListe().map(function (f) { return f[0]; }).reverse(), g[2]]; }); }
+function entdeckt(id) { return !!(spiel.entdeckt && spiel.entdeckt[id]); }
+function albumStand() { var n = 0, a = 0; albumGruppen().forEach(function (g) { a += g[1].length; n += g[1].filter(entdeckt).length; }); return [n, a]; }
+function entdecke(id) {
+  var s; if (!spiel.entdeckt) { spiel.entdeckt = {}; } if (spiel.entdeckt[id]) { return; } spiel.entdeckt[id] = 1; if (!spiel.an || !albumGruppen().some(function (g) { return g[1].indexOf(id) >= 0; })) { return; }
+  s = albumStand(); melde('Neu im Album: ' + DING[id].n.charAt(0).toUpperCase() + DING[id].n.slice(1), id);
+  if (s[0] % 10 === 0 || s[0] === s[1]) { ton('fest'); konfetti(); melde(s[0] === s[1] ? 'Dein Album ist voll! Du hast wirklich alles entdeckt!' : 'Schon ' + s[0] + ' Dinge im Album. Weiter so!', 'stern'); }
+}
+
 /* ---------- Bauen an der Werkbank ----------
    [Ergebnis, Anzahl, {Zutaten}, braucht Werkbank]. „wolle“ heißt: egal welche Farbe */
 var REZEPT = [
@@ -101,6 +119,6 @@ var REZEPT = [
   ['wollerot', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollegelb', 2, { wolleweiss: 2, blume: 1 }, 1], ['wolleblau', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollegruen', 2, { wolleweiss: 2, blume: 1 }, 1], ['wolleorange', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollelila', 2, { wolleweiss: 2, beeren: 2 }, 1], ['wollerosa', 2, { wolleweiss: 2, beeren: 1 }, 1]
 ];
 function zutatDa(k, n) { return k === 'wolle' ? wolleGesamt() >= n : habe(k) >= n; }
-function kannBauen(r) { var k; for (k in r[2]) { if (!zutatDa(k, r[2][k])) { return false; } } return !r[3] || werkbankNah(); }
+function kannBauen(r) { var k; for (k in r[2]) { if (!zutatDa(k, r[2][k])) { return false; } } return !r[3] || endlos() || werkbankNah(); }
 function werkbankNah() { var a, b, c; for (a = -4; a <= 4; a++) { for (b = -4; b <= 4; b++) { for (c = -1; c < 3; c++) { if (hol(ich.x + a, ich.y + c, ich.z + b) === B.werkbank) { return true; } } } } return false; }
 function rezeptBauen(r) { var k; if (!kannBauen(r)) { return false; } for (k in r[2]) { if (k === 'wolle') { gibWolle(r[2][k]); } else { gibWeg(k, r[2][k]); } } nimmAuf(r[0], r[1]); return true; }

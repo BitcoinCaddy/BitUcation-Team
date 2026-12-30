@@ -14,7 +14,7 @@ function loeschen(nr) { var l = lager(); if (l) { l.removeItem(SPEICHER + '-' + 
 function freierPlatz() { var s = staende(), i; for (i = 1; i < 4; i++) { if (!s.some(function (a) { return a.nr === i; })) { return i; } } return 0; }
 function laden2(s) {
   var p = 0, k; spielNeu(); platzNr = s.nr; for (k in s.spiel) { spiel[k] = s.spiel[k]; } for (k in s.aussehen) { aussehen[k] = s.aussehen[k]; } if (!s.aussehen.rolli) { delete aussehen.rolli; }
-  tasche = s.tasche; leiste = s.leiste; for (k in s.geld) { geld[k] = s.geld[k]; } truhen = s.truhen || {};
+  tasche = s.tasche; leiste = s.leiste; if (!s.spiel.entdeckt) { spiel.entdeckt = {}; for (k in tasche) { spiel.entdeckt[k] = 1; } } for (k in s.geld) { geld[k] = s.geld[k]; } truhen = s.truhen || {};
   if (s.welt) { s.welt.split(',').forEach(function (e) { var t = e.split('.'); p += parseInt(t[0], 36); welt[p] = parseInt(t[1], 36); geaendert[p] = welt[p]; }); }
   hinstellen(ich, s.ich[0], s.ich[2], s.ich[1]); taschenNeu = true;
 }

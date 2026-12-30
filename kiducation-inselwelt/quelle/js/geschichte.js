@@ -6,7 +6,7 @@
 var D = function () { return spiel.daten; };
 function jetzt() { var k = !spiel.frei && KAPITEL[spiel.kapitel]; return k ? k.schritte[spiel.schritt] : null; }
 function wert(v) { return typeof v === 'function' ? v() : v; }
-function zielJetzt() { var s = jetzt(), t; if (!s) { return null; } t = wert(s.ziel); return t ? { text: t, bild: wert(s.bild), stand: wert(s.stand), wo: wert(s.wo) } : null; }
+function zielJetzt() { var s = jetzt(), t; if (spiel.frei) { return { text: 'Dein Sammelalbum', bild: 'buch', stand: albumStand(), wo: null }; } if (!s) { return null; } t = wert(s.ziel); return t ? { text: t, bild: wert(s.bild), stand: wert(s.stand), wo: wert(s.wo) } : null; }
 /* Wo steht der Pfeil? Leute laufen herum, Orte sind fest */
 function zielOrt(wo) { var l; if (!wo) { return null; } if (typeof wo === 'string') { l = leuteFinden(wo); return l ? [l.px, l.py + (l.wer.gross ? 2.9 : 2.6), l.pz] : null; } return [wo[0] + 0.5, wo[1] + (wo[3] === undefined ? 2.4 : wo[3]), wo[2] + 0.5]; }
 function naechster() {
@@ -26,19 +26,26 @@ function geschichteTick(dt) {
 }
 function passiert(was, ding, zahl, x, y, z) { var s = jetzt(); if (s && s.bei) { s.bei(was, ding, zahl, x, y, z); } }
 function geschichteLos(neu) {
-  if (spiel.frei) { hinstellen(ich, 41, 52); hinstellen(zwick, 42, 52); sofortBild = true; if (neu) { spiel.uhr = 10; melde('Alles hier gehört dir. Wähle unten einen Block und leg los!', 'hammer'); } return; }
+  if (spiel.frei) {
+    if (!geld.art) { geldStart(14); gibWeg('muschel', 6); geld.basis = geldmenge(); }
+    if (neu) {
+      hinstellen(ich, 41, 52); hinstellen(zwick, 42, 52); spiel.uhr = 10; fundeLegen(); if (!endlos()) { ['axt', 'hacke', 'schaufel', 'laterne'].forEach(function (d) { spiel.entdeckt[d] = 1; nimmAuf(d, 1); }); }
+      melde(endlos() ? 'Alles hier gehört dir. Wähle unten einen Block und bau los!' : 'Axt, Spitzhacke, Schaufel und Laterne hast du schon. Den Rest sammelst du!', 'hammer'); melde('Tippe an, was du haben willst. Es kommt in deinen Rucksack und ins Album.', 'rucksack');
+    }
+    sofortBild = true; return;
+  }
   if (neu) { kapitelBanner(); losgehen(); } else if (KAPITEL[spiel.kapitel] && jetzt().wieder) { jetzt().wieder(); } sofortBild = true;
 }
 
 /* ---------- Mit jemandem reden ---------- */
 function sprich(id) {
   var s = jetzt(), f = s && s.spricht && s.spricht[id], l = leuteFinden(id); schauZu(ich, l.px, l.pz); if (f) { f(); return; }
-  var a = [], g = angebot(id); if (g) { a.push(['Tauschen', function () { tauschen(id); }, 'tausch']); } if (geld.art === 'muschel' && !spiel.frei && LADEN[id].verkauft.concat(LADEN[id].kauft).length) { a.push(['Einkaufen', function () { ladenZeigen(id); }, 'muschel']); }
+  var a = [], g = angebot(id); if (g) { a.push(['Tauschen', function () { tauschen(id); }, 'tausch']); } if (geld.art === 'muschel' && LADEN[id].verkauft.concat(LADEN[id].kauft).length) { a.push(['Einkaufen', function () { ladenZeigen(id); }, 'muschel']); }
   a.push(['Erzähl mir etwas!', function () { erzaehl(id); }, 'sprechblase']); a.push(['Tschüss!', function () { }, 'hand']); frage(id, 'froh', istNacht() ? 'Huch, so spät noch unterwegs?' : HALLO[id][(spiel.tag + spiel.schritte) % HALLO[id].length], a);
 }
 var erzaehlt = {};
 function erzaehl(id) { var l = ERZAEHL[id], i = erzaehlt[id] === undefined ? spiel.tag % l.length : (erzaehlt[id] + 1) % l.length; erzaehlt[id] = i; rede([[id, l[i][1] || 'froh', l[i][0]]]); }
-function zwickFragen() { var s = jetzt(), t = s && wert(s.tipp); if (!t) { t = spiel.frei ? 'Bau, was dir gefällt!' : 'Schau dich um! Am Strand findest du manchmal eine Flaschenpost.'; } if (spielSteht()) { return; } zwick.redet = true; zwick.redetBis = zeit + 2; if (s && s.zwick && s.zwick(t)) { return; } rede([['zwick', 'froh', t]]); }
+function zwickFragen() { var s = jetzt(), t = s && wert(s.tipp); if (!t) { t = spiel.frei ? FREITIPP[Math.floor(Math.random() * FREITIPP.length)] : 'Schau dich um! Am Strand findest du manchmal eine Flaschenpost.'; } if (spielSteht()) { return; } zwick.redet = true; zwick.redetBis = zeit + 2; if (s && s.zwick && s.zwick(t)) { return; } rede([['zwick', 'froh', t]]); }
 
 /* ---------- Lernkarten ---------- */
 function lernen(i, danach) {
@@ -63,7 +70,7 @@ function blumeNah() { return naechsterBlock('blume', function (d) { return d.nim
 function palmeNah() { return naechsterBlock('palmblatt', function (d, x, y) { return d.ernte === 'palmblatt' && y < 18; }); }
 function stockNah() { return naechsterBlock('stock', function (d) { return d.id === 'stock'; }); }
 function muschelNah() { return naechsterBlock('muschel', function (d) { return d.id === 'muschel'; }); }
-function baumNah() { return naechsterBlock('baum', function (d, x, y, z) { return (d.id === 'stamm' || d.id === 'palme') && !gehoert(x, z) && !!info(x, y - 1, z).ton && !info(x, y - 1, z).blatt; }); }
+function baumNah() { return naechsterBlock('baum', function (d, x, y, z) { return d.baum && !gehoert(x, z) && !!info(x, y - 1, z).ton && !info(x, y - 1, z).blatt && echterBaum(x, y, z); }); }
 /* Wer sein Bett eingepackt hat, muss es erst wieder aufstellen */
 function bettZiel(t) { return bettOrt() ? t : 'Stell dein Bett wieder auf'; }
 function bettWo() { return bettOrt() || [40, 12, 57, 2]; }
@@ -110,18 +117,18 @@ function fundBergen(x, y, z) { var f = fundListe().filter(function (g) { var o =
 function naechsterFund() { var l = fundListe().filter(function (f) { return (D().funde || []).indexOf(f[0]) < 0; }); if (!l.length) { return null; } if (schnitt.modus !== 2 && l[0][1] === 0) { return [46, 12, 19]; } if (schnitt.modus !== 2) { return [46, 12, 19]; } l = fundOrt(l[0]); return [l[0], l[1], l[2], 1.6]; }
 function museum() {
   var s = jetzt(), alle = fundListe().map(function (f) { return f[0]; }).reverse(), n = alle.length, plaetze = [], inhalt = el('div'), spruch = 'Stell das älteste Geld nach links und das neueste nach rechts.', gut = false;
-  if (D().museum) { museumZeigen(alle); return; } if (!s || !s.museum) { melde('Hier will Opa Jonte einmal altes Geld ausstellen.', 'gold'); return; } plaetze = alle.map(function () { return null; });
+  if (D().museum) { museumZeigen(alle); return; } if (spiel.frei && alle.some(function (f) { return !habe(f); })) { melde('Hier kannst du altes Geld aus der Zeithöhle ausstellen. Du hast ' + (D().funde || []).length + ' von ' + n + ' Stücken gefunden.', 'gold'); return; } if (!spiel.frei && (!s || !s.museum)) { melde('Hier will Opa Jonte einmal altes Geld ausstellen.', 'gold'); return; } plaetze = alle.map(function () { return null; });
   function male() {
     leer(inhalt); inhalt.appendChild(el('div.w-tauschkopf', {}, [el('span.w-kopf.w-grosskopf', { html: gesicht('jonte', gut ? 'strahlt' : 'froh') }), el('div.w-spruch' + (gut ? '.w-gut' : ''), { role: 'status' }, spruch)]));
     inhalt.appendChild(el('div.w-regale', {}, plaetze.map(function (p, i) { return el('button.w-sockel' + (p ? '.w-voll' : ''), { type: 'button', disabled: gut, 'aria-label': 'Platz ' + (i + 1) + (p ? ': ' + DING[p].n : ', leer'), klick: function () { if (p) { ton('tipp'); plaetze[i] = null; male(); } } }, [p ? dingBild(p, '.w-gross') : el('span.w-leerplatz', {}, String(i + 1)), gut ? el('small', {}, FUNDZEIT[p]) : i === 0 ? el('small', {}, 'am ältesten') : i === n - 1 ? el('small', {}, 'am neuesten') : el('small', {}, ' ')]); })));
-    if (gut) { inhalt.appendChild(knopf('Fertig ist das Museum!', function () { fensterZu(true); D().museum = 1; alle.forEach(function (f) { gibWeg(f, 1); }); naechster(); }, 'haupt')); return; }
+    if (gut) { inhalt.appendChild(knopf('Fertig ist das Museum!', function () { fensterZu(true); D().museum = 1; alle.forEach(function (f) { gibWeg(f, 1); }); if (spiel.frei) { speichern(); } else { naechster(); } }, 'haupt')); return; }
     inhalt.appendChild(el('div.w-raster', {}, reihe.filter(function (f) { return plaetze.indexOf(f) < 0; }).map(function (f) { return el('button.w-ding', { type: 'button', klick: function () { var i = plaetze.indexOf(null); if (i >= 0) { ton('setz'); plaetze[i] = f; if (plaetze.indexOf(null) < 0) { pruefen(); } male(); } } }, [dingBild(f), el('span', {}, DING[f].n)]); })));
   }
   function pruefen() { var falsch = 0; plaetze.forEach(function (p, i) { if (p !== alle[i]) { plaetze[i] = null; falsch++; } }); if (!falsch) { gut = true; ton('fest'); spruch = 'Perfekt! So hat sich das Geld über die Jahrtausende verändert.'; } else { ton('nein'); spruch = falsch === n ? 'Oh, da ist alles durcheinander. Denk daran: Je tiefer es lag, desto älter ist es.' : 'Fast! ' + (n - falsch) + ' stehen richtig. Was lag tiefer in der Höhle? Das ist älter.'; } }
   var reihe = mischen(alle); male(); fenster('Opa Jontes Geldmuseum', [inhalt], { breit: 1 });
 }
 function museumZeigen(alle) { fenster('Opa Jontes Geldmuseum', [el('div.w-regale', {}, alle.map(function (f) { return el('div.w-sockel.w-voll', {}, [dingBild(f, '.w-gross'), el('small', {}, FUNDZEIT[f])]); })), knopf('Schön!', function () { fensterZu(); }, 'haupt')], { breit: 1 }); }
-function fundeFunkeln() { var f, o, i; if (spiel.frei || startAn) { return; } if (schnitt.modus === 2 && Math.random() < 0.25) { f = fundListe(); i = Math.floor(Math.random() * f.length); o = fundOrt(f[i]); if (hol(o[0], o[1], o[2]) === B.fund) { teilchen.push({ x: o[0] + Math.random(), y: o[1] + 0.6 + Math.random() * 0.6, z: o[2] + 1.05, vx: 0, vy: 0.5, vz: 0, f: '#FFE27A', r: 0.05, t: 0.9, alt: 0, schwebt: 1 }); } }
+function fundeFunkeln() { var f, o, i; if (startAn) { return; } if (schnitt.modus === 2 && Math.random() < 0.25) { f = fundListe(); i = Math.floor(Math.random() * f.length); o = fundOrt(f[i]); if (hol(o[0], o[1], o[2]) === B.fund) { teilchen.push({ x: o[0] + Math.random(), y: o[1] + 0.6 + Math.random() * 0.6, z: o[2] + 1.05, vx: 0, vy: 0.5, vz: 0, f: '#FFE27A', r: 0.05, t: 0.9, alt: 0, schwebt: 1 }); } }
   if (D().museum && !schnitt.modus) { fundListe().map(function (g) { return g[0]; }).reverse().forEach(function (g, j) { var s = SOCKEL[j]; if (Math.abs(s[0] - ich.x) < 16 && Math.abs(s[2] - ich.z) < 12) { stueckMalen(g, s[0] + 0.5, s[1] + 0.95, s[2] + 0.5); } }); } }
 /* Kleine Modelle der Fundstücke auf den Sockeln */
 function stueckMalen(f, x, y, z) {

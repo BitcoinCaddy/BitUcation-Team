@@ -54,13 +54,13 @@ var TIERTICK = {
 function wesenMalen() {
   var i, l, s = kamera.weit * 0.9 + 12; function nah(e) { return Math.abs(e.px - kamera.x) < s * 1.3 && Math.abs(e.pz - kamera.z) < s && !(schnitt.modus === 2 && !schnitt.maske[klemme(Math.floor(e.px), 0, W - 1) + klemme(Math.floor(e.pz), 0, T - 1) * W]); }
   for (i = 0; i < leute.length; i++) { l = leute[i]; if (nah(l)) { figurLicht(l, l.px, l.py, l.pz); menschMalen(l.wer, l, l.px, l.py, l.pz); schattenFleck(l.px, l.py + 0.02, l.pz, 0.5); } }
-  if (nah(zwick) && !spiel.frei) { figurLicht(zwick, zwick.px, zwick.py, zwick.pz); krebsMalen(zwick, zwick.px, zwick.py, zwick.pz); schattenFleck(zwick.px, zwick.py + 0.02, zwick.pz, 0.4); }
+  if (nah(zwick)) { figurLicht(zwick, zwick.px, zwick.py, zwick.pz); krebsMalen(zwick, zwick.px, zwick.py, zwick.pz); schattenFleck(zwick.px, zwick.py + 0.02, zwick.pz, 0.4); }
   tiere.forEach(function (t) { if (!nah(t) || (schnitt.modus === 2)) { return; } figurLicht(t, t.px, t.py, t.pz); if (t.tier === 'schaf') { schafMalen(t, t.px, t.py, t.pz); schattenFleck(t.px, t.py + 0.02, t.pz, 0.55); } else if (t.tier === 'moewe') { moeweMalen(t, t.px, t.py, t.pz); schattenFleck(t.px, t.fliegt ? boden(klemme(Math.floor(t.px), 0, W - 1), klemme(Math.floor(t.pz), 0, T - 1), 16) + 0.03 : t.py + 0.02, t.pz, 0.3); } else { falterMalen(t, t.px, t.py, t.pz); } });
 }
 /* Trifft der Strahl unter dem Finger ein Wesen? */
 function wesenTreffer(s) {
   var best = null, t, r = finger ? 0.7 : 0.5; function pruef(e, h, b) { t = trifftKasten(s, e.px - b, e.py, e.pz - b, e.px + b, e.py + h, e.pz + b); if (t >= 0 && (!best || t < best.t)) { best = { t: t, wer: e }; } }
-  leute.forEach(function (l) { pruef(l, 1.9, r); }); if (!spiel.frei) { pruef(zwick, 0.7, 0.5); } tiere.forEach(function (e) { if (e.tier === 'schaf') { pruef(e, 1, 0.6); } }); return best;
+  leute.forEach(function (l) { pruef(l, 1.9, r); }); pruef(zwick, 0.7, 0.5); tiere.forEach(function (e) { if (e.tier === 'schaf') { pruef(e, 1, 0.6); } }); return best;
 }
 function ansprechen(l) {
   if (l === zwick) { zwickFragen(); return; } if (l.tier === 'schaf') { geheZu(l.x, l.y, l.z, 1, function () { schauZu(ich, l.px, l.pz); ton('schaf'); melde(['Mäh!', 'Das Schaf kaut und schaut dich an.', 'Mäh? Mäh!'][Math.floor(Math.random() * 3)], 'wolleweiss'); }); return; }

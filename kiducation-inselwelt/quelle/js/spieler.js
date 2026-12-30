@@ -3,11 +3,13 @@ var spiel = { tag: 1, uhr: 8, stufe: 'k', frei: false, an: false, pause: false, 
 var ich = laeufer(15, 51, { y: 11 }), aussehen = { haut: '#E3A983', haar: '#5B3420', kleid: '#FFC93C', rand: '#D99A00', art: 'kurz', hose: '#2C6FA8', kappe: '#D9534F' };
 var TEMPO = 5.2, vorhaben = null, laufRichtung = null, sperre = 0, flott = 0, arbeit = null, tuerListe = [];
 function gross() { return spiel.stufe === 'g'; }
+/* Freies Spiel: 1 heißt, alle Blöcke sind unbegrenzt da. 2 heißt, man sammelt alles selbst. Alte Spielstände haben hier true */
+function endlos() { return !!spiel.frei && spiel.frei !== 2; }
 
 /* Türen stehen als Block in der Welt, gezeichnet werden sie beweglich */
 function tuerenSuchen() { var p, x, y, z, q; tuerListe = []; for (p = 0; p < welt.length; p++) { if (welt[p] === B.tuer) { q = p % LAGE; x = q % W; z = (q - x) / W; y = (p - q) / LAGE; tuerListe.push({ x: x, y: y, z: z, auf: 0, farbe: TUERFARBE[p] || '#A66F3E', quer: istFest(x - 1, y, z) || istFest(x + 1, y, z) || !(istFest(x, y, z - 1) || istFest(x, y, z + 1)) }); } } }
 
-function tempo() { var g = gewicht(); return TEMPO * (g > TRAGEN * 2 ? 0.28 : g > TRAGEN ? 0.5 : 1) * (flott > 0 ? 1.7 : 1); }
+function tempo() { var g = endlos() ? 0 : gewicht(); return TEMPO * (g > TRAGEN * 2 ? 0.28 : g > TRAGEN ? 0.5 : 1) * (flott > 0 ? 1.7 : 1); }
 /* Tastenrichtung nach Kamera drehen: oben ist immer vom Kind weg */
 function gedreht(dx, dz) { var k = Math.round(kamera.zielDreh / (Math.PI / 2)) & 3, i, t; for (i = 0; i < k; i++) { t = dx; dx = dz; dz = -t; } return [dx, dz]; }
 function geheNach(fertig, zx, zz, dann, was) {
@@ -44,7 +46,7 @@ function spielerTick(dt) {
 function gehe(dx, dz) {
   if (!dx && !dz) { return false; } if (!schritt(ich, dx, dz, tempo())) { return false; }
   spiel.schritte++; spiel.wegschritte = (spiel.wegschritte || 0) + 1; if (hol(ich.x, ich.y, ich.z) === B.wasser) { ton('platsch'); funken(ich.x + 0.5, ich.y + 0.8, ich.z + 0.5, '#DFF6F8', 5, 1.6); } else if (spiel.schritte % 2) { ton('schritt'); }
-  if (BLOCK[hol(ich.x, ich.y, ich.z)].nimm && !spiel.frei) { aufheben(ich.x, ich.y, ich.z); }
+  if (BLOCK[hol(ich.x, ich.y, ich.z)].nimm) { aufheben(ich.x, ich.y, ich.z); }
   return true;
 }
 function arbeite(tut, dauer, treffer, danach) { arbeit = { t: 0, dauer: dauer, tut: tut, treffer: treffer, danach: danach }; }
@@ -53,7 +55,7 @@ var WERKZEUG = { axt: 'eine Axt', hacke: 'eine Spitzhacke', schaufel: 'eine Scha
 /* ---------- Etwas mit der Welt tun ---------- */
 function gehoert(x, z) { return drin(x, 0, z) ? geschuetzt[x + z * W] : 0; }
 function darfHier(x, y, z, laut) {
-  var n = gehoert(x, z); if (spiel.frei || !n) { return true; }
+  var n = gehoert(x, z); if (endlos() || !n) { return true; }
   if (laut) { melde(laut === 'baum' ? 'Dieser Baum gehört ' + BESITZER[n] + '. Fäll lieber einen anderen!' : BESITZER[n] === 'Dorf' ? 'Das gehört allen im Dorf. Bau lieber woanders!' : 'Das gehört ' + BESITZER[n] + '. Bau lieber woanders!', 'haus'); ton('nein'); } return false;
 }
 function aufheben(x, y, z) {
@@ -73,19 +75,24 @@ function ernten(x, y, z) {
     funken(x + 0.5, y + 0.4, z + 0.8, was === 'apfel' ? '#DB3F2C' : was === 'beeren' ? '#7A4FB5' : '#74C257', 6, 1.4); nimmAuf(was, n); plus(was, n); ton('nimm'); passiert('nimmt', was, n);
   });
 }
+/* Ein echter Baum hat oben Blätter. Selbst hingestellte Stämme, zum Beispiel in einer Blockhütte, baut man einzeln ab */
+function echterBaum(x, y, z) {
+  var nr = hol(x, y, z), n; if (!BLOCK[nr].baum) { return false; }
+  for (n = 0; n < 12; n++) { if (hol(x, y + 1, z) === nr) { y++; } else if (hol(x + 1, y + 1, z) === nr) { x++; y++; } else if (hol(x - 1, y + 1, z) === nr) { x--; y++; } else { break; } } return !!info(x, y + 1, z).blatt;
+}
 /* Ein ganzer Baum: Stamm und alle Blätter, die an keinem anderen Stamm hängen */
 function baumSammeln(x, y, z) {
   var st = [[x, y, z]], ge = {}, i, a, b, c, p, bl = [], fremd = {}, nr = hol(x, y, z); ge[platz(x, y, z)] = 1;
-  for (i = 0; i < st.length && st.length < 24; i++) { for (a = -1; a <= 1; a++) { for (b = -1; b <= 1; b++) { for (c = -1; c <= 1; c++) { p = [st[i][0] + a, st[i][1] + b, st[i][2] + c]; if (drin(p[0], p[1], p[2]) && hol(p[0], p[1], p[2]) === nr && !ge[platz(p[0], p[1], p[2])] && (spiel.frei || !gehoert(p[0], p[2]))) { ge[platz(p[0], p[1], p[2])] = 1; st.push(p); } } } } }
+  for (i = 0; i < st.length && st.length < 24; i++) { for (a = -1; a <= 1; a++) { for (b = -1; b <= 1; b++) { for (c = -1; c <= 1; c++) { p = [st[i][0] + a, st[i][1] + b, st[i][2] + c]; if (drin(p[0], p[1], p[2]) && hol(p[0], p[1], p[2]) === nr && !ge[platz(p[0], p[1], p[2])] && (endlos() || !gehoert(p[0], p[2]))) { ge[platz(p[0], p[1], p[2])] = 1; st.push(p); } } } } }
   for (a = -7; a <= 7; a++) { for (b = -7; b <= 7; b++) { for (c = -3; c < 9; c++) { p = info(x + a, y + c, z + b); if (p.baum && !ge[platz(x + a, y + c, z + b)]) { fremd[x + a + ',' + (z + b)] = [x + a, z + b]; } } } }
   function naeher(q, w) { var k, m = 99; for (k = 0; k < w.length; k++) { m = Math.min(m, Math.pow(w[k][0] - q[0], 2) + Math.pow(w[k][w[k].length - 1] - q[2], 2)); } return m; }
   fremd = Object.keys(fremd).map(function (k) { return fremd[k]; });
-  for (a = -5; a <= 5; a++) { for (b = -5; b <= 5; b++) { for (c = 0; c < 10; c++) { p = [x + a, y + c, z + b]; if (drin(p[0], p[1], p[2]) && info(p[0], p[1], p[2]).blatt && (spiel.frei || !gehoert(p[0], p[2])) && naeher(p, st) <= 19 && naeher(p, st) <= naeher(p, fremd)) { bl.push(p); } } } }
+  for (a = -5; a <= 5; a++) { for (b = -5; b <= 5; b++) { for (c = 0; c < 10; c++) { p = [x + a, y + c, z + b]; if (drin(p[0], p[1], p[2]) && info(p[0], p[1], p[2]).blatt && (endlos() || !gehoert(p[0], p[2])) && naeher(p, st) <= 19 && naeher(p, st) <= naeher(p, fremd)) { bl.push(p); } } } }
   return { stamm: st, laub: bl };
 }
 function faellen(x, y, z) {
   var b, nr = hol(x, y, z), art = nr === B.palme ? 'palme' : 'baum', schlaege = 0, unten;
-  if (!info(x, y, z).baum) { return; } if (!darfHier(x, y, z, 'baum')) { return; } if (!spiel.frei && !habe('axt')) { melde('Zum Fällen brauchst du eine Axt.', 'axt'); ton('nein'); return; }
+  if (!info(x, y, z).baum) { return; } if (!darfHier(x, y, z, 'baum')) { return; } if (!endlos() && !habe('axt')) { melde('Zum Fällen brauchst du eine Axt.', 'axt'); ton('nein'); return; }
   schauZu(ich, x + 0.5, z + 0.5); ich.hand = 'axt';
   function hau() {
     arbeite('hackt', 0.36, function () { ton('holz'); funken(x + 0.5, y + 0.6, z + 0.5, '#C99A6B', 6, 2); schlaege++; }, function () {
@@ -94,7 +101,7 @@ function faellen(x, y, z) {
       if (b.laub.some(function (p) { return info(p[0], p[1], p[2]).ernte === 'apfel'; }) || spiel.nachwuchs.some(function (n) { return b.laub.some(function (p) { return p[0] === n[0] && p[1] === n[1] && p[2] === n[2]; }); })) { art = 'apfel'; }
       spiel.nachwuchs = spiel.nachwuchs.filter(function (n) { return !b.laub.some(function (p) { return p[0] === n[0] && p[1] === n[1] && p[2] === n[2]; }); });
       b.laub.forEach(function (p, i) { if (i % 4 === 0) { funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#57AA4E', 2, 1.5); } setze(p[0], p[1], p[2], 0); }); b.stamm.forEach(function (p) { setze(p[0], p[1], p[2], 0); });
-      ton('faellt'); wackeln(0.25); if (!spiel.frei) { nimmAuf('holz', b.stamm.length); plus('holz', b.stamm.length); }
+      ton('faellt'); wackeln(0.25); nimmAuf('holz', b.stamm.length); plus('holz', b.stamm.length);
       if (!hol(unten[0], unten[1], unten[2]) && [B.gras, B.erde, B.sand].indexOf(hol(unten[0], unten[1] - 1, unten[2])) >= 0) { setze(unten[0], unten[1], unten[2], B.setzling); spiel.wuchs.push([unten[0], unten[1], unten[2], art, spiel.tag + 3]); }
       passiert('nimmt', 'holz', b.stamm.length); passiert('faellt', art, 1);
     });
@@ -103,19 +110,19 @@ function faellen(x, y, z) {
 }
 /* Kann man diesen Block abbauen? Antwort: '' ja, sonst der Grund */
 function hindernis(x, y, z) {
-  var d = info(x, y, z); if (d.leer || d.wasser) { return 'nichts'; } if (spiel.frei) { return y < 2 ? 'fest' : ''; }
+  var d = info(x, y, z); if (d.leer || d.wasser) { return 'nichts'; } if (endlos()) { return y < 2 ? 'fest' : ''; }
   if (gehoert(x, z) && !(d.id === 'geroell' || d.id === 'fund')) { return 'gehoert'; } if (d.id === 'geroell' || d.id === 'fund') { return habe('hacke') ? '' : 'hacke'; }
   if (!d.mit) { return d.nimm || d.ernte || d.kreuz !== undefined ? '' : 'fest'; } if (d.mit !== 'hand' && !habe(d.mit)) { return d.mit; } if (y < 3) { return 'fest'; } return '';
 }
 function abbauen(x, y, z) {
   var d = info(x, y, z), h = hindernis(x, y, z), g, w;
   if (h) { if (h === 'gehoert') { darfHier(x, y, z, true); } else if (WERKZEUG[h]) { melde('Dafür brauchst du ' + WERKZEUG[h] + '.', h); ton('nein'); } else if (h === 'fest') { melde('Das ist zu hart. Hier geht es nicht weiter.', 'stein'); ton('nein'); } return false; }
-  if (d.nimm && !spiel.frei) { return aufheben(x, y, z); } if (d.ernte && !spiel.frei) { ernten(x, y, z); return true; } if (d.baum && !spiel.frei) { faellen(x, y, z); return true; }
+  if (d.nimm) { return aufheben(x, y, z); } if (d.ernte && !endlos()) { ernten(x, y, z); return true; } if (!endlos() && echterBaum(x, y, z)) { faellen(x, y, z); return true; }
   schauZu(ich, x + 0.5, z + 0.5); w = d.mit && d.mit !== 'hand' ? d.mit : ''; ich.hand = w;
-  arbeite(w ? 'hackt' : 'baut', spiel.frei ? 0.16 : w === 'hacke' ? 0.42 : 0.3, function () {
+  arbeite(w ? 'hackt' : 'baut', endlos() ? 0.16 : w === 'hacke' ? 0.42 : 0.3, function () {
     if (hol(x, y, z) !== d.nr) { return; } blockWeg(x, y, z, d); ton(d.mit === 'hacke' ? 'stein' : d.mit === 'schaufel' ? 'erde' : 'holz');
     funken(x + 0.5, y + 0.5, z + 0.5, blockFarbe(d), 9, 2.2); if (d.id === 'fund') { fundBergen(x, y, z); return; }
-    g = d.gibt; if (g && !spiel.frei) { nimmAuf(g[0], g[1]); plus(g[0], g[1]); passiert('nimmt', g[0], g[1]); } passiert('baut_ab', d.id, 1);
+    g = d.gibt || (d.ernte ? [d.ernte, 1] : null); if (g) { nimmAuf(g[0], g[1]); plus(g[0], g[1]); passiert('nimmt', g[0], g[1]); } passiert('baut_ab', d.id, 1);
   }, function () { ich.hand = ''; });
   return true;
 }
@@ -125,7 +132,7 @@ function blockWeg(x, y, z, d) {
   if (d.id === 'tuer') { if (hol(x, y + 1, z) === B.tueroben) { setze(x, y + 1, z, 0); } tuerenSuchen(); } if (d.id === 'tueroben') { if (hol(x, y - 1, z) === B.tuer) { setze(x, y - 1, z, 0); } tuerenSuchen(); }
   if (d.id === 'truhe') { truheLeeren(x, y, z); }
   /* Was darauf stand und nicht schweben kann */
-  var o = info(x, y + 1, z); if (o.kreuz !== undefined || o.nimm) { setze(x, y + 1, z, 0); if (o.nimm && !spiel.frei) { nimmAuf(o.nimm[0], o.nimm[1]); } }
+  var o = info(x, y + 1, z); if (o.kreuz !== undefined || o.nimm) { setze(x, y + 1, z, 0); if (o.nimm && DING[o.nimm[0]]) { nimmAuf(o.nimm[0], o.nimm[1]); } }
 }
 function blockFarbe(d) { var t = d.s !== undefined ? d.s : d.kaesten ? d.kaesten[0][6] : d.kreuz, f = t === undefined ? '#D9A468' : MALER[t](5, 9) || MALER[t](7, 9) || '#6DB458'; return typeof f === 'string' ? f : '#888888'; }
 function ersetzbar(x, y, z) { var d = info(x, y, z); return d.leer || d.wasser || d.id === 'halme' || d.id === 'setzling'; }
@@ -133,11 +140,11 @@ function ersetzbar(x, y, z) { var d = info(x, y, z); return d.leer || d.wasser |
 function hinsetzen(x, y, z, id) {
   var nr = B[DING[id].block], d = BLOCK[nr], hier = x === ich.x && z === ich.z, i, e;
   if (!drin(x, y, z) || x < 2 || z < 2 || x > W - 3 || z > T - 3 || y > H - 4) { melde('Hier ist die Welt zu Ende.', 'boot'); return false; }
-  if (!spiel.frei && !habe(id)) { return false; } if (!darfHier(x, y, z, true)) { return false; } if (!ersetzbar(x, y, z)) { return false; }
+  if (!endlos() && !habe(id)) { return false; } if (!darfHier(x, y, z, true)) { return false; } if (!ersetzbar(x, y, z)) { return false; }
   for (i = 0; i < leute.length; i++) { e = leute[i]; if (e.x === x && e.z === z && (y === e.y || y === e.y + 1)) { return false; } }
   if (hier && (y === ich.y || y === ich.y + 1)) { if (y !== ich.y || !d.fest || istFest(x, ich.y + 2, z) || istFest(x, ich.y + 1, z)) { return false; } hinstellen(ich, x, z, y + 1); }
-  if (d.id === 'tuer') { if (!ersetzbar(x, y + 1, z)) { melde('Eine Tür braucht zwei Felder Platz nach oben.', 'haus'); return false; } setze(x, y, z, B.tuer); setze(x, y + 1, z, B.tueroben); tuerenSuchen(); } else if (d.id === 'bettkopf') { if (Math.abs(y - ich.y) > 1 && !spiel.frei) { melde('Da oben kommst du nicht ins Bett. Stell es neben dich auf den Boden!', 'bett'); return false; } if (ersetzbar(x, y, z + 1) && istFest(x, y - 1, z + 1) && !(ich.x === x && ich.z === z + 1)) { setze(x, y, z, B.bettkopf); setze(x, y, z + 1, B.bettfuss); } else if (ersetzbar(x, y, z - 1) && istFest(x, y - 1, z - 1) && !(ich.x === x && ich.z === z - 1)) { setze(x, y, z - 1, B.bettkopf); setze(x, y, z, B.bettfuss); } else { melde('Ein Bett braucht zwei freie Felder.', 'bett'); return false; } } else { setze(x, y, z, nr); }
-  if (!spiel.frei) { gibWeg(id, 1); } spiel.gesetzt++; ton('setz'); schauZu(ich, x + 0.5, z + 0.5); funken(x + 0.5, y + 0.1, z + 0.5, '#FFF7E6', 4, 1); arbeite('baut', 0.14, function () { }); passiert('setzt', id, 1, x, y, z); return true;
+  if (d.id === 'tuer') { if (!ersetzbar(x, y + 1, z)) { melde('Eine Tür braucht zwei Felder Platz nach oben.', 'haus'); return false; } setze(x, y, z, B.tuer); setze(x, y + 1, z, B.tueroben); tuerenSuchen(); } else if (d.id === 'bettkopf') { if (Math.abs(y - ich.y) > 1 && !endlos()) { melde('Da oben kommst du nicht ins Bett. Stell es neben dich auf den Boden!', 'bett'); return false; } if (ersetzbar(x, y, z + 1) && istFest(x, y - 1, z + 1) && !(ich.x === x && ich.z === z + 1)) { setze(x, y, z, B.bettkopf); setze(x, y, z + 1, B.bettfuss); } else if (ersetzbar(x, y, z - 1) && istFest(x, y - 1, z - 1) && !(ich.x === x && ich.z === z - 1)) { setze(x, y, z - 1, B.bettkopf); setze(x, y, z, B.bettfuss); } else { melde('Ein Bett braucht zwei freie Felder.', 'bett'); return false; } } else { setze(x, y, z, nr); }
+  if (!endlos()) { gibWeg(id, 1); } spiel.gesetzt++; ton('setz'); schauZu(ich, x + 0.5, z + 0.5); funken(x + 0.5, y + 0.1, z + 0.5, '#FFF7E6', 4, 1); arbeite('baut', 0.14, function () { }); passiert('setzt', id, 1, x, y, z); return true;
 }
 
 /* ---------- Zeit ---------- */
@@ -149,7 +156,7 @@ function lichtTick() {
   for (k = 0; k < 3; k++) { licht.grund[k] = mitte(mitte(a[1][k], b[1][k], t), [0.25, 0.31, 0.44][k], w * 0.85) + wetter.blitz * 0.8; licht.sonne[k] = mitte(a[2][k], b[2][k], t) * (1 - w); }
   licht.tag = mitte(a[3], b[3], t) * (1 - w * 0.8); licht.wolken = 1 - w * 0.5;
   licht.innen[0] = 0.86; licht.innen[1] = 0.82; licht.innen[2] = 0.76;
-  licht.traeger[0] = ich.px; licht.traeger[1] = ich.py + 1; licht.traeger[2] = ich.pz; licht.traeger[3] = habe('laterne') || spiel.frei ? 1.35 : schnitt.modus === 2 ? 0.4 : 0.22;
+  licht.traeger[0] = ich.px; licht.traeger[1] = ich.py + 1; licht.traeger[2] = ich.pz; licht.traeger[3] = habe('laterne') || endlos() ? 1.35 : schnitt.modus === 2 ? 0.4 : 0.22;
 }
 function uhrTick(dt) {
   if (spiel.uhrSteht) { return; } spiel.uhr += dt / 20;                  /* eine Stunde dauert 20 Sekunden */
@@ -179,4 +186,5 @@ function strandMorgen() {
 var teilchen = [];
 function funken(x, y, z, f, n, kraft) { var i, a; for (i = 0; i < n; i++) { a = Math.random() * 6.28; teilchen.push({ x: x, y: y, z: z, vx: Math.cos(a) * kraft * (0.3 + Math.random() * 0.7), vy: 1.5 + Math.random() * 2.5, vz: Math.sin(a) * kraft * (0.3 + Math.random() * 0.7), f: f, r: 0.04 + Math.random() * 0.06, t: 0.5 + Math.random() * 0.4, alt: 0 }); } if (teilchen.length > 260) { teilchen.splice(0, teilchen.length - 260); } }
 function funkenTick(dt) { var i, t, b; for (i = teilchen.length - 1; i >= 0; i--) { t = teilchen[i]; t.alt += dt; if (t.alt > t.t) { teilchen.splice(i, 1); continue; } if (t.schwebt) { t.x += t.vx * dt; t.y += t.vy * dt; t.z += t.vz * dt; continue; } t.vy -= 11 * dt; t.x += t.vx * dt; t.z += t.vz * dt; b = t.y + t.vy * dt; if (istDicht(Math.floor(t.x), Math.floor(b), Math.floor(t.z))) { t.vy = 0; t.vx *= 0.7; t.vz *= 0.7; } else { t.y = b; } } }
+function konfetti() { ['#ED7807', '#1C8C94', '#FFC93C', '#D9534F', '#8B6FC0', '#5BAE52'].forEach(function (f) { funken(ich.px, ich.py + 1.6, ich.pz, f, 9, 3.4); }); }
 var ruettel = 0; function wackeln(s) { ruettel = Math.max(ruettel, s); }

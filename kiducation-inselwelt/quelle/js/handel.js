@@ -9,7 +9,7 @@ var TAUSCH = {
 };
 var WOLLETAUSCH = { gibt: ['wolleweiss', 3], will: ['blume', 5] };
 function angebot(id) {
-  if (geld.art || spiel.frei) { return null; } if (id === 'wolle' && habe('axt')) { return WOLLETAUSCH; }
+  if (geld.art) { return null; } if (id === 'wolle' && habe('axt')) { return WOLLETAUSCH; }
   var a = TAUSCH[spiel.stufe][id]; if (!a || habe('axt')) { return null; } return a;
 }
 var NEINDANKE = {
@@ -61,7 +61,7 @@ function geldRein() { /* Funde vom Strand liegen schon im Rucksack, die Preise f
 function geldTick(dt) { if (geld.art !== 'muschel') { return; } var z = geldmenge() / geld.basis, a = spiel.daten.preisruhe ? 0 : 1 - Math.exp(-dt / 70); if (Math.abs(z - 1) < 0.12) { z = 1; } geld.stufe += (z - geld.stufe) * a; }
 /* Nachts kaufen die Leute untereinander ein, danach ist keine Kasse ganz leer */
 function geldNacht() { var k, s = 0, n = 0; if (geld.art !== 'muschel') { return; } for (k in geld.kassen) { s += geld.kassen[k]; n++; } for (k in geld.kassen) { geld.kassen[k] = Math.round(geld.kassen[k] * 0.4 + s / n * 0.6); } geld.stufe = Math.abs(geldmenge() / geld.basis - 1) < 0.12 ? 1 : geldmenge() / geld.basis; geld.verlauf.push([spiel.tag, preis(2)]); if (geld.verlauf.length > 12) { geld.verlauf.shift(); } }
-function geldAnzeige() { if (spiel.frei) { return ''; } return geld.art === 'muschel' ? 'muschel|' + tausend(habe('muschel')) : geld.art ? geld.art + '|' + tausend(habe(geld.art)) : ''; }
+function geldAnzeige() { return geld.art === 'muschel' ? 'muschel|' + tausend(habe('muschel')) : geld.art ? geld.art + '|' + tausend(habe(geld.art)) : ''; }
 
 function ladenZeigen(id) {
   var inhalt = el('div'), L = LADEN[id], spruch = '';

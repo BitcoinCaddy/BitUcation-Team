@@ -234,6 +234,12 @@ var FUNDTEXT = {
 };
 var FUNDZEIT = { f_muschel: 'vor über 3.000 Jahren', f_gold: 'vor etwa 2.600 Jahren', f_schein: 'vor etwa 1.000 Jahren', f_barren: '19. Jahrhundert', f_karte: 'um 1950', f_goldweg: '1971', f_euro: '2002', f_bitcoin: '2009', f_handy: 'heute' };
 
+/* Was Zwick im freien Spiel rät */
+var FREITIPP = [
+  'Bau, was dir gefällt!', 'Tippe an, was du sammeln willst: Äpfel, Muscheln, Blumen und sogar ganze Bäume.', 'Am Strand findest du morgens manchmal eine Flaschenpost.', 'In der Zeithöhle steckt altes Geld im Stein. Da unten ist es stockdunkel!',
+  'Auf der Sandbank im Südwesten steht eine Truhe. Bau dir doch eine Brücke!', 'Die Leute kaufen dir vieles ab. Von den Muscheln kannst du dir etwas anderes holen.', 'An der Werkbank wird aus Holz und Steinen etwas Neues.', 'Fällst du einen Baum, wächst nach ein paar Tagen ein neuer.'
+];
+
 /* ---------- Plaudereien ---------- */
 var HALLO = {
   mila: ['Hallo! Schön, dich zu sehen.', 'Na, alles klar bei dir?', 'Hast du heute schon einen Apfel gegessen?'], ben: ['Hey! Ich bastle gerade.', 'Pass auf, frisch gestrichen!', 'Suchst du etwas?'], ada: ['Guten Tag! Riechst du das frische Brot?', 'Na, hast du Hunger?', 'Der Ofen ist noch warm.'], wolle: ['Guten Tag, Kind. Ist dir auch warm genug?', 'Eine Masche rechts, eine links … oh, hallo!', 'Komm nur näher!'],
