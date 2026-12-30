@@ -211,7 +211,7 @@ function sucheStart(r) { var q = nachStufe(SUCHE)[r]; suche = { runde: r, ziel: 
 function zahlSuchen(x, z) {
   var s = jetzt(); if (!(s && s.suchspiel) && !spiel.frei && !D().urkunde4) { melde('In diesem Stein klackert etwas. Quibu weiß bestimmt mehr.', 'kristall'); return; } schauZu(ich, x + 0.5, z + 0.5); ich.hand = 'hacke';
   arbeite('hackt', 0.4, function () {
-    var q = suche, n = 1 + Math.floor(Math.random() * 100), y = 13; ton('stein'); funken(x + 0.5, y + 0.9, z + 0.5, '#B79CF2', 5, 1.6); if (!q) { zahlZeigen(x + 0.5, y + 1.6, z + 0.5, String(n), n < 5 ? 'w-heil' : 'w-hieb'); if (n < 5 && D().zahltag !== spiel.tag) { D().zahltag = spiel.tag; nimmAuf('stern', 2); plus('stern', 2); ton('fest'); melde('Eine Zahl unter 5! Das gibt heute zwei Sterntaler.', 'stern'); } return; }
+    var q = suche, n = 1 + Math.floor(Math.random() * 100), y = 13; if (q && q.fertig) { return; } /* schon gefunden: Wer weiterhämmert, darf nicht zweimal gewinnen */ ton('stein'); funken(x + 0.5, y + 0.9, z + 0.5, '#B79CF2', 5, 1.6); if (!q) { zahlZeigen(x + 0.5, y + 1.6, z + 0.5, String(n), n < 5 ? 'w-heil' : 'w-hieb'); if (n < 5 && D().zahltag !== spiel.tag) { D().zahltag = spiel.tag; nimmAuf('stern', 2); plus('stern', 2); ton('fest'); melde('Eine Zahl unter 5! Das gibt heute zwei Sterntaler.', 'stern'); } return; }
     q.versuche++; if (q.versuche > Math.ceil(170 / q.ziel)) { n = 1 + Math.floor(Math.random() * (q.ziel - 1)); } /* Pech soll nicht ewig dauern */ zahlZeigen(x + 0.5, y + 1.6, z + 0.5, String(n), n < q.ziel ? 'w-heil' : 'w-hieb'); if (n < q.ziel) { zahlGefunden(n); }
   }, function () { ich.hand = ''; });
 }

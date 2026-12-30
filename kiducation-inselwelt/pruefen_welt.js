@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Prüfprogramm für die Inselwelt.
 
-     node pruefen_welt.js                      prüft alles, dauert zwei bis drei Minuten
+     node pruefen_welt.js                      prüft alles, dauert knapp fünf Minuten
      node pruefen_welt.js geschichte groessen  prüft nur die genannten Teile
 
    Teile:
@@ -29,13 +29,16 @@ const fehler = [], melde = (t) => { if (fehler.indexOf(t) < 0) { fehler.push(t);
 let browser;
 
 /* still: ohne eigene Schleife, die Zeit läuft nur, wenn das Prüfprogramm sie weiterdreht */
+/* So viele Seiten dürfen zugleich offen sein. Mehr macht alles langsamer und lässt Klicks ins Leere laufen */
+const PLAETZE = Math.max(3, os.cpus().length + 1), schlange = []; let offen = 0;
+function platzFrei() { offen--; if (schlange.length) { schlange.shift()(); } }
 async function seite(breite, hoehe, o) {
-  o = o || {}; const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: !!o.finger, reducedMotion: o.ruhig ? 'reduce' : 'no-preference' }), p = await c.newPage(); p.setDefaultTimeout(8000);
+  if (offen >= PLAETZE) { await new Promise((r) => schlange.push(r)); } offen++; o = o || {}; const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: !!o.finger, reducedMotion: o.ruhig ? 'reduce' : 'no-preference' }), p = await c.newPage(); p.setDefaultTimeout(8000);
   if (o.saat) { await p.addInitScript((s) => { Math.random = () => { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }, o.saat); } /* gleicher Zufall, damit sich ein Fehler wiederholen lässt */
   p.on('pageerror', (e) => melde('Skriptfehler: ' + String(e.stack || e).slice(0, 400))); p.on('console', (m) => { if (m.type() === 'error') { melde('Konsole: ' + m.text().slice(0, 300)); } }); p.on('request', (r) => { if (!/^(file|data|about|blob):/.test(r.url())) { melde('Externe Anfrage: ' + r.url()); } });
   if (!o.laeuft) { await p.addInitScript(() => { window.__stumm = true; }); } await p.goto('file://' + PROBE); return p;
 }
-const ev = (p, t) => p.evaluate((t) => window.__welt.ev(t), t), zu = (p) => p.context().close();
+const ev = (p, t) => p.evaluate((t) => window.__welt.ev(t), t), zu = async (p) => { await p.context().close(); platzFrei(); };
 /* frei: 1 alle Blöcke sind da, 2 selbst sammeln. ab: 1 heißt, die Geschichte beginnt auf der Papageieninsel */
 async function neuesSpiel(p, stufe, frei, ab) { await p.click(frei ? 'text=Freies Spiel' : 'text=Neues Abenteuer'); if (frei) { await p.click('.w-frei-' + frei); } await p.click('.w-alter-' + stufe); if (!frei) { await p.click('.w-insel-' + (ab || 0)); } await p.click('text=Los geht'); }
 
@@ -150,6 +153,8 @@ const AB = +(process.env.AB || 0), KARTEN = [26, 19, 13, 6][AB];
 async function durchspielen(stufe, reihe, laden) {
   const p = await seite(900, 640), wer = ({ k: '6 bis 9', g: '10 bis 14', e: '15 bis 99' })[stufe] + (laden ? ' mit Laden' : ''), anfang = Date.now(); let alt = '', gleich = 0, schritte = 0, geladen = 0, letzter = '';
   await neuesSpiel(p, stufe, 0, AB); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, 'window.__robot.probe = ' + JSON.stringify(reihe));
+  /* Merken, welche Schritte an die Reihe kommen: Keiner darf übersprungen werden */
+  await ev(p, '(function(){var a=losgehen;window.__ge={};__ge[spiel.kapitel+"."+spiel.schritt]=1;losgehen=function(){__ge[spiel.kapitel+"."+spiel.schritt]=1;return a.apply(null,arguments)}})()');
   for (let i = 0; i < 900; i++) {
     const log = await p.evaluate(() => window.__robot.spiele(6)); schritte += log.length; if (process.env.LAUT) { log.forEach((z) => console.log('    ' + stufe + ' ' + z)); }
     const s = await ev(p, 'spiel.kapitel+"."+spiel.schritt+"|"+JSON.stringify(zielJetzt()&&zielJetzt().stand)+"|"+Object.keys(tasche).map(function(k){return k+habe(k)}).join()'), kurz = s.split('|')[0];
@@ -162,7 +167,8 @@ async function durchspielen(stufe, reihe, laden) {
     if (await ev(p, '!!D().urkunde4')) { break; }
     if (fehler.length > 8) { break; }
   }
-  const da = await ev(p, 'JSON.stringify([!!D().urkunde4,spiel.gelernt.length,(zeit/60).toFixed(0),spiel.tag,spiel.tausche])').then(JSON.parse), soll = KARTEN; if (!da[0] || da[1] !== soll) { melde(wer + ': Ende nicht erreicht, ' + da[1] + ' von ' + soll + ' Lernkarten'); }
+  const da = await ev(p, 'JSON.stringify([!!D().urkunde4,spiel.gelernt.length,(zeit/60).toFixed(0),spiel.tag,spiel.tausche,LERNKARTEN.map(function(l,i){return spiel.gelernt.indexOf(i)<0?l.titel:""}).filter(String).slice(-3).join(", ")])').then(JSON.parse), soll = KARTEN; if (!da[0] || da[1] !== soll) { melde(wer + ': Ende nicht erreicht, ' + da[1] + ' von ' + soll + ' Lernkarten, es fehlt ' + da[5]); }
+  const nie = await ev(p, 'KAPITEL.map(function(c,k){return k<' + [0, 7, 13, 20][AB] + '?"":c.schritte.map(function(s,i){return __ge[k+"."+i]?"":(k+1)+"."+i}).filter(String).join(" ")}).filter(String).join(" ")'); if (da[0] && nie) { melde(wer + ': Übersprungene Schritte: ' + nie); }
   console.log(`geschichte ${wer}: ${KARTEN} Kapitel in ${da[2]} Spielminuten, ${da[3]} Tage, ${da[4]}-mal getauscht${laden ? ', ' + geladen + '-mal gespeichert und geladen' : ''} (${Math.round((Date.now() - anfang) / 1000)} s)`); await zu(p);
 }
 const mische = (l) => l.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
@@ -259,14 +265,14 @@ const KIND = `(function () {
     o = z && z.wo ? zielOrt(z.wo) : null;
     if (!o && z && Math.random() < 0.4) { ui.ziel.click(); dreh(0.3); return 'Zielkasten'; } if (!o) { tippen(b * (0.2 + Math.random() * 0.6), h * (0.3 + Math.random() * 0.4)); dreh(1.5); return 'irgendwohin'; }
     s = aufSchirm(o[0], o[1], o[2]);
-    if (s[0] > 25 && s[0] < b - 25 && s[1] > 70 && s[1] < h - 110) { tippen(s[0] + (Math.random() - 0.5) * 30, s[1] - (Math.random() < 0.7 ? 26 : -8) + (Math.random() - 0.5) * 20); dreh(6, ruht); return 'Nadel'; }
+    if (!pfeilOrt && s[0] > 25 && s[0] < b - 25 && s[1] > 60 && s[1] < h - 80) { tippen(s[0] + (Math.random() - 0.5) * 30, s[1] - (Math.random() < 0.7 ? 26 : -8) + (Math.random() - 0.5) * 20); dreh(6, ruht); return 'Nadel'; }
     if (pfeilOrt && Math.random() < 0.5) { tippen(pfeilOrt[0] + (Math.random() - 0.5) * 30, pfeilOrt[1] + (Math.random() - 0.5) * 30); dreh(9, ruht); return 'Pfeil getippt'; }
     x = s[0] - b / 2; y = s[1] - h / 2; r = Math.min((b / 2 - 60) / Math.max(1, Math.abs(x)), (h / 2 - 130) / Math.max(1, Math.abs(y)), 1) * (0.5 + Math.random() * 0.5); tippen(b / 2 + x * r + (Math.random() - 0.5) * 60, h / 2 + y * r + (Math.random() - 0.5) * 60); dreh(5, ruht); return 'Pfeil';
   };
 })()`;
 async function kind() { /* einzeln: NUR=k4 node pruefen_welt.js kind */
-  await Promise.all([['k', 0], ['g', 0], ['k', 1], ['g', 1], ['k', 2], ['g', 2], ['k', 3], ['g', 3]].filter(([s, i]) => !process.env.NUR || process.env.NUR === s + (i + 1)).map(async ([stufe, ab]) => {
-    const handy = Math.random() < 0.5, p = await seite(handy ? 390 : 1000, handy ? 844 : 700), wer = `Kind (${stufe === 'k' ? '6 bis 9' : '10 bis 14'}, Insel ${ab + 1}, ${handy ? 'Handy' : 'Tablet'})`, ende = '!!D().' + ['urkunde', 'urkunde2', 'urkunde3', 'urkunde4'][ab]; await neuesSpiel(p, stufe, 0, ab); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, KIND);
+  await Promise.all([['k', 0], ['g', 0], ['k', 1], ['g', 1], ['k', 2], ['g', 2], ['k', 3], ['g', 3], ['e', 0], ['e', 1], ['e', 2], ['e', 3]].filter(([s, i]) => !process.env.NUR || process.env.NUR === s + (i + 1)).map(async ([stufe, ab]) => {
+    const handy = Math.random() < 0.5, p = await seite(handy ? 390 : 1000, handy ? 844 : 700), wer = `Kind (${({ k: '6 bis 9', g: '10 bis 14', e: '15 bis 99' })[stufe]}, Insel ${ab + 1}, ${handy ? 'Handy' : 'Tablet'})`, ende = '!!D().' + ['urkunde', 'urkunde2', 'urkunde3', 'urkunde4'][ab]; await neuesSpiel(p, stufe, 0, ab); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, KIND);
     let n = 0, letzter = '', seit = 0, fertig = false; const was = {};
     while (!fertig && seit < 900) {
       JSON.parse(await ev(p, '(function(){var l=[],i;for(i=0;i<8;i++){l.push([spiel.kapitel+1+"."+spiel.schritt,__kind()])}return JSON.stringify(l)})()')).forEach(([k, w]) => { n++; if (k !== letzter) { letzter = k; seit = 0; Object.keys(was).forEach((q) => delete was[q]); } seit++; if (w) { was[w] = (was[w] || 0) + 1; } }); fertig = await ev(p, ende);
@@ -653,7 +659,7 @@ async function groessen() {
   const teile = { daten, insel, geschichte, speichern, affe, kind, kampf, hausbau, frei, perlen, sterne, klicks, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
   execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); browser = await chromium.launch();
-  const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { melde(t + ' abgebrochen: ' + String(e.message).split('\n').slice(0, 4).join(' ').slice(0, 300) + ' ' + ((String(e.stack).match(/pruefen_welt\.js:\d+/) || [''])[0])); } };
+  const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { platzFrei(); melde(t + ' abgebrochen: ' + String(e.message).split('\n').slice(0, 4).join(' ').slice(0, 300) + ' ' + ((String(e.stack).match(/pruefen_welt\.js:\d+/) || [''])[0])); } };
   /* Echte Klicks brauchen flüssige Bilder, deshalb laufen diese Teile vor den anderen */
   const echt = ['bedienung', 'frei', 'perlen', 'sterne'];
   await Promise.all(los.filter((t) => echt.indexOf(t) >= 0).map(tu)); await Promise.all(los.filter((t) => echt.indexOf(t) < 0).map(tu));

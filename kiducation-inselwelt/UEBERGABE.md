@@ -1,13 +1,15 @@
 # KidUcation Inselwelt: Übergabe
 
-„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 30.12.2026, Version 3.0. **Es ist noch nicht live.**
+„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 30.12.2026, Version 4.0. **Es ist noch nicht live.**
 
-Es ist eine Blockwelt zum Abbauen und Bauen, von schräg oben gesehen und Feld für Feld begehbar. Auf der **Muschelinsel** erlebt das Kind, warum Menschen Geld erfunden haben. Auf der **Papageieninsel** geht es darum, wie man damit umgeht. Die **Schildkröteninsel** zeigt, wie Bank, Versicherung und Zentralbank funktionieren. Dazwischen fährt ein Boot.
+Es ist eine Blockwelt zum Abbauen und Bauen, von schräg oben gesehen und Feld für Feld begehbar. Auf der **Muschelinsel** erlebt man, warum Menschen Geld erfunden haben. Auf der **Papageieninsel** geht es darum, wie man damit umgeht. Die **Schildkröteninsel** zeigt, wie Bank, Versicherung und Zentralbank funktionieren. In der **Sternenwelt** gibt es ein Geld ohne Chef, das Bitcoin ähnelt. Zwischen den Inseln fährt ein Boot, zu den Sternen fliegt eine Rakete.
+
+Es gibt drei Fassungen: 6 bis 9, 10 bis 14 und **15 bis 99**. Nur in der letzten wird gekämpft.
 
 ## Zum Einfügen in den anderen Claude-Account
 
 ```text
-Ich habe in einem anderen Claude-Account ein neues KidUcation-Spiel gebaut: „Die Insel ohne Geld“, eine Blockwelt zum Bauen und Entdecken mit drei Inseln und 19 Kapiteln.
+Ich habe in einem anderen Claude-Account ein neues KidUcation-Spiel gebaut: „Die Insel ohne Geld“, eine Blockwelt zum Bauen und Entdecken mit drei Inseln, einer Weltraumwelt und 26 Kapiteln. Es gibt drei Altersfassungen: 6 bis 9, 10 bis 14 und 15 bis 99. Nur in der letzten wird gekämpft.
 
 Repo (öffentlich): https://github.com/BitcoinCaddy/BitUcation-Team
 Branch: claude/serene-thompson-f4zhv0
@@ -17,29 +19,36 @@ Falls du nicht an das Repo kommst, hänge ich dir das ZIP an.
 Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 1. Übernimm den Ordner in unser Repo, neben kiducation. Gibt es ihn dort schon, ersetze ihn ganz. An unserem bisherigen Spiel ändert sich dadurch nichts.
 2. Lass das Prüfprogramm laufen und sag mir, ob alles stimmt.
-3. Zeig mir, wie du es auf der Website einbauen würdest: Adresse, Knopf auf der Startseite, Absatz auf der Elternseite, Satz für den Datenschutz. Stell erst live, wenn ich Ja sage.
+3. Zeig mir, wie du es auf der Website einbauen würdest: Adresse, Knopf auf der Startseite, Absatz auf der Elternseite, Satz für den Datenschutz. Frag mich dabei, ob die Fassung 15 bis 99 mit auf die Kinderseite soll. Stell erst live, wenn ich Ja sage.
 ```
 
-## Neu in Version 3.0
+## Neu in Version 4.0
 
-- **Schildkröteninsel** mit sechs neuen Kapiteln. Von oben sieht sie wirklich aus wie eine Schildkröte, davor schwimmt eine kleine. Dazu kommen vier neue Leute (Sami, Frau Taler, Yara, Turmwart Ota) und die Schildkröte Tilda.
-- **Eigenes Geld:** Auf dieser Insel zählen nur Perlen. Sami wechselt Muscheln in Perlen und zurück. Der Kurs ändert sich von Tag zu Tag.
-- **Auf Tilda reiten**, auch übers Meer. In der Geschichte ab Kapitel 18, im freien Spiel sofort.
-- **Neu im freien Spiel:** eigene Beete bepflanzen und ernten, Essen macht schneller, Drachen bauen und steigen lassen, Sparbuch mit Zinsen, am Hebel im Münzturm sitzen.
-- **Nadel und Pfeil lassen sich antippen.** Das Kind läuft dann zum Ziel und tut dort, was zu tun ist. Steht es schon da, erklärt Zwick den nächsten Schritt.
-- **Sammelalbum:** jetzt 79 Dinge.
+**Die Fassung 15 bis 99**
 
-Auf den ersten beiden Inseln behoben. Diese Fehler steckten schon in Version 2.0:
+- Dieselbe Geschichte wie bei 10 bis 14, dazu **25 Kampfszenen** mit 16 Arten von Gegnern und fünf Bossen. Jeder Gegner steht für etwas aus der Welt des Geldes. Die Tabelle weiter unten zeigt es.
+- **Leben, Stufen, Waffen, Rüstung.** Man tippt einen Gegner an oder den Knopf „Angreifen“. Nachts und in der Höhle kommen Gegner auch sonst, Licht hält sie fern. Essen heilt.
+- **Verlieren ist harmlos.** Man wacht am nächsten Morgen auf und kann ein paar verlorene Münzen wieder abholen. In einer Kampfszene geht es gleich noch einmal los und nach jeder Niederlage wird es etwas leichter.
+- **Kämpfe lassen sich abschalten**, jederzeit im Menü. Die Geschichte geht dann ohne sie weiter.
+- **Mehr Hintergrund:** Zu jeder der 26 Lernkarten gibt es einen längeren Text („Mehr wissen“) und eine Meisterfrage zum Mitrechnen.
 
-- **Höhle:** Die Nadel zeigte durch den Fels auf den nächsten Fund. Jetzt zeigt sie auf das Geröll, das im Weg liegt.
-- **Rotes Kreuz:** Der Tipp sagte „Tippe es an, dann gräbst du“. Ein kurzer Tipp grub aber nicht. Jetzt schon.
-- **Bett:** Das Ziel „Bau dir ein Bett“ steckte voller Zwischenschritte. Jetzt steht oben immer nur der nächste. Das Bett findet selbst einen passenden Platz und versperrt nicht mehr den Ausgang.
-- **Sparen auf das Segel:** Die Nadel zeigt, wo es etwas zu verdienen gibt. Hat Ada keine Muscheln mehr, schickt sie das Kind zu jemand anderem.
-- **Karte auf dem Handy:** Der Meeresrand ist nicht mehr zu sehen, Ortsnamen ragen nicht mehr hinaus.
+**Die Sternenwelt**
 
-Spielstände aus Version 1.0 und 2.0 laufen weiter. Geprüft mit acht Ständen, fünf davon hat der Roboter bis zum Ende der Schildkröteninsel gespielt.
+- Sieben neue Kapitel. Das erste spielt noch auf der Schildkröteninsel: Dort wird die Rakete gebaut.
+- Sechs schwebende Planeten mit wenig Schwerkraft. Man springt zwei Stufen auf einmal und alle tragen Raumanzüge. Neu sind der Funkroboter Blip, das Wesen Quibu und der Hund Krümel.
+- **Eigenes Geld:** Hier zählen nur Sterntaler. Neue gibt es fast nur fürs Zahlensuchen.
+- **Im freien Spiel** steht die Rakete von Anfang an auf der Schildkröteninsel. Oben warten Preis-Achterbahn, Zahlensteine, Limostand und ein eigenes Haus mit Terrasse.
+- **Hilfe nach drei Fehlversuchen:** Bei Funknetz und Frachtrakete bietet jemand an, einen Schritt zu übernehmen. Bei den Blitzröhren zeigt die Nadel nach vier Irrwegen den Weg.
 
-## Was in den 19 Kapiteln passiert
+**Überall**
+
+- Das Sammelalbum hat jetzt 94 Dinge, bei 6 bis 9 sind es 91.
+- **Nadel und Pfeil:** Lag das Ziel knapp unter der oberen Leiste, war weder die Nadel noch der Pfeil zu sehen. Jetzt übernimmt dort der Pfeil.
+- **Laden auf einer fremden Insel:** Wer mitten in der Geschichte auf eine andere Insel fuhr und dort neu lud, löste einen Fehler aus. Das ist behoben.
+
+Spielstände aus Version 1.0 bis 3.0 laufen weiter. Geprüft mit zwölf Ständen, acht davon hat der Roboter bis zum Ende der Sternenwelt gespielt. An den drei Inseln selbst hat sich kein einziger Block geändert.
+
+## Was in den 26 Kapiteln passiert
 
 ### Muschelinsel
 
@@ -74,10 +83,34 @@ Spielstände aus Version 1.0 und 2.0 laufen weiter. Geprüft mit acht Ständen, 
 | 17 Bens Melonenbeet | bepflanzt sechs Beete, Jahr für Jahr mit anderem Wetter | Nicht alles auf eine Karte setzen, mehr Gewinn heißt mehr Risiko |
 | 18 Frau Wolles Dach ist weg | sammelt nach dem Sturm Dachteile, reitet dafür übers Meer, baut das Dach und sammelt für den Sturmtopf | Versicherung: vorher einzahlen, dann hilft einer dem anderen |
 | 19 Der Hebel im Münzturm | hält Monat für Monat die Preise ruhig und sagt seine Meinung | Was eine Zentralbank macht, ab 10 Jahren im Vergleich mit Bitcoin |
+| 20 Eine Rakete für alle | verkauft ehrlich zwölf Anteile und baut mit allen die Rakete | Anteile und Aktien: Wer mitverdienen will, kann auch alles verlieren |
 
-Der Grundgedanke: Eigenschaften von Geld sind hier Spielregeln. Äpfel verderben im Rucksack über Nacht. Dicke Steine machen das Kind langsam, alles andere wiegt nichts. Die Preise in den Läden hängen wirklich daran, wie viele Muscheln es auf der Insel gibt. Am Saftstand hat jeder Gast eine eigene Grenze, was ihm ein Becher wert ist. Solange die Brücke kaputt ist, muss man wirklich den Umweg durch die Furt laufen. Und wer nur Melonen pflanzt, steht nach dem Hitzesommer wirklich mit leeren Händen da.
+### Sternenwelt
 
-Man kann die Geschichte auf jeder Insel beginnen: Neues Abenteuer, Alter, Insel. Daneben gibt es überall Rätsel und Witze als Flaschenpost, versteckte Truhen, jeden Tag drei Leute mit einer Bitte und Stellen zum Angeln.
+| Kapitel | Das Kind … | Darum geht es |
+|---|---|---|
+| 21 Wo ist hier der Chef? | verbindet sechs Funkmasten so, dass einer (ab 10 Jahren zwei) ausfallen darf, und testet das mit einem Sonnensturm | Netz ohne Mittelpunkt, Vorteile und Nachteile |
+| 22 Zwölf geheime Wörter | jagt Krümel den Zettel ab, sammelt neue Wörter in der richtigen Reihenfolge, versteckt sie und erkennt falsche Nachrichten | Schlüssel, Sicherung, Betrug. Weg ist weg |
+| 23 Die nächste Rakete, bitte! | belädt die Frachtrakete so, dass möglichst viel Trinkgeld zusammenkommt | Blöcke, Gebühren, Bestätigungen |
+| 24 Die Kristallsucher | hämmert um die Wette mit Robotern auf Zahlensteine | Mining, sinkende Belohnung, Streit um den Strom |
+| 25 Schnell wie der Blitz | trägt Blitze durch Röhren, in die nur eine bestimmte Menge passt | Lightning: Zahlungskanäle und ihre Grenzen |
+| 26 Die Preis-Achterbahn | fährt den Preis als Achterbahn ab, berät drei Leute und sortiert Gerüchte | Schwankung, Risiko, leere Versprechen |
+
+### Kämpfe in der Fassung 15 bis 99
+
+| Boss | Kapitel | Wofür er steht |
+|---|---|---|
+| Steinriese | 4 | Er liegt auf dem ältesten Geld der Insel |
+| Nebelkönig | 6 | Er will, dass niemand mehr weiß, wem was gehört |
+| Druckteufel | 12 | Er druckt Geld, bis es nichts mehr wert ist |
+| Sturmgeist | 18 | Niemand weiß, wen er trifft: Versicherung |
+| Nimmersatt | 26 | Gier |
+
+Dazu kommen unter anderem Langfinger (stehlen), Schimmelschleim (verdirbt Vorräte), Doppler (verdoppeln sich wie Schulden), Blasen (platzen), Truhenbeißer (zu schön, um wahr zu sein), Papierlinge (jeder neue ist schwächer) und Störer (greifen das Netz an).
+
+Der Grundgedanke: Eigenschaften von Geld sind hier Spielregeln. Äpfel verderben im Rucksack über Nacht. Dicke Steine machen das Kind langsam, alles andere wiegt nichts. Die Preise in den Läden hängen wirklich daran, wie viele Muscheln es auf der Insel gibt. Am Saftstand hat jeder Gast eine eigene Grenze, was ihm ein Becher wert ist. Solange die Brücke kaputt ist, muss man wirklich den Umweg durch die Furt laufen. Wer nur Melonen pflanzt, steht nach dem Hitzesommer wirklich mit leeren Händen da. Und wer zu wenige Kabel verlegt, dessen Netz fällt im Sonnensturm wirklich auseinander.
+
+Man kann die Geschichte in jeder Welt beginnen: Neues Abenteuer, Alter, Insel. Daneben gibt es überall Rätsel und Witze als Flaschenpost, versteckte Truhen, jeden Tag drei Leute mit einer Bitte und Stellen zum Angeln.
 
 Im freien Spiel gibt es zwei Arten: „Alles ist da“ mit Blöcken ohne Ende und „Ich sammle selbst“ mit Werkzeug und leerem Rucksack.
 
@@ -85,7 +118,7 @@ Im freien Spiel gibt es zwei Arten: „Alles ist da“ mit Blöcken ohne Ende un
 
 | Pfad | Inhalt |
 |---|---|
-| `fertig/index.html` | das ganze Spiel, eine Datei ohne externe Aufrufe (752 KB, komprimiert 239 KB) |
+| `fertig/index.html` | das ganze Spiel, eine Datei ohne externe Aufrufe (1.025 KB, komprimiert 322 KB) |
 | `quelle/` | alle Quellen, nur hier etwas ändern |
 | `bauen_welt.py` | baut das Spiel, braucht nur Python 3 |
 | `pruefen_welt.js` | prüft alles, braucht Node und Playwright mit Chromium |
@@ -98,20 +131,23 @@ python3 bauen_welt.py
 node pruefen_welt.js
 ```
 
-Das Prüfprogramm baut das Spiel neu und braucht zwei bis drei Minuten. Die wichtigsten Teile:
+Das Prüfprogramm baut das Spiel neu und braucht knapp fünf Minuten. Die wichtigsten Teile:
 
-- **Roboter:** spielt alle 19 Kapitel in beiden Altersstufen durch, einmal auch mit Speichern und Laden nach jedem Schritt.
+- **Roboter:** spielt alle 26 Kapitel in allen drei Fassungen durch, einmal auch mit Speichern und Laden nach jedem Schritt.
+- **Kampf:** gewinnt jede Kampfszene, prüft Licht, Türen, Ohnmacht und den Schalter. Und er stellt sicher, dass bei 6 bis 14 nirgends ein Gegner oder eine Waffe auftaucht.
 - **Affen:** tippen, graben, verkaufen und werfen weg, wie sie wollen. Danach muss die Geschichte trotzdem noch zu schaffen sein.
 - **Kind:** kennt keine Lösungen und tippt nur auf das, was zu sehen ist. Bleibt es hängen, fehlt an dieser Stelle ein Hinweis. Dieser Teil hat die meisten echten Schwächen gefunden.
-- **Klicks:** tippt auf allen Inseln wahllos herum. Bleibt ein einziger Tipp ohne Wirkung und ohne Erklärung, ist das ein Fehler.
+- **Klicks:** tippt in allen vier Welten wahllos herum. Bleibt ein einziger Tipp ohne Wirkung und ohne Erklärung, ist das ein Fehler.
 
 Einzelne Teile gehen auch, zum Beispiel `node pruefen_welt.js daten geschichte`. Alle Teile stehen am Anfang der Datei. Vor den Befehl kann man setzen:
 
 | Zusatz | Wirkung |
 |---|---|
 | `LAUT=1` | zeigt jeden Schritt des Roboters |
-| `AB=1` oder `AB=2` | beginnt die Geschichte auf der zweiten oder dritten Insel, das spart Zeit |
-| `SAAT=123456 NUR=k3` | wiederholt einen einzelnen Affen: Nummer, Altersstufe k oder g, Insel 1 bis 3 |
+| `AB=1`, `AB=2` oder `AB=3` | beginnt die Geschichte auf einer späteren Insel, das spart Zeit |
+| `STUFE=e` | nur eine Fassung: k (6 bis 9), g (10 bis 14) oder e (15 bis 99) |
+| `NUR=e4` | bei `affe` und `kind` nur einen Durchlauf: Fassung und Welt 1 bis 4 |
+| `SAAT=123456 NUR=k3` | wiederholt einen einzelnen Affen genau so, wie er war |
 | `BILDER=ordner` | legt Bilder aller Fenster auf allen Bildschirmgrößen in diesen Ordner, er muss schon da sein |
 
 ## Wo was steht
@@ -123,19 +159,25 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 | **Geschichte der Muschelinsel: alle Texte, Kapitel, Lernkarten, Plaudereien** | `kapitel.js` |
 | **Geschichte der Papageieninsel** | `kapitel2.js` |
 | **Geschichte der Schildkröteninsel** | `kapitel3.js` |
+| **Rakete und Geschichte der Sternenwelt** | `kapitel4.js` |
+| **Fassung 15 bis 99: Kampfszenen, Hintergrundtexte, Meisterfragen** | `erwachsen.js` |
+| Kampf: Gegner, Waffen, Rüstung, Leben, Bosse | `kampf.js` |
 | Besondere Fenster der Papageieninsel: Saftstand, Geheimschrift, Kaufhaus, Rat, Geldscheine, Leihen, Angeln | `spiele2.js` |
 | Spiele der Schildkröteninsel: Wechselstube, Drachenwerkstatt, Bank, Garten, Sturm, Münzturm, eigener Drachen | `spiele3.js` |
+| Spiele der Sternenwelt: Funknetz, Wörter, Fracht, Zahlensuche, Blitzröhren, Achterbahn | `spiele4.js` |
+| Rakete, Leute, Läden und Plaudereien der Sternenwelt | `sterne.js` |
 | Triebwerk der Geschichte, Bauen nach Plan, Museum, Boot | `geschichte.js` |
 | **Liste der Inseln**, Wechsel zwischen ihnen, Segeln | `inseln.js` |
 | Aufbau der Muschelinsel, gemeinsame Helfer für Häuser und Bäume | `insel.js` |
 | Aufbau der Papageieninsel | `insel2.js` |
 | Aufbau der Schildkröteninsel | `insel3.js` |
+| Aufbau der Sternenwelt: Planeten, Röhren, Achterbahn | `insel4.js` |
 | Aufgaben des Tages, Titel | `aufgaben.js` |
 | Tauschen, Läden, Preise, Geldmenge | `handel.js` |
 | Dinge, Rucksack, Rezepte, Sammelalbum | `dinge.js` |
 | Rätsel und Witze der Flaschenpost | `flaschenpost.js` |
 | Blöcke und ihre Oberflächen | `bloecke.js` |
-| Figuren und Tiere | `figuren.js`, Verhalten in `leute.js`, dort auch Tilda und das Reiten |
+| Figuren und Tiere | `figuren.js`, für die Sternenwelt `figuren4.js`, Verhalten in `leute.js`, dort auch Tilda und das Reiten |
 | Sammeln, Fällen, Abbauen, Bauen, Tageszeit | `spieler.js` |
 | Laufen und Wegfindung | `laufen.js` |
 | Maus, Finger, Tasten | `eingabe.js` |
@@ -144,7 +186,7 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 | Licht, Netze, Zeichnen mit WebGL | `welt.js`, `netz.js`, `zeichner.js` |
 | Spielstände | `speichern.js` |
 | Kamera, Karte, Startbildschirm, Hauptschleife | `start.js` |
-| Zeichnungen und Gesichter aus der ersten Kinderwelt | `bilder.js`, für die dritte Insel `bilder3.js` |
+| Zeichnungen und Gesichter aus der ersten Kinderwelt | `bilder.js`, für die dritte Insel `bilder3.js`, für Gegner und Sternenwelt `bilder4.js` |
 
 ## Regeln, die weiter gelten
 
@@ -152,64 +194,76 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 - **Neue Blöcke in `bloecke.js` nur ganz hinten anhängen.** Spielstände merken sich die Nummern. Auch neue Oberflächen gehören ans Ende, sonst sehen alle anderen plötzlich anders aus.
 - **Neue Kapitel nur hinten anhängen.** Sobald das Spiel live ist, verschiebt ein neuer Schritt in der Mitte alle Spielstände dahinter. Dann `VERSION` in `speichern.js` erhöhen, alte Stände werden dann nicht mehr angeboten.
 - **An einer Insel nachträglich nichts verschieben.** Spielstände merken sich nur, was das Kind verändert hat. Rückt ein Haus, steht der eigene Turm auf einmal mitten darin.
-- **Sprache** wie bisher: du-Form, sehr kurze Sätze, „…“ als Anführungszeichen, keine Gedankenstriche, kein Komma vor „und“ zwischen zwei Hauptsätzen. Der vierte Wert einer Gesprächszeile erscheint nur bei 10 bis 14.
-- **Haltung** wie bisher: Vorteile und Nachteile nennen, niemanden überreden. Bitcoin kommt in der Geschichte nur bei 10 bis 14 vor: als Fundstück, auf Lernkarten und im Vergleich mit Bankkonto und Zentralbank. In der Flaschenpost stecken fünf Bitcoin-Rätsel aus der bisherigen Schatzkiste, zwei davon auch für Jüngere.
-- **An drei Stellen gibt es absichtlich keine richtige Antwort:** beim Rat in Kapitel 11, beim Lohn in Kapitel 15 und bei der Frage, wer am Hebel sitzen soll, in Kapitel 19. Das Spiel zeigt nur die Folgen. Das sollte so bleiben.
-- **Keine Kämpfe, kein Chat, keine anderen Spieler, keine Käufe.**
+- **Sprache** wie bisher: du-Form, sehr kurze Sätze, „…“ als Anführungszeichen, keine Gedankenstriche, kein Komma vor „und“ zwischen zwei Hauptsätzen. Der vierte Wert einer Gesprächszeile erscheint erst ab 10.
+- **Haltung** wie bisher: Vorteile und Nachteile nennen, niemanden überreden. Auf den drei Inseln kommt Bitcoin in der Geschichte erst ab 10 vor: als Fundstück, auf Lernkarten und im Vergleich mit Bankkonto und Zentralbank. In der Sternenwelt heißt das Geld Sternengeld und ist ausgedacht. Dort steht Bitcoin auch bei 6 bis 9 auf einigen Karten, vor allem als Warnung: starke Schwankungen, verlorene Schlüssel, Stromverbrauch, leere Versprechen.
+- **An vier Stellen gibt es absichtlich keine richtige Antwort:** beim Rat in Kapitel 11, beim Lohn in Kapitel 15, bei der Frage, wer am Hebel sitzen soll, in Kapitel 19 und bei der eigenen Meinung in Kapitel 26. Das Spiel zeigt nur die Folgen. Das sollte so bleiben.
+- **Bei 6 bis 14 keine Kämpfe, keine Waffen, keine Gegner.** Das Prüfprogramm achtet darauf.
+- **Ab 15 nur harmlose Kämpfe:** Comicfiguren, kein Blut, niemand stirbt. Besiegte Gegner zerfallen zu Funken. Menschen und Tiere der Inseln kann man nicht angreifen.
+- **Ganz ohne Kämpfe?** `MIT_KAMPF = 0` in `grund.js`, dann bietet das Spiel die Fassung 15 bis 99 gar nicht erst an.
+- **Kein Chat, keine anderen Spieler, keine Käufe.**
 - **Nicht mit „Minecraft“ oder „Tibia“ werben.** Das sind geschützte Namen. „Blockwelt“ oder „Bauabenteuer“ sagt dasselbe.
 
 ## Live stellen
 
 1. **Adresse:** zum Beispiel `kids.bitucation.com/insel/`. Dort `fertig/index.html` ablegen, mehr Dateien gibt es nicht.
 2. **Knopf auf der Startseite der Kinderwelt:** „Neu: Die Insel ohne Geld“. Das bisherige Spiel bleibt, wie es ist. Es passt besser in eine Schulstunde und hat Arbeitsblätter.
-3. **Elternseite:** Dort steht sinngemäß, dass nichts gespeichert wird. Für dieses Spiel stimmt das nicht mehr, siehe nächster Punkt.
+3. **Elternseite:** Dort steht sinngemäß, dass nichts gespeichert wird. Für dieses Spiel stimmt das nicht mehr, siehe nächster Punkt. Bleibt die Fassung 15 bis 99 drin, gehört ein ehrlicher Satz zu den Kämpfen dazu.
 4. **Datenschutz:** Ein Haus zu bauen, das beim Schließen verschwindet, wäre Quatsch. Deshalb legt das Spiel bis zu drei Spielstände im Browser des Geräts ab (Local Storage, Schlüssel `kiducation-inselwelt-1` bis `-3` und `-ton`). Übertragen wird nichts. Entwurf für die Datenschutzerklärung, bitte prüfen lassen:
 
    > Beim Spiel „Die Insel ohne Geld“ speichert dein Browser den Spielstand auf deinem Gerät (Local Storage), damit du später weiterspielen kannst. Diese Daten werden nicht an uns oder andere übertragen. Du kannst sie auf dem Startbildschirm des Spiels oder in den Browsereinstellungen löschen.
 
-5. Einmal auf einem echten Tablet und einem Handy anspielen, bevor der Knopf sichtbar wird.
+5. **Vorher entscheiden: Gehört die Fassung mit Kämpfen auf die Kinderseite?** Mein Rat: erst einmal nicht. Für die Kinderseite `MIT_KAMPF = 0` setzen und bauen, die volle Fassung an anderer Stelle anbieten, zum Beispiel auf bitucation.com. Ob eine Alterskennzeichnung nötig ist, bitte klären lassen.
+6. Einmal auf einem echten Tablet und einem Handy anspielen, bevor der Knopf sichtbar wird.
 
 ## Geprüft
 
-- **Chromium, Firefox 162 und WebKit 2.52** (die Technik von Safari): alle 19 Kapitel in beiden Altersstufen.
-- **Freies Spiel** in beiden Arten mit echten Mausklicks: sammeln, fällen, verkaufen, bauen, helfen, segeln, angeln, Geld wechseln, säen, ernten, essen, sparen, Drachen steigen lassen, auf Tilda übers Meer reiten, speichern und laden.
-- **Kinder ohne Vorwissen, simuliert:** tippen nur auf das, was zu sehen ist, und kommen auf jeder Insel bis zum Schluss, auf Tablet und Handy.
-- **Sammeln und Bauen** mit über 12.000 zufälligen Tipps auf drei Inseln, keiner davon ohne Antwort.
-- **Bedienung** mit Maus, Tastatur und Finger, 60 Ansichten auf fünf Bildschirmgrößen von 320 bis 1280 Pixeln.
-- **Sackgassen:** über 50 zufällige Durchläufe mit Version 3.0. Alles, was dabei hängen blieb, ist behoben.
-- **Rechenzeit:** Mit sechsfach gebremstem Prozessor braucht ein Bild im Schnitt drei bis fünf Millisekunden, der Wechsel der Insel gut eine Drittelsekunde. Läuft es trotzdem ruckelig, macht das Spiel das Bild von selbst etwas gröber.
+- **Chromium, Firefox 162 und WebKit 2.52** (die Technik von Safari): In Chromium alle 26 Kapitel in allen drei Fassungen, in den beiden anderen mit dieser Version die ganze Sternenwelt.
+- **Spieler ohne Vorwissen, simuliert:** tippen nur auf das, was zu sehen ist. Bei den letzten 150 zufälligen Durchläufen durch alle vier Welten und alle drei Fassungen kam jeder ans Ende, auf Tablet und Handy, auch durch alle Kämpfe.
+- **Kämpfe:** jede der 25 Szenen einzeln, dazu Licht, Türen, Ohnmacht, Beutel, Heilen und der Schalter. Bei 6 bis 14 taucht nirgends ein Gegner oder eine Waffe auf.
+- **Freies Spiel** in beiden Arten mit echten Mausklicks: sammeln, fällen, verkaufen, bauen, helfen, segeln, angeln, Geld wechseln, säen, ernten, sparen, Drachen steigen lassen, auf Tilda übers Meer reiten, mit der Rakete fliegen, Achterbahn fahren, speichern und laden.
+- **Sackgassen:** 60 zufällige Durchläufe mit Affen in dieser Version, keiner blieb stecken.
+- **Speichern und Laden** nach jedem Schritt der Geschichte in allen drei Fassungen, dazu das Laden auf fremden Inseln. Außerdem prüft das Programm, dass nie ein Schritt übersprungen wird.
+- **Bedienung** mit Maus, Tastatur und Finger, 90 Ansichten auf fünf Bildschirmgrößen von 320 bis 1280 Pixeln.
+- **Zahlen und Fakten** in den Hintergrundtexten: die heiklen einzeln nachgeschlagen, zum Beispiel Falschgeld (EZB), Strommix (Universität Cambridge), Gebührenrekord vom April 2024, verlorene Bitcoin und Bruttoinlandsprodukt.
+- **Rechenzeit:** Mit sechsfach gebremstem Prozessor braucht ein Bild im Schnitt zwei bis fünf Millisekunden, der Wechsel der Welt gut eine Drittelsekunde. Läuft es trotzdem ruckelig, macht das Spiel das Bild von selbst etwas gröber.
 
 ## Nicht geprüft
 
-- **Kein echtes Kind hat es bisher gespielt.** Die Simulation zeigt, ob man weiterkommt. Sie merkt nicht, ob etwas Spaß macht, zu viel Text hat oder langweilig wird.
+- **Kein echtes Kind hat es bisher gespielt** und auch kaum ein Erwachsener. Die Simulation zeigt, ob man weiterkommt. Sie merkt nicht, ob etwas Spaß macht, zu viel Text hat oder langweilig wird.
+- **Ob sich die Kämpfe gut anfühlen.** Gewinnbar sind sie. Ob sie zu leicht, zu schwer oder eintönig sind, weiß niemand.
 - Echte Tablets, vor allem ältere. Die Rechenzeit ist gemessen, die Grafikkarte nicht.
 - Wie die Töne klingen und wie gut die Vorlesestimme verschiedener Geräte ist.
-- Die Spieldauer. „Eine Stunde je Insel“ ist geschätzt.
+- Die Spieldauer. „Eine halbe bis eine ganze Stunde je Welt“ ist geschätzt.
 
 ## Offen und kritisch
 
-- **Es ist jetzt groß genug.** 19 Kapitel sind viel. Bevor eine vierte Welt dazukommt, sollten wirklich Kinder spielen. Sonst wächst etwas weiter, von dem niemand weiß, ob es ankommt.
+- **Kämpfe ändern das Versprechen an die Eltern.** Bisher hieß es: keine Kämpfe. Jetzt steht auf dem Startbildschirm ein Knopf „15 bis 99, mit Kämpfen“ und jedes Kind kann darauf tippen. Eine echte Alterskontrolle gibt es nicht. Deshalb sind die Kämpfe harmlos gezeichnet und deshalb der Rat, sie auf der Kinderseite zunächst wegzulassen.
+- **Es ist jetzt wirklich groß genug.** 26 Kapitel, vier Welten, drei Fassungen, über ein Megabyte. Bevor noch etwas dazukommt, sollten Menschen spielen. Sonst wächst etwas weiter, von dem niemand weiß, ob es ankommt.
+- **Erwachsene spielen eine Kindergeschichte mit Zusatz.** Die Gespräche sind dieselben wie bei 10 bis 14. Mehr Tiefe steckt in den Hintergrundtexten, den Meisterfragen und den Kämpfen. Ob das jemandem mit 35 gefällt oder albern vorkommt, ist offen.
+- **Die Sternenwelt ist für 6 bis 9 anspruchsvoll.** Schlüssel, Gebühren und Zahlungskanäle sind stark vereinfacht. Trotzdem ist es das schwerste Thema im ganzen Spiel.
+- **Zahlen veralten.** In den Hintergrundtexten stehen Werte von 2022 bis 2024 mit Jahreszahl, dazu Angaben wie der Stromverbrauch von Bitcoin. Einmal im Jahr nachsehen, alles steht in `erwachsen.js` in `WISSEN`.
 - **Für Sechsjährige ist es viel Text.** Es gibt einen Vorlesen-Knopf an jedem Gespräch und „Alles vorlesen“ auf dem Startbildschirm. Ob das reicht, zeigen nur Kinder.
-- **Versicherung und Zentralbank sind für die Jüngsten anspruchsvoll.** Bei 6 bis 9 ist der Hebel im Münzturm stark vereinfacht: Perlen einsammeln oder verteilen. Eine echte Zentralbank sammelt kein Geld aus Taschen ein, sie steuert über Zinsen. Bei 10 bis 14 steht das so im Spiel.
-- **Kapitel 16 und 19 spielen vor allem in Fenstern**, weniger in der Blockwelt. Am meisten Abenteuer steckt in Kapitel 18 mit Sturm, Ritt übers Meer und Dachbau.
-- **Einiges doppelt sich mit der bisherigen Kinderwelt.** Die Themen der zweiten und dritten Insel gibt es dort als kleine Spiele. Wer beides spielt, trifft sie ein zweites Mal, nur anders.
+- **Versicherung und Zentralbank sind für die Jüngsten vereinfacht.** Bei 6 bis 9 heißt der Hebel im Münzturm: Perlen einsammeln oder verteilen. Eine echte Zentralbank steuert über Zinsen. Ab 10 steht das so im Spiel.
+- **Die Kapitel 16, 19 und 26 spielen vor allem in Fenstern**, weniger in der Blockwelt.
+- **Einiges doppelt sich mit der bisherigen Kinderwelt.** Wer beides spielt, trifft viele Themen ein zweites Mal, nur anders.
 - **Zwei Spiele heißt doppelte Pflege.** Erst testen, welches Kinder lieber spielen, dann weiterbauen.
 - **Wer schlecht sieht, kann diese Welt nicht spielen.** Dafür bleibt die bisherige Kinderwelt.
 - **Freitext gibt es absichtlich nicht**, also auch keine Namen und keine beschreibbaren Schilder. So entstehen keine persönlichen Daten.
 
 Drei Fragen für den ersten Test mit Kindern: Wo hören sie auf? Welche Texte überspringen sie? Und was erzählen sie danach, ohne dass jemand fragt?
 
-## Eine vierte Welt anbauen
+## Noch eine Welt anbauen
 
-Der Schluss deutet einen hellen Stern an. Das passt zum Weltraum der bisherigen Kinderwelt. Die Technik kennt beliebig viele Inseln. Es braucht:
+Mein Rat: erst testen. Wenn es trotzdem weitergehen soll, kennt die Technik beliebig viele Welten. Es braucht:
 
-1. **Landschaft:** eine Datei wie `insel3.js` mit einer eigenen Bau-Funktion. Häuser, Stände, Bäume und Zäune gibt es als fertige Helfer in `insel.js`.
-2. **Eintrag in `INSELN`** in `inseln.js`: Startplatz, Steg, Bett, Bauplatz, Leute mit Tag- und Nachtplätzen, Läden, Namen auf der Karte, Truhen, Tiere und auf Wunsch ein eigenes Geld. Das Boot bietet die Insel dann von selbst als Ziel an.
-3. **Aufgaben des Tages:** eine vierte Liste in `BITTEN` in `aufgaben.js`.
-4. **Neue Leute:** Aussehen in `LEUTE` in `figuren.js`, Gesicht in `WER` in `bilder3.js`.
-5. **Kapitel:** eine Datei wie `kapitel3.js` mit `KAPITEL.push(...)` und `insel: 3`. Was ein Schritt alles haben kann, steht am Anfang von `geschichte.js`, `kapitel2.js` und `kapitel3.js`.
-6. **Stellen, die nur drei Inseln kennen:** `jeInsel` und die Tipps in `geschichte.js`, `naechsteInsel` und `angekommen` in `inseln.js`, die Auswahl beim Start in `start.js`, die Urkunde. Am schnellsten findet man sie mit einer Suche nach `spiel.insel`, `HALLO3` und `w-insel-`.
-7. **Neue Dateien** in `bauen_welt.py` in die Liste `SKRIPTE` eintragen, in der richtigen Reihenfolge.
-8. **Prüfprogramm:** neue Handgriffe für den Roboter, eine Wegeprüfung wie `insel3` und neue Fenster in `SZENEN`. Danach zuerst den Teil `kind` laufen lassen.
+1. **Landschaft:** eine Datei wie `insel3.js` oder `insel4.js` mit einer eigenen Bau-Funktion. Häuser, Stände, Bäume und Zäune gibt es als fertige Helfer in `insel.js`.
+2. **Eintrag in `INSELN`** in `inseln.js` oder wie bei der Sternenwelt mit `INSELN.push(...)` in `sterne.js`: Startplatz, Steg, Bett, Bauplatz, Leute mit Tag- und Nachtplätzen, Läden, Namen auf der Karte, Truhen, Tiere und auf Wunsch ein eigenes Geld. Mit `all: 1` gibt es Weltraum statt Meer.
+3. **Aufgaben des Tages:** eine weitere Liste in `BITTEN`.
+4. **Neue Leute:** Aussehen in `LEUTE`, Gesicht in `WER`, Beispiele in `figuren4.js` und `bilder4.js`.
+5. **Kapitel:** eine Datei wie `kapitel4.js` mit `KAPITEL.push(...)` und der Nummer der Insel. Was ein Schritt alles haben kann, steht am Anfang von `geschichte.js`, `kapitel2.js`, `kapitel3.js` und `kapitel4.js`.
+6. **Für 15 bis 99:** zu jeder neuen Lernkarte ein Eintrag in `WISSEN`, dazu Kampfszenen in `KAMPF`, beides in `erwachsen.js`.
+7. **Stellen, die nur vier Welten kennen:** `jeInsel`, `reiseZiel` und `INSELZEICHEN` in `geschichte.js`, `naechsteInsel` und `angekommen` in `inseln.js`, die Auswahl beim Start in `start.js`, die Urkunde. Am schnellsten findet man sie mit einer Suche nach `spiel.insel`, `HALLO4` und `w-insel-`.
+8. **Neue Dateien** in `bauen_welt.py` in die Liste `SKRIPTE` eintragen, in der richtigen Reihenfolge.
+9. **Prüfprogramm:** neue Handgriffe für den Roboter (`ziel4`), eine Wegeprüfung wie `insel4` und neue Fenster in `SZENEN`. Danach zuerst den Teil `kind` laufen lassen.
 
-Zwei Tipps: Zuerst die Landschaft bauen und prüfen, ob man überall hinkommt. Danach nichts mehr verschieben und erst dann die Kapitel schreiben. Und jedes neue Fenster einmal als Bild ansehen, denn auf Bildern fallen Fehler auf, die kein Roboter bemerkt: Leute in der Wand, eine Haustür direkt ins Meer, Drachen vor der Nase.
+Zwei Tipps: Zuerst die Landschaft bauen und prüfen, ob man überall hin- und wieder zurückkommt. In der Sternenwelt ging die Haustür zuerst direkt ins Nichts. Danach nichts mehr verschieben und erst dann die Kapitel schreiben. Und jedes neue Fenster einmal als Bild ansehen, denn auf Bildern fallen Fehler auf, die kein Roboter bemerkt.

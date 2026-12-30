@@ -177,7 +177,7 @@ function figurInhalt(id, laune, arme) {
 }
 /* Kopf und Schultern für das Gesprächsfenster */
 /* In der Sternenwelt tragen alle von den Inseln einen Helm */
-function allWer(id) { var w = WER[id], k, a; if (!w || w.malt || w.tier) { return id; } if (!WER['all-' + id]) { a = {}; for (k in w) { a[k] = w[k]; } a.anzug = '#F4F7F8'; WER['all-' + id] = a; } return 'all-' + id; }
+function allWer(id) { var w = WER[id], k, a; if (!w || w.malt || w.tier) { return id; } if (!WER['all-' + id] || id === 'ich') { a = {}; for (k in w) { a[k] = w[k]; } a.anzug = '#F4F7F8'; WER['all-' + id] = a; } return 'all-' + id; }
 function gesicht(id, laune) { if (imAll) { id = allWer(id); } var tier = { zwick: 'krebs', plapper: 'papagei', tilda: 'schildkroete' }[id] || (BILD['g_' + id] ? 'g_' + id : ''); return tier ? '<svg viewBox="0 0 64 64" aria-hidden="true">' + BILD[tier] + '</svg>' : '<svg viewBox="' + ((WER[id] && WER[id].schnitt) || '6 2 88 88') + '" aria-hidden="true">' + figurInhalt(id, laune || 'froh', '') + '</svg>'; }
 function icon(name) { return '<svg viewBox="0 0 64 64" aria-hidden="true">' + (BILD[name] || '') + '</svg>'; }
 /* Schriftzug aus der ersten KidUcation-Welt */
