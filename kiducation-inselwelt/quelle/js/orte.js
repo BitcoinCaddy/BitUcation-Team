@@ -24,6 +24,7 @@ function benutze(x, y, z) {
   }
 }
 function bettFragen(x, y, z) {
+  if (gegnerKommtRan()) { melde('Hier sind noch Gegner in der Nähe. So kannst du nicht schlafen!', 'mond'); ton('nein'); return; }
   if (endlos()) { frage('zwick', 'froh', 'Willst du schlafen?', [['Ja, bis zum Morgen', function () { schlafen(); }, 'sonne'], ['Nur bis zum Abend', function () { spiel.uhr = 20.6; }, 'mond'], ['Nein', function () { }]]); return; } if (gehoert(x, z)) { melde('Das ist nicht dein Bett. Bau dir ein eigenes!', 'bett'); return; }
   if (!istNacht() && spiel.uhr < 18 && !spiel.daten.muede) { frage('zwick', 'froh', 'Es ist noch hell. Willst du trotzdem schlafen, bis es Morgen wird?', [['Ja, gute Nacht!', function () { schlafen(); }], ['Nein, noch nicht', function () { }]]); return; } schlafen();
 }
@@ -32,7 +33,7 @@ function schlafen(danach) {
   reitenAus(); schlaeft = true; ton('schlaf'); leer(ui.schwarz); ui.schwarz.appendChild(el('div', {}, [bildEl('mond', '.w-gross'), el('p', {}, 'Gute Nacht!')])); ui.schwarz.classList.add('w-da'); ich.weg = null; laufRichtung = null;
   var szene = jetzt() && jetzt().nacht; if (szene) { warte(1700, function () { leer(ui.schwarz); ui.schwarz.appendChild(szene()); }); }
   warte(szene ? 5200 : 1500, function () {
-    spiel.uhr = 7; spiel.nachMitternacht = false; spiel.daten.muede = 0; neuerTag(); leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); if (danach) { danach(); }
+    spiel.uhr = 7; spiel.nachMitternacht = false; spiel.daten.muede = 0; if (!szene) { gegnerWeg(); } neuerTag(); leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); if (danach) { danach(); }
     leer(ui.schwarz); ui.schwarz.appendChild(el('div', {}, [bildEl('sonne', '.w-gross'), el('p', {}, 'Tag ' + spiel.tag)])); lichtNachholen(); netzeNachbauen(true);
     warte(1300, function () { schlaeft = false; ui.schwarz.classList.remove('w-da'); passiert('wacht_auf', spiel.tag, 1); speichern(); });
   });

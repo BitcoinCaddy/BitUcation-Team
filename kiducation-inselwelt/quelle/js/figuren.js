@@ -147,6 +147,7 @@ function rolliMalen() {
   var s; teil(0, 0, 0); kiste(-5, 5.500, -4, 5, 7.200, 5, '#3F5560'); kiste(-5, 7, -5, 5, 15, -3.700, '#3F5560'); kiste(-4.600, 0.300, 5, 4.600, 1, 10.500, '#6E7F86'); kiste(-4, 0, 4.500, -2.800, 2.500, 6.500, '#3A2A25'); kiste(2.800, 0, 4.500, 4, 2.500, 6.500, '#3A2A25');
   for (s = -1; s < 2; s += 2) { kiste(s * 6.900 - 0.900, 0, -3.500, s * 6.900 + 0.900, 11, 3, '#3A2A25'); kiste(s * 6.900 - 0.880, 2.200, -5.700, s * 6.900 + 0.880, 8.800, 5.200, '#3A2A25'); kiste(s * 6.900 - 1.100, 3.500, -2, s * 6.900 + 1.100, 7.500, 1.500, '#B7C3C7'); }
 }
+function klingeMalen(f, g, l) { kiste(-0.700, -8.700, -2.500, 0.700, -7.300, 1.500, g); kiste(-2.600, -9, 1.500, 2.600, -7, 2.600, g); kiste(-1.300, -8.500, 2.600, 1.300, -7.500, l - 2, f); kiste(-0.700, -8.400, l - 2, 0.700, -7.600, l, f); }
 /* Was jemand in der Hand hält, hängt am rechten Arm */
 function handDing(d) {
   switch (d) {
@@ -154,6 +155,9 @@ function handDing(d) {
     case 'hacke': kiste(-0.700, -9, -1, 0.700, -7, 9, '#8A5A3C'); kiste(-0.700, -13, 7, 0.700, -3, 9, '#8C979B'); kiste(-0.600, -14.500, 6, 0.600, -12.500, 8, '#C7D5DA'); kiste(-0.600, -3.500, 6, 0.600, -1.500, 8, '#C7D5DA'); break;
     case 'schaufel': kiste(-0.700, -9, -1, 0.700, -7, 8, '#8A5A3C'); kiste(-2, -10, 8, 2, -6, 13, '#A9B7BC'); break;
     case 'laterne': kiste(-0.400, -9, -0.400, 0.400, -7, 0.400, '#5E3B26'); kiste(-1.800, -10, -1.800, 1.800, -9, 1.800, '#5E3B26'); kiste(-1.500, -13.500, -1.500, 1.500, -10, 1.500, '#FFE9A8'); kiste(-1.800, -14.300, -1.800, 1.800, -13.500, 1.800, '#5E3B26'); break;
+    case 'knueppel': kiste(-0.800, -9, -1, 0.800, -7, 5, '#8A5A3C'); kiste(-1.400, -9.600, 5, 1.400, -6.600, 11, '#A9744F'); break;
+    case 'holzschwert': case 'steinschwert': case 'kristallschwert': case 'sternenklinge': klingeMalen(d === 'holzschwert' ? '#C08A52' : d === 'steinschwert' ? '#A9B7BC' : d === 'kristallschwert' ? '#8CDCE8' : '#E8D9FF', d === 'sternenklinge' ? '#FFC93C' : d === 'kristallschwert' ? '#5B3FA0' : '#5E3B26', d === 'sternenklinge' ? 21 : 18); break;
+    case 'schleuder': kiste(-0.600, -10, -1, 0.600, -6, 1, '#8A5A3C'); kiste(-2.200, -9, 1, -1.200, -7, 5, '#8A5A3C'); kiste(1.200, -9, 1, 2.200, -7, 5, '#8A5A3C'); kiste(-2, -8.400, 4.400, 2, -7.700, 5, '#3A2A25'); break;
     case 'angel': kiste(-0.400, -8.500, -1, 0.400, -7.500, 22, '#C08A52'); kiste(-0.250, -8.300, 21.500, 0.250, -6, 22.200, '#6B4630'); break;
     default: kiste(-2.200, -11, -2.200, 2.200, -6.600, 2.200, '#D9A468');
   }

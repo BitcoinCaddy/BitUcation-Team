@@ -1,11 +1,11 @@
 /* ---------- Was in den sieben Kapiteln passiert ----------
    Texte: [wer, Laune, Text für alle, Zusatz für 10 bis 14] */
-function aepfelNoetig() { return TAUSCH[spiel.stufe].ada.will[1]; }
+function aepfelNoetig() { return nachStufe(TAUSCH).ada.will[1]; }
 function holzWert() { return habe('holz') * 4 + habe('bretter') + (D().verbaut || 0); }
 var HOLZZIEL = 56;
 /* Wen soll man als Nächstes fragen? Folgt der Tauschkette rückwärts, soweit das Kind sie schon kennt */
 function kettenZiel() {
-  var T = TAUSCH[spiel.stufe], id = 'ben', z = D().zettel || {}, a, n, i, k;
+  var T = nachStufe(TAUSCH), id = 'ben', z = D().zettel || {}, a, n, i, k;
   for (i = 0; i < 9; i++) { a = T[id]; if (!z[id] || habe(a.will[0]) >= a.will[1]) { return id; } n = null; for (k in T) { if (T[k].gibt[0] === a.will[0]) { n = k; } } if (!n) { return apfelbaum(); } id = n; }
   return 'ben';
 }
@@ -23,8 +23,8 @@ var VORSTELLEN = {
     ada: [['ada', 'froh', 'Ein Brot? Gern! Ich brauche nur acht Äpfel für meinen Kuchen.']]
   }
 };
-function ketteReden(id) { return function () { var z = D().zettel || {}, a = TAUSCH[spiel.stufe][id]; if (z[id] || !VORSTELLEN[spiel.stufe][id]) { if (a) { tauschen(id); } return; } rede(VORSTELLEN[spiel.stufe][id], function () { tauschen(id); }); }; }
-var KETTE = {}; ['wolle', 'jonte', 'ada', 'tarik', 'lin', 'ben'].forEach(function (id) { KETTE[id] = function () { if (!TAUSCH[spiel.stufe][id]) { standard(id); return; } ketteReden(id)(); }; });
+function ketteReden(id) { return function () { var z = D().zettel || {}, a = nachStufe(TAUSCH)[id]; if (z[id] || !nachStufe(VORSTELLEN)[id]) { if (a) { tauschen(id); } return; } rede(nachStufe(VORSTELLEN)[id], function () { tauschen(id); }); }; }
+var KETTE = {}; ['wolle', 'jonte', 'ada', 'tarik', 'lin', 'ben'].forEach(function (id) { KETTE[id] = function () { if (!nachStufe(TAUSCH)[id]) { standard(id); return; } ketteReden(id)(); }; });
 function standard(id) { var s = jetzt(), f = s && s.spricht; if (f) { s.spricht = null; } sprich(id); if (f) { s.spricht = f; } }
 
 /* Alle zusammen auf dem Markt, im Halbkreis um die Glocke */
@@ -92,7 +92,7 @@ var BUCHZEILEN = { k: [['Mila', 12, 12], ['Ben', 8, 8], ['Ada', 15, 15], ['Klunk
 var BUCHLEUTE = function () { return gross() ? ['mila', 'ben', 'ada', 'lin'] : ['mila', 'ben', 'ada']; };
 function buchBild(titel, zeilen, spalte, tipp, markiert) { return el('div.w-inselbuch', {}, [el('b', {}, titel)].concat(zeilen.map(function (z, i) { return el(tipp ? 'button.w-buchzeile' + (markiert.indexOf(i) >= 0 ? '.w-gefunden' : '') : 'div.w-buchzeile', tipp ? { type: 'button', klick: function () { tipp(i); } } : {}, [el('span', {}, z[0]), el('b', {}, String(z[spalte]))]); }))); }
 function buchZeigen() {
-  var s = jetzt(), inhalt = el('div'), z = BUCHZEILEN[spiel.stufe], da = [], falsch = z.map(function (l, i) { return l[1] !== l[2] ? i : -1; }).filter(function (i) { return i >= 0; }), text = 'Links steht, was sich die anderen gestern notiert haben. Rechts liegt Klunkers Buch. Tippe auf ' + (falsch.length > 1 ? 'die zwei Zeilen' : 'die Zeile') + ' in Klunkers Buch, die nicht stimmt!';
+  var s = jetzt(), inhalt = el('div'), z = nachStufe(BUCHZEILEN), da = [], falsch = z.map(function (l, i) { return l[1] !== l[2] ? i : -1; }).filter(function (i) { return i >= 0; }), text = 'Links steht, was sich die anderen gestern notiert haben. Rechts liegt Klunkers Buch. Tippe auf ' + (falsch.length > 1 ? 'die zwei Zeilen' : 'die Zeile') + ' in Klunkers Buch, die nicht stimmt!';
   if (!s || !s.buch) { melde(spiel.kapitel < 5 ? 'Ein leeres Buch. Wofür das wohl gut ist?' : 'Das Inselbuch. Alle haben jetzt das gleiche.', 'buch'); return; }
   function male() { leer(inhalt); inhalt.appendChild(el('p', { role: 'status' }, text)); inhalt.appendChild(el('div.w-buecher', {}, [buchBild('Zettel von gestern', z, 1), buchBild('Klunkers Buch', z, 2, function (i) { if (falsch.indexOf(i) < 0) { ton('nein'); text = 'Diese Zeile stimmt. Vergleiche die Zahlen genau!'; male(); return; } if (da.indexOf(i) < 0) { da.push(i); } ton('ja'); if (da.length < falsch.length) { text = 'Erwischt! Eine zweite Zeile stimmt auch nicht.'; male(); } else { fensterZu(true); naechster(); } }, da)])); }
   male(); fenster('Das Inselbuch', [inhalt], { breit: 1 });
@@ -102,12 +102,12 @@ function schummelRunde() {
   function male() { leer(inhalt); inhalt.appendChild(el('p', { role: 'status' }, text)); inhalt.appendChild(el('div.w-buecher', {}, l.map(function (b) { return el('button.w-buchknopf', { type: 'button', klick: function () { if (b[0] !== 'Klunker') { ton('nein'); text = 'Dieses Buch sagt dasselbe wie die meisten anderen. Schau noch einmal!'; male(); return; } fensterZu(true); D().ehrlich = 1; rede([['mila', 'strahlt', 'In allen anderen Büchern steht zehn! Nur in deinem steht tausend, Käpt’n.'], ['klunker', 'traurig', 'Na gut, ihr habt gewonnen. Gegen so viele Bücher komme ich nicht an. Ab morgen verkaufe ich lieber Eis.'], ['mila', 'froh', geld.buch ? 'Und hier sind deine ' + geld.buch + ' Muscheln zurück. Alles genau aufgeschrieben!' : 'Und niemand muss mehr einem Einzelnen vertrauen.']], function () { if (geld.buch) { nimmAuf('muschel', geld.buch); plus('muschel', geld.buch); geld.buch = 0; } lernen(5, naechster); }); } }, [dingBild('buch'), el('span', {}, 'Buch von ' + b[0]), el('b', {}, 'Klunker: ' + tausend(b[1]))]); }))); }
   male(); fenster('Alle Bücher auf einen Blick', [inhalt], { breit: 1, fest: 1 });
 }
-function extraRezepte() { return spiel.kapitel >= 5 && !spiel.frei ? [['buch', 1, { palmblatt: 2, stock: 1 }, 0]] : []; }
+function extraRezepte() { return (spiel.kapitel >= 5 && !spiel.frei ? [['buch', 1, { palmblatt: 2, stock: 1 }, 0]] : []).concat(kaempft() ? KAMPFREZEPT : []); }
 
 /* ---------- Was immer passieren kann ---------- */
 function nebenbei() {
   var d = D(), l; if (spiel.kapitel > 1 && istNacht() && d.nachtTag !== spiel.tag && spiel.uhr > 20.5) { d.nachtTag = spiel.tag; melde('Es wird dunkel. Dein Bett wartet!', 'mond'); }
-  if (spiel.kapitel < 2 && spiel.uhr > 17.5) { spiel.uhr = 17.5; }
+  if (spiel.kapitel < 2 && spiel.uhr > 17.5 && !(D().szenen || {})['2.5']) { spiel.uhr = 17.5; }
   /* Klunkers Eisstand: eine Versuchung am Tag, solange man spart */
   if (d.ehrlich && !d.segelWeg && !spiel.insel && geld.art === 'muschel' && d.eisTag !== spiel.tag && !habe('segel') && habe('muschel') >= preis(2)) { l = leuteFinden('klunker'); if (abstand(l.x, l.z) < 4) { d.eisTag = spiel.tag; frage('klunker', 'froh', 'Eis! Leckeres Eis! Eine Kugel für nur ' + preis(2) + ' Muscheln!', [['Eine Kugel, bitte!', function () { gibWeg('muschel', preis(2)); geld.kassen.klunker += preis(2); flott = 40; d.eis = (d.eis || 0) + 1; ton('ja'); rede([['zwick', '', 'Mmh! Davon wirst du ganz flott. Dein Segel dauert jetzt nur ein bisschen länger.']]); }, 'eis'], ['Nein danke, ich spare', function () { rede([['klunker', 'denkt', 'Na gut. Morgen stehe ich wieder hier. Eis schmeckt auch morgen.']]); }, 'segel']]); } }
 }
@@ -138,7 +138,7 @@ function bettSchritt() { if (habe('werkbank')) { return 'stellen'; } if (habe('b
 var KAPITEL = [
   { titel: 'Die Insel ohne Geld', schritte: [
     { ziel: 'Lauf zu Mila', bild: 'mila', wo: 'mila', tipp: 'Tippe auf den Boden, dann läufst du dorthin. Mila steht bei ihren Apfelbäumen. Folge dem orangen Pfeil!',
-      los: function () { rede([['zwick', '', 'Aufwachen! Das Meer hat dich angespült. Ich bin Zwick.'], ['zwick', '', 'Dein Floß ist leider Kleinholz. Aber keine Sorge: Auf der Muschelinsel hilft man sich.', 'Nur eins ist seltsam: Geld kennt hier niemand.'], ['zwick', '', 'Tippe auf den Boden oder nimm die Pfeiltasten. Der orange Pfeil zeigt dir den Weg zu Mila!']]); },
+      los: function () { rede([['zwick', '', 'Aufwachen! Das Meer hat dich angespült. Ich bin Zwick.'], ['zwick', '', 'Dein Floß ist leider Kleinholz. Aber keine Sorge: Auf der Muschelinsel hilft man sich.', 'Nur eins ist seltsam: Geld kennt hier niemand.'], kaempft() ? ['zwick', '', 'Und nachts ist es hier nicht ganz geheuer. Aber dazu später.'] : null, ['zwick', '', 'Tippe auf den Boden oder nimm die Pfeiltasten. Der orange Pfeil zeigt dir den Weg zu Mila!']]); },
       spricht: { mila: function () { rede([['mila', 'staunt', 'Oh, hallo! Dich hat ja der Sturm gebracht!'], ['mila', 'froh', 'Du brauchst ein neues Boot? Dafür musst du Bretter haben, zwei Seile und ein Segel. Das dauert eine Weile.'], ['mila', 'froh', 'Fang mit einer Axt an! Ben hat eine übrig. Und nimm dir Äpfel mit, so viele du willst.', 'Geld gibt es hier nicht. Wer etwas braucht, muss tauschen.']], naechster); } } },
     { ziel: function () { return 'Pflücke ' + (gross() ? 'acht' : 'sechs') + ' Äpfel'; }, bild: 'apfel', wo: apfelbaum, stand: function () { return [habe('apfel'), aepfelNoetig()]; }, fertig: function () { return habe('apfel') >= aepfelNoetig(); }, tipp: 'Siehst du die roten Punkte in den Bäumen? Das sind Äpfel. Tippe sie an!' },
     { ziel: 'Frag Ben nach seiner Axt', bild: 'ben', wo: 'ben', tipp: 'Ben steht vor seiner Werkstatt mit dem türkisen Dach.', los: function () { spiel.wegschritte = 0; D().kette = 0; },
@@ -234,6 +234,7 @@ function ablegen() {
   var t = 0; function weiter() { t += 0.05; D().abfahrt = t; kamera.fahrt = [66 + Math.sin(t * 0.3) * t * 0.1, 12, 62 + t * t * 0.07, 28 + t * 2.4]; if (t < 9) { warte(50, weiter); } else { urkundeZeigen(); } } weiter();
 }
 function urkundenFenster(text, zahlen, insel, fuss, knoepfe) {
+  if (erwachsen()) { zahlen = zahlen.concat([[meisterStand(), 'Meisterfragen gelöst']]); if (D().besiegt) { zahlen.push([D().besiegt, 'Gegner besiegt']); } }
   fenster('Du hast es geschafft!', [el('div.w-urkunde', {}, [el('div.w-logo', { html: LOGO_KID }), el('h3', {}, 'Urkunde'), el('p', {}, text), el('div.w-zahlen', {}, zahlen.map(function (z) { return el('div', {}, [el('b', {}, tausend(z[0])), el('span', {}, z[1])]); })),
     el('div.w-stempel', { 'aria-hidden': 'true' }, LERNKARTEN.map(function (k) { return (k.insel || 0) === insel ? el('i.w-an', { html: icon(INSELZEICHEN[insel]) }) : null; }))]), el('p.w-leise', {}, fuss), el('div.w-reihe', {}, knoepfe)], { breit: 1, fest: 1 });
 }

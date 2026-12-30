@@ -2,7 +2,7 @@
 var spiel = { tag: 1, uhr: 8, stufe: 'k', frei: false, an: false, pause: false, vorlesen: false, kapitel: 0, schritt: 0, daten: {}, schritte: 0, tausche: 0, kaeufe: 0, gesetzt: 0, wuchs: [], nachwuchs: [], gelernt: [] };
 var ich = laeufer(15, 51, { y: 11 }), aussehen = { haut: '#E3A983', haar: '#5B3420', kleid: '#FFC93C', rand: '#D99A00', art: 'kurz', hose: '#2C6FA8', kappe: '#D9534F' };
 var TEMPO = 5.2, vorhaben = null, laufRichtung = null, sperre = 0, flott = 0, amRand = 0, arbeit = null, tuerListe = [];
-function gross() { return spiel.stufe === 'g'; }
+function gross() { return spiel.stufe !== 'k'; } /* ab 10 Jahren. Die Fassung 15 bis 99 (stufe e) baut darauf auf, siehe kampf.js */
 /* Freies Spiel: 1 heißt, alle Blöcke sind unbegrenzt da. 2 heißt, man sammelt alles selbst. Alte Spielstände haben hier true */
 function endlos() { return !!spiel.frei && spiel.frei !== 2; }
 
@@ -68,7 +68,7 @@ function darfHier(x, y, z, laut) {
 }
 function aufheben(x, y, z) {
   var d = info(x, y, z), n; if (!d.nimm) { return false; }
-  if (d.id === 'flasche') { setze(x, y, z, 0); ton('fund'); flascheOeffnen(); return true; } if (d.id === 'spur') { setze(x, y, z, 0); ton('nimm'); funken(x + 0.5, y + 0.2, z + 0.5, '#8B6FC0', 6, 1.2); passiert('spur', 'spur', 1, x, y, z); return true; }
+  if (d.id === 'geldbeutel') { setze(x, y, z, 0); beutelHolen(); return true; } if (d.id === 'flasche') { setze(x, y, z, 0); ton('fund'); flascheOeffnen(); return true; } if (d.id === 'spur') { setze(x, y, z, 0); ton('nimm'); funken(x + 0.5, y + 0.2, z + 0.5, '#8B6FC0', 6, 1.2); passiert('spur', 'spur', 1, x, y, z); return true; }
   if (jetzt() && jetzt().beeternte && beetNr(x, z) >= 0 && y === GRUND + 1) { beetErnten(beetNr(x, z)); return true; }
   n = d.nimm; setze(x, y, z, 0); nimmAuf(n[0], n[1]); plus(n[0], n[1]); ton(n[0] === 'muschel' ? 'muschel' : 'nimm');
   if (n[0] === 'muschel') { spiel.daten.strandmuscheln = (spiel.daten.strandmuscheln || 0) + 1; geldRein(1); }

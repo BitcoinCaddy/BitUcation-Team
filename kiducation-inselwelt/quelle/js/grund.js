@@ -1,5 +1,6 @@
 /* ---------- Helfer, die alle anderen Dateien benutzen ---------- */
 var W = 96, T = 72, H = 32;  /* So groß ist die Welt: breit (x), tief (z), hoch (y) */
+var MIT_KAMPF = 1;           /* 0: Die Fassung 15 bis 99 mit Kämpfen wird gar nicht angeboten */
 var MEER = 10;               /* In dieser Schicht steht das Meer */
 
 function klemme(v, a, b) { return v < a ? a : v > b ? b : v; }

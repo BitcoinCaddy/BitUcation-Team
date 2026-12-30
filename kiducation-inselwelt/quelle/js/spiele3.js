@@ -59,7 +59,7 @@ function haufenBild(c, ding, gruppen) {
   return l;
 }
 function kundeZeigen(danach) {
-  var l = KUNDEN[spiel.stufe], i = D().kunde || 0, c = l[i], soll = c.zurueck ? c.hat * c.je : c.hat / c.je * (c.paar || 1), gibt = c.zurueck ? 'muschel' : 'perle', nimmt = c.zurueck ? 'perle' : c.ding || 'muschel', n = 0, inhalt = el('div'), text = c.sagt, gut = false, falsch = false, g = gaeste[0]; WER.gast = wieLeute(g ? g.wer : gastAussehen());
+  var l = nachStufe(KUNDEN), i = D().kunde || 0, c = l[i], soll = c.zurueck ? c.hat * c.je : c.hat / c.je * (c.paar || 1), gibt = c.zurueck ? 'muschel' : 'perle', nimmt = c.zurueck ? 'perle' : c.ding || 'muschel', n = 0, inhalt = el('div'), text = c.sagt, gut = false, falsch = false, g = gaeste[0]; WER.gast = wieLeute(g ? g.wer : gastAussehen());
   function male() {
     leer(inhalt); inhalt.appendChild(kopfzeile('gast', gut ? 'strahlt' : falsch ? 'denkt' : 'froh', text, gut)); inhalt.appendChild(haufenBild(c, nimmt, falsch || gut));
     if (c.neu && !gut && !falsch) { inhalt.appendChild(el('p.w-brief', {}, c.neu)); }
@@ -89,9 +89,9 @@ var TEAM = {
 var werkstatt = null;
 function stationOrt(s) { var i; for (i = 0; i < 4; i++) { if (STATIONEN[i][0] === s) { return [STATIONEN[i][1], STATIONZ]; } } return null; }
 /* Allein: von Tisch zu Tisch laufen, jeder Handgriff dauert */
-function alleinNaechste() { return TEAM[spiel.stufe].stationen[D().handgriff || 0]; }
+function alleinNaechste() { return nachStufe(TEAM).stationen[D().handgriff || 0]; }
 function stationZeigen(x) {
-  var s = jetzt(), st = STATIONEN.filter(function (q) { return q[1] === x; })[0], l = TEAM[spiel.stufe].stationen; if (!st) { return; }
+  var s = jetzt(), st = STATIONEN.filter(function (q) { return q[1] === x; })[0], l = nachStufe(TEAM).stationen; if (!st) { return; }
   if (!s || !s.allein) { if (s && s.team) { teamZeigen(); return; } melde('Hier wird ' + { st_schneiden: 'Papier geschnitten', st_kleben: 'geklebt', st_malen: 'gemalt', st_knoten: 'die Schnur geknotet' }[st[0]] + '.', STATION[st[0]][1]); return; }
   if (!alleinNaechste()) { return; } /* schon alles fertig */
   if (st[0] !== alleinNaechste()) { ton('nein'); melde(l.indexOf(st[0]) < 0 ? 'Diesen Tisch brauchst du heute nicht.' : 'Erst kommt etwas anderes: ' + STATION[alleinNaechste()][0] + '!', STATION[alleinNaechste()][1]); return; }
@@ -99,7 +99,7 @@ function stationZeigen(x) {
 }
 /* Zu viert: Wer steht an welchem Tisch? */
 function teamZeigen() {
-  var t = TEAM[spiel.stufe], wer = D().team || (D().team = {}), an = null, inhalt = el('div'), namen = Object.keys(t.leute); if (werkstatt) { return; }
+  var t = nachStufe(TEAM), wer = D().team || (D().team = {}), an = null, inhalt = el('div'), namen = Object.keys(t.leute); if (werkstatt) { return; }
   function frei() { return namen.filter(function (n) { return !t.stationen.some(function (s) { return wer[s] === n; }); }); }
   function sterne(n, i) { var w = t.leute[n][i]; return el('span.w-koennen', { 'aria-label': w + ' in der Stunde' }, [0, 1, 2, 3, 4, 5].slice(0, gross() ? 6 : 3).map(function (k) { return el('i' + (k < w ? '.w-an' : '')); })); }
   function male() {
@@ -113,17 +113,17 @@ function teamZeigen() {
 }
 /* Die Werkstatt läuft im Zeitraffer: Eine Stunde dauert fünf Sekunden. stapel[i] liegt vor Tisch i und wartet */
 function werkstattStart() {
-  var t = TEAM[spiel.stufe], p = {}; werkstatt = { t: 0, fertig: 0, stapel: t.stationen.map(function (s, i) { return i ? 0 : 12; }), arbeit: t.stationen.map(function () { return 0; }), tempo: t.stationen.map(function (s, i) { return t.leute[D().team[s]][i]; }) };
+  var t = nachStufe(TEAM), p = {}; werkstatt = { t: 0, fertig: 0, stapel: t.stationen.map(function (s, i) { return i ? 0 : 12; }), arbeit: t.stationen.map(function () { return 0; }), tempo: t.stationen.map(function (s, i) { return t.leute[D().team[s]][i]; }) };
   t.stationen.forEach(function (s) { var o = stationOrt(s); p[D().team[s]] = [o[0], STATIONZ - 1, null, 'still', 0]; }); D().plaetze = p; Object.keys(p).forEach(function (n) { var l = leuteFinden(n); hinstellen(l, p[n][0], p[n][1]); l.zielDreh = 0; }); ton('glocke'); kasseMalen3();
 }
 function werkstattTick(dt) {
   var w = werkstatt, i, n = w.stapel.length, l, h = dt / 5 * 3 / Math.min.apply(null, w.tempo); w.t += h; /* langsame Gruppen laufen schneller ab, damit niemand lange warten muss */
-  for (i = 0; i < n; i++) { if (w.stapel[i] > 0) { w.arbeit[i] += h * w.tempo[i]; l = leuteFinden(D().team[TEAM[spiel.stufe].stationen[i]]); l.tut = 'hackt'; l.schlag = (w.arbeit[i] * 3) % 1; if (w.arbeit[i] >= 1) { w.arbeit[i] = 0; w.stapel[i]--; if (i < n - 1) { w.stapel[i + 1]++; } else { w.fertig++; ton('setz'); kasseMalen3(); } } } else { w.arbeit[i] = 0; l = leuteFinden(D().team[TEAM[spiel.stufe].stationen[i]]); l.tut = ''; } }
-  if (w.fertig >= 12) { TEAM[spiel.stufe].stationen.forEach(function (s) { leuteFinden(D().team[s]).tut = ''; }); werkstattEnde(); }
+  for (i = 0; i < n; i++) { if (w.stapel[i] > 0) { w.arbeit[i] += h * w.tempo[i]; l = leuteFinden(D().team[nachStufe(TEAM).stationen[i]]); l.tut = 'hackt'; l.schlag = (w.arbeit[i] * 3) % 1; if (w.arbeit[i] >= 1) { w.arbeit[i] = 0; w.stapel[i]--; if (i < n - 1) { w.stapel[i + 1]++; } else { w.fertig++; ton('setz'); kasseMalen3(); } } } else { w.arbeit[i] = 0; l = leuteFinden(D().team[nachStufe(TEAM).stationen[i]]); l.tut = ''; } }
+  if (w.fertig >= 12) { nachStufe(TEAM).stationen.forEach(function (s) { leuteFinden(D().team[s]).tut = ''; }); werkstattEnde(); }
 }
 function kasseMalen3() { var an = !!werkstatt; leer(ui.kasse); ui.kasse.classList.toggle('w-da', an); document.getElementById('welt').classList.toggle('w-verkauf', an); if (an) { ui.kasse.appendChild(el('span', {}, [bildEl('drachen'), el('b', {}, werkstatt.fertig + ' von 12')])); ui.kasse.appendChild(el('span', {}, [bildEl('uhr'), el('b', {}, Math.max(1, Math.ceil(werkstatt.t)) + (werkstatt.t > 1 ? ' Stunden' : ' Stunde'))])); } }
 function werkstattEnde() {
-  var w = werkstatt, t = TEAM[spiel.stufe], eng = Math.min.apply(null, w.tempo), stau = w.tempo.indexOf(eng), gut = eng >= 3, h = Math.ceil(12 / eng), allein = 12; werkstatt = null; kasseMalen3(); D().versuche = (D().versuche || 0) + 1; ton(gut ? 'fest' : 'ja'); if (gut) { konfetti(); }
+  var w = werkstatt, t = nachStufe(TEAM), eng = Math.min.apply(null, w.tempo), stau = w.tempo.indexOf(eng), gut = eng >= 3, h = Math.ceil(12 / eng), allein = 12; werkstatt = null; kasseMalen3(); D().versuche = (D().versuche || 0) + 1; ton(gut ? 'fest' : 'ja'); if (gut) { konfetti(); }
   fenster(gut ? 'Zwölf Drachen sind fertig!' : 'Geschafft, aber es ging langsam', [el('div.w-rechnungen', {}, [el('div.w-rechnung', {}, [el('span', {}, 'Noa ganz allein'), el('b', {}, allein + ' Stunden')]), el('div.w-rechnung.w-gewinn', {}, [el('span', {}, 'Alle zusammen'), el('b', {}, h + ' Stunden')])]),
     el('p.w-brief', {}, gut ? (gross() ? 'Schneller geht es nicht: Beim Malen schafft auch Lin nur drei Drachen in der Stunde. Alle zusammen sind nur so schnell wie die langsamste Stelle. Fachleute sagen Engpass dazu.' : 'Jeder hat gemacht, was er am besten kann. Und keiner musste dauernd das Werkzeug wechseln!') : 'Beim ' + STATION[t.stationen[stau]][0] + ' hat sich alles gestaut. Wer kann das schneller?'),
     el('div.w-reihe', {}, gut ? [knopf('Weiter', function () { fensterZu(true); naechster(); }, 'haupt')] : [knopf('Noch einmal, aber besser', function () { fensterZu(true); D().teamtipp = 'Beim ' + STATION[t.stationen[stau]][0] + ' hat es gestaut. Setz dort jemanden mit mehr Punkten hin!'; teamZeigen(); }, 'haupt'), D().versuche > 1 ? knopf('Das reicht uns', function () { fensterZu(true); naechster(); }, 'hell') : null])], { fest: 1 });
@@ -201,14 +201,14 @@ function zinsenMorgen() { var b = D().bank, z; if (D().fest === 2) { D().fest = 
 function tresorZeigen() { var s = jetzt(); if (s && s.tresor) { s.tresor(); return; } melde(D().bankfertig || spiel.frei ? 'Der Tresor. Ein Teil der Perlen ist gerade verliehen.' : 'Der Tresor ist aus dickem Stahl.', 'tresor'); }
 /* Bankchef: Einer nach dem anderen fragt nach Geld */
 function kreditZeigen(danach) {
-  var l = KREDIT[spiel.stufe], d = D(), i = d.kredite ? d.kredite.length : 0, k = l[i], inhalt = el('div'), da = d.tresorinhalt === undefined ? (d.tresorinhalt = tresorVoll()) : d.tresorinhalt; if (!d.kredite) { d.kredite = []; }
+  var l = nachStufe(KREDIT), d = D(), i = d.kredite ? d.kredite.length : 0, k = l[i], inhalt = el('div'), da = d.tresorinhalt === undefined ? (d.tresorinhalt = tresorVoll()) : d.tresorinhalt; if (!d.kredite) { d.kredite = []; }
   inhalt.appendChild(kopfzeile(k.wer, k.gibt ? 'froh' : 'frech', k.sagt)); inhalt.appendChild(el('div.w-kassen', {}, [el('span', {}, [bildEl('tresor'), el('b', {}, 'Im Tresor: ' + da)]), el('span', {}, [blockBild(k.bild), el('b', {}, 'Braucht ' + k.betrag)])]));
   inhalt.appendChild(el('p.w-leise', {}, 'Die Perlen gehören den Leuten, die sie zur Bank gebracht haben. Überleg gut: Kommen sie wieder zurück?'));
   inhalt.appendChild(el('div.w-antworten.w-wahl', {}, [da >= k.betrag ? knopf('Ja, das leihen wir', function () { entscheide(1); }, 'hell', 'daumen') : null, knopf(da >= k.betrag ? 'Nein, lieber nicht' : 'So viel haben wir nicht mehr', function () { entscheide(0); }, 'hell', 'zu')]));
   function entscheide(ja) { d.kredite.push(ja); if (ja) { d.tresorinhalt -= k.betrag; tresorStellen(d.tresorinhalt); ton('muschel'); } else { ton('tipp'); } hudStand.stand = null; if (k.wer === 'ada' && ja) { d.adaofen = 1; } fensterZu(true); rede([[k.wer, ja ? 'strahlt' : k.gibt ? 'traurig' : 'frech', ja ? k.dank : k.pech], ['zwick', '', ja ? k.ja : k.nein]], danach); }
   fenster('Heute bist du der Bankchef', [inhalt], { fest: 1 });
 }
-function kreditFolgen() { var l = KREDIT[spiel.stufe], d = D(), zurueck = 0, weg = 0, extra = 0; l.forEach(function (k, i) { if (d.kredite[i]) { zurueck += k.gibt; if (k.gibt) { extra += k.gibt - k.betrag; } else { weg += k.betrag; } } }); return { zurueck: zurueck, weg: weg, extra: extra }; }
+function kreditFolgen() { var l = nachStufe(KREDIT), d = D(), zurueck = 0, weg = 0, extra = 0; l.forEach(function (k, i) { if (d.kredite[i]) { zurueck += k.gibt; if (k.gibt) { extra += k.gibt - k.betrag; } else { weg += k.betrag; } } }); return { zurueck: zurueck, weg: weg, extra: extra }; }
 /* Adas neuer Ofen und Klunkers Statue sieht man danach auf der Insel */
 function kreditSpuren() { var d = D(), g = GRUND + 1; if (d.kredite && d.kredite[0]) { setze(29, g, 41, B.ofen); } if (gross() && d.kredite && d.kredite[1]) { [[0, 'marmor'], [1, 'goldblock'], [2, 'goldblock'], [3, 'laterne']].forEach(function (q) { setze(32, g + q[0], 52, B[q[1]]); }); } }
 
@@ -221,7 +221,7 @@ var SAAT = {
   erdbeere: { name: 'Erdbeeren', g: [4, 1, 4, 1], mag: 'Mag Regen und braucht viel Wasser.' }
 };
 var GARTENWETTER = [['Gutes Wetter', 'sonne', 'Sonne und Regen wechseln sich ab.'], ['Große Hitze', 'kaktus', 'Es ist heiß und trocken. Wochenlang fällt kein Tropfen.'], ['Dauerregen', 'regen', 'Es regnet und regnet. Die Beete stehen unter Wasser.'], ['Schneckenplage', 'schnecke', 'Hunderte Schnecken kommen zu Besuch. Und sie haben Hunger!']];
-function sorten() { return Object.keys(SAAT).filter(function (s) { return SAAT[s][spiel.stufe]; }); }
+function sorten() { return Object.keys(SAAT).filter(function (s) { return nachStufe(SAAT[s]); }); }
 function garten() { return D().garten || (D().garten = { jahr: 0, saat: [], wetter: [1].concat(gross() ? mischen([0, 2, 3]) : [0].concat(mischen([2, 3]).slice(0, 1))), ernte: [], ben: [] }); }
 function beetNr(x, z) { var i; for (i = 0; i < 6; i++) { if (x >= BEETE[i][0] && x < BEETE[i][0] + 2 && z >= BEETE[i][1] && z < BEETE[i][1] + 2) { return i; } } return -1; }
 function beetZellen(i) { var b = BEETE[i]; return [[b[0], b[1]], [b[0] + 1, b[1]], [b[0], b[1] + 1], [b[0] + 1, b[1] + 1]]; }
@@ -250,7 +250,7 @@ function gartenJahr(danach) {
   var g = garten(), w = g.wetter[g.jahr], t = GARTENWETTER[w]; schlaeft = true; leer(ui.schwarz); ui.schwarz.appendChild(el('div', {}, [bildEl('samen', '.w-gross'), el('p', {}, 'Alles wächst und wächst …')])); ui.schwarz.classList.add('w-da'); wetter.ziel = w === 2 ? 0.7 : 0;
   warte(1500, function () { leer(ui.schwarz); ui.schwarz.appendChild(el('div', {}, [bildEl(t[1], '.w-gross'), el('p', {}, t[0] + '!'), el('p', {}, t[2])])); ton(w === 2 ? 'donner' : w === 0 ? 'ja' : 'nein'); });
   warte(4800, function () {
-    var gesamt = 0; g.saat.forEach(function (s, i) { var n = SAAT[s][spiel.stufe][w]; gesamt += n; beetZellen(i).forEach(function (c, k) { setze(c[0], GRUND + 1, c[1], n > k || n > 3 ? B[s] : B.welk); }); }); g.ernte[g.jahr] = gesamt; g.ben[g.jahr] = SAAT.melone[spiel.stufe][w] * 6; bensZellen().forEach(function (c, k) { setze(c[0], GRUND + 1, c[1], SAAT.melone[spiel.stufe][w] * 2 > k ? B.melone : B.welk); });
+    var gesamt = 0; g.saat.forEach(function (s, i) { var n = nachStufe(SAAT[s])[w]; gesamt += n; beetZellen(i).forEach(function (c, k) { setze(c[0], GRUND + 1, c[1], n > k || n > 3 ? B[s] : B.welk); }); }); g.ernte[g.jahr] = gesamt; g.ben[g.jahr] = nachStufe(SAAT.melone)[w] * 6; bensZellen().forEach(function (c, k) { setze(c[0], GRUND + 1, c[1], nachStufe(SAAT.melone)[w] * 2 > k ? B.melone : B.welk); });
     spiel.tag += 20; neuerTag(); spiel.uhr = 10; wetter.ziel = wetter.sturm = 0; schlaeft = false; ui.schwarz.classList.remove('w-da'); sofortBild = true; danach();
   });
 }
@@ -261,7 +261,7 @@ function bensGarten() { bepflanze(bensZellen(), B.spross); }
 function ernteBlock() { var i, c, l = []; for (i = 0; i < 6; i++) { l = l.concat(beetZellen(i)); } for (i = 0; i < l.length; i++) { c = l[i]; if (info(c[0], GRUND + 1, c[1]).nimm) { return [c[0], GRUND + 1, c[1], 1.4]; } } return null; }
 /* In der Geschichte erntet ein Griff das ganze Beet. Die Körbe trägt Yara gleich weg, sonst würden sie bis zum nächsten Jahr verderben */
 function beetErnten(i) {
-  var g = garten(), s = g.saat[i], n = SAAT[s][spiel.stufe][g.wetter[g.jahr]]; beetZellen(i).forEach(function (c) { if (info(c[0], GRUND + 1, c[1]).nimm) { setze(c[0], GRUND + 1, c[1], 0); funken(c[0] + 0.5, GRUND + 1.5, c[1] + 0.5, '#F2B705', 6, 1.6); } });
+  var g = garten(), s = g.saat[i], n = nachStufe(SAAT[s])[g.wetter[g.jahr]]; beetZellen(i).forEach(function (c) { if (info(c[0], GRUND + 1, c[1]).nimm) { setze(c[0], GRUND + 1, c[1], 0); funken(c[0] + 0.5, GRUND + 1.5, c[1] + 0.5, '#F2B705', 6, 1.6); } });
   plus(s, n); ton('nimm'); hudStand.ziel = null; if (!ernteBlock()) { melde('Geschafft! Yara bringt deine Körbe in den Schuppen.', 'korb'); }
 }
 /* Welches Beet ist noch leer? */
@@ -348,7 +348,7 @@ function spiele3Malen() {
   if (spiel.insel !== 2) { return; }
   gaeste.forEach(function (g) { if (g.art !== 'kunde') { return; } figurLicht(g, g.px, g.py, g.pz); menschMalen(g.wer, g, g.px, g.py, g.pz); schattenFleck(g.px, g.py + 0.02, g.pz, 0.5); });
   if (D().fest || spiel.frei) { for (i = 0; i < 12; i++) { o = ausweichen(i); if (karteAn || Math.abs(o[0] - kamera.x) < 32 && Math.abs(o[2] - kamera.z) < 32) { drachenMalen(o[0], o[1], o[2], i, 1.15); } } }
-  if (werkstatt) { w = werkstatt; t = TEAM[spiel.stufe].stationen; for (i = 0; i < t.length; i++) { o = stationOrt(t[i]); tl.so = 1; tl.hi = 15; tl.la = 0; tl.sx = o[0]; tl.sz = o[1]; for (n = 0; n < w.stapel[i]; n++) { figurSetzen(o[0] + 0.5 + (n % 2) * 0.1, GRUND + 1 + n * 0.13, STATIONZ + 1.5, n * 0.5, 0.9); kiste(-5, 0, -5, 5, 1.300, 5, DRACHENFARBEN[n % 6][i ? 0 : 1]); } } }
+  if (werkstatt) { w = werkstatt; t = nachStufe(TEAM).stationen; for (i = 0; i < t.length; i++) { o = stationOrt(t[i]); tl.so = 1; tl.hi = 15; tl.la = 0; tl.sx = o[0]; tl.sz = o[1]; for (n = 0; n < w.stapel[i]; n++) { figurSetzen(o[0] + 0.5 + (n % 2) * 0.1, GRUND + 1 + n * 0.13, STATIONZ + 1.5, n * 0.5, 0.9); kiste(-5, 0, -5, 5, 1.300, 5, DRACHENFARBEN[n % 6][i ? 0 : 1]); } } }
   /* Preisuhr am Münzturm */
   if ((Math.abs(ich.px - TURM[0]) < 26 && ich.pz < 48 || karteAn) && !(schnitt.modus === 1 && imTurm())) { x = TURM[0] + 0.5; y = GRUND + 10.6; z = TURM[1] + 5.02; tl.so = 1; tl.hi = 15; tl.la = 6; tl.sx = TURM[0]; tl.sz = TURM[1] + 6; figurSetzen(x, y, z, 0, 1.5); kiste(-17, -17, -1, 17, 17, 1, '#8A5A3C'); kiste(-15, -15, 0.800, 15, 15, 1.400, '#FFF7E6'); kiste(-13, 4, 1.300, -6, 13, 1.800, '#5BB3D0'); kiste(-5, 8, 1.300, 5, 13, 1.800, '#5BAE52'); kiste(6, 4, 1.300, 13, 13, 1.800, '#E2573F'); a = uhrzeiger += (uhrStand() / 4 * 0.95 - uhrzeiger) * 0.04; teil(0, -7, 2, 0, -a); kiste(-1, -2, 0, 1, 15, 0.800, '#12303A'); teil(0, -7, 2); kiste(-2.200, -2.200, 0, 2.200, 2.200, 1.200, '#FFC93C'); }
   /* Der Hebel steht schräg, je nachdem, wohin man ihn zuletzt gezogen hat */

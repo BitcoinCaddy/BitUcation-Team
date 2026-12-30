@@ -48,6 +48,7 @@ function schilderTick(dt) {
   if (offen) {
     if (karteAn) { if (Math.abs(kamera.weit - kartenWeite() * (INSEL().karte || [0, 0, 0, 1])[3]) < 22) { kartenNamen(); } }
     else { leute.forEach(function (l) { if (Math.abs(l.px - ich.px) < 8 && Math.abs(l.pz - ich.pz) < 7 && !redeOffen && !(schnitt.modus === 2)) { stellTafel(tafel('n' + l.id, 'w-namensschild'), l.px, l.py + (l.wer.gross ? 2.35 : 2.1), l.pz, l.wer.name + (bitteVon(l.id) ? '<em>!</em>' : '')); } }); }
+    if (kaempft()) { gegnerTafeln(); }
     gaeste.forEach(function (g) { if (g.blase) { stellTafel(tafel('g' + g.nr, 'w-blase'), g.px, g.py + 2.3, g.pz, g.blase); } });
     if (ort && !redeOffen && !verkauf) { p = aufSchirm(ort[0], ort[1], ort[2]); if (karteAn || (p[0] > 30 && p[0] < b - 30 && p[1] > 60 && p[1] < h - 60)) { t = tafel('ziel', 'w-hier'); stellTafel(t, ort[0], ort[1], ort[2], '<i></i>'); i = typeof z.wo === 'string' && tafeln['n' + z.wo] && tafeln['n' + z.wo].neu; if (t.hoch !== !!i) { t.hoch = !!i; t.e.className = i ? 'w-hier w-hoch' : 'w-hier'; /* sonst verdeckt die Nadel den Namen */ } } }
   }
@@ -73,7 +74,7 @@ function beweglichesMalen() {
   for (i = 0; i < teilchen.length; i++) { t = teilchen[i]; tl.so = 0.8; tl.hi = 14; tl.la = 0; tl.sx = klemme(Math.floor(t.x), 0, W - 1); tl.sz = klemme(Math.floor(t.z), 0, T - 1); r = t.r * (t.schwebt ? 1 : 1 - t.alt / t.t * 0.6) * 16; figurSetzen(t.x, t.y, t.z, t.alt * 4, 1); kiste(-r, -r, -r, r, r, r, t.f); }
   if (zielFleck) { zielFleck.t -= 0.016; if (zielFleck.t <= 0) { zielFleck = null; } else { d = boden(klemme(zielFleck.x, 0, W - 1), klemme(zielFleck.z, 0, T - 1), Math.min(H - 1, ich.y + 5)); tl.so = 1; tl.hi = 15; tl.la = 15; figurSetzen(zielFleck.x + 0.5, d + 0.05, zielFleck.z + 0.5, 0, 1); r = 4 + zielFleck.t * 8; kiste(-r, 0, -r, r, 0.6, -r + 1.2, '#FFFFFF'); kiste(-r, 0, r - 1.2, r, 0.6, r, '#FFFFFF'); kiste(-r, 0, -r, -r + 1.2, 0.6, r, '#FFFFFF'); kiste(r - 1.2, 0, -r, r, 0.6, r, '#FFFFFF'); } }
   if (LEUCHTFEUER && licht.tag < 0.55 && !schnitt.modus) { ziel = durch.p; tl.so = 1; tl.hi = 15; tl.la = 15; for (i = 0; i < 2; i++) { figurSetzen(LEUCHTFEUER[0] + 0.5, LEUCHTFEUER[1] + 0.5, LEUCHTFEUER[2] + 0.5, zeit * 0.5 + i * Math.PI, 1); teil(0, 0, 0, 0.09); kiste(-7, -7, 24, 7, 7, 420, '#FFF2C0', TEX.strahl); } ziel = null; }
-  fundeFunkeln(); spieleMalen();
+  fundeFunkeln(); spieleMalen(); kampfMalen();
   planMalen(); vorschauMalen();
 }
 
@@ -81,10 +82,10 @@ function beweglichesMalen() {
 var letzteZeit = 0;
 function simuliere(dt) {
   zeit += dt; weckerTick(dt); wetterTick(dt); funkenTick(dt);
-  if (!startAn) { if (!spielSteht()) { uhrTick(dt); druckTick(dt); geldTick(dt); } if (!spiel.pause) { spielerTick(dt); leuteTick(dt); if (!schlaeft) { geschichteTick(dt); } spieleTick(dt); } schnittPruefen(ich.vx !== ich.x && ich.t < 0.5 ? ich.vx : ich.x, ich.t < 0.5 ? ich.vy : ich.y, ich.vz !== ich.z && ich.t < 0.5 ? ich.vz : ich.z); } else { bewege(ich, dt); leuteTick(dt); }
+  if (!startAn) { if (!spielSteht()) { uhrTick(dt); druckTick(dt); geldTick(dt); } if (!spiel.pause) { spielerTick(dt); leuteTick(dt); kampfTick(dt); if (!schlaeft) { geschichteTick(dt); } spieleTick(dt); } schnittPruefen(ich.vx !== ich.x && ich.t < 0.5 ? ich.vx : ich.x, ich.t < 0.5 ? ich.vy : ich.y, ich.vz !== ich.z && ich.t < 0.5 ? ich.vz : ich.z); } else { bewege(ich, dt); leuteTick(dt); }
   if (karteAn && schnitt.modus) { schnitt.modus = 0; schnittStand = ''; }
 }
-function zeige(dt) { lichtTick(); lichtNachholen(); netzeNachbauen(false); kameraTick(dt); groesse(); kameraRechnen(); lochTick(dt); beweglichesMalen(); zeichne(); schilderTick(dt); if (!startAn) { hudTick(); blickTick(dt); } }
+function zeige(dt) { lichtTick(); lichtNachholen(); netzeNachbauen(false); kameraTick(dt); groesse(); kameraRechnen(); lochTick(dt); beweglichesMalen(); zeichne(); schilderTick(dt); kampfSchilder(dt); if (!startAn) { hudTick(); blickTick(dt); } }
 function schleife(t) {
   var dt = klemme((t - letzteZeit) / 1000, 0, 0.1); letzteZeit = t; if (!gl.isContextLost()) { simuliere(dt); zeige(dt); schaerfeTick(dt); } window.requestAnimationFrame(schleife);
 }
@@ -96,7 +97,7 @@ function wetterTick(dt) {
 /* ---------- Startbildschirm ---------- */
 function weltLicht() { leeren(sonnig); lichtOffen = null; lichtRechnen(0, W - 1, 0, T - 1); netzMerken(0, W - 1, 0, T - 1); netzeNachbauen(true); }
 function spielNeu(n) {
-  kamera.fahrt = null; spiel.insel = n || 0;
+  kamera.fahrt = null; gegnerWeg(); spiel.insel = n || 0;
   weltNeu(); tasche = {}; leiste = []; gewaehlt = null; truhen = INSEL().truhen(); andere = {}; wecker = []; teilchen = []; arbeit = null; vorhaben = null; flott = 0; geld.art = null; geld.kassen = {}; geld.stufe = 1; geld.verlauf = []; geld.glas = 0; geld.buch = 0; wetter.ziel = wetter.sturm = 0;
   spiel.tag = 1; spiel.uhr = 8.5; spiel.frei = false; spiel.kapitel = 0; spiel.schritt = 0; spiel.daten = {}; spiel.schritte = 0; spiel.wegschritte = 0; spiel.tausche = 0; spiel.kaeufe = 0; spiel.gesetzt = 0; spiel.wuchs = []; spiel.nachwuchs = []; spiel.gelernt = []; spiel.entdeckt = {}; spiel.uhrSteht = false; spiel.nachMitternacht = false;
   reitenAus(); hinstellen(ich, INSEL().start[0], INSEL().start[1]); ich.dreh = ich.zielDreh = 0; ich.hand = ''; schnitt.modus = 0; schnittStand = ''; taschenNeu = true;
@@ -121,7 +122,7 @@ function freiFragen() {
 }
 function neuFragen(frei) {
   if (!platzDa()) { return; }
-  startSchritt = ''; ui.start.classList.remove('w-figur'); leer(ui.start); ui.start.appendChild(el('div.w-startkasten', {}, [el('h1', {}, 'Wie alt bist du?'), el('div.w-alter', {}, [['k', '6 bis 9', 'ben'], ['g', '10 bis 14', 'lin']].map(function (a) { return el('button.w-alterknopf.w-alter-' + a[0], { type: 'button', klick: function () { ton('tipp'); spiel.stufe = a[0]; startInsel = 0; spielNeu(); spiel.stufe = a[0]; spiel.frei = frei; if (frei) { figurFragen(); } else { inselFragen(); } } }, [el('span', { html: gesicht(a[2]) }), el('strong', {}, a[1]), el('span', {}, 'Jahre')]); })), knopf('Zurück', frei ? freiFragen : startZeigen, 'hell')])); ui.start.querySelector('button').focus({ preventScroll: true });
+  startSchritt = ''; ui.start.classList.remove('w-figur'); leer(ui.start); ui.start.appendChild(el('div.w-startkasten', {}, [el('h1', {}, 'Wie alt bist du?'), el('div.w-alter' + (MIT_KAMPF ? '.w-dreialter' : ''), {}, [['k', '6 bis 9', 'ben', 'Jahre'], ['g', '10 bis 14', 'lin', 'Jahre']].concat(MIT_KAMPF ? [['e', '15 bis 99', 'rosa', 'mit Kämpfen']] : []).map(function (a) { return el('button.w-alterknopf.w-alter-' + a[0], { type: 'button', klick: function () { ton('tipp'); spiel.stufe = a[0]; startInsel = 0; spielNeu(); spiel.stufe = a[0]; spiel.frei = frei; if (frei) { figurFragen(); } else { inselFragen(); } } }, [el('span', { html: gesicht(a[2]) }), el('strong', {}, a[1]), el('span', {}, a[3])]); })), knopf('Zurück', frei ? freiFragen : startZeigen, 'hell')])); ui.start.querySelector('button').focus({ preventScroll: true });
 }
 /* Wer die ersten Inseln schon kennt, kann gleich auf einer späteren anfangen */
 var startInsel = 0;
@@ -131,6 +132,8 @@ function inselFragen() {
 }
 function aufInsel(n) {
   var s = spiel.stufe; spielNeu(n); spiel.stufe = s; spiel.kapitel = n === 2 ? 13 : 7; D().boot = 1; D().urkunde = 1; if (n === 2) { D().urkunde2 = 1; } geldFrisch(); ['axt', 'hacke', 'schaufel', 'laterne'].forEach(function (d) { spiel.entdeckt[d] = 1; nimmAuf(d, 1); }); nimmAuf('muschel', 10); geld.basis = geldmenge();
+  /* Wer später einsteigt, bekommt die Ausrüstung, die er sonst schon hätte */
+  if (erwachsen()) { D().xp = [0, 160, 390, 540][n]; [['', 'steinschwert', 'kristallschwert', 'kristallschwert'][n], 'holzschild', 'wollweste'].concat(n > 2 ? ['panzer'] : []).forEach(function (d) { nimmAuf(d, 1); }); nimmAuf('brot', 3); }
 }
 var WAHL = { haut: ['#F6D7B8', '#EDBE9A', '#D9A077', '#B97A4E', '#8A5636', '#5E3A26'], art: ['kurz', 'strubbel', 'pony', 'zoepfe', 'locken', 'dutt', 'kappe', 'tuch'], haar: ['#1F1512', '#5B3420', '#A5552A', '#E0B04A', '#C9672C', '#8C979B'], kleid: ['#FFC93C', '#ED7807', '#D9534F', '#F2A9C8', '#8B6FC0', '#3F92C4', '#1C8C94', '#5BAE52'] };
 var ARTNAME = { kurz: 'Kurze Haare', strubbel: 'Strubbelhaare', pony: 'Lange Haare', zoepfe: 'Zöpfe', locken: 'Locken', dutt: 'Dutt', kappe: 'Kappe', tuch: 'Kopftuch' };

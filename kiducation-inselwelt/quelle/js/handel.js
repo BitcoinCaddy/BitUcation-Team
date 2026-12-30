@@ -10,7 +10,7 @@ var TAUSCH = {
 var WOLLETAUSCH = { gibt: ['wolleweiss', 3], will: ['blume', 5] };
 function angebot(id) {
   if (geld.art) { return null; } if (id === 'wolle' && habe('axt')) { return WOLLETAUSCH; }
-  var a = TAUSCH[spiel.stufe][id]; if (!a || habe('axt')) { return null; } return a;
+  var a = nachStufe(TAUSCH)[id]; if (!a || habe('axt')) { return null; } return a;
 }
 var NEINDANKE = {
   apfel: { ben: 'Äpfel? Davon habe ich selbst genug.', mila: 'Äpfel? Ich habe doch einen ganzen Garten voll!', '': 'Äpfel mag ich gerade nicht.' }, brot: { ada: 'Brot? Ich bin doch die Bäckerin!', '': 'Danke, ich bin satt.' },
@@ -68,7 +68,7 @@ function geldNacht() { var k, s = 0, n = 0; if (!geldDa()) { return; } for (k in
 function geldAnzeige() { return geldDa() ? muenze() + '|' + tausend(habe(muenze())) : geld.art ? geld.art + '|' + tausend(habe(geld.art)) : ''; }
 
 function ladenZeigen(id) {
-  var inhalt = el('div'), L = LADEN[id], spruch = '', M = muenze();
+  var inhalt = el('div'), L = kaempft() && KAMPFWAREN[spiel.insel] && KAMPFWAREN[spiel.insel][id] ? { verkauft: LADEN[id].verkauft.concat(KAMPFWAREN[spiel.insel][id]), kauft: LADEN[id].kauft } : LADEN[id], spruch = '', M = muenze();
   function male() {
     leer(inhalt); var kasse = geld.kassen[id];
     inhalt.appendChild(el('div.w-tauschkopf', {}, [el('span.w-kopf.w-grosskopf', { html: gesicht(id) }), el('div.w-spruch', { role: 'status' }, spruch || begruessung(id))]));

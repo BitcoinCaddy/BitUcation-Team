@@ -80,7 +80,7 @@ function inselWechseln(n) {
   var a; andere[spiel.insel] = { welt: weltPacken(), truhen: truhen, geld: geld, wuchs: spiel.wuchs, nachwuchs: spiel.nachwuchs, heim: D().heim, tag: spiel.tag };
   reitenAus(); D().tilda = null; spiel.insel = n; weltNeu(); a = andere[n]; delete andere[n]; D().plaetze = null; vorhaben = null; arbeit = null; teilchen = []; wetter.ziel = wetter.sturm = 0;
   if (a) { weltAuspacken(a.welt); truhen = a.truhen; geld = a.geld; spiel.wuchs = a.wuchs; spiel.nachwuchs = a.nachwuchs; D().heim = a.heim; if (spiel.tag > a.tag) { nachwachsen(); } if (!geld.art && (spiel.frei || spiel.kapitel > 6)) { geldFrisch(); } } else { truhen = INSEL().truhen(); spiel.wuchs = []; spiel.nachwuchs = []; D().heim = null; geldFrisch(); if (n === 1 && spiel.frei) { standPlan().forEach(function (p) { setze(p[0], p[1], p[2], B[p[3]]); }); } if (n === 2 && spiel.frei) { tresorStellen(20); } }
-  gaeste = []; werkstatt = null; flieger = null; schutzSetzen();
+  gaeste = []; werkstatt = null; flieger = null; gegnerWeg(); schutzSetzen();
   hinstellen(ich, INSEL().steg[0], INSEL().steg[1]); ich.zielDreh = ich.dreh = 0; leuteBauen(); leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); schnitt.modus = 0; schnittStand = ''; weltLicht(); sofortBild = true; anzeigeNeu();
 }
 

@@ -42,6 +42,11 @@ function ton(was) {
       case 'donner': rausch(0, 1.6, 90, 0.9, 0.6); break;
       case 'schlaf': [523, 440, 392, 330].forEach(function (f, i) { note(f, i * 0.28, 0.6, 'sine', 0.07); }); break;
       case 'meer': [0, 0.7, 1.4].forEach(function (v) { rausch(v, 1.1, 500, 0.3, 0.6); }); note(392, 0, 0.5, 'sine', 0.06); note(523, 0.4, 0.5, 'sine', 0.06); note(659, 0.8, 0.8, 'sine', 0.06); break;
+      case 'hieb': rausch(0, 0.11, 1500, 0.12, 0.7); break;
+      case 'treffer': rausch(0, 0.08, 700, 0.25, 1.4); note(190, 0, 0.09, 'square', 0.05, 110); break;
+      case 'aua': note(300, 0, 0.16, 'sawtooth', 0.06, 150); rausch(0, 0.1, 400, 0.18, 1); break;
+      case 'puff': rausch(0, 0.32, 900, 0.2, 0.5); note(520, 0, 0.2, 'sine', 0.06, 190); break;
+      case 'stufe': [523, 659, 784, 1047, 1319].forEach(function (f, i) { note(f, i * 0.08, 0.3, 'triangle', 0.09); }); break;
       case 'tipp': note(480, 0, 0.05, 'triangle', 0.05); break;
       case 'schaf': note(330, 0, 0.35, 'sawtooth', 0.03, 290); break;
       default: break;

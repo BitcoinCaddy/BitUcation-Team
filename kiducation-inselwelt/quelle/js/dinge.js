@@ -81,6 +81,18 @@ var DING = {
   s_erdbeere: { n: 'Erdbeersamen', m: 'Erdbeersamen', der: 'der', kg: 0, bild: 'samen', saat: 'erdbeere' },
   eis: { n: 'Eis', m: 'Eis', der: 'das', kg: 0.1, tage: 1, bild: 'eis' },
   drachen: { n: 'Drachen', m: 'Drachen', der: 'der', kg: 0.2, bild: 'drachen' },
+  /* Nur für 15 bis 99, siehe kampf.js */
+  knueppel: { n: 'Knüppel', m: 'Knüppel', der: 'der', kg: 0.5, bild: 'knueppel', waffe: 1 },
+  holzschwert: { n: 'Holzschwert', m: 'Holzschwerter', der: 'das', kg: 0.5, bild: 'holzschwert', waffe: 1 },
+  steinschwert: { n: 'Steinschwert', m: 'Steinschwerter', der: 'das', kg: 0.5, bild: 'steinschwert', waffe: 1 },
+  kristallschwert: { n: 'Kristallschwert', m: 'Kristallschwerter', der: 'das', kg: 0.5, bild: 'kristallschwert', waffe: 1 },
+  sternenklinge: { n: 'Sternenklinge', m: 'Sternenklingen', der: 'die', kg: 0.5, bild: 'sternenklinge', waffe: 1 },
+  schleuder: { n: 'Schleuder', m: 'Schleudern', der: 'die', kg: 0.3, bild: 'schleuder', waffe: 1 },
+  holzschild: { n: 'Holzschild', m: 'Holzschilde', der: 'der', kg: 0.5, bild: 'holzschild', schutz: 1 },
+  wollweste: { n: 'dicke Wollweste', m: 'dicke Wollwesten', der: 'die', kg: 0.5, bild: 'wollweste', schutz: 1 },
+  panzer: { n: 'Muschelpanzer', m: 'Muschelpanzer', der: 'der', kg: 0.5, bild: 'panzer', schutz: 1 },
+  kristallhelm: { n: 'Kristallhelm', m: 'Kristallhelme', der: 'der', kg: 0.5, bild: 'kristallhelm', schutz: 1 },
+  suppe: { n: 'Kraftsuppe', m: 'Kraftsuppen', der: 'die', kg: 0.5, tage: 4, bild: 'suppe' },
   f_muschel: { n: 'Kaurimuschel', m: 'Kaurimuscheln', der: 'die', kg: 0.1, bild: 'kauri', fund: 1 },
   f_gold: { n: 'alte Münze', m: 'alte Münzen', der: 'die', kg: 0.1, bild: 'gold', fund: 1 },
   f_schein: { n: 'alter Geldschein', m: 'alte Geldscheine', der: 'der', kg: 0.1, bild: 'schein', fund: 1 },
@@ -95,7 +107,7 @@ var DING = {
 [['weiss', 'weiße'], ['rot', 'rote'], ['orange', 'orange'], ['gelb', 'gelbe'], ['gruen', 'grüne'], ['blau', 'blaue'], ['lila', 'lila'], ['rosa', 'rosa']].forEach(function (d) { DING['wolle' + d[0]] = { n: d[1] + ' Wolle', m: d[1] + ' Wolle', der: 'die', kg: 0.2, block: 'wolle' + d[0], wolle: 1 }; });
 
 /* Was man essen kann und wie viele Sekunden man danach schneller läuft */
-var ESSEN = { apfel: 10, beeren: 5, brot: 20, orange: 10, ananas: 15, kokos: 12, melone: 15, karotte: 10, kaktus: 10, erdbeere: 6, eis: 30 };
+var ESSEN = { apfel: 10, beeren: 5, brot: 20, orange: 10, ananas: 15, kokos: 12, melone: 15, karotte: 10, kaktus: 10, erdbeere: 6, eis: 30, suppe: 15 };
 
 var ZAHLWORT = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
 function tausend(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }

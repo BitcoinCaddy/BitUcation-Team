@@ -62,7 +62,7 @@ function zumZiel() {
   zielFleck = { x: x, z: w, t: 0.5 }; geheNach(da, x, w, null);
 }
 function tippen(px, py) {
-  if (nadelGetroffen(px, py)) { zumZiel(); return; }
+  if (nadelGetroffen(px, py) && !gegnerNah(3)) { zumZiel(); return; }
   var s = strahl(px, py), b = blockTreffer(s), w = wesenTreffer(s), t, q, r;
   if (wesenVorn(w, b)) { ansprechen(w.wer); return; }
   if (bootDa() && !gewaehlt) { q = INSEL().boot; r = trifftKasten(s, q[0] - 0.8, q[1], q[2] - 1.5, q[0] + 0.8, q[1] + 3.6, q[2] + 1.7); if (r >= 0 && (!b || r < b.t + 0.3)) { zumBoot(); return; } }
@@ -96,7 +96,7 @@ function setzeAn(b) {
 /* Mit der Maus: Was liegt unter dem Zeiger und was passiert, wenn ich klicke? */
 function blickText() {
   var s, b, w, d; if (finger || !mausOrt || spielSteht() || druck) { return ''; } if (nadelGetroffen(mausOrt[0], mausOrt[1])) { return 'Hier geht es weiter'; } s = strahl(mausOrt[0], mausOrt[1]); b = blockTreffer(s); w = wesenTreffer(s);
-  if (wesenVorn(w, b)) { return w.wer.tier === 'schaf' ? 'Schaf' : w.wer === zwick ? 'Zwick: um Rat fragen' : w.wer === plapper ? 'Plapper: ansprechen' : w.wer.wer.name + ': reden'; } if (!b || gewaehlt) { return ''; } d = b.d;
+  if (wesenVorn(w, b)) { return w.wer.art && GEGNER[w.wer.art] ? GEGNER[w.wer.art].getarnt && !w.wer.wach ? 'Überraschungskiste: öffnen' : w.wer.wer.name + ': angreifen' : w.wer.tier === 'schaf' ? 'Schaf' : w.wer === zwick ? 'Zwick: um Rat fragen' : w.wer === plapper ? 'Plapper: ansprechen' : w.wer.wer.name + ': reden'; } if (!b || gewaehlt) { return ''; } d = b.d;
   if (d.nimm) { return d.id === 'flasche' ? 'Flaschenpost: öffnen' : d.name + ': aufheben'; } if (d.ernte) { return d.name + ': pflücken'; }
   if (echterBaum(b.x, b.y, b.z)) { return gehoert(b.x, b.z) && !endlos() ? d.name + ' von ' + BESITZER[gehoert(b.x, b.z)] : d.name + (habe('axt') || endlos() ? ': fällen' : ': dafür brauchst du eine Axt'); } if (d.id === 'fund' || d.id === 'geroell') { return d.name + (habe('hacke') ? '' : ' Dafür brauchst du eine Spitzhacke.'); } if (d.tun && TUNNAME[d.tun]) { return d.name; } if (d.kaesten && d.name) { return d.name; } return '';
 }
@@ -106,6 +106,7 @@ function blickTick(dt) { var t, s = ui.blick.style; blickZeit += dt; if (blickZe
 /* Was ist direkt vor dem Kind? Für die Leertaste und den Knopf unten rechts */
 function vorne() { var a = Math.round(ich.zielDreh / (Math.PI / 4)); return [Math.round(Math.sin(a * Math.PI / 4)), Math.round(Math.cos(a * Math.PI / 4))]; }
 function vorneWas() {
+  if (gegner.length && (q = naechsterGegner(3.2))) { b = q; return { text: GEGNER[b.art].getarnt && !b.wach ? 'Öffnen' : 'Angreifen', bild: GEGNER[b.art].getarnt && !b.wach ? 'kiste' : waffe()[0] || 'hand', tun: function () { angreifen(angriff && gegner.indexOf(angriff.ziel) >= 0 && reicht(angriff.ziel) ? angriff.ziel : b); } }; }
   if (ich.reitet && abstieg()) { return { text: 'Absteigen', bild: 'schildkroete', tun: absteigen }; } /* Pflücken und reden geht auch vom Panzer aus: einfach antippen */
   var best = null, d = 9, v = vorne(), i, x, y, z, b, q, r, s = jetzt(); if (angel) { return angelKnopf(); } if (planAn() && planNah() && planOffen().length) { return { text: 'Nach Plan bauen', bild: 'bauplan', tun: planBauen }; } if (s && s.knopf && (r = s.knopf())) { return r; } leute.forEach(function (l) { q = Math.max(Math.abs(l.px - ich.px), Math.abs(l.pz - ich.pz)); if (q < 2.1 && Math.abs(l.py - ich.py) < 2 && q < d) { d = q; best = l; } }); if (amBoot() && !best) { return { text: 'Einsteigen', bild: 'boot', tun: bootFragen }; } if (best) { r = best; return { text: 'Reden', bild: 'sprechblase', tun: function () { ansprechen(r); } }; }
   if (tilda && !ich.reitet && darfReiten() && !gewaehlt && abstand(tilda.x, tilda.z) < 3 && Math.abs(tilda.y - ich.y) < 3) { return { text: 'Aufsteigen', bild: 'schildkroete', tun: aufsteigen }; }

@@ -46,7 +46,8 @@ function hudBauen() {
   ui.oben = el('div.w-oben', {}, [ui.ziel, el('div.w-rechts', {}, [el('div.w-werte', {}, [ui.muscheln, ui.uhr]), el('div.w-knoepfe', {}, [ui.kn.karte, ui.kn.rucksack, ui.kn.menue])])]);
   ui.leiste = el('div.w-leiste', { role: 'toolbar', 'aria-label': 'Bauleiste' }); ui.tun = el('button.w-tun', { type: 'button', klick: function () { vorneTun(); } }, [el('span.w-tunbild'), el('span.w-tuntext')]);
   ui.blick = el('div.w-blick', { 'aria-hidden': 'true' }); ui.meldungen = el('div.w-meldungen', { role: 'status' }); ui.rede = el('div.w-rede', { role: 'dialog', 'aria-live': 'polite' }); ui.fenster = el('div.w-fensterplatz'); ui.ring = el('div.w-ring'); ui.schwarz = el('div.w-schwarz', { 'aria-hidden': 'true' }); ui.regen = el('div.w-regen', { 'aria-hidden': 'true' }); ui.kasse = el('div.w-kasse', { role: 'status' });
-  [ui.regen, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.kasse, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
+  ui.leben = el('button.w-leben', { type: 'button', klick: function () { if (!spielSteht()) { schnellEssen(); } } }); ui.leben.style.display = 'none'; ui.boss = el('div.w-boss', { 'aria-hidden': 'true' }); ui.rot = el('div.w-rot', { 'aria-hidden': 'true' });
+  [ui.regen, ui.rot, ui.boss, ui.leben, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.kasse, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
 }
 function hudKnopf(bild, name, fn) { return el('button.w-hud', { type: 'button', 'aria-label': name, title: name, klick: function () { ton('tipp'); fn(); } }, [bildEl(bild), el('span.w-hudname', {}, name)]); }
 function spielSteht() { return !!(fensterOffen || redeOffen || spiel.pause || karteAn || schlaeft || verkauf); }
@@ -57,7 +58,7 @@ function anzeigeNeu() { hudStand = {}; taschenNeu = true; ui.ziel.style.display 
 function hudTick() {
   var z, n, s, t, i, h, v;
   if (taschenNeu) { taschenNeu = false; leisteMalen(); if (fensterOffen && fensterOffen.neu) { fensterOffen.neu(); } hudStand.geld = null; }
-  n = geldAnzeige(); if (hudStand.geld !== n) { hudStand.geld = n; leer(ui.muscheln); ui.muscheln.style.display = n ? '' : 'none'; if (n) { ui.muscheln.appendChild(dingBild(n.split('|')[0])); ui.muscheln.appendChild(el('b', {}, n.split('|')[1])); } }
+  lebenMalen(); n = geldAnzeige(); if (hudStand.geld !== n) { hudStand.geld = n; leer(ui.muscheln); ui.muscheln.style.display = n ? '' : 'none'; if (n) { ui.muscheln.appendChild(dingBild(n.split('|')[0])); ui.muscheln.appendChild(el('b', {}, n.split('|')[1])); } }
   h = Math.floor(spiel.uhr); s = spiel.tag + '|' + (istNacht() ? 'n' : h < 11 ? 'm' : h < 17 ? 't' : 'a'); if (hudStand.uhr !== s) { hudStand.uhr = s; leer(ui.uhr); ui.uhr.appendChild(bildEl(istNacht() ? 'mond' : 'sonne')); ui.uhr.appendChild(el('b', {}, 'Tag ' + spiel.tag)); }
   i = spielSteht() ? 'w-ruhig' : ''; if (hudStand.ruhig !== i) { hudStand.ruhig = i; document.getElementById('welt').classList.toggle('w-ruhig', !!i); }
   if (fensterOffen || redeOffen) { return; }
@@ -101,7 +102,7 @@ function raetsel(wer, text, richtig, falsch, lob, danach) {
   function stell(t, laune) { redeMalen(wer, laune, t, l.map(function (a) { return [a, function () { if (a === richtig) { ton('ja'); redeZu(); rede([[wer, 'strahlt', lob]], danach); } else { ton('nein'); l.splice(l.indexOf(a), 1); stell('Hm, das glaube ich nicht. ' + text, 'denkt'); } }]; }), true); }
   stell(text, 'denkt');
 }
-function hatGesicht(wer) { return !!LEUTE[wer] || ['zwick', 'plapper', 'tilda'].indexOf(wer) >= 0; }
+function hatGesicht(wer) { return !!LEUTE[wer] || !!GEGNER[wer] || ['zwick', 'plapper', 'tilda'].indexOf(wer) >= 0; }
 function redeMalen(wer, laune, text, antworten, wahl) {
   var n = leuteName(wer), r = el('div.w-antworten' + (wahl && antworten.length > 1 ? '.w-wahl' : '')), npc = leuteFinden(wer), b, lesbar = text; if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; }
   leer(ui.rede); antworten.forEach(function (a) { b = knopf(a[0], a[1], wahl ? 'hell' : 'haupt'); if (a[2]) { b.insertBefore(dingBild(a[2]), b.firstChild); } r.appendChild(b); });
@@ -136,8 +137,8 @@ function rucksackZeigen(reiter) {
   }
   male(); fenster('Dein Rucksack', [reihe, inhalt], { breit: 1, neu: male });
 }
-function aufessen(id) { if (!gibWeg(id, 1)) { return; } flott = Math.max(flott, ESSEN[id]); ton('ja'); passiert('isst', id, 1); melde('Mmh, lecker! Jetzt läufst du ein bisschen schneller.', id); }
-function dingText(id) { var d = DING[id], t; t = id === 'drachen' ? 'Bei gutem Wind steigt er bis über die Bäume.' : d.saat ? 'Pflanz ihn in ein Beet. In zwei Tagen ist er reif.' : ESSEN[id] ? 'Das kannst du essen. ' + (d.tage ? 'Hält nur ' + (d.tage === 1 ? 'einen Tag' : zahlwort(d.tage) + ' Tage') + '.' : 'Hält lange.') : d.tage ? 'Hält nur ' + d.tage + ' Tage, dann verdirbt ' + (d.der === 'die' ? 'sie' : d.der === 'das' ? 'es' : 'er') + '.' : d.werkzeug ? 'Dein Werkzeug. Du benutzt es von selbst.' : d.kg > 4 ? 'Geht nie kaputt, ist aber furchtbar schwer.' : d.block ? 'Damit kannst du bauen.' : 'Hält lange.'; return (d.n.charAt(0).toUpperCase() + d.n.slice(1)) + '. ' + t; }
+function aufessen(id) { var h; if (!gibWeg(id, 1)) { return; } flott = Math.max(flott, ESSEN[id]); ton('ja'); passiert('isst', id, 1); if (kaempft() && (h = heile(HEILT[id] || 2))) { zahlZeigen(ich.px, ich.py + 2, ich.pz, '+' + h, 'w-heil'); melde('Das tat gut! ' + h + ' Leben zurück.', id); return; } melde('Mmh, lecker! Jetzt läufst du ein bisschen schneller.', id); }
+function dingText(id) { var d = DING[id], t; t = d.waffe ? (id === 'schleuder' ? 'Schießt mit Kieselsteinen auf Gegner, die noch weg sind. Du benutzt sie von selbst.' : 'Schaden ' + WAFFEN.filter(function (w) { return w[0] === id; })[0][1] + '. Du kämpfst immer mit der stärksten Waffe, die du hast.') : d.schutz ? 'Jeder Treffer tut dir ' + RUESTUNG[id] * 10 + ' Prozent weniger weh, solange du ' + (d.der === 'die' ? 'sie' : 'ihn') + ' dabeihast.' : id === 'drachen' ? 'Bei gutem Wind steigt er bis über die Bäume.' : d.saat ? 'Pflanz ihn in ein Beet. In zwei Tagen ist er reif.' : ESSEN[id] ? 'Das kannst du essen. ' + (kaempft() ? 'Bringt ' + (HEILT[id] || 2) + ' Leben zurück. ' : '') + (d.tage ? 'Hält nur ' + (d.tage === 1 ? 'einen Tag' : zahlwort(d.tage) + ' Tage') + '.' : 'Hält lange.') : d.tage ? 'Hält nur ' + d.tage + ' Tage, dann verdirbt ' + (d.der === 'die' ? 'sie' : d.der === 'das' ? 'es' : 'er') + '.' : d.werkzeug ? 'Dein Werkzeug. Du benutzt es von selbst.' : d.kg > 4 ? 'Geht nie kaputt, ist aber furchtbar schwer.' : d.block ? 'Damit kannst du bauen.' : 'Hält lange.'; return (d.n.charAt(0).toUpperCase() + d.n.slice(1)) + '. ' + t; }
 function werkstattMalen(inhalt, neu) {
   var nah = werkbankNah(); inhalt.appendChild(el('p.w-leise', {}, nah || endlos() ? 'Hier an der Werkbank kannst du alles bauen.' : 'Bretter und eine Werkbank gehen überall. Für alles andere musst du neben einer Werkbank stehen.'));
   inhalt.appendChild(el('div.w-rezepte', {}, REZEPT.concat(extraRezepte()).map(function (r) {
@@ -157,7 +158,8 @@ function notizenMalen(inhalt) {
   var z = spiel.daten.zettel || {}, k = Object.keys(z);
   if (k.length && !geld.art) { inhalt.appendChild(el('h3', {}, 'Wer hat was?')); inhalt.appendChild(el('div.w-zettel', {}, k.map(function (w) { return el('div.w-zettelzeile', {}, [el('span.w-kopf', { html: gesicht(w) }), el('b', {}, LEUTE[w].name), el('span', {}, 'hat'), dingBild(z[w][0]), el('span', {}, 'und braucht'), dingBild(z[w][1])]); }))); }
   if (bittenListe()) { inhalt.appendChild(el('h3', {}, 'Wer braucht heute Hilfe?')); inhalt.appendChild(bittenListe()); }
-  if (spiel.gelernt.length) { inhalt.appendChild(el('h3', {}, 'Das weißt du jetzt')); spiel.gelernt.forEach(function (i) { var l = LERNKARTEN[i]; inhalt.appendChild(el('div.w-wissen', {}, [dingBild(l.bild), el('div', {}, [el('b', {}, l.titel), el('p', {}, gross() ? l.g : l.k)])])); }); }
+  if (kaempft() && codexListe()) { inhalt.appendChild(el('h3', {}, 'Gegner, die du kennst')); inhalt.appendChild(codexListe()); }
+  if (spiel.gelernt.length) { inhalt.appendChild(el('h3', {}, 'Das weißt du jetzt')); spiel.gelernt.forEach(function (i) { var l = LERNKARTEN[i]; inhalt.appendChild(el('div.w-wissen', {}, [dingBild(l.bild), el('div', {}, [el('b', {}, l.titel), el('p', {}, kartenText(i)), erwachsen() && WISSEN[i] ? el('div.w-reihe', {}, [knopf('Mehr wissen', function () { mehrZeigen(i); }, 'hell', 'lupe'), (D().meister || {})[i] ? null : knopf('Meisterfrage', function () { fensterZu(true); meisterfrage(i); }, 'hell', 'stern')]) : null])])); }); }
   if (!k.length && !spiel.gelernt.length && !bittenListe()) { inhalt.appendChild(el('p.w-leise', {}, 'Noch steht hier nichts. Sprich mit den Leuten auf der Insel!')); }
 }
 
@@ -168,6 +170,7 @@ function menueZeigen() {
   l.appendChild(knopf(laut ? 'Töne ausschalten' : 'Töne einschalten', function () { tonAn(!laut); merkeWunsch(); fensterZu(); melde(laut ? 'Töne sind an.' : 'Töne sind aus.', 'ton'); }, 'hell', 'ton'));
   if (kannLesen) { l.appendChild(knopf(spiel.vorlesen ? 'Nicht mehr alles vorlesen' : 'Alles vorlesen', function () { spiel.vorlesen = !spiel.vorlesen; if (!spiel.vorlesen) { schweig(); } fensterZu(); melde(spiel.vorlesen ? 'Alle Gespräche werden vorgelesen.' : 'Vorlesen ist aus.', 'sprechblase'); }, 'hell', 'sprechblase')); }
   l.appendChild(knopf('Speichern', function () { var ok = speichern(); fensterZu(); melde(ok ? 'Gespeichert, nur auf diesem Gerät.' : 'Speichern geht hier leider nicht.', 'buch'); }, 'hell', 'buch'));
+  if (erwachsen() && MIT_KAMPF) { l.appendChild(knopf(D().friedlich ? 'Kämpfe einschalten' : 'Kämpfe ausschalten', function () { D().friedlich = D().friedlich ? 0 : 1; gegnerWeg(); fensterZu(); hudStand = {}; melde(D().friedlich ? 'Friedlich: Es kommen keine Gegner mehr.' : 'Achtung: Nachts und im Dunkeln kommen Gegner.', 'herz'); }, 'hell', 'herz')); }
   l.appendChild(knopf('Kamera drehen', function () { fensterZu(); kameraDrehen(1); }, 'hell', 'dreh'));
   l.appendChild(knopf('So wird gespielt', hilfeZeigen, 'hell', 'fragekiste'));
   l.appendChild(knopf('Ich stecke fest!', function () { fensterZu(); befreien(); }, 'hell', 'krebs'));
@@ -185,6 +188,8 @@ function hilfeZeigen() {
     ['hammer', 'Bauen', 'Wähle unten einen Block und tippe dorthin, wo er hin soll.'],
     ['hacke', 'Abbauen', 'Halte den Finger lange auf einem Block. Am Computer geht auch die Taste X.'],
     ['schatzkarte', 'Karte', 'Zeigt die ganze Insel. Mit zwei Fingern oder dem Mausrad kommst du näher heran.'],
+    kaempft() ? [waffe()[0] || 'steinschwert', 'Kämpfen', 'Tippe einen Gegner an, dann schlägst du von selbst zu. Beim roten Ausrufezeichen gehst du schnell einen Schritt weg. Nachts und in der Höhle hilft Licht. Am Computer: Leertaste.'] : null,
+    kaempft() ? ['herz', 'Leben', 'Tippe auf den Balken mit dem Herz, dann isst du etwas. In Ruhe erholst du dich auch von selbst.'] : null,
     ['krebs', 'Zwick', 'Du weißt nicht weiter? Tippe oben auf dein Ziel oder auf Zwick. Der Krebs läuft dir überallhin nach.']
-  ].map(function (h) { return el('div.w-hilfezeile', {}, [dingBild(h[0]), el('div', {}, [el('b', {}, h[1]), el('p', {}, h[2])])]); })), knopf('Alles klar!', function () { fensterZu(); }, 'haupt')]);
+  ].filter(Boolean).map(function (h) { return el('div.w-hilfezeile', {}, [dingBild(h[0]), el('div', {}, [el('b', {}, h[1]), el('p', {}, h[2])])]); })), knopf('Alles klar!', function () { fensterZu(); }, 'haupt')]);
 }

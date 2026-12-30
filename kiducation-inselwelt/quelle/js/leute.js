@@ -2,7 +2,7 @@
 var leute = [], zwick = null, plapper = null, tilda = null, tiere = [];
 var TAGPLATZ = { mila: [24, 48], ben: [23, 32], ada: [46, 40], wolle: [55, 40], jonte: [43, 24], tarik: [61, 58], lin: [73, 54], klunker: [79, 25] };
 var NACHTPLATZ = { mila: [22, 42, 12], ben: [23, 28, 12], ada: [44, 31, 12], wolle: [58, 31, 12], jonte: [38, 21, 12], tarik: [60, 57], lin: [77, 50, 17], klunker: [80, 21, 12] };
-function leuteName(id) { return id === 'zwick' ? 'Zwick' : id === 'plapper' ? 'Plapper' : id === 'tilda' ? 'Tilda' : LEUTE[id] ? LEUTE[id].name : ''; }
+function leuteName(id) { return id === 'zwick' ? 'Zwick' : id === 'plapper' ? 'Plapper' : id === 'tilda' ? 'Tilda' : LEUTE[id] ? LEUTE[id].name : GEGNER[id] ? GEGNER[id].n : ''; }
 function leuteFinden(id) { var i; if (id === 'zwick') { return zwick; } if (id === 'plapper') { return plapper; } if (id === 'tilda') { return tilda; } for (i = 0; i < leute.length; i++) { if (leute[i].id === id) { return leute[i]; } } return null; }
 function leuteBauen() {
   leute = INSEL().leute.map(function (id, i) { var p = TAGPLATZ[id]; return laeufer(p[0], p[1], { id: id, wer: LEUTE[id], eigen: i * 1.3, pause: i * 0.7, ziel: null }); });
@@ -102,11 +102,13 @@ function wesenMalen() {
 /* Trifft der Strahl unter dem Finger ein Wesen? Zwick und Plapper sind immer in der Nähe. Wer gerade baut, soll nicht dauernd aus Versehen mit ihnen reden */
 function wesenTreffer(s) {
   var best = null, t, r = finger ? 0.7 : 0.5; function pruef(e, h, b) { t = trifftKasten(s, e.px - b, e.py, e.pz - b, e.px + b, e.py + h, e.pz + b); if (t >= 0 && (!best || t < best.t)) { best = { t: t, wer: e }; } }
+  gegner.forEach(function (g) { pruef(g, 1.3 * g.groesse, Math.max(r, 0.5 * g.groesse)); }); if (best) { best.t -= 2; return best; } /* Gegner gehen vor */
   leute.forEach(function (l) { pruef(l, 1.9, r); }); if (!gewaehlt) { pruef(zwick, 0.7, 0.5); if (plapper) { pruef(plapper, 0.9, 0.45); } if (tilda && !ich.reitet) { pruef(tilda, 1, 0.75); } } tiere.forEach(function (e) { if (e.tier === 'schaf') { pruef(e, 1, 0.6); } }); return best;
 }
 /* Wer vorn steht, ist gemeint. Nur Zwick und Plapper drängeln sich nicht vor, wenn dahinter etwas zum Sammeln oder Benutzen ist */
 function wesenVorn(w, b) { return w && (!b || (w.t < b.t + 0.7 && !((w.wer === zwick || w.wer === plapper || w.wer === tilda) && (b.d.nimm || b.d.ernte || b.d.tun || echterBaum(b.x, b.y, b.z))))) ? w.wer : null; }
 function ansprechen(l) {
+  if (l.art && GEGNER[l.art]) { angreifen(l); return; }
   if (l === tilda) { geheZu(l.x, l.y, l.z, 2, function () { schauZu(ich, l.px, l.pz); tildaFragen(); }); return; } if (l === zwick) { zwickFragen(); return; } if (l === plapper) { plapperSagt(); return; } if (l.tier === 'schaf') { geheZu(l.x, l.y, l.z, 1, function () { schauZu(ich, l.px, l.pz); ton('schaf'); melde(['Mäh!', 'Das Schaf kaut und schaut dich an.', 'Mäh? Mäh!'][Math.floor(Math.random() * 3)], 'wolleweiss'); }); return; }
   geheZu(l.x, l.y, l.z, 2, function () { if (abstand(l.x, l.z) > 3) { ansprechen(l); return; } l.weg = null; sprich(l.id); });
 }

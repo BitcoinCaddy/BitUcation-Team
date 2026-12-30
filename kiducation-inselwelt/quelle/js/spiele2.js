@@ -85,7 +85,7 @@ function scheibenBild(n) {
   return s + '<path d="M107 6h26v64h-26z" fill="none" stroke="#D9412F" stroke-width="4" rx="6"/></svg>';
 }
 function geheimZeigen() {
-  var g = geheim(), t = GEHEIMTEXT[g.ort][spiel.stufe], code = verschieben(t, g.dreh), n = 0, inhalt = el('div'), spruch = gross() ? 'Dreh an der Scheibe, bis du Lins Nachricht lesen kannst. Außen steht der geheime Buchstabe, innen der echte.' : 'Lin sagt: Dreh, bis außen über dem A ein ' + String.fromCharCode(65 + g.dreh) + ' steht. Dann kannst du alles lesen!', frage2 = false;
+  var g = geheim(), t = nachStufe(GEHEIMTEXT[g.ort]), code = verschieben(t, g.dreh), n = 0, inhalt = el('div'), spruch = gross() ? 'Dreh an der Scheibe, bis du Lins Nachricht lesen kannst. Außen steht der geheime Buchstabe, innen der echte.' : 'Lin sagt: Dreh, bis außen über dem A ein ' + String.fromCharCode(65 + g.dreh) + ' steht. Dann kannst du alles lesen!', frage2 = false;
   function male() {
     var links = el('div'); leer(inhalt); links.appendChild(el('p', { role: 'status' }, spruch));
     links.appendChild(el('div.w-geheimtext', { 'aria-label': 'Nachricht: ' + verschieben(code, -n) }, code.split(' ').map(function (w) { return el('span', {}, w.split('').map(function (c) { return el('i', {}, [el('small', {}, c), el('b', {}, verschieben(c, -n))]); })); })));
@@ -114,7 +114,7 @@ var WARE = [
   ['diamant', 'Edelsteine', '100 Steine für 5 Muscheln', 'für das Spiel „Piratenbucht“', 'Der Spielgeld-Trick', 'Mit Edelsteinen merkst du nicht mehr, wie viel echtes Geld du ausgibst.', 'Und das Kostüm im Spiel kostet dann zum Beispiel 120 Steine. Du musst also zwei Pakete kaufen.', 'g'],
   ['handy', 'Handy', 'Popstar Polly liebt es!', '', 'Der Star-Trick', 'Polly bekommt Geld dafür, dass sie das sagt. Vielleicht benutzt sie selbst ein ganz anderes.', 'Wer im Internet Werbung macht, muss es dazuschreiben. Achte auf die Wörter Werbung oder Anzeige.', 'g']
 ];
-function warenListe() { return WARE.filter(function (w) { return !w[7] || w[7] === spiel.stufe; }); }
+function warenListe() { return WARE.filter(function (w) { return !w[7] || (w[7] === 'k') === !gross(); }); }
 function wareOffen() { var i, l = warenListe(), d = D().geprueft || []; for (i = 0; i < l.length; i++) { if (d.indexOf(l[i][0]) < 0) { return [WARENPLATZ[i][0], GRUND + 1, WARENPLATZ[i][1], 2.3]; } } return null; }
 function wareZeigen(x, z) {
   var l = warenListe(), i, w, inhalt = el('div'), stand = '', s = jetzt(), aktiv = !!(s && s.waren); for (i = 0; i < WARENPLATZ.length; i++) { if (WARENPLATZ[i][0] === x && WARENPLATZ[i][1] === z) { w = l[i]; } } if (!w) { melde('Hier ist noch Platz im Regal.', 'kiste'); return; } if ((D().geprueft || []).indexOf(w[0]) >= 0) { stand = 'fertig'; }
