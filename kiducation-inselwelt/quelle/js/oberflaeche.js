@@ -52,6 +52,8 @@ function hudKnopf(bild, name, fn) { return el('button.w-hud', { type: 'button', 
 function spielSteht() { return !!(fensterOffen || redeOffen || spiel.pause || karteAn || schlaeft || verkauf); }
 
 var hudStand = {};
+/* Alles oben neu malen. Das Ziel erscheint erst, wenn das erste Gespräch vorbei ist */
+function anzeigeNeu() { hudStand = {}; taschenNeu = true; ui.ziel.style.display = ui.tun.style.display = 'none'; }
 function hudTick() {
   var z, n, s, t, i, h, v;
   if (taschenNeu) { taschenNeu = false; leisteMalen(); if (fensterOffen && fensterOffen.neu) { fensterOffen.neu(); } hudStand.geld = null; }

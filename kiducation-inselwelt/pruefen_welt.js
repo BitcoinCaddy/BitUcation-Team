@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Prüfprogramm für die Inselwelt.
 
-     node pruefen_welt.js                      prüft alles, dauert etwa eine Minute
+     node pruefen_welt.js                      prüft alles, dauert ein bis zwei Minuten
      node pruefen_welt.js geschichte groessen  prüft nur die genannten Teile
 
    Teile:
@@ -248,7 +248,7 @@ async function bedienung() {
     await ev(p, 'hinstellen(ich,41,56)'); await ruhe(p); await p.click('.w-fach:nth-child(3)'); q = await punkt(p, 39.5, 12, 54.5); await p.touchscreen.tap(q[0], q[1]); await ruhe(p); soll(await block(p, 39, 12, 54) === 'stein', 'Antippen setzt keinen Block'); await zu(p);
   }
   async function reden() { /* Gespräch und Tausch nur mit der Tastatur */
-    const p = await seite(1000, 700, { laeuft: true }); await neuesSpiel(p, 'k'); await pause(p, 700); for (let i = 0; i < 3; i++) { await p.keyboard.press('Enter'); await pause(p, 250); } soll(!(await ev(p, '!!redeOffen')), 'Gespräch lässt sich nicht mit Enter beenden');
+    const p = await seite(1000, 700, { laeuft: true }); await neuesSpiel(p, 'k'); await pause(p, 700); soll(!(await p.isVisible('.w-ziel')), 'Beim Aufwachen steht oben schon ein Ziel'); for (let i = 0; i < 3; i++) { await p.keyboard.press('Enter'); await pause(p, 250); } soll(await p.isVisible('.w-ziel'), 'Nach dem ersten Gespräch fehlt das Ziel'); soll(!(await ev(p, '!!redeOffen')), 'Gespräch lässt sich nicht mit Enter beenden');
     await ev(p, 'hinstellen(ich,24,49);hinstellen(leuteFinden("mila"),24,47)'); await ruhe(p); await p.keyboard.press(' '); await pause(p, 400); soll(await ev(p, '!!redeOffen&&redeOffen.npc.id==="mila"'), 'Leertaste spricht Mila nicht an'); for (let i = 0; i < 3; i++) { await p.keyboard.press('Enter'); await pause(p, 250); } soll(await ev(p, 'spiel.schritt') === 1, 'Nach Milas Gespräch geht die Geschichte nicht weiter');
     const w = await ev(p, `(function(){var x,y,z,q,b,l=[];for(y=11;y<20;y++){for(z=40;z<58;z++){for(x=24;x<36;x++){if(info(x,y,z).ernte==='apfel'){q=aufSchirm(x+.5,y+.5,z+1);if(q[0]>60&&q[0]<940&&q[1]>130&&q[1]<560){b=blockTreffer(strahl(q[0],q[1]));if(b&&b.x===x&&b.y===y&&b.z===z){l.push([q[0],q[1]])}}}}}}return JSON.stringify(l)})()`).then(JSON.parse); soll(w.length > 0, 'Kein Apfel zu sehen');
     if (w.length) { await p.mouse.click(w[0][0], w[0][1]); for (let i = 0; i < 60 && !(await ev(p, 'habe("apfel")')); i++) { await pause(p, 80); } soll(await ev(p, 'habe("apfel")') > 0, 'Klick auf einen Apfel pflückt nicht'); }

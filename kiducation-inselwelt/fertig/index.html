@@ -1999,6 +1999,8 @@ function hudKnopf(bild, name, fn) { return el('button.w-hud', { type: 'button', 
 function spielSteht() { return !!(fensterOffen || redeOffen || spiel.pause || karteAn || schlaeft || verkauf); }
 
 var hudStand = {};
+/* Alles oben neu malen. Das Ziel erscheint erst, wenn das erste Gespr\u00E4ch vorbei ist */
+function anzeigeNeu() { hudStand = {}; taschenNeu = true; ui.ziel.style.display = ui.tun.style.display = 'none'; }
 function hudTick() {
   var z, n, s, t, i, h, v;
   if (taschenNeu) { taschenNeu = false; leisteMalen(); if (fensterOffen && fensterOffen.neu) { fensterOffen.neu(); } hudStand.geld = null; }
@@ -2607,7 +2609,7 @@ function inselWechseln(n) {
   spiel.insel = n; weltNeu(); a = andere[n]; delete andere[n]; D().plaetze = null; vorhaben = null; arbeit = null; teilchen = []; wetter.ziel = wetter.sturm = 0;
   if (a) { weltAuspacken(a.welt); truhen = a.truhen; geld = a.geld; spiel.wuchs = a.wuchs; spiel.nachwuchs = a.nachwuchs; D().heim = a.heim; if (spiel.tag > a.tag) { nachwachsen(); } if (!geld.art && (spiel.frei || spiel.kapitel > 6)) { geldFrisch(); } } else { truhen = INSEL().truhen(); spiel.wuchs = []; spiel.nachwuchs = []; D().heim = null; geldFrisch(); if (n === 1 && spiel.frei) { standPlan().forEach(function (p) { setze(p[0], p[1], p[2], B[p[3]]); }); } }
   schutzSetzen();
-  hinstellen(ich, INSEL().steg[0], INSEL().steg[1]); ich.zielDreh = ich.dreh = 0; leuteBauen(); leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); schnitt.modus = 0; schnittStand = ''; weltLicht(); sofortBild = true; hudStand = {}; taschenNeu = true;
+  hinstellen(ich, INSEL().steg[0], INSEL().steg[1]); ich.zielDreh = ich.dreh = 0; leuteBauen(); leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); schnitt.modus = 0; schnittStand = ''; weltLicht(); sofortBild = true; anzeigeNeu();
 }
 
 /* ---------- Mit dem Boot unterwegs ---------- */
@@ -3808,7 +3810,7 @@ function spielNeu(n) {
   hinstellen(ich, INSEL().start[0], INSEL().start[1]); ich.dreh = ich.zielDreh = 0; ich.hand = ''; schnitt.modus = 0; schnittStand = ''; taschenNeu = true;
 }
 function losSpielen(neu) {
-  startAn = false; startSchritt = ''; spiel.an = true; document.getElementById('welt').classList.toggle('w-frei', !!spiel.frei); spiel.pause = false; document.getElementById('welt').classList.remove('w-amstart'); leer(ui.start); ui.start.style.display = 'none'; schutzSetzen(); leuteBauen(); if (!neu) { leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); } weltLicht(); kamera.zielDreh = 0; hudStand = {}; taschenNeu = true; schnittPruefen(ich.x, ich.y, ich.z, true); bild.focus({ preventScroll: true }); geschichteLos(neu); if (neu) { speichern(); }
+  startAn = false; startSchritt = ''; spiel.an = true; document.getElementById('welt').classList.toggle('w-frei', !!spiel.frei); spiel.pause = false; document.getElementById('welt').classList.remove('w-amstart'); leer(ui.start); ui.start.style.display = 'none'; schutzSetzen(); leuteBauen(); if (!neu) { leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); } weltLicht(); kamera.zielDreh = 0; anzeigeNeu(); schnittPruefen(ich.x, ich.y, ich.z, true); bild.focus({ preventScroll: true }); geschichteLos(neu); if (neu) { speichern(); }
 }
 function zumAnfang() { fensterZu(true); redeZu(); spiel.an = false; startAn = true; karteAn = false; schnitt.modus = 0; schnittStand = ''; spielNeu(); leuteBauen(); weltLicht(); startZeigen(); }
 function startZeigen() {
@@ -3854,7 +3856,7 @@ function figurFragen() {
   male(); leer(ui.start); ui.start.appendChild(k);
 }
 function erwachseneZeigen() {
-  fenster('F\u00FCr Erwachsene', [el('p', {}, 'Dieses Spiel geh\u00F6rt zu KidUcation. Kinder von 6 bis 14 Jahren erleben hier selbst, wie Geld funktioniert. Auf der Muschelinsel tauschen sie, pr\u00FCfen verschiedene Arten von Geld, sehen Preise steigen und sparen auf ein Boot. Auf der Papageieninsel geht es um Gewinn, Geheimnisse, Werbetricks, Steuern, Falschgeld und Schulden.'), el('p', {}, 'Keine Werbung, keine K\u00E4ufe, kein Chat, keine anderen Spieler. Es wird nichts ins Internet \u00FCbertragen. Der Spielstand liegt nur im Browser dieses Ger\u00E4ts und l\u00E4sst sich auf dem Startbildschirm l\u00F6schen.'), el('p', {}, 'Jede Insel dauert ungef\u00E4hr eine Stunde, mit Umwegen auch l\u00E4nger. Man kann jederzeit unterbrechen und danach einfach weiterbauen. Im freien Spiel gibt es keine Aufgaben, nur die Insel, den Rucksack und ein Sammelalbum.'), el('p.w-leise', { html: 'Lernspiel mit vereinfachten Modellen, keine Anlageberatung. Stand: Dezember 2026.<br><a href="https://bitucation.com/kiducation/" target="_blank" rel="noopener noreferrer">Mehr \u00FCber KidUcation</a> \u00B7 <a href="https://bitucation.com/impressum/" target="_blank" rel="noopener noreferrer">Impressum</a> \u00B7 <a href="https://bitucation.com/datenschutz/" target="_blank" rel="noopener noreferrer">Datenschutz</a>' })]);
+  fenster('F\u00FCr Erwachsene', [el('p', {}, 'Dieses Spiel geh\u00F6rt zu KidUcation. Kinder von 6 bis 14 Jahren erleben hier selbst, wie Geld funktioniert. Auf der Muschelinsel tauschen sie, pr\u00FCfen verschiedene Arten von Geld, sehen Preise steigen und sparen auf ein Boot. Auf der Papageieninsel geht es um Gewinn, Geheimnisse, Werbetricks, Steuern, Falschgeld und Schulden.'), el('p', {}, 'Keine Werbung, keine K\u00E4ufe, kein Chat, keine anderen Spieler. Es wird nichts ins Internet \u00FCbertragen. Der Spielstand liegt nur im Browser dieses Ger\u00E4ts und l\u00E4sst sich auf dem Startbildschirm l\u00F6schen.'), el('p', {}, 'Jede Insel dauert gesch\u00E4tzt eine Stunde, mit Umwegen auch l\u00E4nger. Man kann jederzeit unterbrechen und sp\u00E4ter weiterspielen. Im freien Spiel gibt es keine Geschichte. Dort sammeln, bauen und handeln die Kinder, wie sie wollen. Wer mag, hilft den Leuten bei kleinen Aufgaben.'), el('p.w-leise', { html: 'Lernspiel mit vereinfachten Modellen, keine Anlageberatung. Stand: Dezember 2026.<br><a href="https://bitucation.com/kiducation/" target="_blank" rel="noopener noreferrer">Mehr \u00FCber KidUcation</a> \u00B7 <a href="https://bitucation.com/impressum/" target="_blank" rel="noopener noreferrer">Impressum</a> \u00B7 <a href="https://bitucation.com/datenschutz/" target="_blank" rel="noopener noreferrer">Datenschutz</a>' })]);
 }
 
 function start() {
