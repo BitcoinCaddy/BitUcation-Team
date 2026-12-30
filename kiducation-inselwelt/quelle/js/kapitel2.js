@@ -169,5 +169,5 @@ var ERZAEHL2 = {
 };
 var FREITIPP2 = [
   'Hinter dem Wasserfall ist eine Höhle. Lauf einfach durch das Wasser!', 'Auf dem Papageienfelsen findest du viele Federn.', 'Die Brücke ist kaputt. Bau sie doch selbst wieder auf!', 'Tarik in der Werft verkauft Angeln. Damit kannst du überall fischen, wo das Wasser tief ist.', 'Aus vier Lianen machst du in der Werkstatt ein Seil.',
-  'Siehst du ein gelbes Ausrufezeichen? Dann braucht jemand deine Hilfe.', 'Auf der Tafel am Ratsplatz steht, wer heute Hilfe braucht.', 'Am Strand steht ein Saftstand. Die Orangen dafür wachsen in Noas Garten.', 'Im alten Tempel steht ganz oben eine Truhe.', 'Mit dem Boot kommst du jederzeit zurück zur Muschelinsel.'
+  'Siehst du ein gelbes Ausrufezeichen? Dann braucht jemand deine Hilfe.', 'Auf der Tafel am Ratsplatz steht, wer heute Hilfe braucht.', 'Am Strand steht ein Saftstand. Die Orangen dafür wachsen in Noas Garten.', 'Im alten Tempel steht ganz oben eine Truhe.', 'Mit dem Boot kommst du jederzeit zu den anderen beiden Inseln.'
 ];

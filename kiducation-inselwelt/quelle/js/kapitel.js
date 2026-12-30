@@ -263,7 +263,7 @@ var FUNDZEIT = { f_muschel: 'vor über 3.000 Jahren', f_gold: 'vor etwa 2.600 Ja
 /* Was Zwick im freien Spiel rät */
 var FREITIPP = [
   'Bau, was dir gefällt!', 'Tippe an, was du sammeln willst: Äpfel, Muscheln, Blumen und sogar ganze Bäume.', 'Am Strand findest du morgens manchmal eine Flaschenpost.', 'In der Zeithöhle steckt altes Geld im Stein. Da unten ist es stockdunkel!',
-  'Auf der Sandbank im Südwesten steht eine Truhe. Bau dir doch eine Brücke!', 'Die Leute kaufen dir vieles ab. Von den Muscheln kannst du dir etwas anderes holen.', 'An der Werkbank wird aus Holz und Steinen etwas Neues.', 'Siehst du ein gelbes Ausrufezeichen? Dann braucht jemand deine Hilfe.', 'Auf der Tafel am Markt steht, wer heute Hilfe braucht.', 'Fällst du einen Baum, wächst nach ein paar Tagen ein neuer.', 'Am Steg im Süden liegt dein Boot. Damit kommst du zur Papageieninsel!'
+  'Auf der Sandbank im Südwesten steht eine Truhe. Bau dir doch eine Brücke!', 'Die Leute kaufen dir vieles ab. Von den Muscheln kannst du dir etwas anderes holen.', 'An der Werkbank wird aus Holz und Steinen etwas Neues.', 'Siehst du ein gelbes Ausrufezeichen? Dann braucht jemand deine Hilfe.', 'Auf der Tafel am Markt steht, wer heute Hilfe braucht.', 'Fällst du einen Baum, wächst nach ein paar Tagen ein neuer.', 'Am Steg im Süden liegt dein Boot. Damit kommst du zu zwei anderen Inseln!'
 ];
 
 /* ---------- Plaudereien ---------- */

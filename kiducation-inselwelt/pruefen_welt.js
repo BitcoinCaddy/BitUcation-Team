@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /* Prüfprogramm für die Inselwelt.
 
-     node pruefen_welt.js                      prüft alles, dauert ein bis zwei Minuten
+     node pruefen_welt.js                      prüft alles, dauert zwei bis drei Minuten
      node pruefen_welt.js geschichte groessen  prüft nur die genannten Teile
 
    Teile:
      daten       Gibt es zu jedem Ding ein Bild, passen Rezepte, Läden und Tauschkette zusammen, stimmen die Anführungszeichen?
-     insel       Kommt man auf beiden Inseln überall hin, ist die Höhle verschlossen, trennt der Fluss wirklich?
-     geschichte  Ein Roboter spielt alle dreizehn Kapitel in beiden Altersstufen durch, in zufälliger Reihenfolge und mit falschen Antworten
+     insel       Kommt man auf allen Inseln überall hin, ist die Höhle verschlossen, trennt der Fluss wirklich, hat jeder Platz zum Stehen?
+     geschichte  Ein Roboter spielt alle neunzehn Kapitel in beiden Altersstufen durch, in zufälliger Reihenfolge und mit falschen Antworten
      speichern   Wie geschichte, aber nach jedem Schritt wird gespeichert, neu geladen und von dort weitergespielt
      affe        Ein Affe tippt, gräbt, baut, verkauft und wirft weg, wie er will. Danach muss die Geschichte noch zu schaffen sein
      kind        Ein Kind ohne Vorwissen tippt nur auf Nadel, Pfeil, Knopf und Fenster. Kommt es bis zum Ende jeder Insel?
