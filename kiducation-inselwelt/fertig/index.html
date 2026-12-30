@@ -885,15 +885,18 @@ function kreuzNetz(x, y, z, d) {
 /* Wasser: Tiefe und N\u00E4he zum Ufer stehen in der Farbe der Ecken */
 function wasserTiefe(x, z) { var n = 0, y; if (x < 0 || z < 0 || x >= W || z >= T) { return 6; } for (y = MEER; y >= 0 && welt[platz(x, y, z)] === B.wasser; y--) { n++; } return n; }
 function wasserNetz(x, y, z) {
-  var i, a, b, t, u, c, xx, zz;
-  [[0, 1], [1, 1], [1, 0], [0, 0]].forEach(function (e) {
+  var i, a, b, t, u, c, land = 0, l;
+  l = [[0, 1], [1, 1], [1, 0], [0, 0]].map(function (e) {
     t = 0; u = 0;
     for (i = 0; i < 4; i++) {
       a = x + e[0] - (i & 1); b = z + e[1] - (i >> 1); c = wasserTiefe(a, b); t += Math.min(6, c);
       if (!c) { u = 1; }
     }
-    xx = x + e[0]; zz = z + e[1];
-    meerNetz.ecke(xx, y + 0.82, zz, 0, 0, t / 24 * 255, u * 255, 0, 0, 255, inSonne(x, y + 1, z) * 255, holLicht(lampen, x, y + 1, z, 0) * 17, holLicht(himmel, x, y + 1, z, 15) * 17, x, z);
+    land += u; return [x + e[0], z + e[1], t, u];
+  });
+  /* Liegt ringsum Land, w\u00E4re das ganze Feld wei\u00DF vor Schaum. Dort bleibt das Wasser ruhig */
+  l.forEach(function (e) {
+    meerNetz.ecke(e[0], y + 0.82, e[1], 0, 0, e[2] / 24 * 255, (land === 4 ? 0.62 : e[3]) * 255, 0, 0, 255, inSonne(x, y + 1, z) * 255, holLicht(lampen, x, y + 1, z, 0) * 17, holLicht(himmel, x, y + 1, z, 15) * 17, x, z);
   });
 }
 
@@ -1597,7 +1600,7 @@ var BRUECKE = [46, 42, 54, 46];                                   /* x0, z0, x1,
 var SCHATZORT = { tempel: [78, 21], wasserfall: [57, 18] };       /* hier kann Lins zweite Kiste vergraben sein */
 var WARENPLATZ = [[71, 30], [73, 30], [75, 30], [77, 30], [79, 30], [71, 33], [73, 33], [77, 33], [79, 33]];
 var KISTENPLATZ = [57, 53];                                       /* linke hintere Ecke des Kistenplatzes, vier mal vier Felder */
-var FALSCHGELD = [[45, 6], [46, 6], [53, 6], [54, 6], [45, 8], [54, 8]], WERKSTATTBOOT = [76.8, 10.72, 62];
+var FALSCHGELD = [[45, 6], [46, 6], [53, 6], [54, 6], [45, 8], [54, 8]], WERKSTATTBOOT = [76.8, 10.84, 62];
 function flussMitte(z) { return 49.5 + 2.4 * Math.sin((z - 18) / 9); }
 /* 0 im Westen, 1 im Osten, dazwischen flie\u00DFt der Fluss */
 function ufer(x, z) { return x < flussMitte(Math.max(16, z)) ? 0 : 1; }
@@ -2569,7 +2572,7 @@ var LADEN2 = {
 var TAGPLATZ2 = { noa: [21, 47], ben: [73, 40], lin: [70, 24], rosa: [56, 44], wolle: [60, 37], ada: [60, 42], tarik: [67, 58], klunker: [75, 39] };
 var NACHTPLATZ2 = { noa: [22, 42, 12], ben: [78, 49, 12], lin: [67, 21, 12], rosa: [56, 46], wolle: [60, 33, 12], ada: [62, 34, 12], tarik: [67, 55, 12], klunker: [75, 32, 12] };
 var INSELN = [
-  { name: 'Muschelinsel', bauen: inselBauen, ort: ORT, bauplatz: BAUPLATZ, start: [15, 51], frei: [41, 52], steg: [63, 62], boot: [66.8, 10.72, 64], einstieg: [61, 60, 66, 69], bootWo: [66, 11, 64, 4], bettWo: [40, 12, 57, 2],
+  { name: 'Muschelinsel', bauen: inselBauen, ort: ORT, bauplatz: BAUPLATZ, start: [15, 51], frei: [41, 52], steg: [63, 62], boot: [66.8, 10.84, 64], einstieg: [61, 60, 66, 69], bootWo: [66, 11, 64, 4], bettWo: [40, 12, 57, 2],
     leute: ['mila', 'ben', 'wolle', 'jonte', 'ada', 'tarik', 'lin', 'klunker'], tag: TAGPLATZ, nacht: NACHTPLATZ, laden: LADEN, namen: KARTENNAMEN,
     fern: function (x, z) { return x < 14 && z > 59; }, /* Die Sandbank z\u00E4hlt bei Hinweisen nicht: Dorthin kommt man nur mit einer Br\u00FCcke */
     truhen: function () { var t = {}; t[platz(ORT.sandbank[0], 11, ORT.sandbank[1])] = { glitzer: 6, wollerosa: 4, laterne: 2 }; return t; },
@@ -2578,7 +2581,7 @@ var INSELN = [
       [[12, 54], [30, 63], [84, 48], [20, 58]].forEach(function (p) { l.push(laeufer(p[0], p[1], { tier: 'moewe', pause: Math.random() * 5, takt: 0 })); });
       [[27, 46], [40, 52], [60, 47], [36, 48], [68, 48]].forEach(function (p, i) { l.push(falter(p, i)); }); return l;
     } },
-  { name: 'Papageieninsel', bauen: inselBauen2, ort: ORT2, bauplatz: BAUPLATZ2, start: [16, 60], frei: [28, 52], karte: [48, 8, 34, 1.06], steg: [16, 60], boot: [19.8, 10.72, 61], einstieg: [14, 56, 19, 68], bootWo: [19, 11, 61, 4], bettWo: [35, 12, 48, 2],
+  { name: 'Papageieninsel', bauen: inselBauen2, ort: ORT2, bauplatz: BAUPLATZ2, start: [16, 60], frei: [28, 52], karte: [48, 8, 34, 1.06], steg: [16, 60], boot: [19.8, 10.84, 61], einstieg: [14, 56, 19, 68], bootWo: [19, 11, 61, 4], bettWo: [35, 12, 48, 2],
     leute: ['noa', 'rosa', 'ben', 'lin', 'wolle', 'ada', 'tarik', 'klunker'], tag: TAGPLATZ2, nacht: NACHTPLATZ2, laden: LADEN2,
     namen: [['Hafen', 16, 60, '-'], ['Noa', 21, 41, 'noa'], ['Deine H\u00FCtte', 35, 48, '-'], ['Saftstand', 28, 57, '-'], ['Furt', 51, 26, '-'], ['Br\u00FCcke', 50, 45, '-'], ['Ratsplatz', 63, 45, '-'], ['Druckerei', 60, 32, '-'], ['Kaufhaus', 75, 31, '-'], ['Schule', 79, 49, '-'], ['Werft', 67, 54, 'tarik'], ['Lin', 67, 20, 'lin'], ['Tempel', 79, 12, '-'], ['Wasserfall', 49, 14, '-'], ['Papageienfelsen', 20, 21, '-']],
     fern: function () { return false; },
@@ -2985,7 +2988,8 @@ function stueckMalen(f, x, y, z) {
 /* Ein Boot. fertig: mit Mast und Segel, muster: Streifen oder ein Fisch auf dem Segel */
 function bootZeichnen(x, y, z, farbe, fertig, muster) {
   tl.sx = klemme(Math.floor(x), 0, W - 1); tl.sz = klemme(Math.floor(z), 0, T - 1); figurSetzen(x, y, z, 0, 1.15); teil(0, 0, 0, Math.sin(zeit * 1.1) * 0.03, Math.sin(zeit * 0.9) * 0.04);
-  kiste(-9, -3, -18, 9, 0, 16, '#A06C3A'); kiste(-11, 0, -20, -9, 6, 18, '#C08A52'); kiste(9, 0, -20, 11, 6, 18, '#C08A52'); kiste(-9, 0, -20, 9, 7, -18, '#C08A52'); kiste(-8, 0, 16, 8, 7, 20, '#C08A52'); kiste(-5, 1, 20, 5, 8, 24, '#B07B45'); kiste(-11.500, 6, -20.500, -8.500, 7.500, 18.500, farbe); kiste(8.500, 6, -20.500, 11.500, 7.500, 18.500, farbe); kiste(-9, 3, -6, 9, 4.500, -2, '#D9A468');
+  /* Der Boden liegt \u00FCber den Wellen, sonst steht Wasser im Boot */
+  kiste(-9, -4, -18, 9, 2.800, 16, '#A06C3A'); kiste(-11, -3, -20, -9, 6, 18, '#C08A52'); kiste(9, -3, -20, 11, 6, 18, '#C08A52'); kiste(-9, -3, -20, 9, 7, -18, '#C08A52'); kiste(-8, -3, 16, 8, 7, 20, '#C08A52'); kiste(-5, -1, 20, 5, 8, 24, '#B07B45'); kiste(-11.500, 6, -20.500, -8.500, 7.500, 18.500, farbe); kiste(8.500, 6, -20.500, 11.500, 7.500, 18.500, farbe); kiste(-9, 4.200, -6, 9, 5.600, -2, '#D9A468');
   if (!fertig) { return; }
   kiste(-1.200, 0, 1, 1.200, 52, 3.400, '#8A5A3C'); kiste(-14, 44, 1.200, 14, 46, 3, '#8A5A3C'); kiste(-13, 14, 1.800, 13, 44, 2.600, '#FFF7E6'); if (muster === 'streifen') { kiste(-13, 22, 1.700, 13, 28, 2.700, farbe); kiste(-13, 34, 1.700, 13, 38, 2.700, farbe); } else { kiste(-6, 25, 1.700, 5, 32, 2.700, farbe); kiste(5, 23, 1.700, 9, 34, 2.700, farbe); kiste(-4, 29.500, 2.600, -2.500, 31, 2.900, '#FFFFFF'); } kiste(1.200, 48, 1.800, 8, 52, 2.400, farbe === '#1C8C94' ? '#ED7807' : '#1C8C94');
 }
@@ -2994,9 +2998,9 @@ function bootMalen() {
   var b = D().boot || spiel.frei, x, z, y, o = INSEL().boot;
   tl.so = 1; tl.hi = 15; tl.la = 0;
   if (!spiel.insel && (Math.abs(ich.px - 12) < 26 || startAn)) { tl.sx = 12; tl.sz = 54; figurSetzen(11.4, 10.72 + Math.sin(zeit) * 0.03, 54.6, 0.5, 1); kiste(-13, 0, -9, -8, 3, 9, '#B07B45'); kiste(-7, 0.6, -11, -2, 3.4, 7, '#A06C3A'); kiste(1, -0.500, -6, 6, 2.200, 11, '#B98350'); teil(10, 1, 4, 0, 0.3, 0.6); kiste(-2.500, 0, -7, 2.500, 2.600, 8, '#A06C3A'); teil(-4, 3, -4, 0, 1.2); kiste(-1, 0, -1, 1, 16, 1, '#8A5A3C'); }
-  if (!b || startAn) { return; } y = o[1] + Math.sin(zeit * 1.3) * 0.06; x = o[0]; z = o[2]; if (D().abfahrt) { z += D().abfahrt * D().abfahrt * 0.09; x += Math.sin(D().abfahrt * 0.3) * D().abfahrt * 0.12; }
+  if (!b || startAn) { return; } y = o[1] + Math.sin(zeit * 1.3) * 0.04; x = o[0]; z = o[2]; if (D().abfahrt) { z += D().abfahrt * D().abfahrt * 0.09; x += Math.sin(D().abfahrt * 0.3) * D().abfahrt * 0.12; }
   bootZeichnen(x, y, z, '#ED7807', true, 'streifen');
-  if (D().abfahrt) { ich.px = x; ich.pz = z - 0.35; ich.py = y + 0.02; ich.dreh = 0; ich.lauf = 0; zwick.px = x + 0.1; zwick.pz = z + 1.1; zwick.py = y + 0.45; zwick.dreh = 0; }
+  if (D().abfahrt) { ich.px = x; ich.pz = z - 0.35; ich.py = y + 0.2; ich.dreh = 0; ich.lauf = 0; zwick.px = x + 0.1; zwick.pz = z + 1.1; zwick.py = y + 0.45; zwick.dreh = 0; }
 }
 /* ---------- Die Spiele der Papageieninsel ----------
    Saftstand, Geheimschrift, Kaufhaus, gemeinsame Kasse, Druckerei, Schulden und Angeln. Zahlen und Texte wie an den Orten 7 bis 12

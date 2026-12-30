@@ -158,7 +158,8 @@ function stueckMalen(f, x, y, z) {
 /* Ein Boot. fertig: mit Mast und Segel, muster: Streifen oder ein Fisch auf dem Segel */
 function bootZeichnen(x, y, z, farbe, fertig, muster) {
   tl.sx = klemme(Math.floor(x), 0, W - 1); tl.sz = klemme(Math.floor(z), 0, T - 1); figurSetzen(x, y, z, 0, 1.15); teil(0, 0, 0, Math.sin(zeit * 1.1) * 0.03, Math.sin(zeit * 0.9) * 0.04);
-  kiste(-9, -3, -18, 9, 0, 16, '#A06C3A'); kiste(-11, 0, -20, -9, 6, 18, '#C08A52'); kiste(9, 0, -20, 11, 6, 18, '#C08A52'); kiste(-9, 0, -20, 9, 7, -18, '#C08A52'); kiste(-8, 0, 16, 8, 7, 20, '#C08A52'); kiste(-5, 1, 20, 5, 8, 24, '#B07B45'); kiste(-11.500, 6, -20.500, -8.500, 7.500, 18.500, farbe); kiste(8.500, 6, -20.500, 11.500, 7.500, 18.500, farbe); kiste(-9, 3, -6, 9, 4.500, -2, '#D9A468');
+  /* Der Boden liegt über den Wellen, sonst steht Wasser im Boot */
+  kiste(-9, -4, -18, 9, 2.800, 16, '#A06C3A'); kiste(-11, -3, -20, -9, 6, 18, '#C08A52'); kiste(9, -3, -20, 11, 6, 18, '#C08A52'); kiste(-9, -3, -20, 9, 7, -18, '#C08A52'); kiste(-8, -3, 16, 8, 7, 20, '#C08A52'); kiste(-5, -1, 20, 5, 8, 24, '#B07B45'); kiste(-11.500, 6, -20.500, -8.500, 7.500, 18.500, farbe); kiste(8.500, 6, -20.500, 11.500, 7.500, 18.500, farbe); kiste(-9, 4.200, -6, 9, 5.600, -2, '#D9A468');
   if (!fertig) { return; }
   kiste(-1.200, 0, 1, 1.200, 52, 3.400, '#8A5A3C'); kiste(-14, 44, 1.200, 14, 46, 3, '#8A5A3C'); kiste(-13, 14, 1.800, 13, 44, 2.600, '#FFF7E6'); if (muster === 'streifen') { kiste(-13, 22, 1.700, 13, 28, 2.700, farbe); kiste(-13, 34, 1.700, 13, 38, 2.700, farbe); } else { kiste(-6, 25, 1.700, 5, 32, 2.700, farbe); kiste(5, 23, 1.700, 9, 34, 2.700, farbe); kiste(-4, 29.500, 2.600, -2.500, 31, 2.900, '#FFFFFF'); } kiste(1.200, 48, 1.800, 8, 52, 2.400, farbe === '#1C8C94' ? '#ED7807' : '#1C8C94');
 }
@@ -167,7 +168,7 @@ function bootMalen() {
   var b = D().boot || spiel.frei, x, z, y, o = INSEL().boot;
   tl.so = 1; tl.hi = 15; tl.la = 0;
   if (!spiel.insel && (Math.abs(ich.px - 12) < 26 || startAn)) { tl.sx = 12; tl.sz = 54; figurSetzen(11.4, 10.72 + Math.sin(zeit) * 0.03, 54.6, 0.5, 1); kiste(-13, 0, -9, -8, 3, 9, '#B07B45'); kiste(-7, 0.6, -11, -2, 3.4, 7, '#A06C3A'); kiste(1, -0.500, -6, 6, 2.200, 11, '#B98350'); teil(10, 1, 4, 0, 0.3, 0.6); kiste(-2.500, 0, -7, 2.500, 2.600, 8, '#A06C3A'); teil(-4, 3, -4, 0, 1.2); kiste(-1, 0, -1, 1, 16, 1, '#8A5A3C'); }
-  if (!b || startAn) { return; } y = o[1] + Math.sin(zeit * 1.3) * 0.06; x = o[0]; z = o[2]; if (D().abfahrt) { z += D().abfahrt * D().abfahrt * 0.09; x += Math.sin(D().abfahrt * 0.3) * D().abfahrt * 0.12; }
+  if (!b || startAn) { return; } y = o[1] + Math.sin(zeit * 1.3) * 0.04; x = o[0]; z = o[2]; if (D().abfahrt) { z += D().abfahrt * D().abfahrt * 0.09; x += Math.sin(D().abfahrt * 0.3) * D().abfahrt * 0.12; }
   bootZeichnen(x, y, z, '#ED7807', true, 'streifen');
-  if (D().abfahrt) { ich.px = x; ich.pz = z - 0.35; ich.py = y + 0.02; ich.dreh = 0; ich.lauf = 0; zwick.px = x + 0.1; zwick.pz = z + 1.1; zwick.py = y + 0.45; zwick.dreh = 0; }
+  if (D().abfahrt) { ich.px = x; ich.pz = z - 0.35; ich.py = y + 0.2; ich.dreh = 0; ich.lauf = 0; zwick.px = x + 0.1; zwick.pz = z + 1.1; zwick.py = y + 0.45; zwick.dreh = 0; }
 }

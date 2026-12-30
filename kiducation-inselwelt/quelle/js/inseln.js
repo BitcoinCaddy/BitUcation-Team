@@ -16,7 +16,7 @@ var LADEN2 = {
 var TAGPLATZ2 = { noa: [21, 47], ben: [73, 40], lin: [70, 24], rosa: [56, 44], wolle: [60, 37], ada: [60, 42], tarik: [67, 58], klunker: [75, 39] };
 var NACHTPLATZ2 = { noa: [22, 42, 12], ben: [78, 49, 12], lin: [67, 21, 12], rosa: [56, 46], wolle: [60, 33, 12], ada: [62, 34, 12], tarik: [67, 55, 12], klunker: [75, 32, 12] };
 var INSELN = [
-  { name: 'Muschelinsel', bauen: inselBauen, ort: ORT, bauplatz: BAUPLATZ, start: [15, 51], frei: [41, 52], steg: [63, 62], boot: [66.8, 10.72, 64], einstieg: [61, 60, 66, 69], bootWo: [66, 11, 64, 4], bettWo: [40, 12, 57, 2],
+  { name: 'Muschelinsel', bauen: inselBauen, ort: ORT, bauplatz: BAUPLATZ, start: [15, 51], frei: [41, 52], steg: [63, 62], boot: [66.8, 10.84, 64], einstieg: [61, 60, 66, 69], bootWo: [66, 11, 64, 4], bettWo: [40, 12, 57, 2],
     leute: ['mila', 'ben', 'wolle', 'jonte', 'ada', 'tarik', 'lin', 'klunker'], tag: TAGPLATZ, nacht: NACHTPLATZ, laden: LADEN, namen: KARTENNAMEN,
     fern: function (x, z) { return x < 14 && z > 59; }, /* Die Sandbank zählt bei Hinweisen nicht: Dorthin kommt man nur mit einer Brücke */
     truhen: function () { var t = {}; t[platz(ORT.sandbank[0], 11, ORT.sandbank[1])] = { glitzer: 6, wollerosa: 4, laterne: 2 }; return t; },
@@ -25,7 +25,7 @@ var INSELN = [
       [[12, 54], [30, 63], [84, 48], [20, 58]].forEach(function (p) { l.push(laeufer(p[0], p[1], { tier: 'moewe', pause: Math.random() * 5, takt: 0 })); });
       [[27, 46], [40, 52], [60, 47], [36, 48], [68, 48]].forEach(function (p, i) { l.push(falter(p, i)); }); return l;
     } },
-  { name: 'Papageieninsel', bauen: inselBauen2, ort: ORT2, bauplatz: BAUPLATZ2, start: [16, 60], frei: [28, 52], karte: [48, 8, 34, 1.06], steg: [16, 60], boot: [19.8, 10.72, 61], einstieg: [14, 56, 19, 68], bootWo: [19, 11, 61, 4], bettWo: [35, 12, 48, 2],
+  { name: 'Papageieninsel', bauen: inselBauen2, ort: ORT2, bauplatz: BAUPLATZ2, start: [16, 60], frei: [28, 52], karte: [48, 8, 34, 1.06], steg: [16, 60], boot: [19.8, 10.84, 61], einstieg: [14, 56, 19, 68], bootWo: [19, 11, 61, 4], bettWo: [35, 12, 48, 2],
     leute: ['noa', 'rosa', 'ben', 'lin', 'wolle', 'ada', 'tarik', 'klunker'], tag: TAGPLATZ2, nacht: NACHTPLATZ2, laden: LADEN2,
     namen: [['Hafen', 16, 60, '-'], ['Noa', 21, 41, 'noa'], ['Deine Hütte', 35, 48, '-'], ['Saftstand', 28, 57, '-'], ['Furt', 51, 26, '-'], ['Brücke', 50, 45, '-'], ['Ratsplatz', 63, 45, '-'], ['Druckerei', 60, 32, '-'], ['Kaufhaus', 75, 31, '-'], ['Schule', 79, 49, '-'], ['Werft', 67, 54, 'tarik'], ['Lin', 67, 20, 'lin'], ['Tempel', 79, 12, '-'], ['Wasserfall', 49, 14, '-'], ['Papageienfelsen', 20, 21, '-']],
     fern: function () { return false; },

@@ -9,7 +9,7 @@ var BRUECKE = [46, 42, 54, 46];                                   /* x0, z0, x1,
 var SCHATZORT = { tempel: [78, 21], wasserfall: [57, 18] };       /* hier kann Lins zweite Kiste vergraben sein */
 var WARENPLATZ = [[71, 30], [73, 30], [75, 30], [77, 30], [79, 30], [71, 33], [73, 33], [77, 33], [79, 33]];
 var KISTENPLATZ = [57, 53];                                       /* linke hintere Ecke des Kistenplatzes, vier mal vier Felder */
-var FALSCHGELD = [[45, 6], [46, 6], [53, 6], [54, 6], [45, 8], [54, 8]], WERKSTATTBOOT = [76.8, 10.72, 62];
+var FALSCHGELD = [[45, 6], [46, 6], [53, 6], [54, 6], [45, 8], [54, 8]], WERKSTATTBOOT = [76.8, 10.84, 62];
 function flussMitte(z) { return 49.5 + 2.4 * Math.sin((z - 18) / 9); }
 /* 0 im Westen, 1 im Osten, dazwischen fließt der Fluss */
 function ufer(x, z) { return x < flussMitte(Math.max(16, z)) ? 0 : 1; }

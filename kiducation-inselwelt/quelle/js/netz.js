@@ -92,15 +92,18 @@ function kreuzNetz(x, y, z, d) {
 /* Wasser: Tiefe und Nähe zum Ufer stehen in der Farbe der Ecken */
 function wasserTiefe(x, z) { var n = 0, y; if (x < 0 || z < 0 || x >= W || z >= T) { return 6; } for (y = MEER; y >= 0 && welt[platz(x, y, z)] === B.wasser; y--) { n++; } return n; }
 function wasserNetz(x, y, z) {
-  var i, a, b, t, u, c, xx, zz;
-  [[0, 1], [1, 1], [1, 0], [0, 0]].forEach(function (e) {
+  var i, a, b, t, u, c, land = 0, l;
+  l = [[0, 1], [1, 1], [1, 0], [0, 0]].map(function (e) {
     t = 0; u = 0;
     for (i = 0; i < 4; i++) {
       a = x + e[0] - (i & 1); b = z + e[1] - (i >> 1); c = wasserTiefe(a, b); t += Math.min(6, c);
       if (!c) { u = 1; }
     }
-    xx = x + e[0]; zz = z + e[1];
-    meerNetz.ecke(xx, y + 0.82, zz, 0, 0, t / 24 * 255, u * 255, 0, 0, 255, inSonne(x, y + 1, z) * 255, holLicht(lampen, x, y + 1, z, 0) * 17, holLicht(himmel, x, y + 1, z, 15) * 17, x, z);
+    land += u; return [x + e[0], z + e[1], t, u];
+  });
+  /* Liegt ringsum Land, wäre das ganze Feld weiß vor Schaum. Dort bleibt das Wasser ruhig */
+  l.forEach(function (e) {
+    meerNetz.ecke(e[0], y + 0.82, e[1], 0, 0, e[2] / 24 * 255, (land === 4 ? 0.62 : e[3]) * 255, 0, 0, 255, inSonne(x, y + 1, z) * 255, holLicht(lampen, x, y + 1, z, 0) * 17, holLicht(himmel, x, y + 1, z, 15) * 17, x, z);
   });
 }
 
