@@ -6,7 +6,9 @@
 var D = function () { return spiel.daten; };
 function jetzt() { var k = !spiel.frei && KAPITEL[spiel.kapitel]; return k && (k.insel || 0) === spiel.insel ? k.schritte[spiel.schritt] : null; }
 function wert(v) { return typeof v === 'function' ? v() : v; }
-function zielJetzt() { var s = jetzt(), t; if (spiel.frei) { return { text: 'Dein Sammelalbum', bild: 'buch', stand: albumStand(), wo: null }; } if (!s && KAPITEL[spiel.kapitel]) { return { text: 'Segle zur ' + INSELN[KAPITEL[spiel.kapitel].insel || 0].name, bild: 'boot', wo: INSEL().bootWo }; } if (!s) { return null; } t = wert(s.ziel); return t ? { text: t, bild: wert(s.bild), stand: wert(s.stand), wo: wert(s.wo) } : null; }
+function zielJetzt() { var s = jetzt(), t; if (spiel.frei) { return { text: 'Dein Sammelalbum', bild: 'buch', stand: albumStand(), wo: null }; } if (!s && naechsteInsel() >= 0 && naechsteInsel() !== spiel.insel) { return { text: 'Segle zur ' + INSELN[naechsteInsel()].name, bild: 'boot', wo: uebersMeer(INSEL().bootWo) }; } if (!s) { return null; } t = wert(s.ziel); return t ? { text: t, bild: wert(s.bild), stand: wert(s.stand), wo: uebersMeer(wert(s.wo)) } : null; }
+/* Wer auf der kleinen Schildkröte steht, braucht Tilda für den Rückweg */
+function uebersMeer(wo) { var o; if (spiel.insel !== 2 || !wo || ich.reitet || kleineSchildkroete(ich.x, ich.z) > 2.5) { return wo; } o = zielOrt(wo); return o && kleineSchildkroete(o[0] - 0.5, o[2] - 0.5) < 2.5 ? wo : 'tilda'; }
 /* Wo steht der Pfeil? Leute laufen herum, Orte sind fest */
 function zielOrt(wo) { var l; if (!wo) { return null; } if (typeof wo === 'string') { l = leuteFinden(wo); return l ? [l.px, l.py + (l.wer.gross ? 2.9 : 2.6), l.pz] : null; } return [wo[0] + 0.5, wo[1] + (wo[3] === undefined ? 2.4 : wo[3]), wo[2] + 0.5]; }
 function naechster() {
@@ -40,17 +42,20 @@ function geschichteLos(neu) {
 /* ---------- Mit jemandem reden ---------- */
 function sprich(id) {
   var s = jetzt(), f = s && s.spricht && s.spricht[id], l = leuteFinden(id); schauZu(ich, l.px, l.pz); if (f) { f(); return; }
-  var a = [], g = angebot(id), h; if (g) { a.push(['Tauschen', function () { tauschen(id); }, 'tausch']); } if (geld.art === 'muschel' && LADEN[id].verkauft.concat(LADEN[id].kauft).length) { a.push(['Einkaufen', function () { ladenZeigen(id); }, 'muschel']); }
-  h = bitteAntwort(id); if (h) { a.unshift(h); } a.push(['Erzähl mir etwas!', function () { erzaehl(id); }, 'sprechblase']); a.push(['Tschüss!', function () { }, 'hand']); frage(id, 'froh', istNacht() ? 'Huch, so spät noch unterwegs?' : (h = spiel.insel && HALLO2[id] || HALLO[id])[(spiel.tag + spiel.schritte) % h.length], a);
+  var a = [], g = angebot(id), h; if (g) { a.push(['Tauschen', function () { tauschen(id); }, 'tausch']); } if (geldDa() && LADEN[id].verkauft.concat(LADEN[id].kauft).length) { a.push(['Einkaufen', function () { ladenZeigen(id); }, muenze()]); } if (DIENST[id] && spiel.insel === 2) { a.unshift(DIENST[id]()); }
+  h = bitteAntwort(id); if (h) { a.unshift(h); } a.push(['Erzähl mir etwas!', function () { erzaehl(id); }, 'sprechblase']); a.push(['Tschüss!', function () { }, 'hand']); frage(id, 'froh', istNacht() ? 'Huch, so spät noch unterwegs?' : (h = jeInsel(HALLO, HALLO2, HALLO3, id))[(spiel.tag + spiel.schritte) % h.length], a);
 }
+/* Texte, die auf jeder Insel anders sind. Fehlt etwas, gilt der Text der ersten Insel */
+function jeInsel(a, b, c, id) { var l = [a, b, c][spiel.insel]; return l[id] || a[id] || b[id]; }
 var erzaehlt = {};
-function erzaehl(id) { var l = spiel.insel && ERZAEHL2[id] || ERZAEHL[id], i = (erzaehlt[id] === undefined ? spiel.tag : erzaehlt[id] + 1) % l.length; erzaehlt[id] = i; rede([[id, l[i][1] || 'froh', l[i][0]]]); }
-function zwickFragen() { var s = jetzt(), t = s && wert(s.tipp); if (!t) { t = spiel.frei ? mischen(spiel.insel ? FREITIPP2 : FREITIPP)[0] : 'Schau dich um! Am Strand findest du manchmal eine Flaschenpost.'; } if (spielSteht()) { return; } zwick.redet = true; zwick.redetBis = zeit + 2; if (s && s.zwick && s.zwick(t)) { return; } rede([['zwick', 'froh', t]]); }
+function erzaehl(id) { var l = jeInsel(ERZAEHL, ERZAEHL2, ERZAEHL3, id), i = (erzaehlt[id] === undefined ? spiel.tag : erzaehlt[id] + 1) % l.length; erzaehlt[id] = i; rede([[id, l[i][1] || 'froh', l[i][0]]]); }
+function zwickFragen() { var s = jetzt(), t = s && wert(s.tipp); if (!t) { t = spiel.frei ? mischen([FREITIPP, FREITIPP2, FREITIPP3][spiel.insel])[0] : 'Schau dich um! Am Strand findest du manchmal eine Flaschenpost.'; } if (spielSteht()) { return; } zwick.redet = true; zwick.redetBis = zeit + 2; if (s && s.zwick && s.zwick(t)) { return; } rede([['zwick', 'froh', t]]); }
 
 /* ---------- Lernkarten ---------- */
+var INSELZEICHEN = ['muschel', 'feder', 'perle'];
 function lernen(i, danach) {
   var l = LERNKARTEN[i]; if (spiel.gelernt.indexOf(i) < 0) { spiel.gelernt.push(i); } ton('fest'); leute.forEach(function (m) { if (abstand(m.x, m.z) < 9) { m.jubel = 2.5; } });
-  fenster(l.titel, [el('div.w-lernkarte', {}, [dingBild(l.bild, '.w-riesig'), el('p', {}, gross() ? l.g : l.k)]), el('div.w-stempel', { 'aria-label': spiel.gelernt.length + ' von ' + LERNKARTEN.length + ' Karten' }, LERNKARTEN.map(function (k, j) { return (k.insel || 0) !== (l.insel || 0) ? null : el('i' + (spiel.gelernt.indexOf(j) >= 0 ? '.w-an' : ''), { html: icon(k.insel ? 'feder' : 'muschel') }); })), knopf('Weiter', function () { fensterZu(); }, 'haupt')], { zu: danach });
+  fenster(l.titel, [el('div.w-lernkarte', {}, [dingBild(l.bild, '.w-riesig'), el('p', {}, gross() ? l.g : l.k)]), el('div.w-stempel', { 'aria-label': spiel.gelernt.length + ' von ' + LERNKARTEN.length + ' Karten' }, LERNKARTEN.map(function (k, j) { return (k.insel || 0) !== (l.insel || 0) ? null : el('i' + (spiel.gelernt.indexOf(j) >= 0 ? '.w-an' : ''), { html: icon(INSELZEICHEN[k.insel || 0]) }); })), knopf('Weiter', function () { fensterZu(); }, 'haupt')], { zu: danach });
 }
 
 /* ---------- Suchen in der Nähe ---------- */
@@ -83,7 +88,7 @@ function flascheOeffnen() {
   D().post = (D().post || 0) + 1; if (D().post % 3 === 0 || !offen.length) { w = WITZE[Math.floor(Math.random() * WITZE.length)]; fenster('Flaschenpost!', [el('p.w-brief', {}, w[0]), knopf('Auflösung', function () { ton('ja'); fenster('Flaschenpost!', [el('p.w-brief', {}, w[1]), knopf('Haha!', function () { fensterZu(); }, 'haupt')]); }, 'haupt')]); return; }
   f = offen[Math.floor(Math.random() * offen.length)]; i = FLASCHEN.indexOf(f); if (!D().flaschen) { D().flaschen = []; } D().flaschen.push(i);
   var l = mischen(f[2]), erst = true, box = el('div'), k = el('div.w-antworten.w-wahl');
-  l.forEach(function (a) { k.appendChild(knopf(a, function (e) { if (a === f[2][0]) { ton('ja'); leer(box); box.appendChild(el('p.w-brief.w-gut', {}, f[3])); if (erst && geld.art === 'muschel') { nimmAuf('muschel', 1); plus('muschel', 1); box.appendChild(el('p.w-leise', {}, 'In der Flasche steckt noch eine Streifenmuschel für dich!')); } box.appendChild(knopf('Weiter', function () { fensterZu(); }, 'haupt')); box.lastChild.focus(); } else { ton('nein'); erst = false; e.currentTarget.disabled = true; e.currentTarget.classList.add('w-falsch'); } }, 'hell')); });
+  l.forEach(function (a) { k.appendChild(knopf(a, function (e) { if (a === f[2][0]) { ton('ja'); leer(box); box.appendChild(el('p.w-brief.w-gut', {}, f[3])); if (erst && geldDa()) { nimmAuf(muenze(), 1); plus(muenze(), 1); box.appendChild(el('p.w-leise', {}, 'In der Flasche steckt noch eine ' + DING[muenze()].n + ' für dich!')); } box.appendChild(knopf('Weiter', function () { fensterZu(); }, 'haupt')); box.lastChild.focus(); } else { ton('nein'); erst = false; e.currentTarget.disabled = true; e.currentTarget.classList.add('w-falsch'); } }, 'hell')); });
   box.appendChild(el('p.w-brief', {}, f[1])); box.appendChild(k); fenster('Flaschenpost!', [box]);
 }
 
@@ -106,7 +111,7 @@ function beiseite() {
   for (r = 1; r < 7; r++) { for (a = -r; a <= r; a++) { for (b = -r; b <= r; b++) { if (Math.max(Math.abs(a), Math.abs(b)) !== r || belegt(ich.x + a, ich.z + b) || !drin(ich.x + a, 1, ich.z + b)) { continue; } y = standplatz(ich.x + a, ich.z + b); if (Math.abs(y - ich.y) < 3 && hol(ich.x + a, y, ich.z + b) !== B.wasser) { hinstellen(ich, ich.x + a, ich.z + b, y); return; } } } }
 }
 function planBauen() {
-  if (jetzt() && jetzt().plan) { planSetzen(4); return; }
+  if (jetzt() && jetzt().plan) { planSetzen(jetzt().viele || 4); return; }
   var o = planOffen(), n = 0, id; function eins() { var i, p; for (i = 0; i < o.length; i++) { p = o[i]; if (!(p[0] === ich.x && p[2] === ich.z && p[1] < ich.y + 2) && !leute.some(function (l) { return l.x === p[0] && l.z === p[2]; })) { break; } } p = o[i]; id = 'bretter'; if (!p || !habe(id)) { return; } o.splice(i, 1); if (!ersetzbar(p[0], p[1], p[2])) { return; } setze(p[0], p[1], p[2], B.bretter); gibWeg(id, 1); spiel.gesetzt++; ton('setz'); schauZu(ich, p[0] + 0.5, p[2] + 0.5); funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#D9A468', 4, 1.2); passiert('setzt', id, 1, p[0], p[1], p[2]); if (++n < 3 && o.length) { arbeite('baut', 0.13, eins); } }
   if (!habe('bretter')) { melde('Du brauchst mehr Bretter.', 'bretter'); ton('nein'); return; } arbeite('baut', 0.13, eins);
 }

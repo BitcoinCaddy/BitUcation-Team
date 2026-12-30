@@ -213,7 +213,7 @@ function ablegen() {
 }
 function urkundenFenster(text, zahlen, insel, fuss, knoepfe) {
   fenster('Du hast es geschafft!', [el('div.w-urkunde', {}, [el('div.w-logo', { html: LOGO_KID }), el('h3', {}, 'Urkunde'), el('p', {}, text), el('div.w-zahlen', {}, zahlen.map(function (z) { return el('div', {}, [el('b', {}, tausend(z[0])), el('span', {}, z[1])]); })),
-    el('div.w-stempel', { 'aria-hidden': 'true' }, LERNKARTEN.map(function (k) { return (k.insel || 0) === insel ? el('i.w-an', { html: icon(insel ? 'feder' : 'muschel') }) : null; }))]), el('p.w-leise', {}, fuss), el('div.w-reihe', {}, knoepfe)], { breit: 1, fest: 1 });
+    el('div.w-stempel', { 'aria-hidden': 'true' }, LERNKARTEN.map(function (k) { return (k.insel || 0) === insel ? el('i.w-an', { html: icon(INSELZEICHEN[insel]) }) : null; }))]), el('p.w-leise', {}, fuss), el('div.w-reihe', {}, knoepfe)], { breit: 1, fest: 1 });
 }
 function urkundeZeigen() {
   D().urkunde = 1; function weg() { fensterZu(true); D().abfahrt = 0; spiel.pause = false; kamera.fahrt = null; hinstellen(ich, 63, 59); hinstellen(zwick, 62, 59); alleHeim(); sofortBild = true; }

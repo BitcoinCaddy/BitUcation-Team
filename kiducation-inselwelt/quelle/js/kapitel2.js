@@ -127,7 +127,7 @@ KAPITEL.push(
         if (gross()) { raetsel('ada', 'Wann kann es denn sinnvoll sein, sich Geld zu leihen?', 'Wenn etwas später mehr einbringt, als es kostet', ['Wenn alle anderen das neue Handy schon haben', 'Wenn das Taschengeld schon weg ist'], 'Ja, so wie bei Tariks Boot. Sicher ist es aber nie. Was wäre, wenn er keine Fische fängt?', function () { lernen(12, naechster); }); } else { raetsel('ada', 'Weißt du noch, was Zinsen sind?', 'Das, was man beim Zurückzahlen extra bezahlt', ['Ganz kleine Fische', 'Ein Geschenk von der Bank'], 'Genau. Geld leihen ist nicht umsonst.', function () { lernen(12, naechster); }); }
       }); } } },
     { ziel: 'Komm zur Bootstaufe an der Werft', bild: 'boot', wo: [73, 11, 62, 3], tipp: 'Tariks neues Boot liegt am Steg bei der Werft. Alle warten schon!', los: function () { stelleAlle(WERFTRUNDE, true); }, wieder: function () { stelleAlle(WERFTRUNDE, true); }, fertig: function () { return ich.x > 70 && ich.x < 76 && ich.z > 57; } },
-    { ziel: null, los: taufe, wieder: function () { if (!D().urkunde2) { taufe(); } }, tipp: 'Beide Inseln gehören jetzt dir. Bau, handle und entdecke weiter!' }
+    { ziel: function () { return D().urkunde2 ? 'Segle zur Schildkröteninsel' : null; }, bild: 'boot', wo: [19, 11, 61, 4], los: taufe, wieder: function () { if (!D().urkunde2) { taufe(); } }, tipp: 'Dein Boot liegt am Hafen. Damit kommst du zur Schildkröteninsel!' }
   ] }
 );
 function leihenFertig() { rede([['ada', 'froh', 'Abgemacht! Hier sind 20 Muscheln, Klunker. Und jetzt nimm deine Kisten wieder mit!'], ['klunker', 'traurig', 'Schade. Das wären bald richtig viele geworden.'], ['tarik', 'strahlt', 'Danke, Ada! Mein Boot ist fertig. Jetzt brauche ich nur noch Fische. Hilfst du mir? Hier ist eine Angel!']], function () { kistenStellen(0); if (!habe('angel')) { nimmAuf('angel', 1); plus('angel', 1); } alleHeim(); naechster(); }); }
@@ -143,7 +143,7 @@ function taufe() {
 }
 function urkundeZeigen2() {
   D().urkunde2 = 1; speichern(); urkundenFenster(gross() ? 'Du kennst dich jetzt aus mit Gewinn, Geheimnissen, Werbetricks, Steuern, Falschgeld und Schulden.' : 'Du hast der Papageieninsel geholfen und lässt dich von Käpt’n Klunker nicht mehr hereinlegen!',
-    [[spiel.tag, 'Tage'], [spiel.schritte, 'Schritte'], [spiel.gesetzt, 'Blöcke gebaut'], [saft().verkauft || 0, 'Becher verkauft'], [D().gefangen || 0, 'Fische gefangen']], 1, 'Bald geht die Reise weiter zur Schildkröteninsel. Bis dahin gehören dir beide Inseln!', [knopf('Zurück auf die Insel', function () { fensterZu(true); kamera.fahrt = null; alleHeim(); melde('Mit deinem Boot kommst du jederzeit zur anderen Insel.', 'boot'); }, 'haupt')]);
+    [[spiel.tag, 'Tage'], [spiel.schritte, 'Schritte'], [spiel.gesetzt, 'Blöcke gebaut'], [saft().verkauft || 0, 'Becher verkauft'], [D().gefangen || 0, 'Fische gefangen']], 1, 'Auf der Schildkröteninsel wartet schon das nächste Abenteuer.', [knopf('Weiter zur Schildkröteninsel', function () { fensterZu(true); kamera.fahrt = null; alleHeim(); segeln(2); }, 'haupt', 'boot'), knopf('Noch hierbleiben', function () { fensterZu(true); kamera.fahrt = null; alleHeim(); speichern(); melde('Dein Boot wartet am Hafen. Damit kommst du zur Schildkröteninsel.', 'boot'); }, 'hell')]);
 }
 
 LERNKARTEN.push(

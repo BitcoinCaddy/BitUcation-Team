@@ -1,8 +1,10 @@
 /* ---------- Laufen: Feld für Feld, eine Stufe hoch geht von selbst ---------- */
 var STUFE_RUNTER = 3, SPRUNG = 30;                /* Das Kind darf auch tiefer springen, wenn es keinen anderen Weg gibt. Es landet immer weich */
+var schwimmt = false;                               /* Auf der Schildkröte geht es auch durch tiefes Wasser. Gilt nur, während der Weg des Kindes gerechnet wird */
 /* Wie hoch stehen die Füße auf dem Nachbarfeld? -1: geht nicht */
 function tritt(x, z, y, kopffrei, tief) {
   var c; if (x < 1 || z < 1 || x > W - 2 || z > T - 2) { return -1; }
+  if (schwimmt && y >= MEER && y < MEER + 3 && hol(x, MEER, z) === B.wasser && !istFest(x, MEER + 1, z)) { return MEER; }
   for (c = y + (kopffrei ? 1 : 0); c >= y - (tief || STUFE_RUNTER) && c > 0; c--) {
     if (istFest(x, c, z)) { return -1; }
     if (istFest(x, c - 1, z)) { return !istFest(x, c + 1, z) && hol(x, c + 1, z) !== B.wasser ? c : -1; }
@@ -30,7 +32,7 @@ function wegSuchen(x, y, z, zx, zz, fertig, grenze, tief) {
     r = fern(p.x, p.z) + p.g * 0.02; if (r < bestF) { bestF = r; l = p; }
     for (i = 0; i < 8; i++) {
       nx = p.x + RICHTUNG[i][0]; nz = p.z + RICHTUNG[i][1]; c = nachbar(p.x, p.y, p.z, RICHTUNG[i][0], RICHTUNG[i][1], tief); if (c < 0) { continue; }
-      k = platz(nx, c, nz); g = p.g + (i > 3 ? 1.414 : 1) * (BLOCK[hol(nx, c - 1, nz)].schnell ? 0.85 : hol(nx, c, nz) === B.wasser ? 2 : 1) + (c < p.y - STUFE_RUNTER ? 5 : c < p.y - 1 ? 1 : 0);
+      k = platz(nx, c, nz); g = p.g + (i > 3 ? 1.414 : 1) * (BLOCK[hol(nx, c - 1, nz)].schnell ? 0.85 : hol(nx, c, nz) === B.wasser ? (schwimmt ? 0.7 : 2) : 1) + (c < p.y - STUFE_RUNTER ? 5 : c < p.y - 1 ? 1 : 0);
       if (kosten[k] === undefined || g < kosten[k] - 0.001) { kosten[k] = g; von[k] = p; rein({ x: nx, y: c, z: nz, k: k, g: g, f: g + fern(nx, nz) }); }
     }
   }
@@ -51,7 +53,7 @@ function schauZu(l, x, z) { if (Math.abs(x - l.px) + Math.abs(z - l.pz) > 0.05) 
 function schritt(l, dx, dz, tempo, tief) {
   var c = nachbar(l.x, l.y, l.z, dx, dz, tief), s;
   l.zielDreh = Math.atan2(dx, dz); if (c < 0) { return false; }
-  s = hol(l.x + dx, c, l.z + dz) === B.wasser ? 0.55 : BLOCK[hol(l.x + dx, c - 1, l.z + dz)].schnell ? 1.18 : 1;
+  s = schwimmt ? (hol(l.x + dx, c, l.z + dz) === B.wasser ? 1.3 : 0.65) : hol(l.x + dx, c, l.z + dz) === B.wasser ? 0.55 : BLOCK[hol(l.x + dx, c - 1, l.z + dz)].schnell ? 1.18 : 1;
   l.vx = l.x; l.vy = l.y; l.vz = l.z; l.x += dx; l.z += dz; l.y = c; l.t = 0; l.dauer = (dx && dz ? 1.414 : 1) / (tempo * s) + Math.max(0, l.vy - c - STUFE_RUNTER) * 0.06; l.schritte = (l.schritte || 0) + 1; return true;
 }
 /* Ist der Boden weg, fällt man hinunter */

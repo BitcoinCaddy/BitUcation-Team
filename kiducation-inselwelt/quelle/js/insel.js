@@ -22,7 +22,7 @@ function wegLegen(l) {
     a = l[i]; b = l[i + 1]; n = Math.ceil(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) * 2);
     for (k = 0; k <= n; k++) {
       px = mitte(a[0], b[0], k / n) + (rauschen(k / 9 + i * 7, 3, 11) - 0.5) * 2 * Math.sin(k / n * Math.PI); pz = mitte(a[1], b[1], k / n) + (rauschen(k / 9 + i * 5, 9, 12) - 0.5) * 2 * Math.sin(k / n * Math.PI);
-      for (dx = 0; dx < 2; dx++) { for (dz = 0; dz < 2; dz++) { t = boden(Math.round(px) + dx, Math.round(pz) + dz) - 1; if (hol(Math.round(px) + dx, t, Math.round(pz) + dz) === B.gras) { setze(Math.round(px) + dx, t, Math.round(pz) + dz, B.weg); } } }
+      for (dx = 0; dx < 2; dx++) { for (dz = 0; dz < 2; dz++) { t = boden(Math.round(px) + dx, Math.round(pz) + dz) - 1; if (hol(Math.round(px) + dx, t, Math.round(pz) + dz) === B.gras || hol(Math.round(px) + dx, t, Math.round(pz) + dz) === B.moos) { setze(Math.round(px) + dx, t, Math.round(pz) + dz, B.weg); } } }
     }
   }
 }

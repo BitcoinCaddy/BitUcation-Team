@@ -13,7 +13,8 @@ function tempo() { var g = gewicht(); return TEMPO * (g > TRAGEN * 2 ? 0.28 : g 
 /* Tastenrichtung nach Kamera drehen: oben ist immer vom Kind weg */
 function gedreht(dx, dz) { var k = Math.round(kamera.zielDreh / (Math.PI / 2)) & 3, i, t; for (i = 0; i < k; i++) { t = dx; dx = dz; dz = -t; } return [dx, dz]; }
 /* sonst: läuft, wenn man nicht hinkommt, am nächsten Punkt */
-function geheNach(fertig, zx, zz, dann, sonst) {
+function geheNach(fertig, zx, zz, dann, sonst) { schwimmt = !!ich.reitet; var r = geheNach2(fertig, zx, zz, dann, sonst); schwimmt = false; return r; }
+function geheNach2(fertig, zx, zz, dann, sonst) {
   var w = wegSuchen(ich.x, ich.y, ich.z, zx, zz, fertig), t; vorhaben = null; if (!w) { return false; }
   if (!w.da) { t = wegSuchen(ich.x, ich.y, ich.z, zx, zz, fertig, 0, SPRUNG); if (t) { if (t.da) { w = t; } else { w.eng = t.eng; } } }
   if (w.da) { ich.weg = w.weg; vorhaben = { dann: dann, neu: function () { geheNach(fertig, zx, zz, dann, sonst); } }; return true; }
@@ -51,7 +52,7 @@ function spielerTick(dt) {
   if (ich.weg) { ich.weg = null; if (vorhaben) { v = vorhaben; vorhaben = null; if (v.dann) { v.dann(); } } }
 }
 function gehe(dx, dz, tief) {
-  if (!dx && !dz) { return false; } if (!schritt(ich, dx, dz, tempo(), tief)) { return false; }
+  if (!dx && !dz) { return false; } schwimmt = !!ich.reitet; tief = schritt(ich, dx, dz, tempo(), tief); schwimmt = false; if (!tief) { return false; }
   spiel.schritte++; spiel.wegschritte = (spiel.wegschritte || 0) + 1; if (hol(ich.x, ich.y, ich.z) === B.wasser) { ton('platsch'); funken(ich.x + 0.5, ich.y + 0.8, ich.z + 0.5, '#DFF6F8', 5, 1.6); } else if (spiel.schritte % 2) { ton('schritt'); }
   if (BLOCK[hol(ich.x, ich.y, ich.z)].nimm) { aufheben(ich.x, ich.y, ich.z); }
   return true;
@@ -173,7 +174,7 @@ function uhrTick(dt) {
   if (spiel.nachMitternacht && spiel.uhr >= 6) { spiel.nachMitternacht = false; neuerTag(); }
 }
 /* Blumen, Stöcke, Federn und so weiter kommen nach zwei Tagen wieder */
-function merkeWuchs(x, y, z, d) { if (d.kreuz !== undefined || ['stock', 'seestern', 'kiesel', 'feder', 'kokos'].indexOf(d.nimm[0]) >= 0) { spiel.wuchs.push([x, y, z, d.nr, spiel.tag + 2]); } }
+function merkeWuchs(x, y, z, d) { if (hol(x, y - 1, z) === B.acker) { return; } /* Im Beet muss man selbst neu säen */ if (d.kreuz !== undefined || ['stock', 'seestern', 'kiesel', 'feder', 'kokos', 'kaktus', 'melone'].indexOf(d.nimm[0]) >= 0) { spiel.wuchs.push([x, y, z, d.nr, spiel.tag + 2]); } }
 /* Ist der alte Platz bebaut oder weggegraben, findet sich in der Nähe ein neuer */
 function neuerPlatz(n, weit) {
   var i, x, y, z, u, d = BLOCK[n[3]]; if (d.haengt) { return false; }
@@ -195,6 +196,7 @@ function nachwachsen() {
   spiel.nachwuchs.forEach(function (n) { if (hol(n[0], n[1], n[2]) === B.laub) { setze(n[0], n[1], n[2], n[3]); } }); spiel.nachwuchs = [];
   spiel.wuchs = spiel.wuchs.filter(function (n) {
     if (n[4] > spiel.tag) { return true; }
+    if (SAAT[n[3]]) { if (hol(n[0], n[1], n[2]) === B.spross) { setze(n[0], n[1], n[2], B[n[3]]); } return false; }
     if (typeof n[3] === 'string') { if (hol(n[0], n[1], n[2]) !== B.setzling) { return false; } if (Math.abs(n[0] - ich.x) < 3 && Math.abs(n[2] - ich.z) < 3) { return true; } setze(n[0], n[1], n[2], 0); baumBauen(n[0], n[2], n[3], Math.random); return false; }
     if (!hol(n[0], n[1], n[2]) && istFest(n[0], n[1] - 1, n[2])) { setze(n[0], n[1], n[2], n[3]); } else { neuerPlatz(n, 9); } return false;
   });
@@ -205,12 +207,12 @@ function neuerTag() {
   nachwachsen();
   for (k in tasche) { d = DING[k]; l = tasche[k]; if (!d.tage) { continue; } for (i = l.length - 1; i >= 0; i--) { if (spiel.tag - l[i][1] >= d.tage) { weg[k] = (weg[k] || 0) + l[i][0]; l.splice(i, 1); } } if (!l.length) { delete tasche[k]; } }
   taschenNeu = true; k = Object.keys(weg); if (k.length) { spiel.daten.verdorben = weg; melde('Über Nacht verdorben: ' + k.map(function (w) { return anzahl(w, weg[w]); }).join(', '), k[0]); }
-  strandMorgen(); geldNacht(); passiert('tag', spiel.tag, 1);
+  strandMorgen(); geldNacht(); zinsenMorgen(); passiert('tag', spiel.tag, 1);
 }
 /* Jeden Morgen spült das Meer etwas an */
 function strandMorgen() {
   var n = 0, i, x, z, wie = spiel.daten.flut ? 0 : 5, fl = false;
-  for (i = 0; i < 900 && n < wie; i++) { x = 3 + Math.floor(Math.random() * (W - 6)); z = 3 + Math.floor(Math.random() * (T - 6)); if (hol(x, 10, z) === B.sand && !hol(x, 11, z) && !gehoert(x, z)) { setze(x, 11, z, !fl ? B.flasche : n % 2 ? B.seestern : B.muschel); fl = true; n++; } }
+  for (i = 0; i < 900 && n < wie; i++) { x = 3 + Math.floor(Math.random() * (W - 6)); z = 3 + Math.floor(Math.random() * (T - 6)); if (hol(x, 10, z) === B.sand && !hol(x, 11, z) && !gehoert(x, z)) { setze(x, 11, z, !fl ? B.flasche : n % 2 ? B.seestern : spiel.insel === 2 ? B.auster : B.muschel); fl = true; n++; } }
 }
 
 /* ---------- Funken: kleine Würfel, die wegspringen ---------- */

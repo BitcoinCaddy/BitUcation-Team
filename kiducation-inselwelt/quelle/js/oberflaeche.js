@@ -131,11 +131,12 @@ function rucksackZeigen(reiter) {
     if (g) { inhalt.appendChild(el('div.w-last' + (g > TRAGEN ? '.w-schwer' : ''), {}, [el('div.w-lastbalken', {}, el('i', { style: 'width:' + anteil + '%' })), el('span', {}, g + ' Kilo. ' + (g > TRAGEN * 2 ? 'Viel zu schwer! Du kannst kaum laufen.' : g > TRAGEN ? 'Uff, ganz schön schwer. Du läufst langsam.' : 'Das trägst du leicht.'))])); }
     if (!k.length) { inhalt.appendChild(el('p.w-leise', {}, 'Dein Rucksack ist leer.')); return; }
     inhalt.appendChild(el('div.w-raster', {}, k.map(function (id) { return el('button.w-ding' + (detail === id ? '.w-an' : ''), { type: 'button', 'aria-label': anzahl(id, habe(id)), klick: function () { ton('tipp'); detail = detail === id ? null : id; male(); } }, [dingBild(id), el('b', {}, String(habe(id))), el('span', {}, habe(id) === 1 ? DING[id].n : DING[id].m)]); })));
-    if (detail && habe(detail)) { d = DING[detail]; inhalt.appendChild(el('div.w-detail', {}, [el('p', {}, dingText(detail)), el('div.w-reihe', {}, [d.block ? knopf('Zum Bauen nehmen', function () { waehle(detail); fensterZu(); }, 'haupt') : null, d.fund || d.werkzeug || d.fest || /^(bauplan|segel|wunschglas|bett|buch)$/.test(detail) ? null : knopf('Eins weglegen', function () { gibWeg(detail, 1); }, 'hell')])])); }
+    if (detail && habe(detail)) { d = DING[detail]; inhalt.appendChild(el('div.w-detail', {}, [el('p', {}, dingText(detail)), el('div.w-reihe', {}, [d.block ? knopf('Zum Bauen nehmen', function () { waehle(detail); fensterZu(); }, 'haupt') : null, ESSEN[detail] ? knopf('Aufessen', function () { aufessen(detail); }, 'haupt') : null, detail === 'drachen' ? knopf(D().fliegt ? 'Drachen einholen' : 'Steigen lassen', function () { if (D().fliegt) { drachenAus(); } else { drachenAn(); } fensterZu(); }, 'haupt') : null, d.fund || d.werkzeug || d.fest || /^(bauplan|segel|wunschglas|bett|buch)$/.test(detail) ? null : knopf('Eins weglegen', function () { gibWeg(detail, 1); }, 'hell')])])); }
   }
   male(); fenster('Dein Rucksack', [reihe, inhalt], { breit: 1, neu: male });
 }
-function dingText(id) { var d = DING[id], t; t = d.tage ? 'Hält nur ' + d.tage + ' Tage, dann verdirbt ' + (d.der === 'die' ? 'sie' : d.der === 'das' ? 'es' : 'er') + '.' : d.werkzeug ? 'Dein Werkzeug. Du benutzt es von selbst.' : d.kg > 4 ? 'Geht nie kaputt, ist aber furchtbar schwer.' : d.block ? 'Damit kannst du bauen.' : 'Hält lange.'; return (d.n.charAt(0).toUpperCase() + d.n.slice(1)) + '. ' + t; }
+function aufessen(id) { if (!gibWeg(id, 1)) { return; } flott = Math.max(flott, ESSEN[id]); ton('ja'); passiert('isst', id, 1); melde('Mmh, lecker! Jetzt läufst du ein bisschen schneller.', id); }
+function dingText(id) { var d = DING[id], t; t = id === 'drachen' ? 'Bei gutem Wind steigt er bis über die Bäume.' : d.saat ? 'Pflanz ihn in ein Beet. In zwei Tagen ist er reif.' : ESSEN[id] ? 'Das kannst du essen. ' + (d.tage ? 'Hält nur ' + (d.tage === 1 ? 'einen Tag' : zahlwort(d.tage) + ' Tage') + '.' : 'Hält lange.') : d.tage ? 'Hält nur ' + d.tage + ' Tage, dann verdirbt ' + (d.der === 'die' ? 'sie' : d.der === 'das' ? 'es' : 'er') + '.' : d.werkzeug ? 'Dein Werkzeug. Du benutzt es von selbst.' : d.kg > 4 ? 'Geht nie kaputt, ist aber furchtbar schwer.' : d.block ? 'Damit kannst du bauen.' : 'Hält lange.'; return (d.n.charAt(0).toUpperCase() + d.n.slice(1)) + '. ' + t; }
 function werkstattMalen(inhalt, neu) {
   var nah = werkbankNah(); inhalt.appendChild(el('p.w-leise', {}, nah || endlos() ? 'Hier an der Werkbank kannst du alles bauen.' : 'Bretter und eine Werkbank gehen überall. Für alles andere musst du neben einer Werkbank stehen.'));
   inhalt.appendChild(el('div.w-rezepte', {}, REZEPT.concat(extraRezepte()).map(function (r) {
@@ -173,6 +174,7 @@ function menueZeigen() {
   fenster('Pause', [l]);
 }
 function befreien() {
+  reitenAus(); D().tilda = null; if (tilda) { hinstellen(tilda, TILDAPLATZ[0], TILDAPLATZ[1]); }
   var o = spiel.daten.heim || INSEL().start, frei = o[2] && !istFest(o[0], o[2], o[1]) && !istFest(o[0], o[2] + 1, o[1]) && istFest(o[0], o[2] - 1, o[1]); hinstellen(ich, o[0], o[1], frei ? o[2] : undefined); ich.weg = null; vorhaben = null; schnittPruefen(ich.x, ich.y, ich.z, true); melde('Zwick hat dich befreit.', 'krebs');
 }
 function hilfeZeigen() {

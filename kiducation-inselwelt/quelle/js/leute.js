@@ -1,13 +1,14 @@
 /* ---------- Die Leute, der Krebs und die Tiere ---------- */
-var leute = [], zwick = null, plapper = null, tiere = [];
+var leute = [], zwick = null, plapper = null, tilda = null, tiere = [];
 var TAGPLATZ = { mila: [24, 48], ben: [23, 32], ada: [46, 40], wolle: [55, 40], jonte: [43, 24], tarik: [61, 58], lin: [73, 54], klunker: [79, 25] };
 var NACHTPLATZ = { mila: [22, 42, 12], ben: [23, 28, 12], ada: [44, 31, 12], wolle: [58, 31, 12], jonte: [38, 21, 12], tarik: [60, 57], lin: [77, 50, 17], klunker: [80, 21, 12] };
-function leuteName(id) { return id === 'zwick' ? 'Zwick' : id === 'plapper' ? 'Plapper' : LEUTE[id] ? LEUTE[id].name : ''; }
-function leuteFinden(id) { var i; if (id === 'zwick') { return zwick; } if (id === 'plapper') { return plapper; } for (i = 0; i < leute.length; i++) { if (leute[i].id === id) { return leute[i]; } } return null; }
+function leuteName(id) { return id === 'zwick' ? 'Zwick' : id === 'plapper' ? 'Plapper' : id === 'tilda' ? 'Tilda' : LEUTE[id] ? LEUTE[id].name : ''; }
+function leuteFinden(id) { var i; if (id === 'zwick') { return zwick; } if (id === 'plapper') { return plapper; } if (id === 'tilda') { return tilda; } for (i = 0; i < leute.length; i++) { if (leute[i].id === id) { return leute[i]; } } return null; }
 function leuteBauen() {
   leute = INSEL().leute.map(function (id, i) { var p = TAGPLATZ[id]; return laeufer(p[0], p[1], { id: id, wer: LEUTE[id], eigen: i * 1.3, pause: i * 0.7, ziel: null }); });
   zwick = laeufer(ich.x + 1, ich.z, { id: 'zwick', wer: { name: 'Zwick' } });
   tiere = INSEL().tiere(); plapper = spiel.insel === 1 ? { id: 'plapper', wer: { name: 'Plapper' }, px: ich.x + 2.5, pz: ich.z - 1.5, py: boden(klemme(ich.x + 2, 0, W - 1), klemme(ich.z - 2, 0, T - 1)), dreh: 0, zielDreh: 0, takt: 0, pause: 2, eigen: 3 } : null;
+  var h = D().tilda || TILDAPLATZ; tilda = spiel.insel === 2 ? laeufer(h[0], h[1], { id: 'tilda', wer: { name: 'Tilda' }, pause: 2, y: h[2] === undefined ? standplatz(h[0], h[1]) : h[2] }) : null;
 }
 /* Wo soll jemand gerade sein? Die Geschichte darf es überschreiben */
 function platzFuer(l) { var s = spiel.daten.plaetze && spiel.daten.plaetze[l.id]; if (s) { return s; } return istNacht() && !spiel.daten.wach ? NACHTPLATZ[l.id] : TAGPLATZ[l.id]; }
@@ -27,10 +28,10 @@ function leuteTick(dt) {
     l.pause = 2 + Math.random() * 5; if (p[3] === 'still') { l.zielDreh = p[4] || 0; return; }
     w = RICHTUNG[Math.floor(Math.random() * 4)]; if (Math.max(Math.abs(l.x + w[0] - p[0]), Math.abs(l.z + w[1] - p[1])) <= 1 && !hol(l.x + w[0], l.y, l.z + w[1])) { schritt(l, w[0], w[1], 2.4); } else { l.zielDreh = (Math.random() - 0.5) * 1.6; }
   });
-  zwickTick(dt); if (plapper) { plapperTick(dt); } tiere.forEach(function (t) { TIERTICK[t.tier](t, dt); });
+  zwickTick(dt); if (plapper) { plapperTick(dt); } if (tilda) { tildaTick(dt); } tiere.forEach(function (t) { TIERTICK[t.tier](t, dt); });
 }
 function zwickTick(dt) {
-  var d, w, z = zwick; bewege(z, dt); if (z.redet && zeit > z.redetBis) { z.redet = false; } if (z.t < 1 || fallen(z)) { return; } d = Math.max(Math.abs(z.x - ich.x), Math.abs(z.z - ich.z));
+  var d, w, z = zwick; if (ich.reitet) { /* Zwick sitzt hinten auf dem Panzer */ z.x = z.vx = ich.x; z.y = z.vy = ich.y; z.z = z.vz = ich.z; z.t = 1; z.weg = null; z.lauf = 0; z.dreh = z.zielDreh = ich.dreh; z.px = ich.px - Math.sin(ich.dreh) * 0.5; z.pz = ich.pz - Math.cos(ich.dreh) * 0.5; z.py = ich.py + reitHoehe() + 0.1; if (z.redet && zeit > z.redetBis) { z.redet = false; } return; } bewege(z, dt); if (z.redet && zeit > z.redetBis) { z.redet = false; } if (z.t < 1 || fallen(z)) { return; } d = Math.max(Math.abs(z.x - ich.x), Math.abs(z.z - ich.z));
   if (d > 14 || Math.abs(z.y - ich.y) > 7) { hinstellen(z, ich.vx, ich.vz, ich.vy); return; }
   if (z.weg && z.weg.length && d > 1) { w = z.weg.shift(); if (!schritt(z, w[0] - z.x, w[2] - z.z, tempo() * 1.05)) { z.weg = null; } return; }
   z.lauf = Math.max(0, z.lauf - dt * 6); z.pause = (z.pause || 0) - dt; if (z.pause > 0) { return; }
@@ -41,6 +42,22 @@ function platzMachen(x, y, z) {
   if (zwick.x === x && zwick.z === z && zwick.y === y) { if (ich.vx === x && ich.vz === z) { hinstellen(zwick, ich.x, ich.z, ich.y); } else { hinstellen(zwick, ich.vx, ich.vz, ich.vy); } }
   if (plapper && !plapper.fliegt && Math.floor(plapper.px) === x && Math.floor(plapper.pz) === z && Math.floor(plapper.py + 0.1) === y) { plapper.pause = 0; }
 }
+/* Tilda hat es nie eilig. Wer auf ihr reitet, nimmt sie überallhin mit, auch übers Meer */
+function tildaTick(dt) {
+  var t = tilda, h = D().tilda, r, c; if (t.redet && zeit > t.redetBis) { t.redet = false; }
+  if (ich.reitet) { t.x = t.vx = ich.x; t.y = t.vy = ich.y; t.z = t.vz = ich.z; t.t = 1; t.px = ich.px; t.pz = ich.pz; t.py = ich.py; t.dreh = t.zielDreh = ich.dreh; t.lauf = ich.lauf; t.takt = ich.takt * 0.55; t.schwimmt = nass(ich.px, ich.pz); return; }
+  bewege(t, dt); t.schwimmt = nass(t.px, t.pz); if (t.t < 1 || fallen(t)) { return; } t.lauf = Math.max(0, t.lauf - dt * 3); t.pause -= dt; if (redeOffen && redeOffen.npc === t) { return; } if (t.pause > 0) { if (abstand(t.x, t.z) < 4) { schauZu(t, ich.px, ich.pz); } return; } t.pause = 3 + Math.random() * 6;
+  if (h) { if (abstand(t.x, t.z) > 22 && !jetzt()) { tildaHeim(); } return; } if (Math.max(Math.abs(t.x - TILDAPLATZ[0]), Math.abs(t.z - TILDAPLATZ[1])) > 4) { tildaHeim(); return; }
+  r = RICHTUNG[Math.floor(Math.random() * 4)]; c = nachbar(t.x, t.y, t.z, r[0], r[1]); if (c > 10 && !hol(t.x + r[0], c, t.z + r[1]) && Math.max(Math.abs(t.x + r[0] - TILDAPLATZ[0]), Math.abs(t.z + r[1] - TILDAPLATZ[1])) < 3) { schritt(t, r[0], r[1], 0.8); }
+}
+function nass(px, pz) { return hol(Math.floor(px), MEER, Math.floor(pz)) === B.wasser; }
+function reitHoehe() { return 0.62 + (nass(ich.px, ich.pz) ? 0.42 : 0); }
+function darfReiten() { return !!tilda && (!!spiel.frei || !!D().reiten); }
+function aufsteigen() { if (!darfReiten() || ich.reitet) { return; } hinstellen(ich, tilda.x, tilda.z, tilda.y); ich.reitet = 1; D().reitet = 1; D().tilda = null; vorhaben = null; waehle(null); ton('ja'); if (!D().rittipp) { D().rittipp = 1; melde('Tippe aufs Meer. Tilda schwimmt mit dir, wohin du willst!', 'schildkroete'); } }
+/* Absteigen geht überall, wo daneben fester Boden ist */
+function abstieg() { var i, x, z, c; for (i = 0; i < 8; i++) { x = ich.x + RICHTUNG[i][0]; z = ich.z + RICHTUNG[i][1]; c = tritt(x, z, ich.y, true); if (c > 0 && !(c === MEER && wasserTiefe(x, z) > 1)) { return [x, z, c]; } } return null; }
+function absteigen() { var o = abstieg(); if (!o) { melde('Hier ist das Wasser zu tief. Schwimm erst ans Ufer!', 'schildkroete'); ton('nein'); return; } tilda.x = tilda.vx = ich.x; tilda.z = tilda.vz = ich.z; tilda.y = tilda.vy = ich.y; tilda.pause = 4; D().tilda = [ich.x, ich.z, ich.y]; reitenAus(); hinstellen(ich, o[0], o[1], o[2]); ton('nimm'); }
+function reitenAus() { ich.reitet = 0; D().reitet = 0; }
 /* Plapper sitzt immer irgendwo in der Nähe: auf einem Dach, einem Zaun oder einem Baum */
 function plapperTick(dt) {
   var p = plapper, i, x, z, y, d = Math.max(Math.abs(p.px - ich.px), Math.abs(p.pz - ich.pz)), best = null, w; if (p.redet && zeit > p.redetBis) { p.redet = false; }
@@ -69,6 +86,8 @@ var TIERTICK = {
     }
     if (t.pause < 0) { t.pause = 1 + Math.random() * 4; i = RICHTUNG[Math.floor(Math.random() * 4)]; if (hol(t.x + i[0], 10, t.z + i[1]) === B.sand && !hol(t.x + i[0], 11, t.z + i[1])) { schritt(t, i[0], i[1], 2.5); } else { t.zielDreh = Math.random() * 6; } }
   },
+  /* Junge Schildkröten krabbeln am Strand herum */
+  kroete: function (t, dt) { var r; bewege(t, dt); if (t.t < 1) { return; } t.lauf = Math.max(0, t.lauf - dt * 4); t.pause -= dt; if (t.pause > 0) { return; } t.pause = 0.6 + Math.random() * 4; r = RICHTUNG[Math.floor(Math.random() * 4)]; if (hol(t.x + r[0], 10, t.z + r[1]) === B.sand && !hol(t.x + r[0], 11, t.z + r[1])) { schritt(t, r[0], r[1], 0.7); } },
   falter: function (t) { var a = zeit * 0.5 + t.eigen; t.px = t.mx + Math.sin(a) * 3 + Math.sin(a * 2.7) * 1.2; t.pz = t.mz + Math.cos(a * 0.8) * 2.4 + Math.cos(a * 2.1); t.py = 13.1 + Math.sin(a * 3.1) * 0.5; t.dreh = Math.cos(a) > 0 ? 1.4 : -1.4; }
 };
 function wesenMalen() {
@@ -76,16 +95,17 @@ function wesenMalen() {
   for (i = 0; i < leute.length; i++) { l = leute[i]; if (nah(l)) { figurLicht(l, l.px, l.py, l.pz); menschMalen(l.wer, l, l.px, l.py, l.pz); schattenFleck(l.px, l.py + 0.02, l.pz, 0.5); } }
   if (nah(zwick)) { figurLicht(zwick, zwick.px, zwick.py, zwick.pz); krebsMalen(zwick, zwick.px, zwick.py, zwick.pz); schattenFleck(zwick.px, zwick.py + 0.02, zwick.pz, 0.4); }
   if (plapper && nah(plapper)) { figurLicht(plapper, plapper.px, plapper.py, plapper.pz); papageiMalen(plapper, plapper.px, plapper.py, plapper.pz); schattenFleck(plapper.px, plapper.fliegt ? boden(klemme(Math.floor(plapper.px), 0, W - 1), klemme(Math.floor(plapper.pz), 0, T - 1)) + 0.03 : plapper.py + 0.02, plapper.pz, 0.3); }
-  tiere.forEach(function (t) { if (!nah(t) || (schnitt.modus === 2)) { return; } figurLicht(t, t.px, t.py, t.pz); if (t.tier === 'papagei') { papageiMalen(t, t.px, t.py, t.pz); if (!t.fliegt) { schattenFleck(t.px, t.py + 0.02, t.pz, 0.28); } } else if (t.tier === 'schaf') { schafMalen(t, t.px, t.py, t.pz); schattenFleck(t.px, t.py + 0.02, t.pz, 0.55); } else if (t.tier === 'moewe') { moeweMalen(t, t.px, t.py, t.pz); schattenFleck(t.px, t.fliegt ? boden(klemme(Math.floor(t.px), 0, W - 1), klemme(Math.floor(t.pz), 0, T - 1), 16) + 0.03 : t.py + 0.02, t.pz, 0.3); } else { falterMalen(t, t.px, t.py, t.pz); } });
+  if (tilda && nah(tilda)) { figurLicht(tilda, tilda.px, tilda.py, tilda.pz); schildkroeteMalen(tilda, tilda.px, tilda.py + (tilda.schwimmt ? 0.42 : 0), tilda.pz, 1.15); if (!tilda.schwimmt) { schattenFleck(tilda.px, tilda.py + 0.02, tilda.pz, 0.85); } }
+  tiere.forEach(function (t) { if (!nah(t) || (schnitt.modus === 2)) { return; } figurLicht(t, t.px, t.py, t.pz); if (t.tier === 'kroete') { schildkroeteMalen(t, t.px, t.py, t.pz, 0.42); schattenFleck(t.px, t.py + 0.02, t.pz, 0.32); } else if (t.tier === 'papagei') { papageiMalen(t, t.px, t.py, t.pz); if (!t.fliegt) { schattenFleck(t.px, t.py + 0.02, t.pz, 0.28); } } else if (t.tier === 'schaf') { schafMalen(t, t.px, t.py, t.pz); schattenFleck(t.px, t.py + 0.02, t.pz, 0.55); } else if (t.tier === 'moewe') { moeweMalen(t, t.px, t.py, t.pz); schattenFleck(t.px, t.fliegt ? boden(klemme(Math.floor(t.px), 0, W - 1), klemme(Math.floor(t.pz), 0, T - 1), 16) + 0.03 : t.py + 0.02, t.pz, 0.3); } else { falterMalen(t, t.px, t.py, t.pz); } });
 }
 /* Trifft der Strahl unter dem Finger ein Wesen? Zwick und Plapper sind immer in der Nähe. Wer gerade baut, soll nicht dauernd aus Versehen mit ihnen reden */
 function wesenTreffer(s) {
   var best = null, t, r = finger ? 0.7 : 0.5; function pruef(e, h, b) { t = trifftKasten(s, e.px - b, e.py, e.pz - b, e.px + b, e.py + h, e.pz + b); if (t >= 0 && (!best || t < best.t)) { best = { t: t, wer: e }; } }
-  leute.forEach(function (l) { pruef(l, 1.9, r); }); if (!gewaehlt) { pruef(zwick, 0.7, 0.5); if (plapper) { pruef(plapper, 0.9, 0.45); } } tiere.forEach(function (e) { if (e.tier === 'schaf') { pruef(e, 1, 0.6); } }); return best;
+  leute.forEach(function (l) { pruef(l, 1.9, r); }); if (!gewaehlt) { pruef(zwick, 0.7, 0.5); if (plapper) { pruef(plapper, 0.9, 0.45); } if (tilda && !ich.reitet) { pruef(tilda, 1, 0.75); } } tiere.forEach(function (e) { if (e.tier === 'schaf') { pruef(e, 1, 0.6); } }); return best;
 }
 /* Wer vorn steht, ist gemeint. Nur Zwick und Plapper drängeln sich nicht vor, wenn dahinter etwas zum Sammeln oder Benutzen ist */
-function wesenVorn(w, b) { return w && (!b || (w.t < b.t + 0.7 && !((w.wer === zwick || w.wer === plapper) && (b.d.nimm || b.d.ernte || b.d.tun || echterBaum(b.x, b.y, b.z))))) ? w.wer : null; }
+function wesenVorn(w, b) { return w && (!b || (w.t < b.t + 0.7 && !((w.wer === zwick || w.wer === plapper || w.wer === tilda) && (b.d.nimm || b.d.ernte || b.d.tun || echterBaum(b.x, b.y, b.z))))) ? w.wer : null; }
 function ansprechen(l) {
-  if (l === zwick) { zwickFragen(); return; } if (l === plapper) { plapperSagt(); return; } if (l.tier === 'schaf') { geheZu(l.x, l.y, l.z, 1, function () { schauZu(ich, l.px, l.pz); ton('schaf'); melde(['Mäh!', 'Das Schaf kaut und schaut dich an.', 'Mäh? Mäh!'][Math.floor(Math.random() * 3)], 'wolleweiss'); }); return; }
+  if (l === tilda) { geheZu(l.x, l.y, l.z, 2, function () { schauZu(ich, l.px, l.pz); tildaFragen(); }); return; } if (l === zwick) { zwickFragen(); return; } if (l === plapper) { plapperSagt(); return; } if (l.tier === 'schaf') { geheZu(l.x, l.y, l.z, 1, function () { schauZu(ich, l.px, l.pz); ton('schaf'); melde(['Mäh!', 'Das Schaf kaut und schaut dich an.', 'Mäh? Mäh!'][Math.floor(Math.random() * 3)], 'wolleweiss'); }); return; }
   geheZu(l.x, l.y, l.z, 2, function () { if (abstand(l.x, l.z) > 3) { ansprechen(l); return; } l.weg = null; sprich(l.id); });
 }

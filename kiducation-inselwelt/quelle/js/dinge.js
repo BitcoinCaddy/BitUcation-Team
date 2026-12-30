@@ -64,6 +64,23 @@ var DING = {
   scheibe: { n: 'Geheimscheibe', m: 'Geheimscheiben', der: 'die', kg: 0.1, bild: 'scheibe', fest: 1 },
   brueckenplan: { n: 'Brückenplan', m: 'Brückenpläne', der: 'der', kg: 0, bild: 'bauplan', fest: 1 },
   beutel: { n: 'Muschelbeutel', m: 'Muschelbeutel', der: 'der', kg: 0.5, bild: 'beutel', fest: 1 },
+  /* Schildkröteninsel */
+  perle: { n: 'Perle', m: 'Perlen', der: 'die', kg: 0.05, bild: 'perle' },
+  moos: { n: 'Moos', m: 'Moos', der: 'das', kg: 0.4, block: 'moos' },
+  acker: { n: 'Beeterde', m: 'Beeterde', der: 'die', kg: 0.8, block: 'acker' },
+  marmor: { n: 'Marmor', m: 'Marmor', der: 'der', kg: 1, block: 'marmor' },
+  goldblock: { n: 'Goldblock', m: 'Goldblöcke', der: 'der', kg: 2, block: 'goldblock' },
+  vogelscheuche: { n: 'Vogelscheuche', m: 'Vogelscheuchen', der: 'die', kg: 1, block: 'vogelscheuche' },
+  melone: { n: 'Melone', m: 'Melonen', der: 'die', kg: 2, tage: 5, bild: 'melone' },
+  karotte: { n: 'Karotte', m: 'Karotten', der: 'die', kg: 0.1, tage: 5, bild: 'karotte' },
+  kaktus: { n: 'Kaktusfeige', m: 'Kaktusfeigen', der: 'die', kg: 0.1, tage: 5, bild: 'kaktus' },
+  erdbeere: { n: 'Erdbeere', m: 'Erdbeeren', der: 'die', kg: 0.05, tage: 3, bild: 'erdbeere' },
+  s_melone: { n: 'Melonensamen', m: 'Melonensamen', der: 'der', kg: 0, bild: 'samen', saat: 'melone' },
+  s_karotte: { n: 'Karottensamen', m: 'Karottensamen', der: 'der', kg: 0, bild: 'samen', saat: 'karotte' },
+  s_kaktus: { n: 'Kaktussamen', m: 'Kaktussamen', der: 'der', kg: 0, bild: 'samen', saat: 'kaktus' },
+  s_erdbeere: { n: 'Erdbeersamen', m: 'Erdbeersamen', der: 'der', kg: 0, bild: 'samen', saat: 'erdbeere' },
+  eis: { n: 'Eis', m: 'Eis', der: 'das', kg: 0.1, tage: 1, bild: 'eis' },
+  drachen: { n: 'Drachen', m: 'Drachen', der: 'der', kg: 0.2, bild: 'drachen' },
   f_muschel: { n: 'Kaurimuschel', m: 'Kaurimuscheln', der: 'die', kg: 0.1, bild: 'kauri', fund: 1 },
   f_gold: { n: 'alte Münze', m: 'alte Münzen', der: 'die', kg: 0.1, bild: 'gold', fund: 1 },
   f_schein: { n: 'alter Geldschein', m: 'alte Geldscheine', der: 'der', kg: 0.1, bild: 'schein', fund: 1 },
@@ -74,8 +91,11 @@ var DING = {
   f_bitcoin: { n: 'Bitcoin-Zettel', m: 'Bitcoin-Zettel', der: 'der', kg: 0.1, bild: 'bitcoin', fund: 1 },
   f_handy: { n: 'Handy', m: 'Handys', der: 'das', kg: 0.1, bild: 'handy', fund: 1 }
 };
-[['rot', 'rotes', 'rote'], ['see', 'türkises', 'türkise'], ['lila', 'lila', 'lila'], ['orange', 'oranges', 'orange'], ['blau', 'blaues', 'blaue']].forEach(function (d) { DING['dach' + d[0]] = { n: d[1] + ' Dach', m: d[2] + ' Dächer', der: 'das', kg: 0.4, block: 'dach' + d[0] }; });
+[['rot', 'rotes', 'rote'], ['see', 'türkises', 'türkise'], ['lila', 'lila', 'lila'], ['orange', 'oranges', 'orange'], ['blau', 'blaues', 'blaue'], ['dunkel', 'dunkles', 'dunkle']].forEach(function (d) { DING['dach' + d[0]] = { n: d[1] + ' Dach', m: d[2] + ' Dächer', der: 'das', kg: 0.4, block: 'dach' + d[0] }; });
 [['weiss', 'weiße'], ['rot', 'rote'], ['orange', 'orange'], ['gelb', 'gelbe'], ['gruen', 'grüne'], ['blau', 'blaue'], ['lila', 'lila'], ['rosa', 'rosa']].forEach(function (d) { DING['wolle' + d[0]] = { n: d[1] + ' Wolle', m: d[1] + ' Wolle', der: 'die', kg: 0.2, block: 'wolle' + d[0], wolle: 1 }; });
+
+/* Was man essen kann und wie viele Sekunden man danach schneller läuft */
+var ESSEN = { apfel: 10, beeren: 5, brot: 20, orange: 10, ananas: 15, kokos: 12, melone: 15, karotte: 10, kaktus: 10, erdbeere: 6, eis: 30 };
 
 var ZAHLWORT = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
 function tausend(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -115,7 +135,8 @@ var ALBUM = [
   ['Altes Geld', null, 'Es steckt tief in der Zeithöhle.'],
   ['Von den Leuten', ['brot', 'fisch', 'muetze', 'seil', 'topf', 'wolleweiss'], 'Frag die Leute auf der Insel. Manches kannst du tauschen, manches kaufen.'],
   ['Papageieninsel', ['orange', 'kokos', 'ananas', 'feder', 'liane', 'bambus', 'tempel', 'stiefel'], 'Dorthin kommst du mit dem Boot.'],
-  ['Selbst gebaut', ['bretter', 'werkbank', 'bett', 'tuer', 'zaun', 'tisch', 'truhe', 'glas', 'ziegel', 'putz', 'rot', 'pflaster', 'laterne', 'regal', 'fass', 'schild', 'ofen', 'bank', 'markise', 'dachrot', 'dachorange', 'dachsee', 'dachblau', 'dachlila', 'wollerot', 'wolleorange', 'wollegelb', 'wollegruen', 'wolleblau', 'wollelila', 'wollerosa'], 'In der Werkstatt siehst du, was du dafür brauchst.']
+  ['Schildkröteninsel', ['perle', 'moos', 'melone', 'karotte', 'kaktus', 'erdbeere', 'eis', 'drachen', 'marmor', 'goldblock'], 'Auch dorthin bringt dich dein Boot. Im Garten kannst du selbst etwas pflanzen.'],
+  ['Selbst gebaut', ['bretter', 'werkbank', 'bett', 'tuer', 'zaun', 'tisch', 'truhe', 'glas', 'ziegel', 'putz', 'rot', 'pflaster', 'laterne', 'regal', 'fass', 'schild', 'ofen', 'bank', 'markise', 'dachrot', 'dachorange', 'dachsee', 'dachblau', 'dachlila', 'dachdunkel', 'wollerot', 'wolleorange', 'wollegelb', 'wollegruen', 'wolleblau', 'wollelila', 'wollerosa', 'acker', 'vogelscheuche'], 'In der Werkstatt siehst du, was du dafür brauchst.']
 ];
 function albumGruppen() { return ALBUM.map(function (g) { return g[1] ? g : [g[0], fundListe().map(function (f) { return f[0]; }).reverse(), g[2]]; }); }
 function entdeckt(id) { return !!(spiel.entdeckt && spiel.entdeckt[id]); }
@@ -130,10 +151,11 @@ function entdecke(id) {
    [Ergebnis, Anzahl, {Zutaten}, braucht Werkbank]. „wolle“ heißt: egal welche Farbe */
 var REZEPT = [
   ['bretter', 4, { holz: 1 }, 0], ['werkbank', 1, { bretter: 4 }, 0], ['stock', 2, { bretter: 1 }, 0], ['bett', 1, { bretter: 4, wolle: 3 }, 1], ['tuer', 1, { bretter: 3 }, 1], ['zaun', 3, { bretter: 1, stock: 1 }, 1], ['tisch', 1, { bretter: 3 }, 1], ['truhe', 1, { bretter: 6 }, 1],
-  ['dachorange', 4, { bretter: 2 }, 1], ['dachrot', 4, { bretter: 2 }, 1], ['dachsee', 4, { bretter: 2 }, 1], ['dachblau', 4, { bretter: 2 }, 1], ['dachlila', 4, { bretter: 2 }, 1],
+  ['dachorange', 4, { bretter: 2 }, 1], ['dachrot', 4, { bretter: 2 }, 1], ['dachsee', 4, { bretter: 2 }, 1], ['dachblau', 4, { bretter: 2 }, 1], ['dachlila', 4, { bretter: 2 }, 1], ['dachdunkel', 4, { bretter: 2, kohle: 1 }, 1],
   ['glas', 2, { sand: 2, stock: 1 }, 1], ['ziegel', 4, { lehm: 2, stock: 1 }, 1], ['putz', 4, { sand: 2, kiesel: 1 }, 1], ['rot', 4, { lehm: 1, sand: 1, blume: 1 }, 1], ['pflaster', 4, { stein: 2 }, 1], ['laterne', 2, { stock: 2, kohle: 1 }, 1],
   ['regal', 1, { bretter: 5 }, 1], ['bank', 1, { bretter: 2 }, 1], ['markise', 4, { wolle: 2, stock: 1 }, 1], ['seil', 1, { liane: 4 }, 0], ['fass', 1, { bretter: 4 }, 1], ['schild', 1, { bretter: 1, stock: 1 }, 1], ['ofen', 1, { stein: 6 }, 1],
-  ['wollerot', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollegelb', 2, { wolleweiss: 2, blume: 1 }, 1], ['wolleblau', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollegruen', 2, { wolleweiss: 2, blume: 1 }, 1], ['wolleorange', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollelila', 2, { wolleweiss: 2, beeren: 2 }, 1], ['wollerosa', 2, { wolleweiss: 2, beeren: 1 }, 1]
+  ['wollerot', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollegelb', 2, { wolleweiss: 2, blume: 1 }, 1], ['wolleblau', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollegruen', 2, { wolleweiss: 2, blume: 1 }, 1], ['wolleorange', 2, { wolleweiss: 2, blume: 1 }, 1], ['wollelila', 2, { wolleweiss: 2, beeren: 2 }, 1], ['wollerosa', 2, { wolleweiss: 2, beeren: 1 }, 1],
+  ['acker', 4, { erde: 3, stroh: 1 }, 0], ['marmor', 4, { stein: 2, kiesel: 2 }, 1], ['drachen', 1, { stock: 2, palmblatt: 4, seil: 1 }, 1], ['vogelscheuche', 1, { stock: 2, stroh: 4 }, 1]
 ];
 function zutatDa(k, n) { return k === 'wolle' ? wolleGesamt() >= n : habe(k) >= n; }
 function kannBauen(r) { var k; for (k in r[2]) { if (!zutatDa(k, r[2][k])) { return false; } } return !r[3] || endlos() || werkbankNah(); }

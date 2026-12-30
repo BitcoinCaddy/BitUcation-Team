@@ -57,7 +57,7 @@ const ROBOTER = String.raw`(function () {
       i = R.wahl ? R.wahl(ui.rede.textContent, a) : -1; klick(a[i >= 0 ? i : Math.floor(Math.random() * a.length)]); return;
     }
     if (fensterOffen) {
-      w = fensterOffen.e; if (w.querySelector('.w-handel')) { a = [].slice.call(w.querySelectorAll('.w-raster .w-ding')); k = TAUSCH[spiel.stufe]; klick(a[Math.floor(Math.random() * a.length)]); if (R.still % 6 === 5) { fensterZu(); } return; }
+      w = fensterOffen.e; if (fenster3(w)) { return; } if (w.querySelector('.w-handel')) { a = [].slice.call(w.querySelectorAll('.w-raster .w-ding')); k = TAUSCH[spiel.stufe]; klick(a[Math.floor(Math.random() * a.length)]); if (R.still % 6 === 5) { fensterZu(); } return; }
       if (w.querySelector('.w-regale') && w.querySelector('.w-raster')) { o = fundListe().map(function (f) { return f[0]; }).reverse(); a = [].slice.call(w.querySelectorAll('.w-raster .w-ding')); i = [].slice.call(w.querySelectorAll('.w-sockel')).findIndex(function (q) { return !q.classList.contains('w-voll'); }); klick(a.filter(function (b) { return b.textContent === DING[o[i]].n; })[0]); return; }
       if (w.querySelector('.w-buchzeile')) { a = [].slice.call(w.querySelectorAll('button.w-buchzeile')); klick(a[Math.floor(Math.random() * a.length)]); return; } if (w.querySelector('.w-buchknopf')) { a = [].slice.call(w.querySelectorAll('.w-buchknopf')); klick(a[Math.floor(Math.random() * a.length)]); return; }
       if (w.querySelector('.w-ware')) { fensterZu(); return; }
@@ -66,7 +66,7 @@ const ROBOTER = String.raw`(function () {
       if (w.querySelector('.w-regel')) { a = [].slice.call(w.querySelectorAll('.w-regel')); i = a.filter(function (b) { return !b.querySelector('.w-haken'); }); if (i.length) { klick(i[0]); } else { klick(a[Math.floor(Math.random() * 3)]); klick(ui.fenster.querySelector('.w-haupt')); } return; }
       if (w.querySelector('.w-pruefen') && !w.querySelector('.w-antworten')) { a = w.querySelectorAll('.w-pruefen button'); klick(a[Math.floor(Math.random() * a.length)]); return; }
       if (w.querySelector('.w-angebote') && !w.querySelector('.w-antworten')) { a = w.querySelectorAll('.w-regler button'); klick(a[a.length - 1]); return; }
-      if (fensterOffen.fest && !w.querySelector('.w-haupt')) { return; } a = [].slice.call(w.querySelectorAll('.w-haupt, .w-antworten button')).filter(function (b) { return !b.disabled; }); if (a.length) { klick(a[Math.floor(Math.random() * a.length)]); } else { fensterZu(); } return;
+      if (fensterOffen.fest && !w.querySelector('.w-haupt, .w-antworten button')) { return; } a = [].slice.call(w.querySelectorAll('.w-haupt, .w-antworten button')).filter(function (b) { return !b.disabled; }); if (a.length) { klick(a[Math.floor(Math.random() * a.length)]); } else { fensterZu(); } return;
     }
     if (arbeit || ich.t < 1 || (ich.weg && ich.weg.length) || !z) { return; }
     if (R.still > 60 && R.still % 3 === 0 && (o = zielOrt(z.wo))) { raeumen(Math.floor(o[0]), Math.floor(o[2])); if (arbeit) { return; } }
@@ -77,6 +77,7 @@ const ROBOTER = String.raw`(function () {
     if (spiel.insel === 1) { s = jetzt(); if (s.plan) { if (planNah()) { planBauen(); } else { hin(z.wo); } return; } if (s.saft && habe('orange') >= 4 && amStand()) { standZeigen(); return; } if (/^Entziffere/.test(z.text)) { geheimZeigen(); return; } if (/^Findet eine/.test(z.text)) { regelZeigen(); return; } if (/^Hilf Tarik/.test(z.text)) { leihenZeigen(leihenFertig); return; }
       if (/^Grab/.test(z.text) && z.wo[0] === schatzOrt()[0]) { geheZu(z.wo[0], GRUND, z.wo[2], 1, function () { abbauen(z.wo[0], GRUND, z.wo[2]); }); return; } if (s.fische) { if (abstand(73, 65) < 3 && angelOrt()) { angelStart(); } else { hin(z.wo); } return; } if (/^Läute/.test(z.text) && D().plaetze && D().plaetze.rosa) { kasseZeigen(); return; }
       if (s.saft && habe('orange') < 4 && orangeNah()) { hin(orangeNah()); return; } if (/neue Orangen wachsen/.test(z.text)) { R.muede = 1; hin(bettWo()); return; } }
+    if (spiel.insel === 2 && ziel3(z)) { return; }
     if (/^Steig in dein Boot/.test(z.text)) { geheNach(function (a, b, c) { return a === 64 && c === 64; }, 64, 64, null); return; }
     if (/^Säge/.test(z.text)) { machRezept('bretter'); return; }
     if (/^Bau dein Haus/.test(z.text) && D().bauart && !D().nachPlan) { zwickFragen(); return; }
@@ -93,14 +94,38 @@ const ROBOTER = String.raw`(function () {
     if (/^Mach (drei|vier)/.test(z.text) && habe('palmblatt') >= 2 && habe('stock')) { machRezept('buch'); return; }
     if (typeof z.wo === 'string') { ansprechen(leuteFinden(z.wo)); return; } if (z.wo) { o = z.wo; if (/Höhle$/.test(z.text) && z.bild === 'lupe') { var f = fundListe().filter(function (q) { return (D().funde || []).indexOf(q[0]) < 0; })[0]; if (f) { graben(fundOrt(f)); } return; } if (/Sockel|Funde vor/.test(z.text)) { hin([54, 12, 23]); return; } hin(o); }
   };
+  /* Schildkröteninsel: Fenster, die mehr brauchen als einen Klick auf den ersten Knopf. Ab und zu macht der Roboter absichtlich etwas falsch */
+  function regler(w, soll) { var a = w.querySelectorAll('.w-regler button'), n = +w.querySelector('.w-regler strong').textContent; if (n < soll && !a[1].disabled) { return klick(a[1]); } return n > soll ? klick(a[0]) : false; }
+  function fenster3(w) {
+    var a, i, s, c, t, wer; if (spiel.insel !== 2) { return false; }
+    if (w.querySelector('.w-kursreihe')) { a = [].slice.call(w.querySelectorAll('.w-reihe .w-haupt')).filter(function (b) { return !b.disabled; }); i = spiel.kapitel === 13 && spiel.schritt < 3 ? eisFehlt() - habe('perle') : 1 - habe('perle'); if (i > 0 && a.length) { if (!regler(w, i)) { klick(a[0]); } } else { fensterZu(); } return true; }
+    if (w.querySelector('.w-kurstafel') && w.querySelector('.w-regler')) { c = KUNDEN[spiel.stufe][D().kunde || 0]; s = c.zurueck ? c.hat * c.je : c.hat / c.je * (c.paar || 1); if (R.patzer !== D().kunde) { if (regler(w, s - 1)) { return true; } R.patzer = D().kunde; } else if (regler(w, s)) { return true; } klick(w.querySelector('.w-haupt')); return true; }
+    if (w.querySelector('.w-teamwahl')) { t = TEAM[spiel.stufe]; wer = D().team || {}; if (!R.team || R.teamnr !== D().versuche) { R.teamnr = D().versuche; R.team = (D().versuche ? (spiel.stufe === 'g' ? ['wolle', 'noa', 'lin', 'ben'] : ['wolle', 'lin', 'ben']) : Object.keys(t.leute).sort(function () { return Math.random() - 0.5; })); }
+      i = t.stationen.findIndex(function (q, k) { return wer[q] !== R.team[k]; }); if (i < 0) { klick([].slice.call(w.querySelectorAll('.w-haupt')).pop()); return true; } a = [].slice.call(w.querySelectorAll('.w-teamkarte')); c = a[Object.keys(t.leute).indexOf(R.team[i])]; if (!c.classList.contains('w-an')) { klick(c); return true; } klick(w.querySelectorAll('.w-tischknopf')[i]); return true; }
+    if (w.querySelector('.w-sorten')) { a = w.querySelectorAll('.w-sorte'); klick(a[Math.floor(Math.random() * a.length)]); return true; }
+    if (w.querySelector('.w-preisuhr') && w.querySelector('.w-antworten')) { a = [].slice.call(w.querySelectorAll('.w-antworten button')); s = D().uhrstand; i = s > 1 ? 0 : s < -1 ? a.length - 1 : Math.floor(a.length / 2); klick(a[Math.random() < 0.2 ? Math.floor(Math.random() * a.length) : i]); return true; }
+    return false;
+  }
+  function ziel3(z) {
+    var s = jetzt(), o, i; if (!s) { return false; } if (werkstatt) { return true; }
+    if (s.plan) { if (s.planNah()) { planBauen(); } else { hin(z.wo); } return true; }
+    if (/^Kauf zwei Eis/.test(z.text)) { if (abstand(leuteFinden('klunker').x, leuteFinden('klunker').z) < 3) { kaufe('klunker', 'eis', true); } else { ansprechen(leuteFinden('klunker')); } return true; }
+    if (/^Teil die Arbeit/.test(z.text) && s.knopf()) { teamZeigen(); return true; } if (/Bankchef/.test(z.text) && inBank()) { naechsterKredit(); return true; }
+    if (/^Halte die Preise/.test(z.text) && imTurm()) { hebelZeigen(); return true; }
+    if (/^Lass deinen Drachen/.test(z.text)) { for (i = 0; i < 9 && !(ich.weg && ich.weg.length); i++) { o = [ich.x + Math.floor(Math.random() * 9) - 4, ich.z + Math.floor(Math.random() * 9) - 4]; geheNach(function (a, b, c) { return a === o[0] && c === o[1]; }, o[0], o[1], null); } return true; }
+    if (/^Steig auf Tilda/.test(z.text)) { if (abstand(tilda.x, tilda.z) < 3) { aufsteigen(); } else { ansprechen(tilda); } return true; }
+    if (z.wo === 'tilda') { ansprechen(tilda); return true; }
+    return false;
+  }
   function kaufe(id, d, kaufen) { ladenZeigen(id); var n = 0, b; do { b = [].slice.call(ui.fenster.querySelectorAll('.w-ware .w-knopf')).filter(function (q) { return q.getAttribute('aria-label').indexOf(kaufen ? 'kaufen' : 'verkaufen') >= 0 && !(kaufen && /verkaufen/.test(q.getAttribute('aria-label'))) && new RegExp('(^| )' + '(' + DING[d].n + '|' + DING[d].m + ')').test(q.getAttribute('aria-label')); })[0]; } while (klick(b) && ++n < (kaufen ? 1 : 9)); fensterZu(); }
   function verdienen() { var ada = leuteFinden('ada'), w = leuteFinden('wolle'); if (habe('apfel') >= 12) { if (abstand(ada.x, ada.z) < 3) { kaufe('ada', 'apfel', false); if (habe('apfel') >= 12) { gibWeg('apfel', habe('apfel')); } } else { ansprechen(ada); } return; } if (habe('blume') >= 10) { if (abstand(w.x, w.z) < 3) { kaufe('wolle', 'blume', false); if (habe('blume') >= 10) { gibWeg('blume', habe('blume')); } } else { ansprechen(w); } return; } if (apfelbaum()) { hin(apfelbaum()); return; } if (blumeNah()) { hin(blumeNah()); return; } R.muede = 1; hin(bettOrt() || [44, 12, 60]); }
   R.spiele = function (sek) { var n = Math.round(sek * 30), i; for (i = 0; i < n; i++) { simuliere(1 / 30); if (R.stop && R.stop()) { break; } if (i % 5 === 0) { R.takt(); lichtNachholen(); } } return R.log.splice(0); };
 })();`;
 const ANTWORTEN = "window.__robot.wahl = function (t, a) { var i = a.map(function (b) { return b.textContent; }); return /Bens Plan/.test(t) && i.indexOf('Nach Bens Plan') >= 0 ? i.indexOf('Nach Bens Plan') : i.indexOf('Zeig mir doch Bens Plan') >= 0 ? i.indexOf('Zeig mir doch Bens Plan') : i.indexOf('Weiter nach Bens Plan') >= 0 ? 0 : /Willst du ablegen/.test(t) ? i.indexOf('Leinen los!') : /trotzdem schlafen/.test(t) ? i.indexOf(window.__robot.muede ? 'Ja, gute Nacht!' : 'Nein, noch nicht') : -1; }";
+const AB = +(process.env.AB || 0), KARTEN = [19, 12, 6][AB];
 async function durchspielen(stufe, reihe, laden) {
   const p = await seite(900, 640), wer = (stufe === 'k' ? '6 bis 9' : '10 bis 14') + (laden ? ' mit Laden' : ''), anfang = Date.now(); let alt = '', gleich = 0, schritte = 0, geladen = 0, letzter = '';
-  await neuesSpiel(p, stufe, 0, process.env.AB ? 1 : 0); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, 'window.__robot.probe = ' + JSON.stringify(reihe));
+  await neuesSpiel(p, stufe, 0, AB); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, 'window.__robot.probe = ' + JSON.stringify(reihe));
   for (let i = 0; i < 900; i++) {
     const log = await p.evaluate(() => window.__robot.spiele(6)); schritte += log.length; if (process.env.LAUT) { log.forEach((z) => console.log('    ' + stufe + ' ' + z)); }
     const s = await ev(p, 'spiel.kapitel+"."+spiel.schritt+"|"+JSON.stringify(zielJetzt()&&zielJetzt().stand)+"|"+Object.keys(tasche).map(function(k){return k+habe(k)}).join()'), kurz = s.split('|')[0];
@@ -109,11 +134,11 @@ async function durchspielen(stufe, reihe, laden) {
     if (laden && kurz !== letzter && !(await ev(p, 'schlaeft||!!arbeit||!!redeOffen||!!fensterOffen'))) { /* speichern, zum Anfang, laden: Ist alles noch da? */
       letzter = kurz; const vor = await ev(p, 'speichern();JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,ich.x,ich.y,ich.z,aussehen.haar,Object.keys(geaendert).length])'); await ev(p, 'zumAnfang()'); await p.click('text=/^Weiterspielen/'); const nach = await ev(p, 'JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,ich.x,ich.y,ich.z,aussehen.haar,Object.keys(geaendert).length])'); if (vor !== nach && !(await ev(p, 'spiel.kapitel===6&&spiel.schritt>4'))) { melde(wer + ': Nach dem Laden ist etwas anders bei ' + kurz + '\n    ' + vor + '\n    ' + nach); } geladen++;
     }
-    if (await ev(p, '!!D().urkunde2')) { break; }
+    if (await ev(p, '!!D().urkunde3')) { break; }
     if (fehler.length > 8) { break; }
   }
-  const da = await ev(p, 'JSON.stringify([!!D().urkunde2,spiel.gelernt.length,(zeit/60).toFixed(0),spiel.tag,spiel.tausche])').then(JSON.parse), soll = process.env.AB ? 6 : 13; if (!da[0] || da[1] !== soll) { melde(wer + ': Ende nicht erreicht, ' + da[1] + ' von ' + soll + ' Lernkarten'); }
-  console.log(`geschichte ${wer}: ${process.env.AB ? 6 : 13} Kapitel in ${da[2]} Spielminuten, ${da[3]} Tage, ${da[4]}-mal getauscht${laden ? ', ' + geladen + '-mal gespeichert und geladen' : ''} (${Math.round((Date.now() - anfang) / 1000)} s)`); await zu(p);
+  const da = await ev(p, 'JSON.stringify([!!D().urkunde3,spiel.gelernt.length,(zeit/60).toFixed(0),spiel.tag,spiel.tausche])').then(JSON.parse), soll = KARTEN; if (!da[0] || da[1] !== soll) { melde(wer + ': Ende nicht erreicht, ' + da[1] + ' von ' + soll + ' Lernkarten'); }
+  console.log(`geschichte ${wer}: ${KARTEN} Kapitel in ${da[2]} Spielminuten, ${da[3]} Tage, ${da[4]}-mal getauscht${laden ? ', ' + geladen + '-mal gespeichert und geladen' : ''} (${Math.round((Date.now() - anfang) / 1000)} s)`); await zu(p);
 }
 const mische = (l) => l.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 async function geschichte() { await Promise.all([durchspielen('k', ['muschel']), durchspielen('g', mische(['palmblatt', 'apfel', 'brocken']).concat('muschel'))]); }
@@ -156,13 +181,15 @@ async function daten() {
     BLOCK.forEach(function (b) { if (b.gibt && !DING[b.gibt[0]]) { m.push('Block gibt Unbekanntes: ' + b.id); } if (b.nimm && !DING[b.nimm[0]] && ['flasche', 'spur'].indexOf(b.nimm[0]) < 0) { m.push('Fundsache unbekannt: ' + b.id); } if (b.ernte && !DING[b.ernte]) { m.push('Ernte unbekannt: ' + b.id); } });
     INSELN.forEach(function (I) { for (k in I.laden) { I.laden[k].verkauft.concat(I.laden[k].kauft).forEach(function (w) { if (!DING[w[0]]) { m.push('Ware unbekannt: ' + w[0]); } }); if (I.leute.indexOf(k) < 0) { m.push('Laden ohne Besitzer: ' + k); } } I.leute.forEach(function (l) { if (!I.tag[l] || !I.nacht[l] || !I.laden[l] || !LEUTE[l]) { m.push(I.name + ': unvollständig ' + l); } }); });
     /* Niemand darf durch Hin- und Herverkaufen reich werden */
-    var ALLE = {}; INSELN.forEach(function (I, n) { for (k in I.laden) { ALLE[k + ' auf Insel ' + (n + 1)] = I.laden[k]; } }); for (k in ALLE) { ALLE[k].kauft.forEach(function (w) { for (i in ALLE) { ALLE[i].verkauft.forEach(function (v) { if (v[0] === w[0] && w[2] / w[1] > v[2] / v[1]) { m.push('Geldmaschine: ' + v[0] + ' bei ' + i + ' kaufen und bei ' + k + ' verkaufen'); } }); } }); }
-    BITTEN.forEach(function (l, n) { l.forEach(function (b) { if (!DING[b[1]] || INSELN[n].leute.indexOf(b[0]) < 0) { m.push('Bitte passt nicht: ' + b.join()); } for (i in ALLE) { ALLE[i].verkauft.forEach(function (v) { if (v[0] === b[1] && v[2] / v[1] * b[2] < b[3] - 3) { m.push('Bitte zu großzügig: ' + b.join()); } }); } }); });
+    var ALLE = {}, PERLE = 2; /* so viele Muscheln ist eine Perle an gewöhnlichen Tagen wert */
+    function muscheln(I, l) { return l.map(function (w) { return [w[0], w[1], w[2] * (I.geld === 'perle' ? PERLE : 1)]; }); }
+    INSELN.forEach(function (I, n) { for (k in I.laden) { ALLE[k + ' auf Insel ' + (n + 1)] = { kauft: muscheln(I, I.laden[k].kauft), verkauft: muscheln(I, I.laden[k].verkauft) }; } }); for (k in ALLE) { ALLE[k].kauft.forEach(function (w) { for (i in ALLE) { ALLE[i].verkauft.forEach(function (v) { if (v[0] === w[0] && w[2] / w[1] > v[2] / v[1]) { m.push('Geldmaschine: ' + v[0] + ' bei ' + i + ' kaufen und bei ' + k + ' verkaufen'); } }); } }); }
+    BITTEN.forEach(function (l, n) { l.forEach(function (b) { if (!DING[b[1]] || INSELN[n].leute.indexOf(b[0]) < 0) { m.push('Bitte passt nicht: ' + b.join()); } for (i in ALLE) { ALLE[i].verkauft.forEach(function (v) { if (v[0] === b[1] && v[2] / v[1] * b[2] < b[3] * (INSELN[n].geld === 'perle' ? PERLE : 1) - 3) { m.push('Bitte zu großzügig: ' + b.join()); } }); } }); });
     ['k', 'g'].forEach(function (s) { var T = TAUSCH[s], id = 'ben', z = 0, j; while (id && z++ < 9) { var w = T[id].will[0]; if (w === 'apfel') { break; } id = null; for (j in T) { if (T[j].gibt[0] === w) { id = j; } } } if (!id) { m.push('Tauschkette ' + s + ' hat eine Lücke'); } if (s === 'k' && z !== 4 || s === 'g' && z !== 6) { m.push('Tauschkette ' + s + ' hat ' + z + ' Glieder'); } });
-    KAPITEL.forEach(function (c, a) { c.schritte.forEach(function (s, b) { if (s.bild && typeof s.bild === 'string' && !LEUTE[s.bild] && !BILD[s.bild] && !DING[s.bild]) { m.push('Bild zum Ziel fehlt: ' + s.bild); } if (typeof s.wo === 'string' && !LEUTE[s.wo]) { m.push('Ziel zeigt auf niemanden: ' + s.wo); } }); });
+    KAPITEL.forEach(function (c, a) { c.schritte.forEach(function (s, b) { if (s.bild && typeof s.bild === 'string' && !LEUTE[s.bild] && !BILD[s.bild] && !DING[s.bild]) { m.push('Bild zum Ziel fehlt: ' + s.bild); } if (typeof s.wo === 'string' && s.wo !== 'tilda' && !LEUTE[s.wo]) { m.push('Ziel zeigt auf niemanden: ' + s.wo); } }); });
     LERNKARTEN.forEach(function (l) { bild(l.bild, 'Lernkarte'); }); WARE.forEach(function (w) { if (!BILD[w[0]]) { m.push('Ware ohne Bild: ' + w[0]); } }); ALBUM.forEach(function (g) { (g[1] || []).forEach(function (d) { if (!DING[d]) { m.push('Album kennt nicht: ' + d); } }); });
     ['gleich', 'Anteil', 'Maut'].forEach(function (n, r) { var s = RAT.reduce(function (a, q) { return a + zahltNach(q, r); }, 0); if (s !== 30) { m.push('Regel ' + n + ' ergibt ' + s + ' statt 30'); } RAT.forEach(function (q) { if (zahltNach(q, r) > q[1]) { m.push(q[0] + ' kann Regel ' + n + ' nicht bezahlen'); } }); }); for (k in FUNDTEXT) { if (!FUNDZEIT[k] || !DING[k]) { m.push('Fundstück unvollständig: ' + k); } }
-    FLASCHEN.forEach(function (f) { if (f[2].length < 2 || !f[3]) { m.push('Flaschenpost unvollständig: ' + f[1]); } }); for (k in LEUTE) { if (!HALLO[k] || !ERZAEHL[k] || !WER[k]) { m.push('Texte fehlen: ' + k); } }
+    FLASCHEN.forEach(function (f) { if (f[2].length < 2 || !f[3]) { m.push('Flaschenpost unvollständig: ' + f[1]); } }); i = spiel.insel; INSELN.forEach(function (I, n) { spiel.insel = n; I.leute.forEach(function (k) { if (!(jeInsel(HALLO, HALLO2, HALLO3, k) || []).length || !(jeInsel(ERZAEHL, ERZAEHL2, ERZAEHL3, k) || []).length || !WER[k]) { m.push('Texte fehlen auf ' + I.name + ': ' + k); } }); }); spiel.insel = i;
     return JSON.stringify([m, n, REZEPT.length, FLASCHEN.length, KAPITEL.reduce(function (s, c) { return s + c.schritte.length; }, 0), BLOCK.length]);
   })()`).then(JSON.parse); r[0].forEach(melde);
   /* Licht und Schatten stehen als Byte im Netz. Was über 255 liegt, läuft um und wird schwarz. Die Farben davor begrenzt ecke() selbst */
@@ -174,7 +201,7 @@ async function daten() {
     Puffer.prototype.ecke = alt; laufRichtung = null; return JSON.stringify(Object.keys(m).map(function (q) { return q + ': ' + m[q]; }));
   })()`)).forEach(melde);
   /* Texte: deutsche Anführungszeichen paarweise, kein Gedankenstrich, kein gerades Anführungszeichen in Sätzen */
-  const quelle = ['kapitel', 'handel', 'geschichte', 'flaschenpost', 'oberflaeche', 'spieler', 'orte', 'start', 'eingabe', 'inseln', 'aufgaben', 'spiele2', 'kapitel2'].map((n) => [n, fs.readFileSync(pfad.join(__dirname, 'quelle', 'js', n + '.js'), 'utf8')]);
+  const quelle = ['kapitel', 'handel', 'geschichte', 'flaschenpost', 'oberflaeche', 'spieler', 'orte', 'start', 'eingabe', 'inseln', 'aufgaben', 'spiele2', 'kapitel2', 'spiele3', 'kapitel3'].map((n) => [n, fs.readFileSync(pfad.join(__dirname, 'quelle', 'js', n + '.js'), 'utf8')]);
   quelle.forEach(([n, t]) => { (t.match(/'(?:[^'\\\n]|\\.)*'/g) || []).forEach((s) => { if ((s.match(/„/g) || []).length !== (s.match(/“/g) || []).length && !/„ich|„Ich/.test(s)) { melde(n + ': Anführungszeichen nicht paarweise: ' + s.slice(0, 80)); } if (/[–—]/.test(s)) { melde(n + ': Gedankenstrich: ' + s.slice(0, 80)); } if (/[a-zäöü] ?"[A-ZÄÖÜ]/.test(s) && !/[<=[]/.test(s)) { melde(n + ': gerade Anführungszeichen: ' + s.slice(0, 80)); } }); });
   console.log(`daten: ${r[1]} Dinge, ${r[5]} Blöcke, ${r[2]} Rezepte, ${r[3]} Rätsel in Flaschen, ${r[4]} Schritte`); await zu(p);
 }

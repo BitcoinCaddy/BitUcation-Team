@@ -67,7 +67,11 @@ var LEUTE = {
   lin: { name: 'Lin', haut: '#F3CFA5', haar: '#1D1A1F', kleid: '#D9534F', rand: '#A93430', art: 'pony', rock: 1 },
   klunker: { name: 'Käpt’n Klunker', haut: '#EFBE98', haar: '#5B3420', kleid: '#2C3E70', rand: '#1C2A52', art: 'hut', hose: '#5E3B26', schnurr: 1, gross: 1 },
   noa: { name: 'Noa', haut: '#E8B48C', haar: '#7A3B1E', kleid: '#7564AB', rand: '#5B4B8A', art: 'locken', hose: '#2F6B4F', rolli: 1 },
-  rosa: { name: 'Rosa', haut: '#C98A5B', haar: '#3A2A25', kleid: '#ED7807', rand: '#CD550F', art: 'helm', hose: '#3F5560', weste: 1, gross: 1 }
+  rosa: { name: 'Rosa', haut: '#C98A5B', haar: '#3A2A25', kleid: '#ED7807', rand: '#CD550F', art: 'helm', hose: '#3F5560', weste: 1, gross: 1 },
+  sami: { name: 'Sami', haut: '#B97A4E', haar: '#241612', kleid: '#2F6B4F', rand: '#24543E', art: 'kurz', hose: '#5E3B26', bart: 1, gross: 1 },
+  taler: { name: 'Frau Taler', haut: '#F3CFA5', haar: '#8F6A00', kleid: '#2C6FA8', rand: '#1B4B75', art: 'dutt', brille: 1, gross: 1, rock: 1 },
+  yara: { name: 'Yara', haut: '#8A5636', haar: '#1F1512', kleid: '#4E8F3A', rand: '#2F6B22', art: 'locken', hose: '#8A5A3C', gross: 1 },
+  ota: { name: 'Turmwart Ota', haut: '#EDBE9A', haar: '#8C979B', kleid: '#7564AB', rand: '#5B4B8A', kappe: '#5B4B8A', art: 'kappe', hose: '#3F5560', schnurr: 1, gross: 1 }
 };
 /* Gäste am Strand sehen jedes Mal anders aus */
 function gastAussehen() {
@@ -182,6 +186,27 @@ function falterMalen(e, x, y, z) {
   var f = Math.sin(zeit * 14 + e.eigen) * 1.1; figurSetzen(x, y, z, e.dreh, 0.9); kiste(-0.300, 0, -1.500, 0.300, 0.700, 1.500, '#3A2A25');
   teil(-0.300, 0.400, 0, 0, f); kiste(-3, 0, -1.800, 0, 0.250, 1.800, e.farbe); teil(0.300, 0.400, 0, 0, -f); kiste(0, 0, -1.800, 3, 0.250, 1.800, e.farbe);
 }
+/* Schildkröte. gross: 1.15 für Tilda, viel kleiner für die Jungen am Strand. Tilda trägt eine Brille, sie ist ja schon 150 */
+function schildkroeteMalen(e, x, y, z, gross) {
+  var s = Math.sin(e.takt || 0) * (e.schwimmt ? 0.75 : 0.45) * (e.schwimmt ? Math.max(0.35, e.lauf || 0) : e.lauf || 0), nick = e.redet ? Math.sin(zeit * 6) * 0.1 : Math.sin(zeit * 0.9 + (e.eigen || 0)) * 0.05, i, q;
+  figurSetzen(x, y + (e.schwimmt ? Math.sin(zeit * 1.7) * 0.04 : 0), z, e.dreh, gross);
+  [[-8, 9, s, -1], [8, 9, -s, 1], [-7, -8, -s, -1], [7, -8, s, 1]].forEach(function (b, n) { teil(b[0], 3.500, b[1], 0, b[3] * -0.12, b[2] * b[3] * -1 + (n < 2 ? b[3] * -0.35 : b[3] * 0.35)); q = n < 2 ? 9 : 6; kiste(b[3] < 0 ? -q : 0, -3, -2.500, b[3] < 0 ? 0 : q, 0, 2.500, '#6FB26A'); kiste(b[3] < 0 ? -q : q - 3, -3.200, -1.800, b[3] < 0 ? 3 - q : q, 0.200, 1.800, '#8CCB7F'); });
+  teil(0, 0, 0); kiste(-9.600, 3, -11, 9.600, 5.500, 11, '#E8C873'); kiste(-9, 5, -10.400, 9, 8, 10.400, '#4C8E4B'); kiste(-7.600, 8, -8.800, 7.600, 10.800, 8.800, '#427F43'); kiste(-5.200, 10.800, -6, 5.200, 12.600, 6, '#4C8E4B'); kiste(-1.500, 3, -14, 1.500, 5, -11, '#6FB26A');
+  for (i = -1; i < 2; i++) { kiste(-3, 12.500, i * 3.900 - 1.500, 3, 13.100, i * 3.900 + 1.500, '#7CB56E'); kiste(-7, 10.700, i * 5.400 - 2, -5.300, 11.200, i * 5.400 + 2, '#7CB56E'); kiste(5.300, 10.700, i * 5.400 - 2, 7, 11.200, i * 5.400 + 2, '#7CB56E'); }
+  teil(0, 5, 10, nick, 0, e.blick || 0); kiste(-2.200, -1.500, 0, 2.200, 2.500, 5, '#7CBF72'); kiste(-3.600, -1.500, 4, 3.600, 5, 11, '#8CCB7F'); kiste(-2.400, 0, 10.900, 2.400, 0.700, 11.300, '#3F7F46'); if (e.redet && Math.sin(zeit * 10) > 0) { kiste(-1.800, -0.800, 10.900, 1.800, 0.700, 11.300, '#7E1F12'); }
+  kiste(-2.900, 2, 10.800, -1.300, 4, 11.300, '#12303A'); kiste(1.300, 2, 10.800, 2.900, 4, 11.300, '#12303A'); kiste(-2.800, 3.200, 11.200, -2.200, 3.800, 11.400, '#FFFFFF'); kiste(1.400, 3.200, 11.200, 2, 3.800, 11.400, '#FFFFFF');
+  if (e.id === 'tilda') { [-2.100, 2.100].forEach(function (m) { kiste(m - 1.600, 4.300, 11.200, m + 1.600, 4.800, 11.700, '#D9412F'); kiste(m - 1.600, 1.300, 11.200, m + 1.600, 1.800, 11.700, '#D9412F'); kiste(m - 1.600, 1.300, 11.200, m - 1.200, 4.800, 11.700, '#D9412F'); kiste(m + 1.200, 1.300, 11.200, m + 1.600, 4.800, 11.700, '#D9412F'); }); kiste(-0.600, 3, 11.200, 0.600, 3.500, 11.700, '#D9412F'); }
+}
+/* Ein Drachen am Himmel. Er steht schräg im Wind und zieht einen Schwanz hinter sich her */
+var DRACHENFARBEN = [['#1C8C94', '#ED7807'], ['#D9534F', '#FFC93C'], ['#8B6FC0', '#F2A9C8'], ['#3F92C4', '#FFFFFF'], ['#5BAE52', '#FFE27A'], ['#F0588F', '#5BB3D0']];
+function drachenMalen(x, y, z, nr, gross) {
+  var f = DRACHENFARBEN[nr % 6], a = zeit * 1.6 + nr * 1.9, i, w; tl.so = 1; tl.hi = 15; tl.la = 0; tl.sx = klemme(Math.floor(x), 0, W - 1); tl.sz = klemme(Math.floor(z), 0, T - 1);
+  figurSetzen(x, y, z, Math.sin(a * 0.6) * 0.3, gross || 1); teil(0, 0, 0, -0.55 + Math.sin(a) * 0.08, Math.sin(a * 0.8) * 0.22);
+  for (i = 0; i < 7; i++) { w = [2, 5, 8, 6, 4.500, 3, 1.500][i]; kiste(-w, 6 - i * 2.500, -0.400, 0, 8.500 - i * 2.500, 0.400, f[i % 2 ? 1 : 0]); kiste(0, 6 - i * 2.500, -0.400, w, 8.500 - i * 2.500, 0.400, f[i % 2 ? 0 : 1]); } kiste(-0.400, -9, 0.300, 0.400, 8.500, 0.800, '#5E3B26');
+  for (i = 1; i < 6; i++) { figurSetzen(x + Math.sin(a + i * 0.7) * 0.07 * i * (gross || 1), y - (0.5 + i * 0.34) * (gross || 1), z - 0.12 * i, 0, gross || 1); kiste(-0.250, -3, -0.250, 0.250, 3, 0.250, '#FFFFFF'); if (i % 2) { kiste(-1.900, -0.700, -0.300, 1.900, 0.700, 0.300, f[1]); } }
+}
+/* Eine Schnur aus kleinen Punkten, sie hängt etwas durch */
+function schnurMalen(x0, y0, z0, x1, y1, z1, n) { var i, h; for (i = 1; i < n; i++) { h = i / n; figurSetzen(mitte(x0, x1, h), mitte(y0, y1, h) - Math.sin(h * Math.PI) * 0.35, mitte(z0, z1, h), 0, 1); kiste(-0.300, -0.300, -0.300, 0.300, 0.300, 0.300, '#FFFFFF'); } }
 /* Papagei. farben: Körper, Bauch und Schopf, Flügel */
 function papageiMalen(e, x, y, z) {
   var f = e.farben || ['#D9412F', '#FFC93C', '#2C6FA8'], fl = e.fliegt ? Math.sin(e.takt) * 0.95 : 0, lage = e.fliegt ? 1.15 : 0.2, nick = e.redet ? Math.sin(zeit * 13) * 0.28 : Math.sin(zeit * 1.9 + (e.eigen || 0)) * 0.1, s;

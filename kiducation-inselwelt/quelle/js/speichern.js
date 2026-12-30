@@ -15,7 +15,7 @@ function laden2(s) {
   var k; spielNeu(s.spiel.insel); platzNr = s.nr; for (k in s.spiel) { spiel[k] = s.spiel[k]; } for (k in s.aussehen) { aussehen[k] = s.aussehen[k]; } if (!s.aussehen.rolli) { delete aussehen.rolli; }
   tasche = s.tasche; leiste = s.leiste; if (!s.spiel.entdeckt) { spiel.entdeckt = {}; for (k in tasche) { spiel.entdeckt[k] = 1; } } for (k in s.geld) { geld[k] = s.geld[k]; } truhen = s.truhen || {}; andere = s.andere || {};
   weltAuspacken(s.welt);
-  hinstellen(ich, s.ich[0], s.ich[2], s.ich[1]); taschenNeu = true;
+  hinstellen(ich, s.ich[0], s.ich[2], s.ich[1]); ich.reitet = D().reitet ? 1 : 0; taschenNeu = true;
 }
 /* Töne und Vorlesen merkt sich das Gerät getrennt vom Spielstand */
 function merkeWunsch() { var l = lager(); if (l) { l.setItem(SPEICHER + '-ton', laut ? '1' : '0'); } }

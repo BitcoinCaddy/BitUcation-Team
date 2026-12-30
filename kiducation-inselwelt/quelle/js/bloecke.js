@@ -100,6 +100,24 @@ tex('blumepink', blume('#F0588F', '#FFE27A'));
 tex('fracht', function (x, y) { return x < 2 || x > 13 || y < 2 || y > 13 ? '#8A5A3C' : Math.abs(x - y) < 2 ? '#9C6A41' : (x + 1) % 4 === 0 ? '#B47A46' : '#CC935A'; });
 tex('schatz', function (x, y) { return (Math.abs(x - y) < 2 || Math.abs(x + y - 15) < 2) && x > 1 && x < 14 ? '#D9412F' : ERDE(x, y); });
 
+/* Schildkröteninsel */
+var MOOS = korn([['#4C8E4B'], ['#427F43', 0.3], ['#589C54', 0.22], ['#6BAA5E', 0.05]], 2);
+tex('moos_o', MOOS);
+tex('moos_s', function (x, y) { return y < 4 + Math.floor(hasch(x, 1, 71) * 3) ? MOOS(x, y) : ERDE(x, y); });
+tex('acker_o', function (x, y) { return y % 4 === 3 ? '#6B4730' : y % 4 === 0 ? '#9A6E4B' : hasch(x, y, 72) < 0.25 ? '#7D553A' : '#8A5F41'; });
+tex('acker_s', korn([['#8A5F41'], ['#7D553A', 0.3], ['#976B49', 0.2]], 2));
+tex('gold', function (x, y) { return x < 1 || y < 1 ? '#FFF0B0' : x > 14 || y > 14 ? '#C98F0C' : (x + y) % 13 === 4 || (x + y) % 13 === 5 ? '#FFE27A' : hasch(x >> 1, y >> 1, 73) < 0.2 ? '#F7BE2E' : '#FFC93C'; });
+tex('marmor', function (x, y) { var a = (x * 2 + y + Math.floor(hasch(0, y >> 2, 74) * 3)) % 17; return a === 0 ? '#D5D9DE' : a === 1 ? '#E4E7EA' : hasch(x >> 1, y >> 1, 75) < 0.2 ? '#F1F2F4' : '#F8F8F9'; });
+tex('dach_dunkel', function (x, y) { var z = Math.floor(y / 4), s = (x + (z % 2) * 4) % 8; return y % 4 === 3 ? '#2B3642' : s === 7 ? '#33404E' : y % 4 === 0 ? '#4A5B6B' : '#3C4A58'; });
+tex('spross', function (x, y) { return (x === 7 || x === 8) && y > 9 ? '#57AA4E' : (y === 8 && (x === 4 || x === 5 || x === 10 || x === 11)) || (y === 9 && x > 3 && x < 7) || (y === 9 && x > 8 && x < 12) || (y === 10 && (x === 6 || x === 9)) ? '#7CCB62' : null; });
+tex('karotte', function (x, y) { var d = Math.abs(x - 7.5), k = (x + 32) % 8, e = Math.abs(k - 3.5); return y > 11 ? (e < 2 - (y - 12) * 0.4 ? (y % 2 ? '#F58A1F' : '#ED7807') : null) : y > 2 && e < 0.6 ? '#3F8839' : y > 3 && y < 11 && (x + y) % 3 === 0 && e < 3 && d < 8 ? '#66B95B' : null; });
+tex('erdbeere', function (x, y) { var i, a = [[2, 9], [9, 7], [6, 12], [12, 11]]; for (i = 0; i < 4; i++) { if (x >= a[i][0] && x < a[i][0] + 3 && y >= a[i][1] && y < a[i][1] + 3 && !(y === a[i][1] + 2 && x !== a[i][0] + 1)) { return (x + y) % 3 === 0 ? '#FFD6CC' : '#E03A3A'; } } return y > 5 && Math.abs(x - 7.5) < 3 + (y - 5) * 0.55 && hasch(x >> 1, y >> 1, 76) < 0.72 ? (hasch(x, y, 77) < 0.3 ? '#3F8839' : '#57AA4E') : null; });
+tex('welk', function (x, y) { return (x === 7 || x === 8) && y > 8 ? '#9A7B4F' : (y === 9 && x > 8 && x < 12) || (y > 9 && y < 13 && x === 12) || (y === 10 && x > 3 && x < 7) || (y > 10 && y < 14 && x === 3) ? '#B8985E' : null; });
+tex('kaktus_s', function (x, y) { return x % 4 === 3 ? '#3C8A4E' : y % 5 === 2 && x % 4 === 1 ? '#F4F1DC' : x % 4 === 0 ? '#6CBF72' : '#53A861'; });
+tex('melone', function (x, y) { var s = (x + Math.round(Math.sin(y * 0.9) * 0.8) + 32) % 5; return s < 2 ? '#2F7D3B' : hasch(x, y >> 1, 78) < 0.2 ? '#6BBF5B' : '#7CCB66'; });
+tex('tresor_v', function (x, y) { var d = Math.sqrt((x - 7.5) * (x - 7.5) + (y - 7.5) * (y - 7.5)); return x < 1 || y < 1 || x > 14 || y > 14 ? '#5D6E76' : d < 1.6 ? '#FFC93C' : d < 4.6 && (Math.abs(x - 7.5) < 0.9 || Math.abs(y - 7.5) < 0.9) ? '#3F5560' : d > 4.4 && d < 5.8 ? '#3F5560' : (x < 3 && (y === 4 || y === 11)) ? '#3F5560' : '#A9B7BC'; });
+tex('tresor_s', function (x, y) { return x < 1 || y < 1 || x > 14 || y > 14 ? '#5D6E76' : (x === 3 || x === 12) && (y === 3 || y === 12) ? '#5D6E76' : '#A9B7BC'; });
+
 /* Alle Oberflächen auf einem großen Bild. Um jede liegt ein Rand von 8 Punkten, der sie fortsetzt,
    sonst sieht man zwischen den Blöcken feine Linien von der Nachbaroberfläche */
 function atlasMalen() {
@@ -223,3 +241,31 @@ wuerfelblock('fracht', 'Leere Fischkiste', 'fracht', 0, '', null);
 modell('bank', 'Bank', [[0, 6, 4, 16, 8, 13, 'bretter'], [0, 8, 2.500, 16, 15, 4.500, 'bretter'], [1, 0, 5, 3, 6, 12, '', '#8A5A3C'], [13, 0, 5, 15, 6, 12, '', '#8A5A3C']], { fest: 1, mit: 'hand', gibt: ['bank', 1] });
 modell('scheine', 'Ein Stapel Geldscheine', [[1, 0, 3, 8, 7, 7.500, '', '#FFE27A'], [8.500, 0, 2.500, 15, 5, 7, '', '#FFE27A'], [2, 0, 8.500, 9, 9, 13, '', '#FFE27A'], [9.500, 0, 8, 15.500, 6, 12.500, '', '#FFE27A'], [3.500, 0, 2.900, 5.500, 7.100, 7.600, '', '#D99A00'], [11, 0, 2.400, 12.500, 5.100, 7.100, '', '#D99A00'], [5, 0, 8.400, 6.500, 9.100, 13.100, '', '#D99A00'], [12, 0, 7.900, 13.500, 6.100, 12.600, '', '#D99A00']], { fest: 1 });
 BLOCK[B.stoffgelb].gibt = ['markise', 1];
+
+/* ---------- Ab hier: Blöcke der Schildkröteninsel ---------- */
+wuerfelblock('moos', 'Moos', 'moos_o', 'moos_s', 'schaufel', ['moos', 1], { ton: 1 });
+wuerfelblock('acker', 'Beet', 'acker_o', 'acker_s', 'schaufel', ['acker', 1], { tun: 'beet' });
+wuerfelblock('goldblock', 'Goldblock', 'gold', 0, 'hacke', ['goldblock', 1]);
+wuerfelblock('marmor', 'Marmor', 'marmor', 0, 'hacke', ['marmor', 1]);
+wuerfelblock('dachdunkel', 'Dunkles Dach', 'dach_dunkel', 0, 'hand', ['dachdunkel', 1]);
+/* Was auf dem Beet wächst. Welche Sorte aus einem Keim wird, steht in spiel.wuchs */
+block('spross', { name: 'Kleiner Keim', kreuz: TEX.spross, tun: 'keim' });
+block('karotte', { name: 'Karotten', kreuz: TEX.karotte, nimm: ['karotte', 2], wiegt: 1 });
+block('erdbeere', { name: 'Erdbeeren', kreuz: TEX.erdbeere, nimm: ['erdbeere', 3], wiegt: 1 });
+modell('kaktus', 'Kaktus', [[5, 0, 5, 11, 14, 11, 'kaktus_s'], [1, 5, 6, 5, 8, 10, 'kaktus_s'], [1, 8, 6, 4, 12, 10, 'kaktus_s'], [11, 3, 6, 15, 6, 10, 'kaktus_s'], [12, 6, 6, 15, 10, 10, 'kaktus_s'], [6, 14, 6, 10, 16, 10, '', '#F0588F'], [1.500, 12, 7, 3.500, 13.500, 9, '', '#F0588F'], [12.500, 10, 7, 14.500, 11.500, 9, '', '#F0588F']], { nimm: ['kaktus', 2] });
+modell('melone', 'Melone', [[2.500, 0, 2.500, 13.500, 9, 13.500, 'melone'], [3.500, 9, 3.500, 12.500, 10.500, 12.500, 'melone'], [7, 10.500, 7, 9, 12.500, 9, '', '#8A7A3C']], { nimm: ['melone', 2] });
+block('welk', { name: 'Vertrocknet', kreuz: TEX.welk, mit: 'hand', gibt: ['stroh', 1] });
+modell('auster', 'Auster', [[3, 0, 4, 13, 2, 12, '', '#8C979B'], [4, 2, 4.500, 12, 2.800, 11.500, '', '#EFE9F7'], [3, 2, 3, 13, 7, 4.500, '', '#7B888D'], [4, 2.500, 4.300, 12, 6.200, 4.800, '', '#D8CCEC'], [6.500, 2.800, 7, 9.500, 5.500, 10, '', '#FFFFFF']], { nimm: ['perle', 1] });
+modell('perlen', 'Perlen', [[1, 0, 1, 15, 4, 15, 'perle'], [2.500, 4, 2.500, 13.500, 8, 13.500, 'perle'], [4.500, 8, 4.500, 11.500, 11, 11.500, 'perle'], [6.500, 11, 6.500, 9.500, 13, 9.500, 'perle']], { fest: 1 });
+wuerfelblock('tresor', 'Tresor', 'tresor_s', 0, '', null, { v: 'tresor_v', tun: 'tresor' });
+modell('schalter', 'Bankschalter', [[0, 0, 2, 16, 12, 14, '', '#2C6FA8'], [0, 12, 1, 16, 14, 15, 'marmor'], [1, 1, 13.800, 15, 11, 14.500, '', '#3F92C4']], { fest: 1, tun: 'bank' });
+modell('wechseltisch', 'Wechselstube', [[0, 0, 2, 16, 12, 14, '', '#2F6B4F'], [0, 12, 1, 16, 14, 15, 'bretter'], [1, 1, 13.800, 15, 11, 14.500, '', '#4E8F3A'], [2.500, 14, 5, 6.500, 16, 9, '', '#F6A877'], [9.500, 14, 5, 13, 16.500, 8.500, '', '#FFFFFF']], { fest: 1, tun: 'wechsel' });
+modell('kurstafel', 'Kurstafel', [[7, 0, 7, 9, 6, 9, '', '#7A5036'], [0, 5, 6, 16, 16, 9.500, '', '#2C4A44'], [0, 15, 5.500, 16, 16.500, 10, '', '#8A5A3C'], [2, 9, 9.300, 5.500, 13, 10, '', '#F6A877'], [6.800, 11.800, 9.300, 9.200, 12.500, 9.900, '', '#FFFFFF'], [6.800, 9.800, 9.300, 9.200, 10.500, 9.900, '', '#FFFFFF'], [10.500, 9, 9.300, 14, 13, 10, '', '#EFE9F7']], { fest: 1, tun: 'wechsel' });
+modell('hebel', 'Der große Hebel', [[1, 0, 1, 15, 6, 15, 'stein'], [3, 6, 3, 13, 10, 13, '', '#6E7F86'], [2, 10, 6.500, 14, 12, 9.500, '', '#3F5560']], { fest: 1, tun: 'hebel' });
+modell('st_schneiden', 'Schneiden', [[0, 11, 0, 16, 14, 16, 'bretter'], [1, 0, 1, 3.500, 11, 3.500, '', '#8A5A3C'], [12.500, 0, 1, 15, 11, 3.500, '', '#8A5A3C'], [1, 0, 12.500, 3.500, 11, 15, '', '#8A5A3C'], [12.500, 0, 12.500, 15, 11, 15, '', '#8A5A3C'], [2, 14, 3, 9, 14.600, 12, '', '#FFF7E6'], [10.500, 14, 4, 11.500, 15, 12, '', '#A9B7BC'], [12.500, 14, 4, 13.500, 15, 12, '', '#A9B7BC'], [10, 14, 10.500, 14, 15.200, 13, '', '#D9412F']], { fest: 1, tun: 'station' });
+modell('st_kleben', 'Kleben', [[0, 11, 0, 16, 14, 16, 'bretter'], [1, 0, 1, 3.500, 11, 3.500, '', '#8A5A3C'], [12.500, 0, 1, 15, 11, 3.500, '', '#8A5A3C'], [1, 0, 12.500, 3.500, 11, 15, '', '#8A5A3C'], [12.500, 0, 12.500, 15, 11, 15, '', '#8A5A3C'], [3, 14, 4, 7.500, 19, 8.500, '', '#FFFBF3'], [4.200, 19, 5.200, 6.300, 21, 7.300, '', '#ED7807'], [9, 14, 5, 14, 14.800, 13, '', '#FFE27A']], { fest: 1, tun: 'station' });
+modell('st_malen', 'Malen', [[0, 11, 0, 16, 14, 16, 'bretter'], [1, 0, 1, 3.500, 11, 3.500, '', '#8A5A3C'], [12.500, 0, 1, 15, 11, 3.500, '', '#8A5A3C'], [1, 0, 12.500, 3.500, 11, 15, '', '#8A5A3C'], [12.500, 0, 12.500, 15, 11, 15, '', '#8A5A3C'], [2, 14, 3, 5, 17, 6, '', '#D9412F'], [6.500, 14, 3, 9.500, 17, 6, '', '#2C6FA8'], [11, 14, 3, 14, 17, 6, '', '#FFC93C'], [3, 14, 9, 12, 14.700, 13.500, '', '#FFF7E6']], { fest: 1, tun: 'station' });
+modell('st_knoten', 'Knoten', [[0, 11, 0, 16, 14, 16, 'bretter'], [1, 0, 1, 3.500, 11, 3.500, '', '#8A5A3C'], [12.500, 0, 1, 15, 11, 3.500, '', '#8A5A3C'], [1, 0, 12.500, 3.500, 11, 15, '', '#8A5A3C'], [12.500, 0, 12.500, 15, 11, 15, '', '#8A5A3C'], [4, 14, 4, 12, 18, 12, '', '#E8D3A6'], [3.500, 14.800, 3.500, 12.500, 15.600, 12.500, '', '#C9B286'], [3.500, 16.600, 3.500, 12.500, 17.400, 12.500, '', '#C9B286']], { fest: 1, tun: 'station' });
+modell('dachteil', 'Ein Stück vom Dach', [[1, 0, 3, 15, 2, 9, 'dach_lila'], [3, 1.500, 7, 13, 4, 13.500, 'dach_lila'], [5, 3, 1.500, 9, 5, 5, 'dach_lila']], { nimm: ['dachlila', 1], teil: 1 });
+modell('eistheke', 'Eistheke', [[0, 0, 1, 16, 12, 15, '', '#F2A9C8'], [0, 12, 0, 16, 14, 16, '', '#FFFFFF'], [1.500, 13, 3, 5, 15.500, 7, '', '#FFF3C4'], [6.200, 13, 3, 9.800, 15.500, 7, '', '#8A5A3C'], [11, 13, 3, 14.500, 15.500, 7, '', '#F0588F'], [2, 14, 9.500, 4.500, 18, 12, '', '#D9A468'], [1.700, 18, 9.200, 4.800, 21, 12.300, '', '#FFF3C4'], [11.500, 14, 9.500, 14, 18, 12, '', '#D9A468'], [11.200, 18, 9.200, 14.300, 21, 12.300, '', '#F0588F']], { fest: 1 });
+modell('vogelscheuche', 'Vogelscheuche', [[7, 0, 7, 9, 16, 9, '', '#8A5A3C'], [1, 10.500, 7, 15, 12.500, 9, '', '#8A5A3C'], [4, 5, 5.500, 12, 13, 10.500, '', '#1C8C94'], [1.500, 9.800, 6, 14.500, 13, 10, '', '#1C8C94'], [4.500, 14, 4.500, 11.500, 21, 11.500, '', '#EACB6C'], [3, 20.500, 3, 13, 22, 13, '', '#8A5A3C'], [5, 22, 5, 11, 25, 11, '', '#8A5A3C'], [6, 17, 11.300, 7.200, 18.500, 11.800, '', '#12303A'], [8.800, 17, 11.300, 10, 18.500, 11.800, '', '#12303A']], { fest: 1, mit: 'hand', gibt: ['vogelscheuche', 1] });
