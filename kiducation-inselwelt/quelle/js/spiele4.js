@@ -168,8 +168,10 @@ function frachtHilfe() {
   rede([['noa', 'froh', (raus ? 'Das ' + KISTENNAME[raus.nr] + ' Paket nehme ich wieder heraus.' : '') + (raus && rein ? ' ' : '') + (rein ? 'Das ' + KISTENNAME[rein.nr] + ' Paket kommt hinein.' : '')], ['zwick', '', 'Ob es jetzt passt?']]);
 }
 function frachtTick(dt) {
-  var f = fracht; if (!f) { anzeigeZeigen(''); return; } f.kisten.forEach(function (k) { if (k.drin && k.weg < 1) { k.weg = Math.min(1, k.weg + dt * 1.6); k.px = mitte(k.x0, FRACHTPLATZ[0] + 0.5, k.weg); k.pz = mitte(k.z0, FRACHTPLATZ[1] + 0.5, k.weg); } });
+  var f = fracht, nah, hoch; if (!f) { anzeigeZeigen(''); return; } f.kisten.forEach(function (k) { if (k.drin && k.weg < 1) { k.weg = Math.min(1, k.weg + dt * 1.6); k.px = mitte(k.x0, FRACHTPLATZ[0] + 0.5, k.weg); k.pz = mitte(k.z0, FRACHTPLATZ[1] + 0.5, k.weg); } });
   if (f.flug) { f.flug += dt; if (f.flug > 3.4) { kamera.fahrt = null; frachtFertig(); } return; }
+  /* An der Rampe bleibt der Blick stehen, damit die Anzeige oben keine Pakete verdeckt */
+  nah = abstand(25, 58) < 7; hoch = bild.clientWidth < bild.clientHeight * 0.8; if (nah !== !!f.blick) { f.blick = nah; kamera.fahrt = nah ? hoch ? [24.6, 12.5, 57.4, 38] : [25, 12.5, bild.clientHeight < 480 ? 57.2 : 56, bild.clientHeight < 480 ? 24 : 22] : null; }
   anzeigeZeigen(f.runde + '|' + f.kisten.map(function (k) { return k.drin; }).join(''), function (e) {
     var g = frachtSumme('g'), t = frachtSumme('t'); e.appendChild(el('div.w-frachtraum', { role: 'group', 'aria-label': 'Frachtraum: ' + g + ' von ' + f.platz + ' Plätzen belegt' }, f.kisten.filter(function (k) { return k.drin; }).map(function (k) { return el('button.w-frachtstueck', { type: 'button', style: 'flex:' + k.g + ';background:' + k.f, 'aria-label': 'Paket mit ' + k.g + ' Plätzen wieder herausnehmen', klick: function () { kisteLegen(k); } }, String(k.g)); }).concat(g < f.platz ? [el('span.w-frachtfrei', { style: 'flex:' + (f.platz - g) }, String(f.platz - g) + ' frei')] : [])));
     e.appendChild(el('div.w-frachtzeile', {}, [f.ziel === 'voll' ? el('b', {}, g + ' von ' + f.platz + ' Plätzen') : el('span', {}, [bildEl('sterngeld'), el('b', {}, 'Trinkgeld: ' + t)]), knopf('Rakete starten', frachtStarten, 'haupt', 'rakete')]));
