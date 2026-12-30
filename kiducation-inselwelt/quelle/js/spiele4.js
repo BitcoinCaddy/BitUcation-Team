@@ -63,13 +63,22 @@ function netzTesten() {
 function netzTick(dt) {
   var s = netzSturm, w; if (!s) { return; } s.t += dt; if (Math.random() < dt * 3 && s.t < 1.6) { wetter.blitz = 0.8; } s.aus.forEach(function (i) { if (Math.random() < dt * 14) { funken(MASTEN[i][0] + 0.5, 15.5, MASTEN[i][1] + 0.5, '#FF6B4A', 2, 1.6); } }); if (s.t < 4) { return; }
   netzSturm = null; kamera.fahrt = null; w = s.allein;
-  if (w) { rede([['blip', 'traurig', 'Blip! ' + (s.aus.length > 1 ? 'Die Masten ' + (s.aus[0] + 1) + ' und ' + (s.aus[1] + 1) + ' sind ausgefallen.' : 'Mast ' + (s.aus[0] + 1) + ' ist ausgefallen.') + ' Und jetzt hört ' + (w.length > 1 ? 'ein Teil der Masten' : 'Mast ' + (w[0] + 1)) + ' die anderen nicht mehr!'], ['zwick', '', gross() ? 'Jeder Mast braucht drei Kabel. Verbinde nicht nur Nachbarn, sondern auch quer!' : 'Jeder Mast braucht mindestens zwei Kabel. Leg sie doch einmal rundherum!']]); return; }
+  if (w) { rede([['blip', 'traurig', 'Blip! ' + (s.aus.length > 1 ? 'Die Masten ' + (s.aus[0] + 1) + ' und ' + (s.aus[1] + 1) + ' sind ausgefallen.' : 'Mast ' + (s.aus[0] + 1) + ' ist ausgefallen.') + ' Und jetzt hört ' + (w.length > 1 ? 'ein Teil der Masten' : 'Mast ' + (w[0] + 1)) + ' die anderen nicht mehr!'], ['zwick', '', gross() ? 'Jeder Mast braucht drei Kabel. Verbinde nicht nur Nachbarn, sondern auch quer!' : 'Jeder Mast braucht mindestens zwei Kabel. Leg sie doch einmal rundherum!']], function () { var n = netz(); n.fehl = (n.fehl || 0) + 1; if (n.fehl > 2) { frage('blip', 'froh', 'Soll ich dir mit einem Kabel helfen?', [['Ja, bitte!', netzHilfe, 'funkturm'], ['Ich probiere es weiter', function () { }, 'hand']]); } }); return; }
   netz().fertig = 1; ton('fest'); konfetti(); rede([['blip', 'strahlt', 'Blip! ' + (s.aus.length > 1 ? 'Zwei Masten sind ausgefallen' : 'Ein Mast ist ausgefallen') + ' und alle anderen reden einfach weiter!'], ['quibu', 'staunt', 'Kein Chef und trotzdem funktioniert es!']], naechster);
+}
+/* Nach drei Fehlversuchen hängt Blip auf Wunsch ein Kabel um, immer hin zu der Lösung, die dem Netz am ähnlichsten ist. So bleibt niemand stecken */
+var netzLoesung = {};
+function netzHilfe() {
+  var n = netz(), a = nachStufe(NETZAUS), zahl = a > 1 ? 9 : 6, alle = [], i, j, m, l, best = null, meiste = -1, weg, dazu; function drin(liste, k) { return liste.some(function (q) { return q[0] === k[0] && q[1] === k[1]; }); }
+  for (i = 0; i < 6; i++) { for (j = i + 1; j < 6; j++) { alle.push([i, j]); } } if (!netzLoesung[a]) { netzLoesung[a] = []; for (m = 0; m < 32768; m++) { l = alle.filter(function (k, b) { return m >> b & 1; }); if (l.length === zahl && !netzSchwach(l, a)) { netzLoesung[a].push(l); } } }
+  netzLoesung[a].forEach(function (s) { var g = s.filter(function (k) { return drin(n.kabel, k); }).length; if (g > meiste) { meiste = g; best = s; } }); weg = n.kabel.length >= nachStufe(NETZMAX) ? n.kabel.filter(function (k) { return !drin(best, k); })[0] : null; dazu = best.filter(function (k) { return !drin(n.kabel, k); })[0]; if (!dazu) { return; }
+  if (weg) { n.kabel.splice(n.kabel.indexOf(weg), 1); } n.kabel.push(dazu); n.wahl = -1; hudStand.stand = null; ton('fund'); dazu.forEach(function (k) { funken(MASTEN[k][0] + 0.5, 16, MASTEN[k][1] + 0.5, '#7CE3F0', 10, 2); });
+  rede([['blip', 'froh', 'Blip! Mast ' + (dazu[0] + 1) + ' und Mast ' + (dazu[1] + 1) + ' sind jetzt verbunden.' + (weg ? ' Dafür habe ich das Kabel zwischen Mast ' + (weg[0] + 1) + ' und Mast ' + (weg[1] + 1) + ' weggenommen.' : '')], ['zwick', '', 'Lass den Sturm noch einmal kommen!']]);
 }
 function netzMalen() {
   var n = D().netz, s = netzSturm, t; if (!n) { return; } tl.so = 1; tl.hi = 15; tl.la = 15;
   n.kabel.forEach(function (k, j) { var a = mastKopf(k[0]), b = mastKopf(k[1]), tot = s && (s.aus.indexOf(k[0]) >= 0 || s.aus.indexOf(k[1]) >= 0), h; leitungMalen(a, b, tot ? '#6B4A5A' : '#7CE3F0', 0.8); if (tot) { return; } for (t = 0; t < 2; t++) { h = (zeit * 0.45 + j * 0.37 + t * 0.5) % 1; figurSetzen(mitte(a[0], b[0], h), mitte(a[1], b[1], h), mitte(a[2], b[2], h), 0, 1); kiste(-1.6, -1.6, -1.6, 1.6, 1.6, 1.6, '#FFF7DC'); } });
-  if (n.wahl >= 0) { leitungMalen(mastKopf(n.wahl), [ich.px, ich.py + 1, ich.pz], '#FFC93C', 0.7); } if (s) { s.aus.forEach(function (i) { var o = mastKopf(i); figurSetzen(o[0], o[1], o[2], zeit * 3, 1); kiste(-5, -5, -5, 5, 5, 5, Math.sin(zeit * 20) > 0 ? '#D9412F' : '#7E1F12'); }); }
+  if (n.wahl >= 0 && jetzt() && jetzt().netzspiel) { leitungMalen(mastKopf(n.wahl), [ich.px, ich.py + 1, ich.pz], '#FFC93C', 0.7); } if (s) { s.aus.forEach(function (i) { var o = mastKopf(i); figurSetzen(o[0], o[1], o[2], zeit * 3, 1); kiste(-5, -5, -5, 5, 5, 5, Math.sin(zeit * 20) > 0 ? '#D9412F' : '#7E1F12'); }); }
 }
 
 /* ---------- Kapitel 22: Zwölf geheime Wörter ---------- */
@@ -96,7 +105,7 @@ function versteckZeigen(danach) {
   function male() {
     var e, trifft; leer(inhalt);
     if (!phase) {
-      inhalt.appendChild(kopfzeile('quibu', 'froh', 'Zwei Abschriften mache ich. Such zwei Verstecke aus, die ein ganzes Jahr lang halten!')); inhalt.appendChild(el('div.w-sorten', {}, l.map(function (v) { var o = an.indexOf(v) >= 0; return el('button.w-sorte' + (o ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(o), klick: function () { ton('tipp'); if (o) { an.splice(an.indexOf(v), 1); } else { if (an.length > 1) { an.shift(); } an.push(v); } male(); } }, [bildEl(VERSTECK4[v][1], '.w-gross'), el('b', {}, VERSTECK4[v][0])]); }))); e = knopf('Verstecken!', function () { phase = 1; i = 0; dieb = false; uebrig = an.slice(); ereignis = mischen(['wasch', 'virus', 'feuer', 'besuch']); male(); }, 'haupt'); e.disabled = an.length < 2; inhalt.appendChild(e); return;
+      inhalt.appendChild(kopfzeile('quibu', 'froh', 'Zwei Abschriften mache ich. Such zwei Verstecke aus, die ein ganzes Jahr lang halten!')); inhalt.appendChild(el('div.w-sorten.w-drei', {}, l.map(function (v) { var o = an.indexOf(v) >= 0; return el('button.w-sorte' + (o ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(o), klick: function () { ton('tipp'); if (o) { an.splice(an.indexOf(v), 1); } else { if (an.length > 1) { an.shift(); } an.push(v); } male(); } }, [bildEl(VERSTECK4[v][1], '.w-gross'), el('b', {}, VERSTECK4[v][0])]); }))); e = knopf('Verstecken!', function () { phase = 1; i = 0; dieb = false; uebrig = an.slice(); ereignis = mischen(['wasch', 'virus', 'feuer', 'besuch']); male(); }, 'haupt'); e.disabled = an.length < 2; inhalt.appendChild(e); return;
     }
     if (phase === 1) {
       e = MISSGESCHICK[ereignis[i]]; trifft = uebrig.filter(function (v) { return VERSTECK4[v][2] === ereignis[i]; })[0]; if (trifft) { uebrig.splice(uebrig.indexOf(trifft), 1); if (e[3]) { dieb = true; } ton('nein'); } else { ton('ja'); }
@@ -128,7 +137,7 @@ function funkspruchZeigen(danach) {
 /* ---------- Kapitel 23: Fracht laden ----------
    Pakete als [Plätze, Trinkgeld]. ziel: 'voll', eine Zahl oder leer für das Beste, was geht */
 var FRACHT = {
-  k: { platz: 6, runden: [{ pakete: [[3, 0], [2, 0], [2, 0], [1, 0], [3, 0]], ziel: 'voll', sagt: 'Auf jedem Paket steht, wie viele Plätze es braucht. Mach die Rakete genau voll!' }, { pakete: [[3, 2], [2, 4], [2, 3], [1, 3], [1, 1], [3, 3]], ziel: 10, sagt: 'Jetzt liegt auf jedem Paket ein Trinkgeld. Schaffst du zusammen mindestens zehn Sterntaler?' }] },
+  k: { platz: 6, runden: [{ pakete: [[3, 0], [2, 0], [2, 0], [1, 0], [3, 0]], ziel: 'voll', sagt: 'Auf jedem Paket steht, wie viele Plätze es braucht. Tippe Pakete an, bis die Rakete genau voll ist!' }, { pakete: [[3, 2], [2, 4], [2, 3], [1, 3], [1, 1], [3, 3]], ziel: 10, sagt: 'Jetzt liegt auf jedem Paket ein Trinkgeld. Schaffst du zusammen mindestens zehn Sterntaler?' }] },
   g: { platz: 8, runden: [{ pakete: [[4, 8], [3, 9], [2, 8], [2, 3], [1, 2], [3, 4]], sagt: 'Auf jedem Paket liegt ein Trinkgeld. Pack die Rakete so, dass am meisten zusammenkommt!' }, { pakete: [[5, 11], [3, 6], [3, 10], [2, 7], [2, 5], [1, 1], [4, 9]], sagt: 'Der Andrang wird größer. Wieder gilt: So viel Trinkgeld wie möglich!' }] }
 };
 var FRACHTKISTEN = [[21, 57.6], [23.4, 57.6], [25.8, 57.6], [28.2, 57.6], [22, 60.2], [24.6, 60.2], [27.2, 60.2]], KISTENFARBE = ['#D9A05B', '#5BB3D0', '#E88BB4', '#8CC47A', '#C9B8F0', '#F2B705', '#E2573F'], fracht = null;
@@ -145,10 +154,18 @@ function kisteLegen(k) {
 }
 function frachtStarten() {
   var f = fracht, g = frachtSumme('g'), t = frachtSumme('t'), b = frachtBestes(); if (!f || f.flug || !g) { return; }
-  if (f.ziel === 'voll' && g < f.platz) { ton('nein'); rede([['noa', 'denkt', 'Da ist noch Platz! ' + (f.platz - g === 1 ? 'Ein Platz ist' : zahlwort(f.platz - g).charAt(0).toUpperCase() + zahlwort(f.platz - g).slice(1) + ' Plätze sind') + ' frei. Tausch ruhig ein paar Pakete aus.']]); return; }
-  if (typeof f.ziel === 'number' && t < f.ziel) { ton('nein'); rede([['noa', 'denkt', 'Das sind erst ' + zahlwort(t) + ' Sterntaler Trinkgeld. Kleine Pakete mit viel Trinkgeld lohnen sich besonders!']]); return; }
-  if (f.ziel === undefined && t < b) { ton('nein'); rede([['noa', 'denkt', 'Mit ' + zahlwort(t) + ' Sterntalern fliegt sie los. Aber es geht noch mehr!', 'Schau nicht nur auf das Trinkgeld. Wichtig ist, wie viel Trinkgeld es je Platz gibt.']]); return; }
+  if (f.ziel === 'voll' && g < f.platz) { ton('nein'); rede([['noa', 'denkt', 'Da ist noch Platz! ' + (f.platz - g === 1 ? 'Ein Platz ist' : zahlwort(f.platz - g).charAt(0).toUpperCase() + zahlwort(f.platz - g).slice(1) + ' Plätze sind') + ' frei. Tausch ruhig ein paar Pakete aus.']], frachtFehl); return; }
+  if (typeof f.ziel === 'number' && t < f.ziel) { ton('nein'); rede([['noa', 'denkt', 'Das sind erst ' + zahlwort(t) + ' Sterntaler Trinkgeld. Kleine Pakete mit viel Trinkgeld lohnen sich besonders!']], frachtFehl); return; }
+  if (f.ziel === undefined && t < b) { ton('nein'); rede([['noa', 'denkt', 'Mit ' + zahlwort(t) + ' Sterntalern fliegt sie los. Aber es geht noch mehr!', 'Schau nicht nur auf das Trinkgeld. Wichtig ist, wie viel Trinkgeld es je Platz gibt.']], frachtFehl); return; }
   f.flug = 0.01; ton('faellt'); ton('meer'); wackeln(0.4); kamera.fahrt = [26, 15, 54, 30];
+}
+/* Nach drei Fehlversuchen tauscht Noa auf Wunsch ein Paket aus */
+var KISTENNAME = ['braune', 'blaue', 'rosa', 'grüne', 'lila', 'gelbe', 'rote'];
+function frachtFehl() { if (!fracht) { return; } fracht.fehl = (fracht.fehl || 0) + 1; if (fracht.fehl > 2) { frage('noa', 'froh', 'Soll ich dir mit einem Paket helfen?', [['Ja, bitte!', frachtHilfe, 'paket'], ['Ich probiere es weiter', function () { }, 'hand']]); } }
+function frachtHilfe() {
+  var f = fracht, l = f.kisten, b = frachtBestes(), m, i, g, t, n, best = 0, meiste = -99, raus, rein; for (m = 1; m < 1 << l.length; m++) { g = t = n = 0; for (i = 0; i < l.length; i++) { if (m & 1 << i) { g += l[i].g; t += l[i].t; n += l[i].drin ? 1 : 0; } else if (l[i].drin) { n--; } } if (g > f.platz || (f.ziel === 'voll' ? g < f.platz : t < (f.ziel || b))) { continue; } if (n > meiste) { meiste = n; best = m; } }
+  raus = l.filter(function (k, j) { return k.drin && !(best & 1 << j); })[0]; if (raus) { kisteLegen(raus); } rein = l.filter(function (k, j) { return !k.drin && best & 1 << j && frachtSumme('g') + k.g <= f.platz; })[0]; if (rein) { kisteLegen(rein); }
+  rede([['noa', 'froh', (raus ? 'Das ' + KISTENNAME[raus.nr] + ' Paket nehme ich wieder heraus.' : '') + (raus && rein ? ' ' : '') + (rein ? 'Das ' + KISTENNAME[rein.nr] + ' Paket kommt hinein.' : '')], ['zwick', '', 'Ob es jetzt passt?']]);
 }
 function frachtTick(dt) {
   var f = fracht; if (!f) { anzeigeZeigen(''); return; } f.kisten.forEach(function (k) { if (k.drin && k.weg < 1) { k.weg = Math.min(1, k.weg + dt * 1.6); k.px = mitte(k.x0, FRACHTPLATZ[0] + 0.5, k.weg); k.pz = mitte(k.z0, FRACHTPLATZ[1] + 0.5, k.weg); } });
@@ -165,14 +182,14 @@ function frachtFertig() {
 /* Wer verschickt etwas? wahl: Nummer der Reihe auf der Anzeigetafel, die gut passt */
 var FRACHTTAFEL = [['Nächste Rakete', 9], ['In etwa einer Stunde', 4], ['Irgendwann heute Nacht', 1]];
 var ABSENDER = [
-  { wer: 'noa', text: 'Mein Rollstuhl hat einen Platten. Die Werkstatt schließt gleich und will vorher ihr Geld sehen!', wahl: 0, gut: 'Genau. Hier lohnt sich das hohe Trinkgeld. Die Räder rollen wieder, bevor die Werkstatt schließt.', nein: 'So lange kann Noa nicht warten. Die Werkstatt schließt gleich!' },
-  { wer: 'ben', text: 'Oma hat nächste Woche Geburtstag. Ich schicke ihr fünf Sterntaler.', wahl: 2, gut: 'Richtig. Bis nächste Woche ist noch viel Zeit. Ben spart sich das hohe Trinkgeld.', nein: 'Das geht, ist aber unnötig teuer. Der Geburtstag ist doch erst nächste Woche!' },
-  { wer: 'mila', text: 'Ich kaufe Tariks alten Mondroller. Er bringt ihn mir in ungefähr einer Stunde vorbei.', wahl: 1, gut: 'Passt genau. In einer Stunde ist das Geld da und der Roller auch.', nein: ['Schneller als nötig. Der Roller kommt ja erst in einer Stunde.', 0, 'Zu langsam! Dann steht Tarik schon mit dem Roller da und das Geld fehlt noch.'], g: 1 }
+  { wer: 'noa', text: 'Mein Rollstuhl hat einen Platten. Die Werkstatt schließt gleich und will vorher ihr Geld sehen!', wahl: 0, gut: 'Genau. Hier lohnt sich das hohe Trinkgeld. Die Räder rollen wieder, bevor die Werkstatt schließt.', nein: 'So lange kann ich nicht warten. Die Werkstatt schließt gleich!' },
+  { wer: 'ben', text: 'Oma hat nächste Woche Geburtstag. Ich schicke ihr fünf Sterntaler.', wahl: 2, gut: 'Stimmt, bis nächste Woche ist noch viel Zeit. Da spare ich mir das hohe Trinkgeld.', nein: 'Das ist mir zu teuer. Omas Geburtstag ist doch erst nächste Woche!' },
+  { wer: 'mila', text: 'Ich kaufe Tariks alten Mondroller. Er bringt ihn mir in ungefähr einer Stunde vorbei.', wahl: 1, gut: 'Passt genau. In einer Stunde ist das Geld da und mein Roller auch.', nein: ['Das ist schneller als nötig. Der Roller kommt ja erst in einer Stunde.', 0, 'Zu langsam! Dann steht Tarik schon mit dem Roller da und mein Geld fehlt noch.'], g: 1 }
 ];
 /* Auf wie viele Raketen soll man warten? */
 var WARTEN = [
-  { wer: 'lin', bild: 'eis', text: 'Lin kauft ein Mondeis für einen Sterntaler. Wann gibst du ihr das Eis?', wahl: 0, gut: 'Genau. Bei einem Eis ist nicht viel zu verlieren. Und schmelzen soll es ja auch nicht.', nein: 'Bis dahin ist das Eis geschmolzen! Bei einem Sterntaler ist das Risiko klein.' },
-  { wer: 'klunker', bild: 'rakete', text: 'Klunker kauft ein Raumschiff für 5.000 Sterntaler. Wann gibst du ihm den Schlüssel?', wahl: 2, gut: 'Sehr klug. Nach sechs Raketen liegt die Zahlung ganz fest in allen Listen. Erst dann bekommt Klunker den Schlüssel.', nein: 'Bei so viel Geld wartet man besser länger. Klunker traut man lieber nicht zu früh.' }
+  { wer: 'lin', bild: 'eis', text: 'Ein Mondeis für einen Sterntaler, bitte! Das Geld ist schon unterwegs. Wann gibst du mir das Eis?', wahl: 0, gut: 'Danke! Bei einem Eis kannst du nicht viel verlieren. Und schmelzen soll es ja auch nicht.', nein: 'Bis dahin ist mein Eis geschmolzen! Es geht doch nur um einen Sterntaler.' },
+  { wer: 'klunker', bild: 'rakete', text: 'Ich kaufe das Raumschiff da! 5.000 Sterntaler sind schon unterwegs. Wann bekomme ich den Schlüssel?', wahl: 2, gut: 'Na gut, dann warte ich. Nach sechs Raketen steht die Zahlung ganz fest in allen Listen.', nein: 'So früh schon? Ha! Und wenn das Geld gar nicht ankommt? Bei so viel Geld würde ich ja länger warten.' }
 ];
 function fallRunde(titel, l, antworten, danach) { /* Fälle mit je drei Antworten */
   var i = 0, inhalt = el('div'), sagt = '', gut = false;
@@ -237,12 +254,15 @@ function blitzTick4() {
   var b = blitzlauf, s = jetzt(), k, r, n, von, da, w; if (!b) { return; } if (!(s && s.blitzspiel)) { blitzlauf = null; return; } if (spielSteht() || b.warte) { return; } n = knotenBei(ich.x, ich.z); r = roehrenKarte[ich.x + ich.z * W]; w = b.weg; von = w[w.length - 1];
   if (n >= 0) { b.rohr = -1; if (n === von) { return; } k = w.indexOf(n); if (k >= 0) { w.length = k + 1; return; } da = -1; ROEHREN.forEach(function (q, i) { if ((q[0] === von && q[1] === n) || (q[1] === von && q[0] === n)) { da = i; } }); if (da < 0) { w.length = 1; hinstellen(ich, 62, 55); return; } w.push(n); ton('fund'); funken(ich.px, ich.py + 1, ich.pz, '#FFE27A', 8, 2); if (n === 5) { blitzDa(); } return; }
   if (r === undefined || r === b.rohr) { return; } k = ROEHREN[r]; if (k[0] !== von && k[1] !== von) { return; } b.rohr = r; n = k[0] === von ? k[1] : k[0]; if (w.indexOf(n) >= 0) { return; } /* zurück geht immer */
-  if (passt(r, von) < blitzKauf()[2]) { ton('nein'); wackeln(0.15); k = KNOTEN[von]; ich.weg = null; vorhaben = null; laufRichtung = null; hinstellen(ich, k[1], k[2] + 1); hinstellen(zwick, k[1], k[2]); b.rohr = -1; melde(passt(r, von) ? 'Durch diese Röhre passen in deine Richtung nur ' + passt(r, von) + '. Dein Blitz braucht ' + blitzKauf()[2] + '.' : 'Auf dieser Seite der Röhre liegt nichts. Hier geht es gerade nur andersherum.', 'blitz'); }
+  if (passt(r, von) < blitzKauf()[2]) { ton('nein'); wackeln(0.15); k = KNOTEN[von]; ich.weg = null; vorhaben = null; laufRichtung = null; hinstellen(ich, k[1], k[2] + 1); hinstellen(zwick, k[1], k[2]); b.rohr = -1; melde(passt(r, von) ? 'Durch diese Röhre passen in deine Richtung nur ' + passt(r, von) + '. Dein Blitz braucht ' + blitzKauf()[2] + '.' : 'Auf dieser Seite der Röhre liegt nichts. Hier geht es gerade nur andersherum.', 'blitz'); b.fehl = (b.fehl || 0) + 1; if (b.fehl === 4) { rede([['zwick', '', 'Warte, ich habe einen Weg gefunden! Folge einfach der Nadel. Und achte auf die grünen Zahlen.']]); } }
 }
+/* Die nächste Station auf einem Weg, durch den der Blitz passt. Geht es nur zurück, dann die vorige */
+function blitzWeg(i) { var l = [[i]], ge = {}, q, a, r, n; blitzlauf.weg.forEach(function (w) { ge[w] = 1; }); while (l.length) { q = l.shift(); a = q[q.length - 1]; if (a === 5) { return q[1]; } for (r = 0; r < ROEHREN.length; r++) { n = ROEHREN[r][0] === a ? ROEHREN[r][1] : ROEHREN[r][1] === a ? ROEHREN[r][0] : -1; if (n >= 0 && !ge[n] && passt(r, a) >= blitzKauf()[2]) { ge[n] = 1; l.push(q.concat(n)); } } } return blitzlauf.weg[Math.max(0, blitzlauf.weg.length - 2)]; }
+function blitzZiel() { var b = blitzlauf, k = KNOTEN[b && !b.warte && b.fehl > 3 ? blitzWeg(b.weg[b.weg.length - 1]) : 5]; return [k[1], 12, k[2], 2.6]; }
 /* Angekommen: In jeder Röhre auf dem Weg wandert der Betrag auf die andere Seite */
 function blitzDa() {
   var b = blitzlauf, q = blitzKauf(), l = nachStufe(BLITZ4).kauf, i, r, a; b.warte = 1; for (i = 0; i < b.weg.length - 1; i++) { ROEHREN.forEach(function (k, j) { if ((k[0] === b.weg[i] && k[1] === b.weg[i + 1]) || (k[1] === b.weg[i] && k[0] === b.weg[i + 1])) { r = j; } }); a = ROEHREN[r][0] === b.weg[i] ? 0 : 1; b.kap[r][a] -= q[2]; b.kap[r][1 - a] += q[2]; } ton('fest'); konfetti(); wetter.blitz = 0.5; b.runde++;
-  if (b.runde < l.length) { rede([['ada', 'strahlt', 'Zisch! Das Geld für ' + q[1] + ' ist da.'], ['blip', 'zeigt', b.runde === 1 ? 'Schau, die Zahlen haben sich geändert! In jeder Röhre liegt das Geld jetzt auf der anderen Seite.' : 'Wieder haben sich die Zahlen geändert. Such dir den Weg genau aus!'], ['ben', 'froh', 'Als Nächstes möchte ich ' + l[b.runde][1] + '. Das macht ' + l[b.runde][2] + ' Sterntaler.']], function () { b.weg = [0]; b.rohr = -1; b.warte = 0; hinstellen(ich, 62, 55); hinstellen(zwick, 61, 55); sofortBild = true; hudStand.stand = null; }); return; }
+  if (b.runde < l.length) { rede([['ada', 'strahlt', 'Zisch! Das Geld für ' + q[1] + ' ist da.'], ['blip', 'zeigt', b.runde === 1 ? 'Schau, die Zahlen haben sich geändert! In jeder Röhre liegt das Geld jetzt auf der anderen Seite.' : 'Wieder haben sich die Zahlen geändert. Such dir den Weg genau aus!'], ['ben', 'froh', 'Als Nächstes möchte ich ' + l[b.runde][1] + '. Das macht ' + l[b.runde][2] + ' Sterntaler.']], function () { b.weg = [0]; b.rohr = -1; b.warte = b.fehl = 0; hinstellen(ich, 62, 55); hinstellen(zwick, 61, 55); sofortBild = true; hudStand.stand = null; }); return; }
   rede([['ben', 'strahlt', 'Bezahlt, bevor ich „Limo“ sagen konnte! Und das, obwohl ich gar keine eigene Röhre bis zum Limostand habe.'], ['blip', 'froh', 'Das Geld wandert von Röhre zu Röhre. Die Stationen unterwegs reichen es nur weiter.', 'Bei Bitcoin heißt das Lightning, auf Deutsch Blitz. Behalten können die Stationen das Geld nicht, sie bekommen nur eine winzige Gebühr.']], function () { blitzlauf = null; naechster(); });
 }
 
@@ -254,7 +274,7 @@ function fahrtTick(dt) {
   var f = fahrt, a, b, n, i, v; if (!f) { return; } n = BAHNPREIS.length; a = fahrtOrt(f.t); b = fahrtOrt(f.t + 0.3); v = f.t < 1 ? 1.4 : klemme(4.2 - (b[1] - a[1]) * 5, 2, 9); if (f.t > n) { v = 9; } f.t += v * dt; if (Math.floor(f.t * 2) !== f.klack) { f.klack = Math.floor(f.t * 2); ton('tipp'); }
   a = fahrtOrt(f.t); b = fahrtOrt(f.t + 0.25); f.o = a; f.dreh = Math.atan2(b[0] - a[0], b[2] - a[2]); f.steil = -Math.atan2(b[1] - a[1], Math.sqrt(Math.pow(b[0] - a[0], 2) + Math.pow(b[2] - a[2], 2))); sperre = 0.3; ich.px = a[0]; ich.py = a[1] + 0.1; ich.pz = a[2]; ich.dreh = ich.zielDreh = f.dreh; ich.lauf = 0; zwick.px = a[0]; zwick.py = a[1] + 1; zwick.pz = a[2]; kamera.fahrt = [a[0], a[1] + 0.5, a[2] + 1.5, 19];
   i = Math.floor(f.t); if (i < n && i !== f.i) { if (BAHNPREIS[i] < (BAHNPREIS[f.i] || 0) - 1) { ton('faellt'); } f.i = i; }
-  if (f.t >= bahnListe.length - 1) { fahrt = null; spiel.uhrSteht = false; kamera.fahrt = null; hinstellen(ich, 49, 11); hinstellen(zwick, 50, 11); sofortBild = true; if (f.danach) { f.danach(); } else { melde('Uff! Das hat gekitzelt.', 'wagen'); } }
+  if (f.t >= bahnListe.length - 1) { fahrt = null; spiel.uhrSteht = false; kamera.fahrt = null; hinstellen(ich, 50, 14); hinstellen(zwick, 51, 14); ich.zielDreh = 3.14; sofortBild = true; if (f.danach) { f.danach(); } else { melde('Uff! Das hat gekitzelt.', 'wagen'); } }
 }
 function fahrtPreis() { var i = Math.floor(fahrt.t); return i < BAHNPREIS.length ? BAHNPREIS[i] * 2 : 0; }
 var STERNWUNSCH = [
@@ -268,7 +288,7 @@ var STERNWUNSCH = [
 function wunschZeigen(danach) {
   var l = STERNWUNSCH.filter(function (w) { return gross() || !w.g; }), i = 0, art = '', da = {}, inhalt = el('div');
   function male() {
-    var w = l[i], erg = art && w.fahrten.map(function (f) { return art === 'schwein' ? w.hat : art === 'bahn' ? f : Math.round((w.hat + f) / 2); }); leer(inhalt); inhalt.appendChild(kopfzeile(w.wer, art ? 'staunt' : 'froh', art ? w[art] : w.satz));
+    var w = l[i], erg = art && w.fahrten.map(function (f) { return art === 'schwein' ? w.hat : art === 'bahn' ? f : Math.floor((w.hat + f) / 2); }); leer(inhalt); inhalt.appendChild(kopfzeile(w.wer, art ? 'staunt' : 'froh', art ? w[art] : w.satz));
     if (erg) { inhalt.appendChild(el('p.w-leise', {}, 'Zehn Beispiele. Grün heißt: Es reicht für ' + (w.braucht === 1300 ? '1.300' : w.braucht) + ' Muscheln.')); inhalt.appendChild(el('div.w-fahrten', {}, erg.map(function (n) { return el('span.w-fahrt' + (n >= w.braucht ? '.w-ja' : '.w-nein'), {}, tausend(n)); }))); }
     inhalt.appendChild(el('div.w-sorten', {}, [['schwein', 'Sparschwein', 'sparschwein'], ['bahn', 'Preis-Achterbahn', 'wagen'], ['halb', 'Halb und halb', 'tausch']].map(function (a) { return el('button.w-sorte' + (art === a[0] ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(art === a[0]), klick: function () { ton('tipp'); art = a[0]; da[art] = 1; male(); } }, [bildEl(a[2], '.w-gross'), el('b', {}, a[1])]); })));
     var b = knopf(i < l.length - 1 ? 'Dabei bleibt es. Der Nächste!' : 'Dabei bleibt es', function () { if (i === l.length - 1) { fensterZu(true); danach(); return; } i++; art = ''; da = {}; male(); }, 'haupt'); b.disabled = Object.keys(da).length < 2; inhalt.appendChild(b); if (b.disabled) { inhalt.appendChild(el('p.w-leise', {}, 'Probier mindestens zwei Möglichkeiten aus!')); }

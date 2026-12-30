@@ -3,7 +3,12 @@
 var LADEN4 = {
   blip: { verkauft: [['leuchte', 4, 3], ['platte', 8, 3]], kauft: [['splitter', 2, 1]] }, quibu: { verkauft: [], kauft: [['kristall', 2, 1]] }, mila: { verkauft: [['s_karotte', 4, 2], ['s_erdbeere', 4, 2]], kauft: [['karotte', 5, 1]] },
   ada: { verkauft: [['keks', 2, 1], ['brot', 1, 1]], kauft: [['erdbeere', 6, 1]] }, ben: { verkauft: [['limo', 1, 2]], kauft: [['splitter', 3, 1]] }, noa: { verkauft: [['metall', 8, 3], ['solar', 1, 3]], kauft: [['mondfels', 10, 1]] },
-  lin: { verkauft: [['laterne', 2, 2]], kauft: [['splitter', 2, 1]] }, wolle: { verkauft: [['wolleweiss', 4, 1]], kauft: [['mond', 12, 1]] }, tarik: { verkauft: [['hacke', 1, 6], ['schaufel', 1, 3], ['axt', 1, 4]], kauft: [['kohle', 6, 1]] }, klunker: { verkauft: [['goldblock', 1, 5]], kauft: [] }
+  lin: { verkauft: [['laterne', 2, 3]], kauft: [['splitter', 2, 1]] }, wolle: { verkauft: [['wolleweiss', 4, 1]], kauft: [['mond', 12, 1]] }, tarik: { verkauft: [['hacke', 1, 6], ['schaufel', 1, 3], ['axt', 1, 4]], kauft: [['kohle', 6, 1]] }, klunker: { verkauft: [['goldblock', 1, 5]], kauft: [] }
+};
+/* Begrüßung im Laden */
+var GRUSS4 = {
+  blip: 'Blip! Für Sternsplitter zahle ich gut.', quibu: 'Kristalle? Die kann ich immer gebrauchen!', mila: 'Samen, die sogar auf dem Mond wachsen!', ada: 'Mondkekse, frisch aus dem Ofen! Sie krümeln fast gar nicht.', ben: 'Kalte Limo! Bezahlt wird hier im Blitztempo.',
+  noa: 'Platten und Sonnendächer, gerade mit der Rakete gekommen!', lin: 'Ich sammle alles, was funkelt. Hast du etwas für mich?', wolle: 'Warme Wolle ist hier oben doppelt so wichtig.', tarik: 'Gutes Werkzeug brauchst du auf jedem Planeten.', klunker: 'Echtes Gold! Etwas teurer, aber dafür von mir!'
 };
 var TAGPLATZ4 = { blip: [49, 39], quibu: [14, 25], mila: [58, 41], ada: [41, 39], ben: [88, 55], noa: [22, 54], lin: [74, 24], wolle: [46, 33], tarik: [15, 57], klunker: [45, 12] };
 var NACHTPLATZ4 = { blip: [47, 39], quibu: [18, 24, 14], mila: [58, 36, 13], ada: [41, 35, 13], ben: [88, 54], noa: [18, 49, 12], lin: [74, 25], wolle: [42, 36, 13], tarik: [15, 58], klunker: [46, 12] };

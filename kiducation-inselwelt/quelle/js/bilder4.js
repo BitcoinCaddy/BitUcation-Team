@@ -85,7 +85,7 @@ WER.blip = { name: 'Blip', malt: function (laune, arme) {
   return s;
 } };
 BILD.quibu = '<path d="M20 18L13 6M44 18l7-12" stroke="#4FAF7E" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="6" r="4.500" fill="#FFC93C"/><circle cx="52" cy="6" r="4.500" fill="#FFC93C"/><path d="M32 11c16 0 25 13 25 29 0 14-10 21-25 21S7 54 7 40c0-16 9-29 25-29z" fill="#7FD8A6"/><g fill="#fff"><circle cx="19" cy="34" r="7"/><circle cx="32" cy="28" r="7"/><circle cx="45" cy="34" r="7"/></g><g fill="#12303A"><circle cx="20" cy="35" r="3.200"/><circle cx="32" cy="29" r="3.200"/><circle cx="44" cy="35" r="3.200"/></g><path d="M22 47q10 9 20 0z" fill="#7E1F12"/>';
-WER.quibu = { name: 'Quibu', malt: function (laune, arme) {
+WER.quibu = { name: 'Quibu', schnitt: '0 5 100 100', malt: function (laune, arme) {
   var A = 'stroke="#4FAF7E" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"', auf = laune === 'staunt' ? 9.5 : 8.5, s, dy = laune === 'denkt' ? -3 : 1, mund;
   s = '<ellipse cx="50" cy="166" rx="28" ry="5" fill="#12303A" opacity=".16"/><g fill="#4FAF7E"><ellipse cx="33" cy="160" rx="11" ry="6"/><ellipse cx="67" cy="160" rx="11" ry="6"/><ellipse cx="50" cy="162" rx="10" ry="6"/></g>';
   s += '<path d="M36 40Q30 24 24 18M64 40q6-16 12-22" stroke="#4FAF7E" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="23" cy="16" r="7" fill="#FFC93C"/><circle cx="77" cy="16" r="7" fill="#FFC93C"/>';
