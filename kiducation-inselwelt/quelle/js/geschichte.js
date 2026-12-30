@@ -56,9 +56,10 @@ function lernen(i, danach) {
 /* ---------- Suchen in der Nähe ---------- */
 var suchStand = {};
 /* Der nächste Block, den man wirklich erreicht: Die sechs nächstgelegenen werden mit der Wegsuche geprüft */
-function naechsterBlock(name, test) {
+function naechsterBlock(name, test, nochmal) {
   var s = suchStand[name], x, y, z, p, l = [], i, w, o; if (s && zeit - s.t < 1.5 && zeit >= s.t && (!s.ort || test(info(s.ort[0], s.ort[1], s.ort[2]), s.ort[0], s.ort[1], s.ort[2]))) { return s.ort; }
   for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { if (INSEL().fern(x, z)) { continue; } p = x + z * W; for (y = 9; y < 22; y++) { if (test(BLOCK[welt[p + y * LAGE]], x, y, z)) { l.push([(x - ich.x) * (x - ich.x) + (z - ich.z) * (z - ich.z), x, y, z]); break; } } } }
+  if (!l.length && !nochmal && name !== 'orange' && schnellWuchs(name, test)) { return naechsterBlock(name, test, true); }
   l.sort(function (a, b) { return a[0] - b[0]; }); o = l[0];
   function nah(q) { return function (a, b, c) { return Math.max(Math.abs(a - q[1]), Math.abs(c - q[3])) <= (info(q[1], q[2], q[3]).nimm ? 1 : 2) && q[2] - b < 6 && q[2] - b > -4; }; }
   for (i = 0; i < l.length && i < 6; i++) { w = wegSuchen(ich.x, ich.y, ich.z, l[i][1], l[i][3], nah(l[i]), 2500); if (w && w.da) { o = l[i]; break; } }

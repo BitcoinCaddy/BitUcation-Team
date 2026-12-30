@@ -12,6 +12,7 @@
      affe        Ein Affe tippt, gräbt, baut, verkauft und wirft weg, wie er will. Danach muss die Geschichte noch zu schaffen sein
      hausbau     Ein Haus nur durch Antippen, ohne Bauplan: Wird es erst mit Dach anerkannt?
      frei        Beide Arten des freien Spiels: Lässt sich alles sammeln, verkaufen, bauen und wieder laden?
+     klicks      Tippt wie ein Kind auf alles, was zu sehen ist, sammelt und baut: Klappt es, oder sagt das Spiel wenigstens, warum nicht?
      bedienung   Echte Mausklicks, Tasten und Finger bei laufendem Spiel
      groessen    Alle Fenster auf fünf Bildschirmgrößen: Ragt etwas hinaus? Ist ein Knopf zu klein?
 
@@ -138,7 +139,7 @@ async function affe() {
     const saat = +(process.env.SAAT || 0) || 1 + Math.floor(Math.random() * 1e6), p = await seite(900, 640, { saat }), wer = 'Affe ' + saat + ' (' + (stufe === 'k' ? '6 bis 9' : '10 bis 14') + (ab ? ', ab Insel 2)' : ')'); let alt = '', gleich = 0, tobt = 0, letztes = -1; const logs = []; await neuesSpiel(p, stufe, 0, ab); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, AFFE); await ev(p, "window.__robot.probe=['apfel','brocken','palmblatt','muschel']");
     for (let i = 0; i < 900; i++) {
       const k = await ev(p, 'spiel.kapitel*20+spiel.schritt'); if (k !== letztes && !(await ev(p, '!!D().abfahrt||!!verkauf||schlaeft'))) { letztes = k; try { await p.evaluate((s) => window.__affe(s), 25); } catch (e) { melde(wer + ' bei Schritt ' + k + ': ' + String(e.message).split('\n')[0]); break; } tobt++; await ev(p, 'if(redeOffen&&redeOffen.antworten.length===1){}'); }
-      try { (await p.evaluate(() => window.__robot.spiele(6))).forEach((z) => logs.push(z)); } catch (e) { melde(wer + ' danach bei Schritt ' + k + ': ' + String(e.stack || e).split('\n').slice(0, 3).join(' ')); break; } const s = await ev(p, 'spiel.kapitel+"."+spiel.schritt+"|"+Object.keys(tasche).map(function(k){return k+habe(k)}).join()+"|"+geld.verlauf.length');
+      try { (await p.evaluate(() => window.__robot.spiele(6))).forEach((z) => logs.push(z)); } catch (e) { melde(wer + ' danach bei Schritt ' + k + ', ' + await ev(p, 'spiel.kapitel+1+"."+spiel.schritt+" "+JSON.stringify(zielJetzt())') + ': ' + String(e.stack || e).split('\n').slice(0, 3).join(' ')); break; } const s = await ev(p, 'spiel.kapitel+"."+spiel.schritt+"|"+Object.keys(tasche).map(function(k){return k+habe(k)}).join()+"|"+geld.verlauf.length');
       if (s === alt) { if (++gleich > 40) { melde(wer + ': Nach dem Toben geht es nicht weiter bei ' + s + ' ' + await ev(p, 'JSON.stringify({ich:[ich.x,ich.y,ich.z],ziel:zielJetzt()&&zielJetzt().text,wo:zielJetzt()&&zielJetzt().wo,rede:ui.rede.textContent.slice(0,90),fenster:ui.fenster.textContent.slice(0,90)})')); break; } } else { gleich = 0; alt = s; } if (await ev(p, '!!D().urkunde2')) { break; }
     }
     const e = await ev(p, 'JSON.stringify([!!D().urkunde2,(zeit/60).toFixed(0),spiel.gesetzt,Object.keys(geaendert).length])').then(JSON.parse); if (!e[0] && !fehler.some((f) => f.indexOf('Affe ' + saat) >= 0)) { melde(wer + ' wird nicht fertig. Zuletzt:\n    ' + logs.slice(-8).join('\n    ')); } console.log(`affe ${wer}: ${tobt}-mal getobt, ${e[0] ? 'Geschichte trotzdem geschafft' : 'Geschichte NICHT geschafft'}, ${e[1]} Spielminuten, ${e[3]} Blöcke verändert`); await zu(p);
@@ -187,14 +188,14 @@ async function insel1() {
     for (k in TAGPLATZ) { hin(k + ' am Tag', TAGPLATZ[k][0], TAGPLATZ[k][1]); hin(k + ' in der Nacht', NACHTPLATZ[k][0], NACHTPLATZ[k][1], NACHTPLATZ[k][2]); hin(k + ' auf dem Markt', MARKTRUNDE[k][0], MARKTRUNDE[k][1]); hin(k + ' am Steg', STEGRUNDE[k][0], STEGRUNDE[k][1]); }
     hin('Inselbuch', 80, 19, 12); hin('Glocke', 50, 39); hin('Sockel', 54, 23); hin('Bauplatz', 41, 57); hin('Boot', 64, 64); hin('Höhleneingang', 46, 17, 12); hin('Bens Werkbank', 20, 27, 12);
     /* Zur Sandbank kommt man nur über eine selbst gebaute Brücke */
-    w = wegSuchen(15, 11, 51, ORT.sandbank[0], ORT.sandbank[1], function (a, b, c) { return Math.abs(a - ORT.sandbank[0]) < 2 && Math.abs(c - ORT.sandbank[1]) < 2; }, 9000); if (w && w.da) { m.push('Man kommt ohne Brücke auf die Sandbank'); }
+    [0, SPRUNG].forEach(function (t) { w = wegSuchen(15, 11, 51, ORT.sandbank[0], ORT.sandbank[1], function (a, b, c) { return Math.abs(a - ORT.sandbank[0]) < 2 && Math.abs(c - ORT.sandbank[1]) < 2; }, 9000, t); if (w && w.da) { m.push('Man kommt ohne Brücke auf die Sandbank' + (t ? ', wenn man springt' : '')); } });
     s = 0; for (x = 10; x < 22; x++) { for (z = 55; z < 66; z++) { if (hol(x, 10, z) === B.wasser && hol(x, 9, z) === B.wasser) { s++; } } } if (s < 5) { m.push('Um die Sandbank ist kein tiefes Wasser'); }
     /* Wer sich den Boden unter den Füßen weggräbt, fällt und kommt wieder heraus */
     hinstellen(ich, 41, 57); setze(41, 11, 57, 0); setze(41, 10, 57, 0); startAn = false; for (k = 0; k < 40; k++) { spielerTick(1 / 30); } if (ich.y !== 10) { m.push('Kind schwebt über dem Loch auf Höhe ' + ich.y); } startAn = true;
     /* Holz gibt es nur von Bäumen, nicht aus der Luft */
     tasche = {}; nimmAuf('axt', 1); startAn = false; arbeit = null; faellen(41, 14, 55); for (k = 0; k < 90; k++) { spielerTick(1 / 30); } if (habe('holz')) { m.push('Holz aus der Luft: ' + habe('holz')); } startAn = true;
     /* Die Höhle ist zu, bis man das Geröll weghaut. Danach kommt man an jeden Fund */
-    w = wegSuchen(15, 11, 51, 55, 14, function (a, b, c) { return b < 10 && Math.abs(a - 55) < 3 && Math.abs(c - 14) < 3; }, 9000); if (w && w.da) { m.push('Man kommt ohne Spitzhacke in die zweite Kammer'); }
+    [0, SPRUNG].forEach(function (t) { w = wegSuchen(15, 11, 51, 55, 14, function (a, b, c) { return b < 10 && Math.abs(a - 55) < 3 && Math.abs(c - 14) < 3; }, 9000, t); if (w && w.da) { m.push('Man kommt ohne Spitzhacke in die zweite Kammer' + (t ? ', wenn man springt' : '')); } });
     ['k', 'g'].forEach(function (s) { spiel.stufe = s; fundListe().forEach(function (f) { var q = fundOrt(f); if (info(q[0], q[1], q[2]).dicht && hol(q[0], q[1], q[2]) !== B.tief && hol(q[0], q[1], q[2]) !== B.fels) { m.push('Fundstelle belegt: ' + f[0]); } }); });
     for (y = 1; y < 20; y++) { for (z = 5; z < 35; z++) { for (x = 35; x < 75; x++) { if (hol(x, y, z) === B.geroell) { setze(x, y, z, 0); } } } }
     ['k', 'g'].forEach(function (s) { spiel.stufe = s; fundListe().forEach(function (f) { var q = fundOrt(f); hin('Fund ' + f[0], q[0], q[2] + 1, q[1]); }); });
@@ -202,6 +203,12 @@ async function insel1() {
     /* Nichts von der Hülle darf aus dem Boden ragen */
     for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { y = boden(x, z); if (hol(x, y - 1, z) === B.tief) { m.push('Höhlenhülle liegt offen bei ' + x + ',' + z); } } }
     s = [0, 0, 0]; for (k = 0; k < welt.length; k++) { if (BLOCK[welt[k]].ernte === 'apfel') { s[0]++; } if (welt[k] === B.stock) { s[1]++; } if (BLOCK[welt[k]].nimm && BLOCK[welt[k]].nimm[0] === 'blume') { s[2]++; } } if (s[0] < 14) { m.push('Zu wenig Äpfel: ' + s[0]); } if (s[1] < 15) { m.push('Zu wenig Stöcke: ' + s[1]); } if (s[2] < 15) { m.push('Zu wenig Blumen: ' + s[2]); }
+    /* Alles abgepflückt: Der Pfeil zeigt trotzdem auf etwas. Was gepflückt ist, wächst nach, auch wenn der alte Platz weg ist */
+    function alle(t, tu) { var a = 0, x, y, z; for (y = 1; y < H; y++) { for (z = 0; z < T; z++) { for (x = 0; x < W; x++) { if (t(info(x, y, z))) { a++; if (tu) { tu(x, y, z); } } } } } return a; }
+    function blume(d) { return d.nimm && d.nimm[0] === 'blume'; } function apfel(d) { return d.ernte === 'apfel'; }
+    alle(blume, function (x, y, z) { setze(x, y, z, 0); }); spiel.wuchs = []; suchStand = {}; zeit += 9; if (!blumeNah()) { m.push('Keine Blume mehr: Der Pfeil zeigt ins Leere'); }
+    alle(apfel, function (x, y, z) { spiel.nachwuchs.push([x, y, z, hol(x, y, z)]); setze(x, y, z, B.laub); }); suchStand = {}; zeit += 9; if (!apfelbaum()) { m.push('Kein Apfel mehr: Der Pfeil zeigt ins Leere'); }
+    k = 0; for (x = 36; x < 46; x += 3) { z = 56; y = standplatz(x, z); setze(x, y, z, k % 2 ? B.feder : B.blumerot); if (k < 2) { aufheben(x, y, z); } else { blockWeg(x, y - 1, z, info(x, y - 1, z)); setze(x, y - 1, z, 0); } k++; } w = alle(blume) + alle(function (d) { return d.id === 'feder'; }); neuerTag(); neuerTag(); neuerTag(); if (alle(blume) + alle(function (d) { return d.id === 'feder'; }) < w + 4) { m.push('Gepflücktes wächst nicht nach'); }
     return JSON.stringify([m.slice(0, 12), n, s]);
   })()`).then(JSON.parse); r[0].forEach(melde); console.log(`insel: ${r[1]} Wege gefunden, ${r[2][0]} Apfelstellen, ${r[2][1]} Stöcke, ${r[2][2]} Blumen`); await zu(p);
 }
@@ -219,6 +226,7 @@ async function insel2() {
     for (y = 10; y < 22; y++) { for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { k = info(x, y, z); if (k.ernte || k.nimm) { i = k.ernte || k.nimm[0]; s[i] = (s[i] || 0) + 1; } } } }
     [['orange', 14], ['palmblatt', 60], ['blume', 20], ['feder', 12], ['kokos', 6], ['ananas', 4], ['liane', 12], ['stock', 12]].forEach(function (q) { if ((s[q[0]] || 0) < q[1]) { m.push('Zu wenig ' + q[0] + ': ' + (s[q[0]] || 0)); } });
     /* Der Weg ins Dorf führt oben durch die Furt. Mit fertiger Brücke ist er viel kürzer */
+    w = wegSuchen(30, 12, 52, 63, 43, function (a, b, c) { return Math.max(Math.abs(a - 63), Math.abs(c - 43)) <= 1; }, 9000, SPRUNG); if (!w.weg.some(function (q) { return q[2] < 28; })) { m.push('Man kommt mit einem Sprung über den Fluss'); }
     w = weg(30, 12, 52, 63, 43); if (!w.weg.some(function (q) { return q[2] < 28; })) { m.push('Man kommt ohne Furt über den Fluss: ' + JSON.stringify(w.weg.filter(function (q) { return q[1] < 11; }).slice(0, 4))); } brueckenPlan().forEach(function (q) { setze(q[0], q[1], q[2], B[q[3]]); }); w = weg(30, 12, 52, 63, 43); if (!w || !w.da || w.weg.some(function (q) { return q[2] < 40; })) { m.push('Die fertige Brücke wird nicht benutzt'); }
     leute.forEach(function (l) { if (l.y > 13 || l.y < 10) { m.push(l.id + ' steht auf Höhe ' + l.y); } });
     for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { for (y = 11; y < H - 1; y++) { if (info(x, y, z).blatt && !info(x, y, z).haengt) { for (k = 0, i = 0; i < 27 && !k; i++) { w = info(x + i % 3 - 1, y + Math.floor(i / 9) - 1, z + Math.floor(i / 3) % 3 - 1); if (w.blatt && i !== 13 || w.baum) { k = 1; } } if (!k) { m.push('Blatt schwebt bei ' + [x, y, z]); } } } } }
@@ -236,9 +244,16 @@ async function bedienung() {
     for (const [t, dx, dz] of [['ArrowLeft', -1, 0], ['w', 0, -1], ['ArrowRight', 1, 0], ['s', 0, 1]]) { const a = await ort(p); await p.keyboard.down(t); await pause(p, 420); await p.keyboard.up(t); await ruhe(p); const b = await ort(p); soll(Math.sign(b[0] - a[0]) === dx && Math.sign(b[2] - a[2]) === dz, 'Taste ' + t + ' läuft falsch: ' + a + ' nach ' + b); }
     o = await ort(p); await p.mouse.move(500, 350); await p.mouse.down(); await p.mouse.move(500, 150, { steps: 5 }); await pause(p, 600); await p.mouse.up(); await ruhe(p); q = await ort(p); soll(q[2] < o[2], 'Ziehen nach oben läuft nicht nach oben');
     await ev(p, 'hinstellen(ich,41,56)'); await ruhe(p); await p.click('.w-fach:nth-child(2)'); q = await punkt(p, 43.5, 12, 54.5); await p.mouse.click(q[0], q[1]); await ruhe(p); soll(await block(p, 43, 12, 54) === 'bretter', 'Klick setzt keinen Block');
+    /* Zwick steht gern im Weg. Mit einem Block in der Hand baut man durch ihn hindurch, ohne Block kann man mit ihm reden */
+    await ev(p, 'hinstellen(zwick,39,55);sofortBild=true'); await pause(p, 60); q = await punkt(p, 39.5, 12.3, 55.6); await p.mouse.click(q[0], q[1]); await pause(p, 450); soll(await block(p, 39, 12, 55) === 'bretter' && !(await ev(p, '!!redeOffen')), 'Zwick steht beim Bauen im Weg'); soll(await ev(p, '!(zwick.x===39&&zwick.z===55&&zwick.y===12)'), 'Zwick steckt im Block');
+    await ev(p, 'setze(39,12,55,0)'); await p.keyboard.press('Escape'); await ev(p, 'hinstellen(zwick,39,56);sofortBild=true'); await pause(p, 60); q = await punkt(p, 39.5, 12.3, 56.5); await p.mouse.click(q[0], q[1]); for (let i = 0; i < 20 && !(await ev(p, '!!redeOffen')); i++) { await pause(p, 60); } soll(await ev(p, '!!redeOffen&&redeOffen.npc===zwick'), 'Ohne Block kann man Zwick nicht ansprechen'); await p.keyboard.press('Escape'); await ruhe(p); await ev(p, 'fensterZu(true);redeZu();hinstellen(ich,41,56)'); await p.click('.w-fach:nth-child(2)'); await ruhe(p);
     q = await punkt(p, 43.5, 13, 54.5); await p.mouse.click(q[0], q[1]); await ruhe(p); soll(await block(p, 43, 13, 54) === 'bretter', 'Klick auf einen Block stapelt nicht'); q = await punkt(p, 43.5, 13.5, 55); await p.mouse.click(q[0], q[1]); await ruhe(p); soll(await block(p, 43, 13, 55) === 'bretter', 'Klick auf die Vorderseite baut nicht davor');
     await p.keyboard.press('Escape'); soll(await ev(p, 'gewaehlt===null'), 'Esc legt den Block nicht weg'); q = await punkt(p, 43.5, 13.5, 56); await p.mouse.move(q[0], q[1]); await p.mouse.down(); await pause(p, 620); await p.mouse.up(); await ruhe(p); soll(await block(p, 43, 13, 55) === 'luft', 'Lange drücken baut nicht ab');
     await p.keyboard.press('3'); await p.keyboard.press(' '); await ruhe(p); soll(await ev(p, 'gewaehlt') === 'ziegel', 'Zahlentaste wählt nicht'); soll((await ev(p, 'spiel.gesetzt')) >= 4, 'Leertaste baut nicht'); await p.keyboard.press('x'); await ruhe(p); await p.keyboard.press('0');
+    /* Vom Turm herunter: Ein kurzer Druck reicht nicht, wer weiter drückt, springt. Oder einfach unten hintippen. Und im Laufen einen Block setzen */
+    await ev(p, 'waehle(null);for(var i=12;i<18;i++){setze(41,i,57,B.stein)}hinstellen(ich,41,57,18);sofortBild=true'); await ruhe(p); await p.keyboard.down('ArrowRight'); await pause(p, 250); soll((await ort(p))[1] === 18, 'Kind fällt sofort vom Turm'); for (let i = 0; i < 40 && (await ort(p))[1] === 18; i++) { await pause(p, 60); } await p.keyboard.up('ArrowRight'); await ruhe(p); o = await ort(p); soll(o[1] <= 12, 'Kind kommt mit den Tasten nicht vom Turm: ' + o);
+    await ev(p, 'hinstellen(ich,41,57,18);sofortBild=true'); await ruhe(p); await ev(p, 'laufeZu(44,55)'); for (let i = 0; i < 40 && (await ort(p))[0] !== 44; i++) { await pause(p, 60); } await ruhe(p); o = await ort(p); soll(o[0] === 44 && o[2] === 55 && o[1] <= 12, 'Kind springt nicht zum Ziel hinunter: ' + o);
+    await ev(p, "hinstellen(ich,38,56);waehle('bretter');laufeZu(44,56)"); for (let i = 0; i < 40 && await ev(p, 'ich.t>=1'); i++) { await pause(p, 15); } await ev(p, 'setzeAn({x:40,y:11,z:54,seite:[0,1,0],d:info(40,11,54)})'); await ruhe(p); soll(await block(p, 40, 12, 54) === 'bretter', 'Im Laufen lässt sich kein Block setzen'); await ev(p, "waehle(null);setze(40,12,54,0);for(var i=12;i<18;i++){setze(41,i,57,0)}hinstellen(ich,41,56);sofortBild=true"); await ruhe(p);
     await p.mouse.move(500, 300); const z = await ev(p, 'kamera.zielWeit'); await p.mouse.wheel(0, 300); await pause(p, 200); soll(await ev(p, 'kamera.zielWeit') > z, 'Mausrad zoomt nicht'); await p.keyboard.press('m'); await pause(p, 200); soll(await ev(p, 'karteAn'), 'Taste M öffnet die Karte nicht'); await p.keyboard.press('m'); await pause(p, 200); soll(!(await ev(p, 'karteAn')), 'Karte geht nicht zu');
     await p.keyboard.press('q'); await pause(p, 900); o = await ort(p); await p.keyboard.down('ArrowUp'); await pause(p, 420); await p.keyboard.up('ArrowUp'); await ruhe(p); q = await ort(p); soll(q[0] < o[0] && q[2] === o[2], 'Nach dem Drehen läuft Pfeil hoch nicht vom Kind weg');
     await p.click('.w-mehr'); await pause(p, 200); await p.click('.w-ding:has-text("Blaue"), .w-ding:has-text("blaue")'); soll(/blau/.test(await ev(p, 'String(gewaehlt)')), 'Blockfenster wählt nicht'); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await pause(p, 200); soll(await ev(p, '!!fensterOffen'), 'Esc öffnet die Pause nicht'); await p.click('text=Töne einschalten'); await pause(p, 300); await ev(p, "['schritt','platsch','nimm','muschel','holz','stein','erde','setz','faellt','nein','ja','fest','fund','glocke','donner','schlaf','tipp','schaf'].forEach(ton)"); soll(await ev(p, '!AK||laut'), 'Töne gehen beim Abspielen aus'); await zu(p);
@@ -277,6 +292,8 @@ async function frei() {
     }
     await hol('Apfel', 'apfel', "d.ernte==='apfel'"); await hol('Muschel', 'muschel', "d.id==='muschel'", "[[13,49],[14,52],[17,49]].forEach(function(q){setze(q[0],standplatz(q[0],q[1]),q[1],B.muschel)})"); await hol('Blume', 'blume', "d.nimm&&d.nimm[0]==='blume'"); await hol('Stock', 'stock', "d.id==='stock'"); await hol('Palmblatt', 'palmblatt', "d.ernte==='palmblatt'&&y<18"); await hol('Baum', 'holz', "echterBaum(x,y,z)&&!gehoert(x,z)");
     if (art === 2) { await hol('Stein', 'stein', "d.id==='stein'&&!gehoert(x,z)&&y>11"); }
+    /* Zwick sitzt genau auf dem Seestern und stört trotzdem nicht */
+    await ev(p, "redeZu();fensterZu(true);waehle(null);hinstellen(ich,43,55);setze(41,12,54,B.seestern);hinstellen(zwick,41,54);zwick.pause=9;sofortBild=true"); await ruhe(); const vorSeestern = await hat('seestern'), qz = await ev(p, "(function(){var a,b,q,s,t;for(a=.2;a<.9;a+=.1){for(b=.2;b<.9;b+=.1){q=aufSchirm(41+a,12.1,54+b);s=strahl(q[0],q[1]);t=blockTreffer(s);if(t&&t.d.id==='seestern'&&wesenTreffer(s)){return JSON.stringify(q)}}}return 'null'})()").then(JSON.parse); soll(qz, 'Probe mit Zwick auf dem Seestern geht nicht'); if (qz) { await p.mouse.click(qz[0], qz[1]); await p.waitForTimeout(150); await ruhe(); soll(await hat('seestern') === vorSeestern + 1 && !(await ev(p, '!!redeOffen')), 'Zwick steht beim Sammeln im Weg'); }
     /* Im Album und in der Anzeige oben */
     soll(await ev(p, 'albumStand()[0]') >= 6, 'Album zählt nicht mit'); await p.click('.w-ziel'); await p.waitForTimeout(150); soll(await p.locator('.w-albumding:not(.w-geheim)').count() >= 6, 'Album zeigt nichts'); await p.keyboard.press('Escape');
     /* Verkaufen, kaufen und bauen */
@@ -302,6 +319,32 @@ async function frei() {
     const q = await seite(900, 640); await neuesSpiel(q, art === 1 ? 'g' : 'k', art); await ev(q, AFFE); for (let i = 0; i < 6; i++) { if (i === 3) { await ev(q, 'fensterZu(true);redeZu();if(!schlaeft&&!verkauf){segeln(1)}'); } try { await q.evaluate((s) => window.__affe(s), 40); } catch (e) { melde(wer + ' mit Affe: ' + String(e.message).split('\n')[0]); break; } } n++; await zu(q);
   }));
   console.log(`frei: ${n} Prüfungen in beiden Arten, im Album ${album.join(' und ')}`);
+}
+
+/* ---------- klicks ----------
+   Klickt wie ein Kind auf irgendetwas, das gerade zu sehen ist, ohne vorher zu überlegen, auch mitten im Laufen.
+   Erst sammeln, dann bauen. Klappt es? Und wenn nicht, sagt das Spiel, warum? */
+async function klicks() {
+  const zahl = { klicks: 0, gut: 0, meldung: 0, jemand: 0, bau: 0, bauGut: 0, bauMeldung: 0, stumm: [] };
+  await Promise.all([[1, 0], [2, 0], [1, 1], [2, 1]].map(async ([art, insel]) => {
+    const p = await seite(1000, 700); await neuesSpiel(p, 'k', art);
+    await ev(p, `(function(){var alt=melde,nein={},gesagt=0;melde=function(){gesagt++;return alt.apply(null,arguments)};redeZu();fensterZu(true);if(${insel}){inselWechseln(${insel})}spiel.uhr=10;spiel.uhrSteht=true;
+      function dreh(s,bis){for(var i=0;i<s*30;i++){simuliere(1/30);if(bis&&bis()){return}}} function voll(){var n=0,k;for(k in tasche){n+=habe(k)}return n}
+      window.__klick=function(){var x,y,b,l=[],q,vor,erg,name;kameraTick(1);kameraRechnen();lochTick(1);
+        for(y=70;y<620;y+=13){for(x=20;x<980;x+=13){b=blockTreffer(strahl(x,y));if(b&&(b.d.nimm||b.d.ernte||echterBaum(b.x,b.y,b.z))&&!nein[b.x+','+b.z+b.d.id]){l.push([x,y,b])}}}
+        if(!l.length||Math.random()<0.12){laufeZu(klemme(ich.x+Math.floor(Math.random()*25)-12,8,W-9),klemme(ich.z+Math.floor(Math.random()*21)-10,8,T-9));dreh(4,function(){return ich.t>=1&&!(ich.weg&&ich.weg.length)});return null}
+        q=l[Math.floor(Math.random()*l.length)];b=q[2];name=b.d.id+' bei '+[b.x,b.y,b.z]+', Kind bei '+[ich.x,ich.y,ich.z];vor=voll();gesagt=0;tippen(q[0],q[1]);dreh(30,function(){return voll()>vor||redeOffen||fensterOffen||(gesagt&&!(ich.weg&&ich.weg.length))});
+        erg=voll()>vor?'gut':b.d.id==='flasche'&&fensterOffen?'gut':redeOffen?(redeOffen.npc===zwick||redeOffen.npc===plapper?'Zwick oder Plapper steht im Weg bei '+name:'jemand'):gesagt?'meldung':'Nichts passiert bei '+name;dreh(0.4);if(erg!=='gut'){nein[b.x+','+b.z+b.d.id]=1}redeZu();fensterZu(true);return erg};
+      /* Bauen: irgendwohin tippen. Der Block kommt danach wieder weg, sonst mauert sich das Kind ein */
+      window.__bau=function(){var x,y,b,vor,ort=null,alt=setze,erg;nimmAuf('bretter',3);if(Math.random()<0.4){waehle(null);laufeZu(klemme(ich.x+Math.floor(Math.random()*25)-12,8,W-9),klemme(ich.z+Math.floor(Math.random()*21)-10,8,T-9));dreh(Math.random()*3)}
+        kameraTick(1);kameraRechnen();lochTick(1);x=60+Math.random()*880;y=130+Math.random()*400;b=blockTreffer(strahl(x,y));if(!b){return null}waehle('bretter');vor=spiel.gesetzt;gesagt=0;
+        setze=function(X,Y,Z,n){if(n===B.bretter){ort=[X,Y,Z]}return alt.apply(null,arguments)};tippen(x,y);dreh(30,function(){return spiel.gesetzt>vor||redeOffen||fensterOffen||(gesagt&&!(ich.weg&&ich.weg.length))});setze=alt;
+        erg=spiel.gesetzt>vor?'gut':redeOffen||fensterOffen?'jemand':gesagt?'meldung':'Kein Block auf '+b.d.id+' bei '+[b.x,b.y,b.z]+', Kind bei '+[ich.x,ich.y,ich.z];if(ort){setze(ort[0],ort[1],ort[2],0)}waehle(null);redeZu();fensterZu(true);return erg}})()`);
+    let ende = Date.now() + 10000; while (Date.now() < ende) { JSON.parse(await ev(p, '(function(){var l=[],i,r;for(i=0;i<5;i++){r=__klick();if(r){l.push(r)}}return JSON.stringify(l)})()')).forEach((r) => { zahl.klicks++; if (r === 'gut') { zahl.gut++; } else if (r === 'meldung') { zahl.meldung++; } else if (r === 'jemand') { zahl.jemand++; } /* Steht Ben genau vor dem Busch, ist auch Ben gemeint */ else { zahl.stumm.push((insel ? 'Insel 2: ' : 'Insel 1: ') + r); } }); }
+    ende = Date.now() + 6000; while (Date.now() < ende) { JSON.parse(await ev(p, '(function(){var l=[],i,r;for(i=0;i<5;i++){r=__bau();if(r){l.push(r)}}return JSON.stringify(l)})()')).forEach((r) => { zahl.bau++; if (r === 'gut') { zahl.bauGut++; } else if (r === 'meldung' || r === 'jemand') { zahl.bauMeldung++; } else { zahl.stumm.push((insel ? 'Insel 2: ' : 'Insel 1: ') + r); } }); } await zu(p);
+  }));
+  zahl.stumm.slice(0, 6).forEach((t) => melde('Klicks: ' + t)); if (zahl.gut < zahl.klicks * 0.95) { melde('Sammeln klappt nur in ' + Math.round(zahl.gut / zahl.klicks * 100) + ' % der Fälle'); }
+  console.log(`klicks: ${zahl.klicks}-mal gesammelt, ${(zahl.gut / zahl.klicks * 100).toFixed(1)} % geklappt, ${zahl.meldung}-mal mit Erklärung nicht. ${zahl.bau}-mal gebaut, ${(zahl.bauGut / zahl.bau * 100).toFixed(1)} % geklappt, ${zahl.bauMeldung}-mal mit Erklärung nicht`);
 }
 
 /* ---------- hausbau ---------- */
@@ -345,7 +388,7 @@ async function groessen() {
 }
 
 (async () => {
-  const teile = { daten, insel, geschichte, speichern, affe, hausbau, frei, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
+  const teile = { daten, insel, geschichte, speichern, affe, hausbau, frei, klicks, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
   execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); browser = await chromium.launch();
   const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { melde(t + ' abgebrochen: ' + String(e.message).split('\n')[0]); } };

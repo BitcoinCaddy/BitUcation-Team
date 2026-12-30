@@ -87,7 +87,8 @@ function anzahl(id, n) { var d = DING[id]; return tausend(n) + ' ' + (n === 1 ? 
 var TRAGEN = 30;                            /* so viel Kilo gehen leicht */
 var tasche = {}, leiste = [], gewaehlt = null;
 function habe(id) { var l = tasche[id], n = 0, i; if (!l) { return 0; } for (i = 0; i < l.length; i++) { n += l[i][0]; } return n; }
-function gewicht() { var k, s = 0; for (k in tasche) { s += habe(k) * DING[k].kg; } return s; }
+/* Nur die dicken Steine aus Kapitel 3 machen langsam. Wer fleißig sammelt, soll dafür nicht bestraft werden */
+function gewicht() { return spiel.frei ? 0 : habe('brocken') * DING.brocken.kg; }
 function nimmAuf(id, n, tag) {
   var l = tasche[id] || (tasche[id] = []), t = DING[id].tage ? (tag === undefined ? spiel.tag : tag) : 0, i;
   for (i = 0; i < l.length; i++) { if (l[i][1] === t) { l[i][0] += n; break; } }

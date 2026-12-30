@@ -128,7 +128,7 @@ function rucksackZeigen(reiter) {
   }
   function tascheMalen() {
     var g = Math.round(gewicht()), k = Object.keys(tasche), anteil = Math.min(100, g / (TRAGEN * 2) * 100), d;
-    if (!endlos()) { inhalt.appendChild(el('div.w-last' + (g > TRAGEN ? '.w-schwer' : ''), {}, [el('div.w-lastbalken', {}, el('i', { style: 'width:' + anteil + '%' })), el('span', {}, g + ' Kilo. ' + (g > TRAGEN * 2 ? 'Viel zu schwer! Du kannst kaum laufen.' : g > TRAGEN ? 'Uff, ganz schön schwer. Du läufst langsam.' : 'Das trägst du leicht.'))])); }
+    if (g) { inhalt.appendChild(el('div.w-last' + (g > TRAGEN ? '.w-schwer' : ''), {}, [el('div.w-lastbalken', {}, el('i', { style: 'width:' + anteil + '%' })), el('span', {}, g + ' Kilo. ' + (g > TRAGEN * 2 ? 'Viel zu schwer! Du kannst kaum laufen.' : g > TRAGEN ? 'Uff, ganz schön schwer. Du läufst langsam.' : 'Das trägst du leicht.'))])); }
     if (!k.length) { inhalt.appendChild(el('p.w-leise', {}, 'Dein Rucksack ist leer.')); return; }
     inhalt.appendChild(el('div.w-raster', {}, k.map(function (id) { return el('button.w-ding' + (detail === id ? '.w-an' : ''), { type: 'button', 'aria-label': anzahl(id, habe(id)), klick: function () { ton('tipp'); detail = detail === id ? null : id; male(); } }, [dingBild(id), el('b', {}, String(habe(id))), el('span', {}, habe(id) === 1 ? DING[id].n : DING[id].m)]); })));
     if (detail && habe(detail)) { d = DING[detail]; inhalt.appendChild(el('div.w-detail', {}, [el('p', {}, dingText(detail)), el('div.w-reihe', {}, [d.block ? knopf('Zum Bauen nehmen', function () { waehle(detail); fensterZu(); }, 'haupt') : null, d.fund || d.werkzeug || d.fest || /^(bauplan|segel|wunschglas|bett|buch)$/.test(detail) ? null : knopf('Eins weglegen', function () { gibWeg(detail, 1); }, 'hell')])])); }

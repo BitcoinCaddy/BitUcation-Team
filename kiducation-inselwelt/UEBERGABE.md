@@ -25,6 +25,12 @@ Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 - **Freies Spiel repariert.** In Version 1.0 konnte man dort nichts sammeln. Jetzt landet alles im Rucksack und es gibt zwei Arten:
   - „Alles ist da“: alle Blöcke ohne Ende, sofort losbauen
   - „Ich sammle selbst“: mit Axt, Spitzhacke, Schaufel und Laterne starten und jeden Block selbst holen
+- **Sammeln und Bauen klappt, egal wohin man tippt.** Ein Testprogramm tippt tausendfach wie ein Kind auf irgendetwas, das zu sehen ist. Anfangs blieben viele Tipps ohne Wirkung und ohne Erklärung. Jetzt klappt Sammeln in rund 99 von 100 Fällen und sonst sagt das Spiel, warum es nicht geht. Dafür gilt neu:
+  - Zwick und Plapper stehen beim Bauen und Sammeln nicht mehr im Weg.
+  - Der Rucksack hat kein Gewicht mehr. Nur die dicken Steine aus Kapitel 3 machen langsam.
+  - Das Kind kommt an alle Palmblätter und Früchte heran und darf von Türmen und Bergen hinunterspringen.
+  - Wer im Laufen tippt, um einen Block zu setzen, wird nicht mehr ignoriert.
+  - Federn und Kokosnüsse wachsen nach, Blumen auch dann, wenn der alte Platz umgegraben ist.
 - **Sammelalbum** im Rucksack: 66 Dinge zum Entdecken, in der Geschichte und im freien Spiel.
 - **Aufgaben des Tages:** Jeden Tag brauchen drei Leute Hilfe. Sie haben ein gelbes „!“ am Namen und zahlen mit Muscheln. Wer oft hilft, bekommt einen Titel.
 - **Papageieninsel** mit sechs neuen Kapiteln, zwei neuen Leuten (Noa und Rosa), dem Papagei Plapper, Fluss, Wasserfall mit Höhle, Dschungel, Tempel und Werft.
@@ -58,7 +64,7 @@ Spielstände aus Version 1.0 laufen weiter. Geprüft mit vier Ständen: Kapitel 
 | 12 Echt oder falsch? | entwirft einen Geldschein, prüft Scheine und folgt lila Fußspuren | Fühlen, sehen, kippen. Warum nicht jeder Geld drucken darf |
 | 13 Geliehen ist nicht geschenkt | sieht, wie sich Tariks Schulden jeden Tag verdoppeln, und hilft ihm heraus | Zinsen, Schulden, wann Leihen sinnvoll sein kann |
 
-Der Grundgedanke: Eigenschaften von Geld sind hier Spielregeln. Äpfel verderben im Rucksack über Nacht. Dicke Steine machen das Kind langsam. Die Preise in den Läden hängen wirklich daran, wie viele Muscheln es auf der Insel gibt. Am Saftstand hat jeder Gast eine eigene Grenze, was ihm ein Becher wert ist. Und solange die Brücke kaputt ist, muss man wirklich den Umweg durch die Furt laufen.
+Der Grundgedanke: Eigenschaften von Geld sind hier Spielregeln. Äpfel verderben im Rucksack über Nacht. Dicke Steine machen das Kind langsam, alles andere wiegt nichts. Die Preise in den Läden hängen wirklich daran, wie viele Muscheln es auf der Insel gibt. Am Saftstand hat jeder Gast eine eigene Grenze, was ihm ein Becher wert ist. Und solange die Brücke kaputt ist, muss man wirklich den Umweg durch die Furt laufen.
 
 Man kann die Geschichte auch gleich auf der Papageieninsel beginnen: Neues Abenteuer, Alter, Papageieninsel. Daneben gibt es auf beiden Inseln Rätsel und Witze als Flaschenpost, versteckte Truhen und Stellen zum Angeln.
 
@@ -66,7 +72,7 @@ Man kann die Geschichte auch gleich auf der Papageieninsel beginnen: Neues Abent
 
 | Pfad | Inhalt |
 |---|---|
-| `fertig/index.html` | das ganze Spiel, eine Datei ohne externe Aufrufe (554 KB, komprimiert 186 KB) |
+| `fertig/index.html` | das ganze Spiel, eine Datei ohne externe Aufrufe (560 KB, komprimiert 188 KB) |
 | `quelle/` | alle Quellen, nur hier etwas ändern |
 | `bauen_welt.py` | baut das Spiel, braucht nur Python 3 |
 | `pruefen_welt.js` | prüft alles, braucht Node und Playwright mit Chromium |
@@ -79,7 +85,7 @@ python3 bauen_welt.py
 node pruefen_welt.js
 ```
 
-Das Prüfprogramm baut das Spiel neu und braucht ein bis zwei Minuten. Ein Roboter spielt dabei alle dreizehn Kapitel in beiden Altersstufen durch, einmal auch mit Speichern und Laden nach jedem Schritt. Vier „Affen“ tippen, graben, verkaufen und werfen weg, wie sie wollen. Danach muss die Geschichte trotzdem noch zu schaffen sein.
+Das Prüfprogramm baut das Spiel neu und braucht ein bis zwei Minuten. Ein Roboter spielt dabei alle dreizehn Kapitel in beiden Altersstufen durch, einmal auch mit Speichern und Laden nach jedem Schritt. Vier „Affen“ tippen, graben, verkaufen und werfen weg, wie sie wollen. Danach muss die Geschichte trotzdem noch zu schaffen sein. Der Teil `klicks` tippt auf beiden Inseln wahllos herum. Bleibt ein einziger Tipp ohne Wirkung und ohne Erklärung, ist das ein Fehler.
 
 Einzelne Teile gehen auch, zum Beispiel `node pruefen_welt.js daten geschichte`. Alle Teile stehen am Anfang der Datei. Vor den Befehl kann man setzen:
 
@@ -146,6 +152,7 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 
 - **Chromium, Firefox 162 und WebKit 2.52** (die Technik von Safari): alle dreizehn Kapitel in beiden Altersstufen.
 - **Freies Spiel** in beiden Arten mit echten Mausklicks: sammeln, fällen, verkaufen, bauen, helfen, segeln, angeln, speichern und laden.
+- **Sammeln und Bauen** mit über 20.000 zufälligen Tipps auf beiden Inseln, keiner davon ohne Antwort.
 - **Bedienung** mit Maus, Tastatur und Finger, 43 Ansichten auf fünf Bildschirmgrößen von 320 bis 1280 Pixeln.
 - **Sackgassen:** Version 1.0 mit über 200, Version 2.0 mit über 50 zufälligen Durchläufen. Alles, was dabei hängen blieb, ist behoben.
 - **Rechenzeit:** Mit sechsfach gebremstem Prozessor braucht ein Bild im Schnitt zwei bis vier Millisekunden, der Wechsel der Insel knapp eine halbe Sekunde. Läuft es trotzdem ruckelig, macht das Spiel das Bild von selbst etwas gröber.

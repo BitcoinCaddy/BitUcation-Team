@@ -52,16 +52,16 @@ function ringZeigen(a) { var s = ui.ring.style; if (!a || !druck) { s.display = 
 
 function tippen(px, py) {
   var s = strahl(px, py), b = blockTreffer(s), w = wesenTreffer(s), d, t, q, x, y, z, r;
-  if (w && (!b || w.t < b.t + 0.7)) { ansprechen(w.wer); return; }
+  if (wesenVorn(w, b)) { ansprechen(w.wer); return; }
   if (bootDa() && !gewaehlt) { q = INSEL().boot; r = trifftKasten(s, q[0] - 0.8, q[1], q[2] - 1.5, q[0] + 0.8, q[1] + 3.6, q[2] + 1.7); if (r >= 0 && (!b || r < b.t + 0.3)) { zumBoot(); return; } }
   if (b && b.d.wasser && habe('angel') && !gewaehlt && wasserTiefe(b.x, b.z) > 1 && abstand(b.x, b.z) < 5 && angelOrt()) { if (angel) { if (angel.phase === 'biss') { angelZiehen(); } } else { schauZu(ich, b.x + 0.5, b.z + 0.5); angelStart(); } return; }
   if (!b) { t = (MEER - s.y) / s.dy; laufeZu(Math.floor(s.x + s.dx * t), Math.floor(s.z + s.dz * t)); return; } d = b.d;
   if (gewaehlt && !d.tun) { setzeAn(b); return; }
-  if (d.nimm) { geheZu(b.x, b.y, b.z, 1, function () { if (info(b.x, b.y, b.z).nimm) { aufheben(b.x, b.y, b.z); } }); return; }
+  if (d.nimm) { geheZu(b.x, b.y, b.z, 1, function () { if (info(b.x, b.y, b.z).nimm) { aufheben(b.x, b.y, b.z); } }, d.haengt ? 14 : 0); return; }
   /* Kinder zielen nicht genau: Ein Tipp auf die Blätter daneben pflückt den nächsten Apfel in der Nähe */
   if (d.blatt && !d.ernte) { t = null; w = 9; for (q = 0; q < 125; q++) { x = b.x + q % 5 - 2; y = b.y + Math.floor(q / 5) % 5 - 2; z = b.z + Math.floor(q / 25) - 2; if (info(x, y, z).ernte === 'apfel') { r = Math.abs(x - b.x) + Math.abs(y - b.y) + Math.abs(z - b.z); if (r < w) { w = r; t = [x, y, z]; } } } if (t) { b = { x: t[0], y: t[1], z: t[2] }; d = info(t[0], t[1], t[2]); } }
-  if (d.ernte) { geheZu(b.x, b.y, b.z, 2, function () { ernten(b.x, b.y, b.z); }); return; }
-  if (echterBaum(b.x, b.y, b.z)) { geheZu(b.x, b.y, b.z, 2, function () { faellen(b.x, b.y, b.z); }); return; }
+  if (d.ernte) { geheZu(b.x, b.y, b.z, 2, function () { ernten(b.x, b.y, b.z); }, 14); return; }
+  if (echterBaum(b.x, b.y, b.z)) { geheZu(b.x, b.y, b.z, 2, function () { faellen(b.x, b.y, b.z); }, 14); return; }
   if (d.tun) { geheZu(b.x, b.y, b.z, 1, function () { schauZu(ich, b.x + 0.5, b.z + 0.5); benutze(b.x, b.y, b.z); }); return; }
   if (d.mit === 'hacke' && (!b.seite[1] || b.y >= ich.y) && (habe('hacke') || d.id === 'geroell' || d.id === 'fund') && !endlos() && !gehoertAnderen(b.x, b.z, d)) { geheZu(b.x, b.y, b.z, 1, function () { abbauen(b.x, b.y, b.z); }); return; }
   laufeZu(b.x + (b.seite[1] ? 0 : b.seite[0]), b.z + (b.seite[1] ? 0 : b.seite[2]));
@@ -71,14 +71,16 @@ function laufeZu(x, z) { zielFleck = { x: x, z: z, t: 0.5 }; geheNach(function (
 var zielFleck = null, laufversuche = 0;
 /* Den gewählten Block an die getroffene Seite setzen */
 function setzeAn(b) {
-  var x = b.x + b.seite[0], y = b.y + b.seite[1], z = b.z + b.seite[2], id = gewaehlt; if (ersetzbar(b.x, b.y, b.z) && !b.d.wasser) { x = b.x; y = b.y; z = b.z; } if (b.d.wasser) { x = b.x; y = b.y; z = b.z; }
-  if (Math.max(Math.abs(x - ich.x), Math.abs(z - ich.z)) > 6) { geheZu(x, y, z, 5, function () { hinsetzen(x, y, z, id); }); return; } if (ich.t < 1) { return; } hinsetzen(x, y, z, id);
+  var x = b.x + b.seite[0], y = b.y + b.seite[1], z = b.z + b.seite[2], id = gewaehlt; if ((ersetzbar(b.x, b.y, b.z) || liegtHerum(b.d)) && !b.d.wasser) { x = b.x; y = b.y; z = b.z; } if (b.d.wasser) { x = b.x; y = b.y; z = b.z; }
+  if (Math.max(Math.abs(x - ich.x), Math.abs(z - ich.z)) > 6) { geheZu(x, y, z, 5, function () { hinsetzen(x, y, z, id); }); return; }
+  /* Wer im Laufen tippt, macht den Schritt noch zu Ende. Dann steht der Block */
+  if (ich.t < 1) { ich.weg = []; vorhaben = { dann: function () { hinsetzen(x, y, z, id); } }; return; } hinsetzen(x, y, z, id);
 }
 
 /* Mit der Maus: Was liegt unter dem Zeiger und was passiert, wenn ich klicke? */
 function blickText() {
   var s, b, w, d; if (finger || !mausOrt || spielSteht() || druck) { return ''; } s = strahl(mausOrt[0], mausOrt[1]); b = blockTreffer(s); w = wesenTreffer(s);
-  if (w && (!b || w.t < b.t + 0.7)) { return w.wer.tier === 'schaf' ? 'Schaf' : w.wer === zwick ? 'Zwick: um Rat fragen' : w.wer === plapper ? 'Plapper: ansprechen' : w.wer.wer.name + ': reden'; } if (!b || gewaehlt) { return ''; } d = b.d;
+  if (wesenVorn(w, b)) { return w.wer.tier === 'schaf' ? 'Schaf' : w.wer === zwick ? 'Zwick: um Rat fragen' : w.wer === plapper ? 'Plapper: ansprechen' : w.wer.wer.name + ': reden'; } if (!b || gewaehlt) { return ''; } d = b.d;
   if (d.nimm) { return d.id === 'flasche' ? 'Flaschenpost: öffnen' : d.name + ': aufheben'; } if (d.ernte) { return d.name + ': pflücken'; }
   if (echterBaum(b.x, b.y, b.z)) { return gehoert(b.x, b.z) && !endlos() ? d.name + ' von ' + BESITZER[gehoert(b.x, b.z)] : d.name + (habe('axt') || endlos() ? ': fällen' : ': dafür brauchst du eine Axt'); } if (d.id === 'fund' || d.id === 'geroell') { return d.name + (habe('hacke') ? '' : ' Dafür brauchst du eine Spitzhacke.'); } if (d.tun && TUNNAME[d.tun]) { return d.name; } if (d.kaesten && d.name) { return d.name; } return '';
 }

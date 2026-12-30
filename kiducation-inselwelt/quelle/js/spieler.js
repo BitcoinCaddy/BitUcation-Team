@@ -1,7 +1,7 @@
 /* ---------- Das Kind auf der Insel ---------- */
 var spiel = { tag: 1, uhr: 8, stufe: 'k', frei: false, an: false, pause: false, vorlesen: false, kapitel: 0, schritt: 0, daten: {}, schritte: 0, tausche: 0, kaeufe: 0, gesetzt: 0, wuchs: [], nachwuchs: [], gelernt: [] };
 var ich = laeufer(15, 51, { y: 11 }), aussehen = { haut: '#E3A983', haar: '#5B3420', kleid: '#FFC93C', rand: '#D99A00', art: 'kurz', hose: '#2C6FA8', kappe: '#D9534F' };
-var TEMPO = 5.2, vorhaben = null, laufRichtung = null, sperre = 0, flott = 0, arbeit = null, tuerListe = [];
+var TEMPO = 5.2, vorhaben = null, laufRichtung = null, sperre = 0, flott = 0, amRand = 0, arbeit = null, tuerListe = [];
 function gross() { return spiel.stufe === 'g'; }
 /* Freies Spiel: 1 heißt, alle Blöcke sind unbegrenzt da. 2 heißt, man sammelt alles selbst. Alte Spielstände haben hier true */
 function endlos() { return !!spiel.frei && spiel.frei !== 2; }
@@ -9,42 +9,49 @@ function endlos() { return !!spiel.frei && spiel.frei !== 2; }
 /* Türen stehen als Block in der Welt, gezeichnet werden sie beweglich */
 function tuerenSuchen() { var p, x, y, z, q; tuerListe = []; for (p = 0; p < welt.length; p++) { if (welt[p] === B.tuer) { q = p % LAGE; x = q % W; z = (q - x) / W; y = (p - q) / LAGE; tuerListe.push({ x: x, y: y, z: z, auf: 0, farbe: TUERFARBE[p] || '#A66F3E', quer: istFest(x - 1, y, z) || istFest(x + 1, y, z) || !(istFest(x, y, z - 1) || istFest(x, y, z + 1)) }); } } }
 
-function tempo() { var g = endlos() ? 0 : gewicht(); return TEMPO * (g > TRAGEN * 2 ? 0.28 : g > TRAGEN ? 0.5 : 1) * (flott > 0 ? 1.7 : 1); }
+function tempo() { var g = gewicht(); return TEMPO * (g > TRAGEN * 2 ? 0.28 : g > TRAGEN ? 0.5 : 1) * (flott > 0 ? 1.7 : 1); }
 /* Tastenrichtung nach Kamera drehen: oben ist immer vom Kind weg */
 function gedreht(dx, dz) { var k = Math.round(kamera.zielDreh / (Math.PI / 2)) & 3, i, t; for (i = 0; i < k; i++) { t = dx; dx = dz; dz = -t; } return [dx, dz]; }
-function geheNach(fertig, zx, zz, dann, was) {
-  var w = wegSuchen(ich.x, ich.y, ich.z, zx, zz, fertig); vorhaben = null; if (!w) { return false; }
-  ich.weg = w.weg; if (w.da) { vorhaben = { dann: dann, was: was }; } else if (!w.weg.length) { return false; }
-  return w.da;
+/* sonst: läuft, wenn man nicht hinkommt, am nächsten Punkt */
+function geheNach(fertig, zx, zz, dann, sonst) {
+  var w = wegSuchen(ich.x, ich.y, ich.z, zx, zz, fertig), t; vorhaben = null; if (!w) { return false; }
+  if (!w.da) { t = wegSuchen(ich.x, ich.y, ich.z, zx, zz, fertig, 0, SPRUNG); if (t) { if (t.da) { w = t; } else { w.eng = t.eng; } } }
+  if (w.da) { ich.weg = w.weg; vorhaben = { dann: dann, neu: function () { geheNach(fertig, zx, zz, dann, sonst); } }; return true; }
+  if (w.eng) { ich.weg = null; melde('Kommst du hier nicht weg? Im Menü hilft dir „Ich stecke fest!“.', 'krebs'); return false; }
+  if (w.weg.length) { ich.weg = w.weg; if (sonst) { vorhaben = { dann: sonst }; } } else if (sonst) { sonst(); }
+  return false;
 }
+function nichtHin() { ton('nein'); melde('Da kommst du noch nicht hin. Bau dir einen Weg!', 'bretter'); }
 function abstand(x, z) { return Math.max(Math.abs(x - ich.x), Math.abs(z - ich.z)); }
-/* Hingehen, bis man rankommt, dann handeln */
-function geheZu(x, y, z, weit, dann) {
-  function nah(a, b, c) { var h = y - b; return Math.max(Math.abs(a - x), Math.abs(c - z)) <= weit && h < 6 && h > -4 && !(a === x && c === z && weit > 0 && h >= 0 && h < 2 && istFest(x, y, z)); }
+/* Hingehen, bis man rankommt, dann handeln. hoch: so weit reicht das Kind nach oben */
+function geheZu(x, y, z, weit, dann, hoch) {
+  function nah(a, b, c) { var h = y - b; return Math.max(Math.abs(a - x), Math.abs(c - z)) <= weit && h < (hoch || 6) && h > -4 && !(a === x && c === z && weit > 0 && h >= 0 && h < 2 && istFest(x, y, z)); }
   if (nah(ich.x, ich.y, ich.z)) { ich.weg = null; vorhaben = null; dann(); return true; }
-  return geheNach(nah, x, z, dann);
+  return geheNach(nah, x, z, dann, nichtHin);
 }
 function spielerTick(dt) {
   var r, p, v, b;
   if (flott > 0) { flott -= dt; } if (sperre > 0) { sperre -= dt; }
   bewege(ich, dt);
   if (arbeit) { arbeit.t += dt; ich.schlag = klemme(arbeit.t / arbeit.dauer, 0, 1); ich.tut = arbeit.tut; if (!arbeit.traf && arbeit.t >= arbeit.dauer * 0.55) { arbeit.traf = true; arbeit.treffer(); } if (arbeit && arbeit.t >= arbeit.dauer) { b = arbeit; arbeit = null; ich.tut = ''; if (b.danach) { b.danach(); } } return; }
-  if (ich.t < 1 || fallen(ich)) { return; }
+  if (ich.t < 1) { return; } if (fallen(ich)) { if (vorhaben) { ich.weg = []; vorhaben = { dann: vorhaben.neu || vorhaben.dann }; } return; } /* Nach dem Fall sucht es sich einen neuen Weg */
   if (spielSteht() || sperre > 0) { ich.lauf = Math.max(0, ich.lauf - dt * 6); return; }
   if (laufRichtung) {
     ich.weg = null; vorhaben = null; r = laufRichtung;
-    if (gehe(r[0], r[1]) || (r[0] && r[1] && (gehe(r[0], 0) || gehe(0, r[1])))) { return; }
+    if (gehe(r[0], r[1]) || (r[0] && r[1] && (gehe(r[0], 0) || gehe(0, r[1])))) { amRand = 0; return; }
+    /* Wer an einer Kante weiter drückt, springt hinunter. Nur dagegenlaufen reicht nicht */
+    amRand += dt; if (amRand > 0.6) { amRand = 0; if (gehe(r[0], 0, SPRUNG) || gehe(0, r[1], SPRUNG)) { return; } }
     ich.lauf = Math.max(0, ich.lauf - dt * 6); return;
   }
   if (ich.weg && ich.weg.length) {
-    p = ich.weg.shift(); if (!gehe(p[0] - ich.x, p[2] - ich.z)) { ich.weg = null; vorhaben = null; }
+    p = ich.weg.shift(); if (!gehe(p[0] - ich.x, p[2] - ich.z, SPRUNG)) { v = vorhaben; ich.weg = null; vorhaben = null; if (v && v.neu && !v.schon) { v.neu(); if (vorhaben) { vorhaben.schon = 1; } } }
     return;
   }
   ich.lauf = Math.max(0, ich.lauf - dt * 6);
   if (ich.weg) { ich.weg = null; if (vorhaben) { v = vorhaben; vorhaben = null; if (v.dann) { v.dann(); } } }
 }
-function gehe(dx, dz) {
-  if (!dx && !dz) { return false; } if (!schritt(ich, dx, dz, tempo())) { return false; }
+function gehe(dx, dz, tief) {
+  if (!dx && !dz) { return false; } if (!schritt(ich, dx, dz, tempo(), tief)) { return false; }
   spiel.schritte++; spiel.wegschritte = (spiel.wegschritte || 0) + 1; if (hol(ich.x, ich.y, ich.z) === B.wasser) { ton('platsch'); funken(ich.x + 0.5, ich.y + 0.8, ich.z + 0.5, '#DFF6F8', 5, 1.6); } else if (spiel.schritte % 2) { ton('schritt'); }
   if (BLOCK[hol(ich.x, ich.y, ich.z)].nimm) { aufheben(ich.x, ich.y, ich.z); }
   return true;
@@ -63,7 +70,7 @@ function aufheben(x, y, z) {
   if (d.id === 'flasche') { setze(x, y, z, 0); ton('fund'); flascheOeffnen(); return true; } if (d.id === 'spur') { setze(x, y, z, 0); ton('nimm'); funken(x + 0.5, y + 0.2, z + 0.5, '#8B6FC0', 6, 1.2); passiert('spur', 'spur', 1, x, y, z); return true; }
   n = d.nimm; setze(x, y, z, 0); nimmAuf(n[0], n[1]); plus(n[0], n[1]); ton(n[0] === 'muschel' ? 'muschel' : 'nimm');
   if (n[0] === 'muschel') { spiel.daten.strandmuscheln = (spiel.daten.strandmuscheln || 0) + 1; geldRein(1); }
-  if (d.kreuz !== undefined || n[0] === 'stock' || n[0] === 'seestern' || n[0] === 'kiesel') { spiel.wuchs.push([x, y, z, d.nr, spiel.tag + 2]); }
+  merkeWuchs(x, y, z, d);
   passiert('nimmt', n[0], n[1]); return true;
 }
 function ernten(x, y, z) {
@@ -132,19 +139,21 @@ function blockWeg(x, y, z, d) {
   if (d.id === 'tuer') { if (hol(x, y + 1, z) === B.tueroben) { setze(x, y + 1, z, 0); } tuerenSuchen(); } if (d.id === 'tueroben') { if (hol(x, y - 1, z) === B.tuer) { setze(x, y - 1, z, 0); } tuerenSuchen(); }
   if (d.id === 'truhe') { truheLeeren(x, y, z); }
   /* Was darauf stand und nicht schweben kann */
-  var o = info(x, y + 1, z); if (o.kreuz !== undefined || o.nimm) { setze(x, y + 1, z, 0); if (o.nimm && DING[o.nimm[0]]) { nimmAuf(o.nimm[0], o.nimm[1]); } }
+  var o = info(x, y + 1, z); if (o.kreuz !== undefined || o.nimm) { setze(x, y + 1, z, 0); if (o.nimm && DING[o.nimm[0]]) { nimmAuf(o.nimm[0], o.nimm[1]); merkeWuchs(x, y + 1, z, o); } }
 }
 function blockFarbe(d) { var t = d.s !== undefined ? d.s : d.kaesten ? d.kaesten[0][6] : d.kreuz, f = t === undefined ? '#D9A468' : MALER[t](5, 9) || MALER[t](7, 9) || '#6DB458'; return typeof f === 'string' ? f : '#888888'; }
-function ersetzbar(x, y, z) { var d = info(x, y, z); return d.leer || d.wasser || d.id === 'halme' || d.id === 'setzling'; }
+/* Blumen, Steine und Stöcke stehen beim Bauen nicht im Weg: Das Kind steckt sie ein und setzt den Block an ihre Stelle */
+function liegtHerum(d) { return !!d.nimm && !d.haengt && !!DING[d.nimm[0]]; }
+function ersetzbar(x, y, z) { var d = info(x, y, z); return d.leer || d.wasser || d.id === 'halme' || d.id === 'farn' || d.id === 'setzling'; }
 /* Einen Block aus dem Rucksack hinstellen */
 function hinsetzen(x, y, z, id) {
   var nr = B[DING[id].block], d = BLOCK[nr], hier = x === ich.x && z === ich.z, i, e;
   if (!drin(x, y, z) || x < 2 || z < 2 || x > W - 3 || z > T - 3 || y > H - 4) { melde('Hier ist die Welt zu Ende.', 'boot'); return false; }
-  if (!endlos() && !habe(id)) { return false; } if (!darfHier(x, y, z, true)) { return false; } if (!ersetzbar(x, y, z)) { return false; }
-  for (i = 0; i < leute.length; i++) { e = leute[i]; if (e.x === x && e.z === z && (y === e.y || y === e.y + 1)) { return false; } }
-  if (hier && (y === ich.y || y === ich.y + 1)) { if (y !== ich.y || !d.fest || istFest(x, ich.y + 2, z) || istFest(x, ich.y + 1, z)) { return false; } hinstellen(ich, x, z, y + 1); }
+  if (!endlos() && !habe(id)) { return false; } if (!darfHier(x, y, z, true)) { return false; } if (liegtHerum(info(x, y, z))) { aufheben(x, y, z); } if (!ersetzbar(x, y, z)) { melde('Da steht schon etwas. Bau daneben!', id); ton('nein'); return false; }
+  for (i = 0; i < leute.length; i++) { e = leute[i]; if (e.x === x && e.z === z && (y === e.y || y === e.y + 1)) { melde('Da steht gerade ' + leuteName(e.id) + '. Warte kurz oder bau daneben.', 'sprechblase'); return false; } }
+  if (hier && (y === ich.y || y === ich.y + 1)) { if (y !== ich.y || !d.fest || istFest(x, ich.y + 2, z) || istFest(x, ich.y + 1, z)) { melde('Da stehst du selbst. Geh einen Schritt zur Seite!', 'fuesse'); ton('nein'); return false; } hinstellen(ich, x, z, y + 1); }
   if (d.id === 'tuer') { if (!ersetzbar(x, y + 1, z)) { melde('Eine Tür braucht zwei Felder Platz nach oben.', 'haus'); return false; } setze(x, y, z, B.tuer); setze(x, y + 1, z, B.tueroben); tuerenSuchen(); } else if (d.id === 'bettkopf') { if (Math.abs(y - ich.y) > 1 && !endlos()) { melde('Da oben kommst du nicht ins Bett. Stell es neben dich auf den Boden!', 'bett'); return false; } if (ersetzbar(x, y, z + 1) && istFest(x, y - 1, z + 1) && !(ich.x === x && ich.z === z + 1)) { setze(x, y, z, B.bettkopf); setze(x, y, z + 1, B.bettfuss); } else if (ersetzbar(x, y, z - 1) && istFest(x, y - 1, z - 1) && !(ich.x === x && ich.z === z - 1)) { setze(x, y, z - 1, B.bettkopf); setze(x, y, z, B.bettfuss); } else { melde('Ein Bett braucht zwei freie Felder.', 'bett'); return false; } } else { setze(x, y, z, nr); }
-  if (!endlos()) { gibWeg(id, 1); } spiel.gesetzt++; ton('setz'); schauZu(ich, x + 0.5, z + 0.5); funken(x + 0.5, y + 0.1, z + 0.5, '#FFF7E6', 4, 1); arbeite('baut', 0.14, function () { }); passiert('setzt', id, 1, x, y, z); return true;
+  platzMachen(x, y, z); if (!endlos()) { gibWeg(id, 1); } spiel.gesetzt++; ton('setz'); schauZu(ich, x + 0.5, z + 0.5); funken(x + 0.5, y + 0.1, z + 0.5, '#FFF7E6', 4, 1); arbeite('baut', 0.14, function () { }); passiert('setzt', id, 1, x, y, z); return true;
 }
 
 /* ---------- Zeit ---------- */
@@ -163,12 +172,31 @@ function uhrTick(dt) {
   if (spiel.uhr >= 24) { spiel.uhr -= 24; spiel.nachMitternacht = true; }
   if (spiel.nachMitternacht && spiel.uhr >= 6) { spiel.nachMitternacht = false; neuerTag(); }
 }
+/* Blumen, Stöcke, Federn und so weiter kommen nach zwei Tagen wieder */
+function merkeWuchs(x, y, z, d) { if (d.kreuz !== undefined || ['stock', 'seestern', 'kiesel', 'feder', 'kokos'].indexOf(d.nimm[0]) >= 0) { spiel.wuchs.push([x, y, z, d.nr, spiel.tag + 2]); } }
+/* Ist der alte Platz bebaut oder weggegraben, findet sich in der Nähe ein neuer */
+function neuerPlatz(n, weit) {
+  var i, x, y, z, u, d = BLOCK[n[3]]; if (d.haengt) { return false; }
+  for (i = 0; i < 90; i++) {
+    x = n[0] + Math.floor((Math.random() * 2 - 1) * weit); z = n[2] + Math.floor((Math.random() * 2 - 1) * weit); if (x < 3 || z < 3 || x > W - 4 || z > T - 4 || gehoert(x, z) || (x === ich.x && z === ich.z)) { continue; }
+    y = boden(x, z); u = hol(x, y - 1, z); if (!hol(x, y, z) && y < 20 && (u === B.gras || (u === B.sand && d.kreuz === undefined))) { setze(x, y, z, n[3]); return true; }
+  }
+  return false;
+}
+/* Von etwas Gesuchtem ist auf der ganzen Insel nichts mehr da: Dann wächst ein Teil sofort nach, sonst zeigt der Pfeil ins Leere */
+var SAATGUT = { blume: 'blumerot', stock: 'stock' };
+function schnellWuchs(name, test) {
+  var n = 0, i;
+  spiel.nachwuchs = spiel.nachwuchs.filter(function (e) { if (n > 5 || !test(BLOCK[e[3]], e[0], e[1], e[2]) || hol(e[0], e[1], e[2]) !== B.laub) { return true; } setze(e[0], e[1], e[2], e[3]); n++; return false; });
+  spiel.wuchs = spiel.wuchs.filter(function (e) { if (n > 5 || typeof e[3] !== 'number' || !test(BLOCK[e[3]], e[0], e[1], e[2])) { return true; } if (!hol(e[0], e[1], e[2]) && istFest(e[0], e[1] - 1, e[2])) { setze(e[0], e[1], e[2], e[3]); } else if (!neuerPlatz(e, 9)) { return true; } n++; return false; });
+  for (i = 0; !n && SAATGUT[name] && i < 6; i++) { neuerPlatz([ich.x, 0, ich.z, B[SAATGUT[name]]], 14); } return n || !!SAATGUT[name];
+}
 function nachwachsen() {
   spiel.nachwuchs.forEach(function (n) { if (hol(n[0], n[1], n[2]) === B.laub) { setze(n[0], n[1], n[2], n[3]); } }); spiel.nachwuchs = [];
   spiel.wuchs = spiel.wuchs.filter(function (n) {
     if (n[4] > spiel.tag) { return true; }
     if (typeof n[3] === 'string') { if (hol(n[0], n[1], n[2]) !== B.setzling) { return false; } if (Math.abs(n[0] - ich.x) < 3 && Math.abs(n[2] - ich.z) < 3) { return true; } setze(n[0], n[1], n[2], 0); baumBauen(n[0], n[2], n[3], Math.random); return false; }
-    if (!hol(n[0], n[1], n[2]) && istFest(n[0], n[1] - 1, n[2])) { setze(n[0], n[1], n[2], n[3]); } return false;
+    if (!hol(n[0], n[1], n[2]) && istFest(n[0], n[1] - 1, n[2])) { setze(n[0], n[1], n[2], n[3]); } else { neuerPlatz(n, 9); } return false;
   });
 }
 /* Über Nacht: Obst reift nach, Verderbliches verdirbt, Bäume wachsen */
