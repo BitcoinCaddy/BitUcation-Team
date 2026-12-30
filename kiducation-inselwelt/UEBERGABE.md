@@ -1,15 +1,24 @@
 # KidUcation Inselwelt: Übergabe
 
-„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 30.12.2026, Version 4.0. **Es ist noch nicht live.**
+„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 30.12.2026, Version 4.1. **Es ist noch nicht live.**
 
 Es ist eine Blockwelt zum Abbauen und Bauen, von schräg oben gesehen und Feld für Feld begehbar. Auf der **Muschelinsel** erlebt man, warum Menschen Geld erfunden haben. Auf der **Papageieninsel** geht es darum, wie man damit umgeht. Die **Schildkröteninsel** zeigt, wie Bank, Versicherung und Zentralbank funktionieren. In der **Sternenwelt** gibt es ein Geld ohne Chef, das Bitcoin ähnelt. Zwischen den Inseln fährt ein Boot, zu den Sternen fliegt eine Rakete.
 
-Es gibt drei Fassungen: 6 bis 9, 10 bis 14 und **15 bis 99**. Nur in der letzten wird gekämpft.
+Es gibt drei Altersstufen: 6 bis 9, 10 bis 14 und **15 bis 99**. Nur in der letzten wird gekämpft.
+
+**Entschieden am 30.12.2026: Kinderseite ohne Kämpfe, volle Fassung auf bitucation.com.** Deshalb entstehen aus denselben Quellen zwei fertige Dateien:
+
+| Datei | Wohin | Altersstufen |
+|---|---|---|
+| `fertig/kinderseite/index.html` | kids.bitucation.com | 6 bis 9 und 10 bis 14, ohne Kämpfe |
+| `fertig/bitucation/index.html` | bitucation.com | dazu 15 bis 99, mit Kämpfen |
 
 ## Zum Einfügen in den anderen Claude-Account
 
 ```text
-Ich habe in einem anderen Claude-Account ein neues KidUcation-Spiel gebaut: „Die Insel ohne Geld“, eine Blockwelt zum Bauen und Entdecken mit drei Inseln, einer Weltraumwelt und 26 Kapiteln. Es gibt drei Altersfassungen: 6 bis 9, 10 bis 14 und 15 bis 99. Nur in der letzten wird gekämpft.
+Ich habe in einem anderen Claude-Account ein neues KidUcation-Spiel gebaut: „Die Insel ohne Geld“, eine Blockwelt zum Bauen und Entdecken mit drei Inseln, einer Weltraumwelt und 26 Kapiteln. Es gibt drei Altersstufen: 6 bis 9, 10 bis 14 und 15 bis 99. Nur in der letzten wird gekämpft.
+
+Auf unsere Kinderseite kommt nur die Fassung ohne Kämpfe: fertig/kinderseite/index.html. Die volle Fassung aus fertig/bitucation gehört auf bitucation.com und nie auf die Kinderseite.
 
 Repo (öffentlich): https://github.com/BitcoinCaddy/BitUcation-Team
 Branch: claude/serene-thompson-f4zhv0
@@ -19,8 +28,15 @@ Falls du nicht an das Repo kommst, hänge ich dir das ZIP an.
 Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 1. Übernimm den Ordner in unser Repo, neben kiducation. Gibt es ihn dort schon, ersetze ihn ganz. An unserem bisherigen Spiel ändert sich dadurch nichts.
 2. Lass das Prüfprogramm laufen und sag mir, ob alles stimmt.
-3. Zeig mir, wie du es auf der Website einbauen würdest: Adresse, Knopf auf der Startseite, Absatz auf der Elternseite, Satz für den Datenschutz. Frag mich dabei, ob die Fassung 15 bis 99 mit auf die Kinderseite soll. Stell erst live, wenn ich Ja sage.
+3. Zeig mir, wie du die Fassung ohne Kämpfe auf der Kinderseite einbauen würdest: Adresse, Knopf auf der Startseite, Absatz auf der Elternseite, Satz für den Datenschutz. Stell erst live, wenn ich Ja sage.
+4. Führ mich danach Schritt für Schritt durch das Hochladen der vollen Fassung auf bitucation.com.
 ```
+
+## Neu in Version 4.1
+
+- **Zwei fertige Dateien** statt einer, siehe oben. Das Bauskript schreibt immer beide.
+- **Eigene Prüfung für die Kinderseite:** nur zwei Altersstufen, nirgends ein Gegner, eine Waffe oder ein Wort davon. Beide Stufen werden auch dort bis zum Ende durchgespielt.
+- In der vollen Fassung steht unter „Für Erwachsene“, dass es das Spiel ohne Kämpfe auf kids.bitucation.com gibt.
 
 ## Neu in Version 4.0
 
@@ -118,9 +134,10 @@ Im freien Spiel gibt es zwei Arten: „Alles ist da“ mit Blöcken ohne Ende un
 
 | Pfad | Inhalt |
 |---|---|
-| `fertig/index.html` | das ganze Spiel, eine Datei ohne externe Aufrufe (1.025 KB, komprimiert 322 KB) |
+| `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.025 KB, komprimiert 322 KB) |
+| `fertig/bitucation/index.html` | volle Fassung für bitucation.com, ebenso groß |
 | `quelle/` | alle Quellen, nur hier etwas ändern |
-| `bauen_welt.py` | baut das Spiel, braucht nur Python 3 |
+| `bauen_welt.py` | baut beide Fassungen, braucht nur Python 3 |
 | `pruefen_welt.js` | prüft alles, braucht Node und Playwright mit Chromium |
 
 ```bash
@@ -133,10 +150,11 @@ node pruefen_welt.js
 
 Das Prüfprogramm baut das Spiel neu und braucht knapp fünf Minuten. Die wichtigsten Teile:
 
-- **Roboter:** spielt alle 26 Kapitel in allen drei Fassungen durch, einmal auch mit Speichern und Laden nach jedem Schritt.
+- **Roboter:** spielt alle 26 Kapitel in allen drei Altersstufen durch, einmal auch mit Speichern und Laden nach jedem Schritt.
 - **Kampf:** gewinnt jede Kampfszene, prüft Licht, Türen, Ohnmacht und den Schalter. Und er stellt sicher, dass bei 6 bis 14 nirgends ein Gegner oder eine Waffe auftaucht.
 - **Affen:** tippen, graben, verkaufen und werfen weg, wie sie wollen. Danach muss die Geschichte trotzdem noch zu schaffen sein.
 - **Kind:** kennt keine Lösungen und tippt nur auf das, was zu sehen ist. Bleibt es hängen, fehlt an dieser Stelle ein Hinweis. Dieser Teil hat die meisten echten Schwächen gefunden.
+- **Kinderseite:** öffnet beide fertigen Dateien und stellt sicher, dass auf der Kinderseite nirgends ein Kampf vorkommt.
 - **Klicks:** tippt in allen vier Welten wahllos herum. Bleibt ein einziger Tipp ohne Wirkung und ohne Erklärung, ist das ein Fehler.
 
 Einzelne Teile gehen auch, zum Beispiel `node pruefen_welt.js daten geschichte`. Alle Teile stehen am Anfang der Datei. Vor den Befehl kann man setzen:
@@ -199,30 +217,48 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 - **An vier Stellen gibt es absichtlich keine richtige Antwort:** beim Rat in Kapitel 11, beim Lohn in Kapitel 15, bei der Frage, wer am Hebel sitzen soll, in Kapitel 19 und bei der eigenen Meinung in Kapitel 26. Das Spiel zeigt nur die Folgen. Das sollte so bleiben.
 - **Bei 6 bis 14 keine Kämpfe, keine Waffen, keine Gegner.** Das Prüfprogramm achtet darauf.
 - **Ab 15 nur harmlose Kämpfe:** Comicfiguren, kein Blut, niemand stirbt. Besiegte Gegner zerfallen zu Funken. Menschen und Tiere der Inseln kann man nicht angreifen.
-- **Ganz ohne Kämpfe?** `MIT_KAMPF = 0` in `grund.js`, dann bietet das Spiel die Fassung 15 bis 99 gar nicht erst an.
+- **Auf die Kinderseite kommt nur `fertig/kinderseite/`.** Der einzige Unterschied im Spiel ist der Schalter `MIT_KAMPF` in `grund.js`. Das Bauskript setzt ihn, von Hand ändert man dort nichts.
 - **Kein Chat, keine anderen Spieler, keine Käufe.**
 - **Nicht mit „Minecraft“ oder „Tibia“ werben.** Das sind geschützte Namen. „Blockwelt“ oder „Bauabenteuer“ sagt dasselbe.
 
 ## Live stellen
 
-1. **Adresse:** zum Beispiel `kids.bitucation.com/insel/`. Dort `fertig/index.html` ablegen, mehr Dateien gibt es nicht.
+Erst die Kinderseite, dann bitucation.com. In der vollen Fassung steht nämlich, dass es das Spiel ohne Kämpfe auf kids.bitucation.com gibt. Das soll dann auch stimmen.
+
+### Kinderseite: ohne Kämpfe
+
+1. **Adresse:** zum Beispiel `kids.bitucation.com/insel/`. Dort `fertig/kinderseite/index.html` ablegen, mehr Dateien gibt es nicht. Falls die Kinderseite automatisch alles aus dem Repo ausliefert: Der Ordner `fertig/bitucation` darf nicht mitkommen, sonst liegen die Kämpfe doch wieder auf der Kinderadresse.
 2. **Knopf auf der Startseite der Kinderwelt:** „Neu: Die Insel ohne Geld“. Das bisherige Spiel bleibt, wie es ist. Es passt besser in eine Schulstunde und hat Arbeitsblätter.
-3. **Elternseite:** Dort steht sinngemäß, dass nichts gespeichert wird. Für dieses Spiel stimmt das nicht mehr, siehe nächster Punkt. Bleibt die Fassung 15 bis 99 drin, gehört ein ehrlicher Satz zu den Kämpfen dazu.
-4. **Datenschutz:** Ein Haus zu bauen, das beim Schließen verschwindet, wäre Quatsch. Deshalb legt das Spiel bis zu drei Spielstände im Browser des Geräts ab (Local Storage, Schlüssel `kiducation-inselwelt-1` bis `-3` und `-ton`). Übertragen wird nichts. Entwurf für die Datenschutzerklärung, bitte prüfen lassen:
+3. **Elternseite:** Dort steht sinngemäß, dass nichts gespeichert wird. Für dieses Spiel stimmt das nicht mehr, siehe Datenschutz.
+4. Einmal auf einem echten Tablet und einem Handy anspielen, bevor der Knopf sichtbar wird.
 
-   > Beim Spiel „Die Insel ohne Geld“ speichert dein Browser den Spielstand auf deinem Gerät (Local Storage), damit du später weiterspielen kannst. Diese Daten werden nicht an uns oder andere übertragen. Du kannst sie auf dem Startbildschirm des Spiels oder in den Browsereinstellungen löschen.
+### bitucation.com: volle Fassung
 
-5. **Vorher entscheiden: Gehört die Fassung mit Kämpfen auf die Kinderseite?** Mein Rat: erst einmal nicht. Für die Kinderseite `MIT_KAMPF = 0` setzen und bauen, die volle Fassung an anderer Stelle anbieten, zum Beispiel auf bitucation.com. Ob eine Alterskennzeichnung nötig ist, bitte klären lassen.
-6. Einmal auf einem echten Tablet und einem Handy anspielen, bevor der Knopf sichtbar wird.
+1. **Nicht in ein Elementor-Widget einfügen.** Das Spiel ist eine ganze Seite von einem Megabyte. In WordPress würde das Aussehen des Themes hineinfunken und die Datenbank unnötig wachsen.
+2. **Als eigener Ordner hochladen:** Im Dateimanager des Hosters oder per FTP neben `wp-content` einen Ordner `insel` anlegen und `fertig/bitucation/index.html` hineinlegen. Das Spiel läuft dann unter `bitucation.com/insel/`. Echte Ordner lässt WordPress mit den üblichen Einstellungen in Ruhe.
+3. **Vorher im Browser nachsehen,** ob es unter dieser Adresse schon eine Seite gibt. Auf der Startseite ist keine verlinkt. Automatisch prüfen ließ es sich nicht, der Server weist solche Abfragen ab.
+4. **Verlinken:** auf `bitucation.com/tools/` eine Kachel mit Link auf `/insel/`. Textvorschlag: „Die Insel ohne Geld. Bau dir eine Welt und versteh dabei, wie Geld funktioniert. Ab 6 Jahren, ab 15 mit Kämpfen.“
+5. **Alterskennzeichnung:** Ob für die Kämpfe eine nötig ist, bitte klären lassen.
+
+### Datenschutz, für beide Seiten
+
+Ein Haus zu bauen, das beim Schließen verschwindet, wäre Quatsch. Deshalb legt das Spiel bis zu drei Spielstände im Browser des Geräts ab (Local Storage, Schlüssel `kiducation-inselwelt-1` bis `-3` und `-ton`). Übertragen wird nichts. Spielstände der einen Seite sieht die andere nicht. Entwurf für beide Datenschutzerklärungen, bitte prüfen lassen:
+
+> Beim Spiel „Die Insel ohne Geld“ speichert dein Browser den Spielstand auf deinem Gerät (Local Storage), damit du später weiterspielen kannst. Diese Daten werden nicht an uns oder andere übertragen. Du kannst sie auf dem Startbildschirm des Spiels oder in den Browsereinstellungen löschen.
+
+### Später etwas ändern
+
+Immer in `quelle/` ändern, bauen, prüfen und dann **beide** Dateien neu hochladen. Sonst laufen die Seiten auseinander.
 
 ## Geprüft
 
-- **Chromium, Firefox 162 und WebKit 2.52** (die Technik von Safari): In Chromium alle 26 Kapitel in allen drei Fassungen, in den beiden anderen mit dieser Version die ganze Sternenwelt.
-- **Spieler ohne Vorwissen, simuliert:** tippen nur auf das, was zu sehen ist. Bei den letzten 150 zufälligen Durchläufen durch alle vier Welten und alle drei Fassungen kam jeder ans Ende, auf Tablet und Handy, auch durch alle Kämpfe.
+- **Chromium, Firefox 162 und WebKit 2.52** (die Technik von Safari): In Chromium alle 26 Kapitel in allen drei Altersstufen, in den beiden anderen mit dieser Version die ganze Sternenwelt.
+- **Spieler ohne Vorwissen, simuliert:** tippen nur auf das, was zu sehen ist. Bei den letzten 150 zufälligen Durchläufen durch alle vier Welten und alle drei Altersstufen kam jeder ans Ende, auf Tablet und Handy, auch durch alle Kämpfe.
 - **Kämpfe:** jede der 25 Szenen einzeln, dazu Licht, Türen, Ohnmacht, Beutel, Heilen und der Schalter. Bei 6 bis 14 taucht nirgends ein Gegner oder eine Waffe auf.
+- **Kinderseite:** 67 Prüfungen an der Fassung ohne Kämpfe, dazu die ganze Geschichte in beiden Altersstufen. Zur Gegenprobe lag dort einmal die volle Fassung, das fiel sofort auf.
 - **Freies Spiel** in beiden Arten mit echten Mausklicks: sammeln, fällen, verkaufen, bauen, helfen, segeln, angeln, Geld wechseln, säen, ernten, sparen, Drachen steigen lassen, auf Tilda übers Meer reiten, mit der Rakete fliegen, Achterbahn fahren, speichern und laden.
 - **Sackgassen:** 60 zufällige Durchläufe mit Affen in dieser Version, keiner blieb stecken.
-- **Speichern und Laden** nach jedem Schritt der Geschichte in allen drei Fassungen, dazu das Laden auf fremden Inseln. Außerdem prüft das Programm, dass nie ein Schritt übersprungen wird.
+- **Speichern und Laden** nach jedem Schritt der Geschichte in allen drei Altersstufen, dazu das Laden auf fremden Inseln. Außerdem prüft das Programm, dass nie ein Schritt übersprungen wird.
 - **Bedienung** mit Maus, Tastatur und Finger, 90 Ansichten auf fünf Bildschirmgrößen von 320 bis 1280 Pixeln.
 - **Zahlen und Fakten** in den Hintergrundtexten: die heiklen einzeln nachgeschlagen, zum Beispiel Falschgeld (EZB), Strommix (Universität Cambridge), Gebührenrekord vom April 2024, verlorene Bitcoin und Bruttoinlandsprodukt.
 - **Rechenzeit:** Mit sechsfach gebremstem Prozessor braucht ein Bild im Schnitt zwei bis fünf Millisekunden, der Wechsel der Welt gut eine Drittelsekunde. Läuft es trotzdem ruckelig, macht das Spiel das Bild von selbst etwas gröber.
@@ -237,8 +273,8 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 
 ## Offen und kritisch
 
-- **Kämpfe ändern das Versprechen an die Eltern.** Bisher hieß es: keine Kämpfe. Jetzt steht auf dem Startbildschirm ein Knopf „15 bis 99, mit Kämpfen“ und jedes Kind kann darauf tippen. Eine echte Alterskontrolle gibt es nicht. Deshalb sind die Kämpfe harmlos gezeichnet und deshalb der Rat, sie auf der Kinderseite zunächst wegzulassen.
-- **Es ist jetzt wirklich groß genug.** 26 Kapitel, vier Welten, drei Fassungen, über ein Megabyte. Bevor noch etwas dazukommt, sollten Menschen spielen. Sonst wächst etwas weiter, von dem niemand weiß, ob es ankommt.
+- **Kämpfe und Kinder:** Auf der Kinderseite gibt es keine, das ist mit der eigenen Fassung gelöst. Auf bitucation.com kann aber auch ein Kind auf „15 bis 99“ tippen, eine echte Alterskontrolle gibt es nicht. Deshalb sind die Kämpfe harmlos gezeichnet und deshalb verweist die Auskunft für Erwachsene auf die Kinderseite.
+- **Es ist jetzt wirklich groß genug.** 26 Kapitel, vier Welten, drei Altersstufen, über ein Megabyte. Bevor noch etwas dazukommt, sollten Menschen spielen. Sonst wächst etwas weiter, von dem niemand weiß, ob es ankommt.
 - **Erwachsene spielen eine Kindergeschichte mit Zusatz.** Die Gespräche sind dieselben wie bei 10 bis 14. Mehr Tiefe steckt in den Hintergrundtexten, den Meisterfragen und den Kämpfen. Ob das jemandem mit 35 gefällt oder albern vorkommt, ist offen.
 - **Die Sternenwelt ist für 6 bis 9 anspruchsvoll.** Schlüssel, Gebühren und Zahlungskanäle sind stark vereinfacht. Trotzdem ist es das schwerste Thema im ganzen Spiel.
 - **Zahlen veralten.** In den Hintergrundtexten stehen Werte von 2022 bis 2024 mit Jahreszahl, dazu Angaben wie der Stromverbrauch von Bitcoin. Einmal im Jahr nachsehen, alles steht in `erwachsen.js` in `WISSEN`.

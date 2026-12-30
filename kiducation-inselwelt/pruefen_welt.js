@@ -12,6 +12,7 @@
      affe        Ein Affe tippt, gräbt, baut, verkauft und wirft weg, wie er will. Danach muss die Geschichte noch zu schaffen sein
      kind        Ein Kind ohne Vorwissen tippt nur auf Nadel, Pfeil, Knopf und Fenster. Kommt es bis zum Ende jeder Insel?
      kampf       Fassung 15 bis 99: Lässt sich jede Kampfszene gewinnen, hält Licht die Gegner fern, was passiert nach einer Niederlage, bleiben die Jüngeren verschont?
+     kinderseite Die Fassung ohne Kämpfe: Bietet sie nur zwei Altersstufen an, taucht wirklich nirgends ein Kampf auf, lässt sie sich durchspielen?
      hausbau     Ein Haus nur durch Antippen, ohne Bauplan: Wird es erst mit Dach anerkannt?
      frei        Beide Arten des freien Spiels: Lässt sich alles sammeln, verkaufen, bauen und wieder laden?
      perlen      Freies Spiel auf der Schildkröteninsel: wechseln, säen, ernten, essen, sparen, Drachen, auf Tilda übers Meer
@@ -24,7 +25,7 @@
 'use strict';
 const fs = require('fs'), os = require('os'), pfad = require('path'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
-const ORDNER = fs.mkdtempSync(pfad.join(os.tmpdir(), 'inselwelt-')), PROBE = pfad.join(ORDNER, 'probe.html');
+const ORDNER = fs.mkdtempSync(pfad.join(os.tmpdir(), 'inselwelt-')), PROBE = pfad.join(ORDNER, 'probe.html'), KINDERPROBE = pfad.join(ORDNER, 'kinderseite.html');
 const fehler = [], melde = (t) => { if (fehler.indexOf(t) < 0) { fehler.push(t); console.log('  FEHLER ' + t); } };
 let browser;
 
@@ -36,7 +37,7 @@ async function seite(breite, hoehe, o) {
   if (offen >= PLAETZE) { await new Promise((r) => schlange.push(r)); } offen++; o = o || {}; const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: !!o.finger, reducedMotion: o.ruhig ? 'reduce' : 'no-preference' }), p = await c.newPage(); p.setDefaultTimeout(8000);
   if (o.saat) { await p.addInitScript((s) => { Math.random = () => { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }, o.saat); } /* gleicher Zufall, damit sich ein Fehler wiederholen lässt */
   p.on('pageerror', (e) => melde('Skriptfehler: ' + String(e.stack || e).slice(0, 400))); p.on('console', (m) => { if (m.type() === 'error') { melde('Konsole: ' + m.text().slice(0, 300)); } }); p.on('request', (r) => { if (!/^(file|data|about|blob):/.test(r.url())) { melde('Externe Anfrage: ' + r.url()); } });
-  if (!o.laeuft) { await p.addInitScript(() => { window.__stumm = true; }); } await p.goto('file://' + PROBE); return p;
+  if (!o.laeuft) { await p.addInitScript(() => { window.__stumm = true; }); } await p.goto('file://' + (o.datei || PROBE)); return p;
 }
 const ev = (p, t) => p.evaluate((t) => window.__welt.ev(t), t), zu = async (p) => { await p.context().close(); platzFrei(); };
 /* frei: 1 alle Blöcke sind da, 2 selbst sammeln. ab: 1 heißt, die Geschichte beginnt auf der Papageieninsel */
@@ -150,8 +151,8 @@ const ROBOTER = String.raw`(function () {
 })();`;
 const ANTWORTEN = "window.__robot.wahl = function (t, a) { var i = a.map(function (b) { return b.textContent; }); return /Bens Plan/.test(t) && i.indexOf('Nach Bens Plan') >= 0 ? i.indexOf('Nach Bens Plan') : i.indexOf('Zeig mir doch Bens Plan') >= 0 ? i.indexOf('Zeig mir doch Bens Plan') : i.indexOf('Weiter nach Bens Plan') >= 0 ? 0 : /Willst du ablegen/.test(t) ? i.indexOf('Leinen los!') : /trotzdem schlafen/.test(t) ? i.indexOf(window.__robot.muede ? 'Ja, gute Nacht!' : 'Nein, noch nicht') : -1; }";
 const AB = +(process.env.AB || 0), KARTEN = [26, 19, 13, 6][AB];
-async function durchspielen(stufe, reihe, laden) {
-  const p = await seite(900, 640), wer = ({ k: '6 bis 9', g: '10 bis 14', e: '15 bis 99' })[stufe] + (laden ? ' mit Laden' : ''), anfang = Date.now(); let alt = '', gleich = 0, schritte = 0, geladen = 0, letzter = '';
+async function durchspielen(stufe, reihe, laden, kinder) {
+  const p = await seite(900, 640, { datei: kinder ? KINDERPROBE : PROBE }), wer = ({ k: '6 bis 9', g: '10 bis 14', e: '15 bis 99' })[stufe] + (laden ? ' mit Laden' : '') + (kinder ? ' auf der Kinderseite' : ''), anfang = Date.now(); let alt = '', gleich = 0, schritte = 0, geladen = 0, letzter = '';
   await neuesSpiel(p, stufe, 0, AB); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, 'window.__robot.probe = ' + JSON.stringify(reihe));
   /* Merken, welche Schritte an die Reihe kommen: Keiner darf übersprungen werden */
   await ev(p, '(function(){var a=losgehen;window.__ge={};__ge[spiel.kapitel+"."+spiel.schritt]=1;losgehen=function(){__ge[spiel.kapitel+"."+spiel.schritt]=1;return a.apply(null,arguments)}})()');
@@ -217,6 +218,31 @@ async function kampf() {
     })()
   ]);
   console.log(`kampf: ${n} Prüfungen`);
+}
+
+/* ---------- kinderseite: die Fassung ohne Kämpfe ---------- */
+const KAMPFWORT = /kämpf|gegner|waffe|schwert|schleuder|rüstung|endboss|15 bis 99/i;
+async function kinderseite() {
+  let n = 0; const soll = (gut, t) => { n++; if (!gut) { melde('Kinderseite: ' + t); } }, sauber = async (p, wo) => { const t = await p.evaluate(() => document.getElementById('welt').innerText), f = t.match(KAMPFWORT); soll(!f, wo + ' spricht vom Kämpfen: ' + (f && t.slice(Math.max(0, f.index - 40), f.index + 40).replace(/\s+/g, ' '))); };
+  /* Die Dateien, die wirklich hochgeladen werden: Welche Altersstufen bieten sie an? */
+  await Promise.all([['kinderseite', 2, 0], ['bitucation', 3, 1]].map(async ([name, knoepfe, kampf]) => {
+    const p = await seite(900, 640, { datei: pfad.join(__dirname, 'fertig', name, 'index.html') });
+    for (const weg of ['Neues Abenteuer', 'Freies Spiel']) { await p.reload(); await p.click('text=' + weg); if (weg === 'Freies Spiel') { await p.click('.w-frei-2'); } const t = await p.locator('.w-startkasten').innerText(); soll(await p.locator('.w-alterknopf').count() === knoepfe && KAMPFWORT.test(t) === !!kampf, name + ', ' + weg + ': falsche Altersstufen ' + t.replace(/\s+/g, ' ')); }
+    soll(await p.evaluate(() => typeof window.__welt) === 'undefined', name + ' ist versehentlich eine Prüffassung'); await zu(p);
+  }));
+  await Promise.all([
+    (async () => {
+      const p = await seite(900, 640, { datei: KINDERPROBE }); await p.click('text=Für Erwachsene'); const t = await p.locator('.w-fenster').innerText(); soll(/Es gibt zwei Fassungen/.test(t) && /Kämpfe kommen nicht vor/.test(t) && !/15 bis 99|Comicfiguren/.test(t), 'Die Auskunft für Erwachsene passt nicht'); await p.keyboard.press('Escape');
+      /* Jede Welt, beide Altersstufen, eine ganze Nacht: kein Gegner, kein Leben, kein Wort davon */
+      for (const s of ['k', 'g']) { for (const i of [0, 1, 2, 3]) { const r = await ev(p, `(function () { spiel.stufe = '${s}'; startInsel = ${i}; spielNeu(0); spiel.stufe = '${s}'; if (${i}) { aufInsel(${i}); } platzNr = 1; losSpielen(true); redeZu(); fensterZu(true); spiel.uhr = 20; spiel.uhrSteht = true; for (var q = 0; q < 1200; q++) { simuliere(1 / 30); if (q % 6 === 0) { lichtNachholen(); } if (redeOffen) { redeZu(); } } zeige(1 / 30); return JSON.stringify([gegner.length, ui.leben.style.display, kaempft()]); })()`).then(JSON.parse); soll(!r[0] && r[1] === 'none' && !r[2], 'Fassung ' + s + ', Welt ' + (i + 1) + ': ' + r); await sauber(p, 'Welt ' + (i + 1)); } }
+      for (const [wo, tun] of [['Menü', 'menueZeigen()'], ['Hilfe', 'hilfeZeigen()'], ['Rucksack', "rucksackZeigen('rucksack')"], ['Werkstatt', "nimmAuf('kristall',9);nimmAuf('glitzer',4);nimmAuf('bretter',9);nimmAuf('stein',9);rucksackZeigen('werkstatt')"], ['Notizen', "spiel.gelernt=LERNKARTEN.map(function(l,i){return i});rucksackZeigen('notizen')"], ['Album', "rucksackZeigen('album')"]]) { await ev(p, 'fensterZu(true);' + tun); await sauber(p, wo); } await ev(p, 'fensterZu(true)');
+      for (const i of [0, 1, 2, 3]) { await ev(p, `inselWechseln(${i})`); for (const w of await ev(p, 'Object.keys(LADEN)')) { await ev(p, `fensterZu(true);ladenZeigen('${w}')`); await sauber(p, 'Laden von ' + w + ' in Welt ' + (i + 1)); } } await ev(p, 'fensterZu(true)');
+      /* Wer hier einen Spielstand der Fassung ab 15 lädt, spielt ihn ohne Kämpfe weiter */
+      const alt = await ev(p, `(function () { spiel.stufe = 'e'; startInsel = 0; spielNeu(0); spiel.stufe = 'e'; spiel.frei = 0; platzNr = 1; losSpielen(true); redeZu(); fensterZu(true); spiel.kapitel = 2; spiel.schritt = 3; D().szenen = {}; spiel.uhr = 21; spiel.uhrSteht = true; speichern(); zumAnfang(); return 1; })()`); await p.click('text=/^Weiterspielen/'); soll(alt && await ev(p, '(function(){for(var i=0;i<1200;i++){simuliere(1/30)}return spiel.stufe==="e"&&!gegner.length&&!szene&&!szeneOffen()})()'), 'Ein Spielstand ab 15 bringt Kämpfe mit'); await zu(p);
+    })(),
+    durchspielen('k', ['muschel'], false, true), durchspielen('g', mische(['palmblatt', 'apfel', 'brocken']).slice(0, 1).concat('muschel'), false, true)
+  ]);
+  console.log(`kinderseite: ${n} Prüfungen${fehler.some((f) => /^Kinderseite/.test(f)) ? '' : ', nirgends ein Kampf'}`);
 }
 
 /* ---------- affe ---------- */
@@ -656,9 +682,9 @@ async function groessen() {
 }
 
 (async () => {
-  const teile = { daten, insel, geschichte, speichern, affe, kind, kampf, hausbau, frei, perlen, sterne, klicks, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
+  const teile = { daten, insel, geschichte, speichern, affe, kind, kampf, kinderseite, hausbau, frei, perlen, sterne, klicks, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
-  execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); browser = await chromium.launch();
+  execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', KINDERPROBE, 'kinderseite']); browser = await chromium.launch();
   const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { platzFrei(); melde(t + ' abgebrochen: ' + String(e.message).split('\n').slice(0, 4).join(' ').slice(0, 300) + ' ' + ((String(e.stack).match(/pruefen_welt\.js:\d+/) || [''])[0])); } };
   /* Echte Klicks brauchen flüssige Bilder, deshalb laufen diese Teile vor den anderen */
   const echt = ['bedienung', 'frei', 'perlen', 'sterne'];
