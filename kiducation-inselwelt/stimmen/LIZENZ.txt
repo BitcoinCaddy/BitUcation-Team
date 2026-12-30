@@ -1,0 +1,6 @@
+Die Stimmen in diesem Ordner sind mit dem Computer erzeugt. Kein Mensch hat diese Sätze gesprochen.
+Sie gehören zum Spiel „Die Insel ohne Geld“ von KidUcation, einem Angebot von BitUcation (bitucation.com).
+
+Sprachmodell: Supertonic 3 von Supertone Inc., Lizenz BigScience Open RAIL-M (18. August 2022). Der Lizenzgeber erhebt keine Rechte
+an den erzeugten Aufnahmen. Die Lizenz verlangt, dass man offen sagt, dass sie vom Computer stammen. Bitte diesen Hinweis behalten.
+Hergestellt mit werkzeug/stimmen_sprechen.py.

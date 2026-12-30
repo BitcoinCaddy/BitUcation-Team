@@ -1,13 +1,14 @@
 /* Sammelt alles, was das Spiel vorlesen kann: Ein Roboter spielt jede Welt in jeder Altersstufe mehrmals durch, dazu kommen alle
-   Texte, die er nicht anklickt (Plaudereien, Tipps, Flaschenpost, Wissen). Heraus kommt eine Liste mit einzelnen Sätzen.
+   Texte, die er nicht anklickt (Plaudereien, Tipps, Flaschenpost, Wissen). Heraus kommt werkzeug/saetze.json, eine Liste mit einzelnen Sätzen.
 
      python3 bauen_welt.py --probe /tmp/probe.html
-     node werkzeug/stimmen_sammeln.js /tmp/probe.html /tmp/saetze.json [Durchläufe]
+     node werkzeug/stimmen_sammeln.js /tmp/probe.html [Durchläufe] [--frisch]
 
+   Was schon in der Liste steht, bleibt darin, denn Sätze mit seltenen Zahlen kommen nicht in jedem Durchlauf vor. Mit --frisch fängt sie neu an.
    Danach spricht werkzeug/stimmen_sprechen.py die Sätze, die es noch nicht gibt. Braucht Playwright mit Chromium. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), os = require('os');
-const [, , probe, ziel, laeufe] = process.argv, HIER = path.join(__dirname, '..'), PLAETZE = Math.max(2, os.cpus().length);
-const pruefer = fs.readFileSync(path.join(HIER, 'pruefen_welt.js'), 'utf8'), ROBOTER = eval(pruefer.match(/const ROBOTER = (String\.raw`[\s\S]*?`);/)[1]), ANTWORTEN = eval(pruefer.match(/const ANTWORTEN = ("[\s\S]*?");\n/)[1]);
+const frisch = process.argv.indexOf('--frisch') > 0, [probe, laeufe] = process.argv.slice(2).filter((a) => a !== '--frisch'), ziel = path.join(__dirname, 'saetze.json'), HIER = path.join(__dirname, '..'), PLAETZE = Math.max(2, os.cpus().length);
+const pruefer = fs.readFileSync(path.join(HIER, 'pruefen_welt.js'), 'utf8'), ROBOTER = eval(pruefer.match(/const ROBOTER = (String\.raw`[\s\S]*?`);/)[1]), ANTWORTEN = eval(pruefer.match(/const ANTWORTEN = ("[\s\S]*?");\n/)[1]), KAMPFWORT = eval(pruefer.match(/KAMPFWORT = (\/.*?\/[a-z]*)[,;]/)[1]);
 
 /* Statt zu lesen, merkt sich das Spiel jeden Satz mit der Stelle, an der er zuerst vorkam */
 const MITSCHRIFT = String.raw`(function(){window.__satz={};window.__merk=function(w,t,wo){if(!t){return}saetze(t).forEach(function(s){if(!s||!/[a-zäöüß0-9]/i.test(s)){return}var k=schluessel(w,s);if(!__satz[k]){__satz[k]=[hatGesicht(w)?w:'',s,wo===undefined?spiel.kapitel*100+spiel.schritt:wo]}})};
@@ -19,13 +20,35 @@ const LISTEN = String.raw`(function(){var insel0=spiel.insel,m=window.__merk,id;
     (BITTEN[i]||[]).forEach(function(b){m(b[0],'Gern! Bringst du mir '+wieviel(b)+'? '+b[4],wo);m(b[0],'Dafür bekommst du '+anzahl(muenze(),b[3])+' von mir. Aber nur heute!',wo);m('','Hier, für dich: '+anzahl(b[1],b[2]),wo);m(b[0],'Vielen Dank! Genau das hat mir gefehlt.',wo)});
     INSELN[i]&&m('',reiseZiel(i).text,wo)});spiel.insel=insel0;
   ['Tauschen','Einkaufen','Erzähl mir etwas!','Tschüss!','Kann ich dir helfen?','Geld wechseln','Zum Sparbuch','Oder:','Alles klar!','Darf ich auf dir reiten?'].forEach(function(t){m('',t,1)});m('zwick','Ich lese dir alles vor.',0);
+  for(id=1;id<=40;id++){m('zwick','Für eine einzige Axt bist du rund '+tausend(id*50)+' Schritte gelaufen.',100)}for(id=3;id<=12;id++){m('zwick','Und du hast '+id+'-mal getauscht.',100)}
+  for(id=5;id<=90;id++){m('yara','In '+zahlwort(gartenJahre())+' Jahren hast du '+id+' Körbe geerntet.',1600)}for(id=1;id<=18;id++){m('yara','Das macht '+anzahl('perle',id,2)+'!',1600)}
+  nachStufe(SUCHE).forEach(function(q){for(var i=1;i<q.ziel;i++){m('quibu',i+' ist kleiner als '+q.ziel+'.',2300);if(q.robos){m('','Alle prüfen nach: '+i+' ist kleiner als '+q.ziel+'.',2300)}}});
   RANG.forEach(function(r){m('zwick','Dein neuer Titel: '+r[1]+'! Den hast du dir verdient.',9400)});TILDASPRUCH.forEach(function(t){m('tilda',t,9200)});m('zwick','Schau dich um! Am Strand findest du manchmal eine Flaschenpost.',9400);m('plapper','Krah! Plapper merkt sich alles! Krah!',9100);
   FLASCHEN.forEach(function(f){if(f[0]&&(f[0]==='k')===gross()){return}m('',f[1],9500);f[2].forEach(function(t){m('',t,9500)});m('',f[3],9500)});WITZE.forEach(function(w){m('',w[0],9500);m('',w[1],9500)});m('','Flaschenpost!',9500);
   LERNKARTEN.forEach(function(l,i){var wo=i*100+99;m('',l.titel,wo);m('',kartenText(i),wo);if(erwachsen()&&WISSEN[i]){var w=WISSEN[i];m('','Mehr dazu: '+l.titel,wo);m('',w.mehr,wo);m('','Meisterfrage',wo);m('',w.f[0],wo);m('',w.f[1],wo);w.f[2].forEach(function(t){m('',t,wo)});m('','Das stimmt leider nicht.',wo);m('','Richtig! '+w.f[3],wo)}});
   for(id in FUNDTEXT){m('',DING[id].n.charAt(0).toUpperCase()+DING[id].n.slice(1)+'!',400);m('',FUNDTEXT[id],400);m('',FUNDZEIT[id],400)}['obersten','zweiten','dritten','vierten','untersten'].forEach(function(t){m('','Gefunden in der '+t+' Kammer.',400)});
   if(erwachsen()&&MIT_KAMPF){for(id in GEGNER){if(GEGNER[id].was){m('zwick',GEGNER[id].was,9400)}}}hilfeZeigen();fensterText(fensterOffen.e).forEach(function(t){m('',t,9400)});fensterZu(true)})()`;
 /* Feste Ziele, Tipps und Meldungen direkt aus den Quellen */
-const quellen = fs.readdirSync(path.join(HIER, 'quelle/js')).map((n) => fs.readFileSync(path.join(HIER, 'quelle/js', n), 'utf8')).join('\n'), feste = [];
+const dateien = fs.readdirSync(path.join(HIER, 'quelle/js')).map((n) => [n, fs.readFileSync(path.join(HIER, 'quelle/js', n), 'utf8')]), quellen = dateien.map((d) => d[1]).join('\n'), feste = [];
+/* Dazu alle Gesprächszeilen, auch solche, die der Roboter nie erreicht: ['wer', Laune, Text, Zusatz ab 10], frage('wer', Laune, Text, Antworten) und raetsel('wer', Text, richtig, falsch, Lob) */
+function elemente(q, i) { /* ab der öffnenden Klammer: was zwischen den Kommas steht */
+  const l = []; let tiefe = 0, a = i + 1, s = '';
+  for (; i < q.length; i++) { const c = q[i]; if (s) { if (c === '\\') { i++; } else if (c === s) { s = ''; } } else if (c === "'" || c === '"') { s = c; } else if ('([{'.includes(c)) { tiefe++; } else if (')]}'.includes(c)) { if (!--tiefe) { l.push(q.slice(a, i).trim()); return l; } } else if (c === ',' && tiefe === 1) { l.push(q.slice(a, i).trim()); a = i + 1; } }
+  return l;
+}
+/* Die festen Texte aus einem Ausdruck wie 'a' oder wenn ? 'a' : 'b' oder 'a' + (wenn ? 'b' : 'c'). Steckt in einem Zweig etwas Gerechnetes, fällt er weg */
+function texte(t) {
+  t = (t || '').trim(); const m = t.match(/^'((?:[^'\\]|\\.)*)'$/); if (m) { return [eval(t)]; } if (t[0] === '(' && elemente(t, 0).length && t.length === t.lastIndexOf(')') + 1) { let d = 0, s = '', zu = -1; for (let i = 0; i < t.length && zu < 0; i++) { const c = t[i]; if (s) { if (c === '\\') { i++; } else if (c === s) { s = ''; } } else if (c === "'") { s = c; } else if (c === '(') { d++; } else if (c === ')' && !--d) { zu = i; } } if (zu === t.length - 1) { return texte(t.slice(1, -1)); } }
+  const plus = []; let tiefe = 0, s = '', frage = -1, offen = 0;
+  for (let i = 0; i < t.length; i++) { const c = t[i]; if (s) { if (c === '\\') { i++; } else if (c === s) { s = ''; } } else if (c === "'" || c === '"') { s = c; } else if ('([{'.includes(c)) { tiefe++; } else if (')]}'.includes(c)) { tiefe--; } else if (tiefe) { continue; } else if (c === '?') { if (frage < 0) { frage = i; } offen++; } else if (c === ':' && offen && !--offen) { return texte(t.slice(frage + 1, i)).concat(texte(t.slice(i + 1))); } else if (c === '+' && frage < 0) { plus.push(i); } }
+  if (!plus.length) { return []; } const teile = [-1].concat(plus).map((p, i) => texte(t.slice(p + 1, plus[i]))); return teile.reduce((l, n) => (l.length * n.length > 40 ? [] : l.flatMap((y) => n.map((z) => y + z))), ['']);
+}
+function zeilen(namen) {
+  const wer = new RegExp("(\\[|frage\\(|raetsel\\()'(" + namen.join('|') + ")', ", 'g'), kennung = new Set(namen), merk = (w, t, s) => { if (!kennung.has(t)) { feste.push([w, t, s]); } };
+  for (const [name, q] of dateien) { const alle = /^(erwachsen|kampf)\.js$/.test(name) ? 'e' : 'kge'; for (const m of q.matchAll(wer)) { const l = elemente(q, m.index + m[1].length - 1), w = m[2];
+    if (m[1] === '[') { texte(l[2]).forEach((t) => merk(w, t, alle)); texte(l[3]).forEach((t) => merk(w, t, alle === 'e' ? 'e' : 'ge')); } else if (m[1] === 'frage(') { texte(l[2]).forEach((t) => merk(w, t, alle)); if (l[3] && l[3][0] === '[') { elemente(l[3], 0).filter((a) => a[0] === '[').forEach((a) => texte(elemente(a, 0)[0]).forEach((t) => merk('', t, alle))); } }
+    else { [l[1], l[4]].forEach((x) => texte(x).forEach((t) => merk(w, t, alle))); texte(l[2]).concat(l[3] && l[3][0] === '[' ? elemente(l[3], 0).flatMap(texte) : []).forEach((t) => merk('', t, alle)); merk(w, 'Hm, das glaube ich nicht.', alle); } } }
+}
 for (const [muster, wer] of [[/\bmelde\('((?:[^'\\]|\\.)*)'[,)]/g, ''], [/\bziel: '((?:[^'\\]|\\.)*)'[,} ]/g, ''], [/\btipp: '((?:[^'\\]|\\.)*)'[,} ]/g, 'zwick']]) { for (const t of quellen.matchAll(muster)) { feste.push([wer, eval("'" + t[1] + "'")]); } }
 
 async function spielen(browser, stufe, insel, saat) {
@@ -37,9 +60,12 @@ async function spielen(browser, stufe, insel, saat) {
   const s = JSON.parse(await ev('JSON.stringify(__satz)')); await seite.close(); if (!ende || fehler.length) { console.log('ACHTUNG', stufe, insel, saat, ende ? '' : 'nicht fertig geworden', fehler[0] || ''); } return [stufe, s];
 }
 (async () => {
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), auftraege = [], alle = {}; for (let s = 1; s <= +(laeufe || 6); s++) { for (const st of 'kge') { for (let i = 0; i < 4; i++) { auftraege.push([st, i, s]); } } }
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), auftraege = [], alle = {}; if (!frisch && fs.existsSync(ziel)) { JSON.parse(fs.readFileSync(ziel, 'utf8')).forEach((x) => { alle[x.k] = x; }); } const vorher = Object.keys(alle).length; for (let s = 1; s <= +(laeufe || 6); s++) { for (const st of 'kge') { for (let i = 0; i < 4; i++) { auftraege.push([st, i, s]); } } }
   await Promise.all(Array.from({ length: PLAETZE }, async () => { while (auftraege.length) { const [st, s] = await spielen(browser, ...auftraege.shift()); for (const k in s) { const a = alle[k] || (alle[k] = { k, w: s[k][0], t: s[k][1], s: '', n: s[k][2] }); if (a.w !== s[k][0] || a.t !== s[k][1]) { throw new Error('Zwei Sätze mit demselben Schlüssel: ' + a.t + ' / ' + s[k][1]); } if (a.s.indexOf(st) < 0) { a.s += st; } a.n = Math.min(a.n, s[k][2]); } } }));
-  const seite = await browser.newPage(); await seite.goto('file://' + path.resolve(probe)); const rest = await seite.evaluate((l) => l.map(([w, t]) => window.__welt.ev('saetze(' + JSON.stringify(t) + ')').map((s) => [window.__welt.ev('schluessel(' + JSON.stringify(w) + ',' + JSON.stringify(s) + ')'), w, s])).flat(), feste); for (const [k, w, t] of rest) { if (!alle[k] && /[a-zäöüß]{2}/i.test(t)) { alle[k] = { k, w, t, s: 'kge', n: 9600 }; } }
+  const seite = await browser.newPage(); await seite.goto('file://' + path.resolve(probe)); zeilen(await seite.evaluate(() => window.__welt.ev("Object.keys(LEUTE).concat(Object.keys(GEGNER),['zwick','plapper','tilda'])"))); const rest = await seite.evaluate((l) => l.map(([w, t, st]) => window.__welt.ev('saetze(' + JSON.stringify(t) + ')').map((s) => [window.__welt.ev('schluessel(' + JSON.stringify(w) + ',' + JSON.stringify(s) + ')'), w, s, st || 'kge'])).flat(), feste);
+  for (const [k, w, t, s] of rest) { if (!alle[k] && /[a-zäöüß]{2}/i.test(t)) { alle[k] = { k, w, t, s, n: 9600 }; } }
+  /* Was vom Kämpfen handelt, kommt nie in den Ordner der Kinderseite */
+  Object.values(alle).forEach((x) => { x.s = ['k', 'g', 'e'].filter((q) => x.s.indexOf(q) >= 0).join(''); if ((KAMPFWORT.test(x.t) || /roten Ausrufezeichen|gibt dir Leben/.test(x.t)) && x.s !== 'e') { if (x.n < 9600) { console.log('ACHTUNG, kommt bei 6 bis 14 vor: ' + x.t); } x.s = 'e'; } });
   await browser.close(); const l = Object.values(alle).sort((a, b) => a.n - b.n || (a.t < b.t ? -1 : 1)); fs.writeFileSync(ziel, '[\n' + l.map((x) => JSON.stringify(x)).join(',\n') + '\n]\n'); const summe = (f) => { const q = l.filter(f); return q.length + ' Sätze, ' + q.reduce((s, x) => s + x.t.length, 0) + ' Zeichen'; };
-  console.log('Alles:', summe(() => true)); console.log('für 6 bis 14:', summe((x) => /[kg]/.test(x.s))); console.log('nur ab 15:', summe((x) => x.s === 'e'));
+  console.log('Neu in der Liste:', l.length - vorher); console.log('Alles:', summe(() => true)); console.log('für 6 bis 14:', summe((x) => /[kg]/.test(x.s))); console.log('nur ab 15:', summe((x) => x.s === 'e'));
 })();

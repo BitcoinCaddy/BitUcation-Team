@@ -24,7 +24,7 @@ if ( ! defined( 'BITU_INSEL_PFAD' ) ) {
 	define( 'BITU_INSEL_PFAD', 'insel' );
 }
 define( 'BITU_INSEL_VERSION', '{{VERSION}}' );
-/* Von hier holt der Server die Tondateien. Jede wird mit ihrer Prüfsumme verglichen */
+/* Von hier holt der Server die Tondateien, ein Archiv mit fester Nummer. Jede Datei wird mit ihrer Prüfsumme verglichen */
 if ( ! defined( 'BITU_INSEL_QUELLE' ) ) {
 	define( 'BITU_INSEL_QUELLE', '{{QUELLE}}' );
 }
@@ -152,38 +152,76 @@ function bitu_insel_stimmen_offen() {
 	}
 	return array_merge( $offen, $zuletzt );
 }
-/* Holt genau eine Datei. Der Knopf im Admin-Bereich ruft das so oft auf, bis nichts mehr fehlt */
+/* Der Knopf im Admin-Bereich ruft das so oft auf, bis nichts mehr fehlt: Zuerst kommt das Archiv von GitHub, mit einer einzigen Anfrage.
+   Danach wird es in Häppchen von wenigen Sekunden ausgepackt, damit kein Zeitlimit des Servers zuschlägt */
 add_action( 'wp_ajax_bitu_insel_stimme', 'bitu_insel_stimme_holen' );
 function bitu_insel_stimme_holen() {
 	check_ajax_referer( 'bitu_insel_stimme' );
 	if ( ! current_user_can( 'install_plugins' ) ) {
 		wp_send_json_error( 'Dafür fehlt dir die Berechtigung.', 403 );
 	}
-	$offen = bitu_insel_stimmen_offen();
-	if ( ! $offen ) {
+	list( $pfad ) = bitu_insel_lager();
+	$archiv       = $pfad . 'archiv-' . substr( md5( BITU_INSEL_QUELLE ), 0, 8 ) . '.zip';
+	$offen        = bitu_insel_stimmen_offen();
+	$rest         = count( $offen );
+	if ( ! $rest ) {
 		bitu_insel_stimmen_aufraeumen();
 		wp_send_json_success( array( 'offen' => 0 ) );
 	}
-	list( $ordner, $name ) = $offen[0];
-	$liste                 = bitu_insel_stimmen_liste();
-	$soll                  = $liste[ $ordner ][ $name ];
-	list( $pfad )          = bitu_insel_lager();
-	$antwort               = wp_remote_get( BITU_INSEL_QUELLE . $ordner . '/' . $name, array( 'timeout' => 30 ) );
-	if ( is_wp_error( $antwort ) || 200 !== (int) wp_remote_retrieve_response_code( $antwort ) ) {
-		wp_send_json_error( 'Der Server konnte ' . $name . ' nicht holen: ' . ( is_wp_error( $antwort ) ? $antwort->get_error_message() : 'Antwort ' . wp_remote_retrieve_response_code( $antwort ) ) );
+	if ( ! class_exists( 'ZipArchive' ) ) {
+		wp_send_json_error( 'Auf dem Server fehlt die PHP-Erweiterung „zip“.' );
 	}
-	$daten = wp_remote_retrieve_body( $antwort );
-	if ( strlen( $daten ) !== (int) $soll[0] || hash( 'sha256', $daten ) !== $soll[1] ) {
-		wp_send_json_error( $name . ' ist beschädigt angekommen.' );
+	if ( ! is_file( $archiv ) ) {
+		if ( ! wp_mkdir_p( $pfad ) || ! wp_is_writable( $pfad ) ) {
+			wp_send_json_error( 'Im Ordner uploads darf nicht geschrieben werden.' );
+		}
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 300 ); // phpcs:ignore
+		}
+		$antwort = wp_remote_get( BITU_INSEL_QUELLE, array( 'timeout' => 240, 'stream' => true, 'filename' => $archiv . '.teil' ) );
+		if ( is_wp_error( $antwort ) || 200 !== (int) wp_remote_retrieve_response_code( $antwort ) ) {
+			wp_delete_file( $archiv . '.teil' );
+			wp_send_json_error( 'Der Server konnte die Stimmen nicht holen: ' . ( is_wp_error( $antwort ) ? $antwort->get_error_message() : 'Antwort ' . wp_remote_retrieve_response_code( $antwort ) ) . '.' );
+		}
+		rename( $archiv . '.teil', $archiv ); // phpcs:ignore
+		wp_send_json_success( array( 'offen' => $rest ) );
 	}
-	if ( ! wp_mkdir_p( $pfad . $ordner ) || false === file_put_contents( $pfad . $ordner . '/' . $name, $daten, LOCK_EX ) ) {
-		wp_send_json_error( 'Im Ordner uploads darf nicht geschrieben werden.' );
+	$zip = new ZipArchive();
+	if ( true !== $zip->open( $archiv ) ) {
+		wp_delete_file( $archiv );
+		wp_send_json_error( 'Das Archiv ist beschädigt angekommen.' );
 	}
-	wp_send_json_success( array( 'offen' => count( $offen ) - 1 ) );
+	$oben  = strtok( (string) $zip->getNameIndex( 0 ), '/' );
+	$liste = bitu_insel_stimmen_liste();
+	$ende  = microtime( true ) + 4;
+	foreach ( $offen as $o ) {
+		list( $ordner, $name ) = $o;
+		$soll                  = $liste[ $ordner ][ $name ];
+		$daten                 = $zip->getFromName( $oben . '/kiducation-inselwelt/' . $ordner . '/' . $name );
+		if ( false === $daten || strlen( $daten ) !== (int) $soll[0] || hash( 'sha256', $daten ) !== $soll[1] ) {
+			$zip->close();
+			wp_delete_file( $archiv );
+			wp_send_json_error( $name . ' ist beschädigt angekommen.' );
+		}
+		if ( ! wp_mkdir_p( $pfad . $ordner ) || false === file_put_contents( $pfad . $ordner . '/' . $name, $daten, LOCK_EX ) ) {
+			$zip->close();
+			wp_send_json_error( 'Im Ordner uploads darf nicht geschrieben werden oder der Speicherplatz ist voll.' );
+		}
+		--$rest;
+		if ( microtime( true ) > $ende ) {
+			break;
+		}
+	}
+	$zip->close();
+	if ( ! $rest ) {
+		bitu_insel_stimmen_aufraeumen();
+	}
+	wp_send_json_success( array( 'offen' => $rest ) );
 }
-/* Alte Pakete weg, die in der neuen Liste nicht mehr stehen */
+/* Archive weg und alte Pakete, die in der neuen Liste nicht mehr stehen */
 function bitu_insel_stimmen_aufraeumen() {
 	list( $pfad ) = bitu_insel_lager();
+	array_map( 'wp_delete_file', (array) glob( $pfad . 'archiv-*' ) );
 	foreach ( bitu_insel_stimmen_liste() as $ordner => $dateien ) {
 		foreach ( (array) glob( $pfad . $ordner . '/*.mp3' ) as $alt ) {
 			if ( ! isset( $dateien[ basename( $alt ) ] ) ) {
@@ -203,6 +241,7 @@ function bitu_insel_weg() {
 			rmdir( $pfad . $ordner );
 		}
 	}
+	array_map( 'wp_delete_file', (array) glob( $pfad . 'archiv-*' ) );
 	if ( is_dir( $pfad ) ) {
 		rmdir( $pfad );
 	}
@@ -247,7 +286,7 @@ function bitu_insel_hinweis() {
 	bitu_insel_stimmen_hinweis();
 }
 function bitu_insel_stimmen_hinweis() {
-	if ( ! current_user_can( 'install_plugins' ) || ! bitu_insel_stimmen_liste() || ( '-' !== bitu_insel_stimmen_orte() && ! is_dir( bitu_insel_lager()[0] ) ) ) {
+	if ( ! current_user_can( 'install_plugins' ) || ! bitu_insel_stimmen_liste() || false !== strpos( bitu_insel_stimmen_orte(), '/bitucation-insel-stimmen/' ) ) {
 		return; /* Die Stimmen kommen aus dem Zusatz-Plugin */
 	}
 	$offen = bitu_insel_stimmen_offen();
@@ -263,18 +302,18 @@ function bitu_insel_stimmen_hinweis() {
 	?>
 	<script>
 	(function () {
-		var k = document.getElementById('bitu-insel-stimmen'), b = k.querySelector('button'), s = k.querySelector('[role=status]'), alle = <?php echo (int) count( $offen ); ?>, versuch = 0;
+		var k = document.getElementById('bitu-insel-stimmen'), b = k.querySelector('button'), s = k.querySelector('[role=status]'), alle = <?php echo (int) count( $offen ); ?>, zuletzt = alle, versuch = 0;
 		function weiter() {
 			var x = new XMLHttpRequest(); x.open('POST', ajaxurl); x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
 			x.onload = x.onerror = function () {
 				var a = null; try { a = JSON.parse(x.responseText); } catch (e) { a = null; }
-				if (a && a.success) { versuch = 0; if (!a.data.offen) { s.textContent = 'Fertig. Das Spiel kann jetzt vorlesen.'; b.style.display = 'none'; if (alle) { alle = 0; weiter(); } return; } s.textContent = Math.round((alle - a.data.offen) / alle * 100) + ' Prozent'; weiter(); return; }
+				if (a && a.success) { if (a.data.offen < zuletzt) { zuletzt = a.data.offen; versuch = 0; } if (!a.data.offen) { s.textContent = 'Fertig. Das Spiel kann jetzt vorlesen.'; b.style.display = 'none'; if (alle) { alle = 0; weiter(); } return; } s.textContent = Math.round((alle - a.data.offen) / alle * 100) + ' Prozent'; weiter(); return; }
 				if (++versuch < 4) { window.setTimeout(weiter, 1500 * versuch); return; }
-				s.textContent = (a && a.data ? a.data : 'Der Server antwortet nicht.') + ' Versuch es noch einmal. Klappt es nicht, installiere stattdessen das Plugin bitucation-insel-stimmen.zip.'; b.disabled = false; versuch = 0;
+				s.textContent = (a && a.data ? a.data : 'Der Server antwortet nicht.') + ' Versuch es noch einmal. Klappt es nicht, installiere stattdessen das Plugin bitucation-insel-stimmen.zip.'; b.disabled = false; versuch = 0; zuletzt = alle;
 			};
 			x.send('action=bitu_insel_stimme&_ajax_nonce=<?php echo esc_js( wp_create_nonce( 'bitu_insel_stimme' ) ); ?>');
 		}
-		b.addEventListener('click', function () { b.disabled = true; s.textContent = '0 Prozent'; weiter(); });
+		b.addEventListener('click', function () { b.disabled = true; s.textContent = 'Wird heruntergeladen …'; weiter(); });
 	})();
 	</script>
 	<?php

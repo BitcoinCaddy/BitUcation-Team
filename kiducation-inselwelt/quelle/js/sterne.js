@@ -69,7 +69,7 @@ function raketenplatzBauen() {
 function raketeAufstellen() { var o = raketenOrt(); if (!o || raketenflug || !(spiel.frei || D().rakete)) { return; } if (spiel.insel === 2) { raketenplatzBauen(); } if (hol(o[0], raketenHoehe() + 8, o[1]) !== B.rot) { raketeStellen(o, raketenHoehe(), true); } }
 function raketeFragen() {
   var hin = spiel.insel === 3 ? 2 : 3; if (!raketeDa() || schlaeft) { return; } if (!spiel.frei && spiel.insel === 2 && !D().urkunde3) { return; }
-  frage(hin === 3 ? 'zwick' : 'zwick', '', hin === 3 ? 'Alles angeschnallt! Fliegen wir in die Sternenwelt?' : 'Geht es zurück zur Schildkröteninsel?', [[hin === 3 ? 'Auf zu den Sternen!' : 'Ab nach Hause!', function () { raketenstart(hin); }, 'rakete'], ['Ich bleibe noch hier', function () { }, 'haus']]);
+  frage('zwick', '', hin === 3 ? 'Alles angeschnallt! Fliegen wir in die Sternenwelt?' : 'Geht es zurück zur Schildkröteninsel?', [[hin === 3 ? 'Auf zu den Sternen!' : 'Ab nach Hause!', function () { raketenstart(hin); }, 'rakete'], ['Ich bleibe noch hier', function () { }, 'haus']]);
 }
 function zurRakete() { var o = raketenOrt(); if (amRakete()) { raketeFragen(); return; } geheNach(function (a, b, c) { return Math.max(Math.abs(a - o[0]), Math.abs(c - o[1])) <= 4; }, o[0], o[1] + 3, raketeFragen); }
 /* Start: drei, zwei, eins, los. Dann wird es dunkel und die andere Welt lädt */

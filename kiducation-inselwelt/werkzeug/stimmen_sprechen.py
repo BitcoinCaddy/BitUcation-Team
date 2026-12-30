@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Spricht die Sätze aus stimmen_sammeln.js und packt sie als MP3 in den Ordner stimmen/.
+"""Spricht die Sätze aus werkzeug/saetze.json und packt sie als MP3 in den Ordner stimmen/. Die Liste schreibt stimmen_sammeln.js.
 
     pip install sherpa-onnx numpy soxr soundfile          dazu das Programm ffmpeg
-    python3 werkzeug/stimmen_sprechen.py saetze.json MODELLE LAGER [--teil 1/4]     sprechen und gegenhören
-    python3 werkzeug/stimmen_sprechen.py saetze.json MODELLE LAGER --packen         MP3-Pakete schreiben
+    python3 werkzeug/stimmen_sprechen.py MODELLE LAGER [--teil 1/4]     sprechen und gegenhören
+    python3 werkzeug/stimmen_sprechen.py MODELLE LAGER --packen         MP3-Pakete schreiben
 
-LAGER ist ein Ordner für die Aufnahmen in voller Qualität. Was dort schon liegt, wird nicht noch einmal gesprochen. Sind nur ein paar
-Sätze neu, geht es also schnell. MODELLE enthält zwei entpackte Archive aus den Veröffentlichungen von github.com/k2-fsa/sherpa-onnx:
+Gesprochen wird nur, was in stimmen/ und stimmen-ab15/ noch fehlt. Sind ein paar Sätze neu, dauert das eine Minute. Mit --alles-neu
+werden alle neu gesprochen, zum Beispiel nach einer Änderung an der Besetzung, das dauert eine gute Stunde. LAGER ist ein Ordner für
+die neuen Aufnahmen in voller Qualität. Was dort liegt, geht beim Packen vor. MODELLE enthält zwei entpackte Archive aus den Veröffentlichungen von github.com/k2-fsa/sherpa-onnx:
 
     tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2       spricht (Supertone, Lizenz OpenRAIL-M)
     asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2         hört gegen (NVIDIA, Lizenz CC BY 4.0)
@@ -44,6 +45,7 @@ BESETZUNG = {
     'nebelkoenig': (6, 0.82, 0.72, 'hall'), 'sturmgeist': (2, 0.82, 0.8, 'hall'), 'oberlangfinger': (9, 1.12, 0.78, ''), 'nimmersatt': (6, 0.76, 0.75, 'rau'),
 }
 SCHNELLER_AB_15 = 1.1     # Sätze, die nur in der Fassung ab 15 vorkommen
+HOECHSTENS = 17.5         # Zeichen in der Sekunde. Kurze Sätze spricht das Modell gern hastig, die werden beim Packen gedehnt
 
 # ---------- Zahlen und Abkürzungen ausschreiben ----------
 EINS = 'null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn'.split()
@@ -90,6 +92,7 @@ def sprechtext(t):
     t = re.sub(r'(?<![\d.,])1 (?=([A-Za-zäöüÄÖÜß]+))', lambda m: ('eins' if m[1] in ('von', 'und', 'die') else 'eine' if m[1] == 'ab' else EIN.get(m[1], 'ein')) + ' ', t)
     t = re.sub(r'\d+(?:\.\d{3})*(?:,\d+)?', lambda m: zahltext(m[0]), t)
     t = t.replace('MEHR', 'Mehr').replace('AWO', 'Awo').replace('TAN', 'Tan')
+    t = re.sub(r'\b([Pp])s+t\b', r'\1scht', t)     # „Psst“ klänge sonst wie „Pist“
     t = re.sub(r'([a-zäöüß])$', r'\1.', t.strip())
     return t[:1].upper() + t[1:]
 
@@ -161,6 +164,7 @@ class Sprecher:
     def __init__(self, modelle):
         import sherpa_onnx
         self.so = sherpa_onnx
+        self.vorsatz = None
         s = os.path.dirname(glob.glob(modelle + '/**/duration_predictor.int8.onnx', recursive=True)[0]) + '/'
         h = os.path.dirname(glob.glob(modelle + '/**/joiner.int8.onnx', recursive=True)[0]) + '/'
         self.tts = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(num_threads=1, supertonic=sherpa_onnx.OfflineTtsSupertonicModelConfig(
@@ -178,11 +182,17 @@ class Sprecher:
         y = soxr.resample(y, a.sample_rate * groesse, RATE, quality='VHQ')   # schneller abgespielt klingt die Figur kleiner, das Tempo ist vorher ausgeglichen
         return pegel(klang(dehnen(kuerzen(y), min(1.0, tempo / groesse / LANGSAMSTENS)), art, np.random.default_rng(7)))
 
-    def hoere(self, y):
+    def hoere(self, y, kurz=False):
+        """Einzelne Wörter hält die Spracherkennung gern für Englisch. Darum steht dann ein deutscher Satz davor"""
+        vor = []
+        if kurz:
+            if self.vorsatz is None:
+                self.vorsatz = self.sprich('taler', 'Das nächste deutsche Wort heißt:')
+            vor = [self.vorsatz, np.zeros(5000, np.float32)]
         s = self.ohr.create_stream()
-        s.accept_waveform(16000, soxr.resample(np.concatenate([np.zeros(4000, np.float32), y, np.zeros(8000, np.float32)]), RATE, 16000).astype(np.float32))
+        s.accept_waveform(16000, soxr.resample(np.concatenate([np.zeros(4000, np.float32)] + vor + [y, np.zeros(8000, np.float32)]), RATE, 16000).astype(np.float32))
         self.ohr.decode_stream(s)
-        return s.result.text.strip()
+        return re.sub(r'^.*?hei(?:ß|ss)t[:,.]?\s*', '', s.result.text.strip()) if kurz else s.result.text.strip()
 
 
 HOERT = [('captain', 'käptn'), ('capt n', 'käptn'), ('capn', 'käptn'), ('%', ' prozent '), ('€', ' euro '), ('ß', 'ss'), ('ph', 'f'), ('c', 'k'), ('th', 't'), ('y', 'i'), ('ie', 'i'), ('ah', 'a'), ('oh', 'o'), ('eh', 'e'), ('ih', 'i'), ('uh', 'u'), ('äh', 'ä'), ('öh', 'ö'), ('üh', 'ü'), ('aa', 'a'), ('ee', 'e'), ('oo', 'o'), ('dt', 't'), ('tt', 't'), ('ll', 'l'), ('mm', 'm'), ('nn', 'n'), ('ss', 's'), ('ff', 'f'), ('pp', 'p'), ('rr', 'r'), ('kk', 'k'), ('ä', 'e'), ('v', 'f'), ('w', 'f'), ('z', 's'), ('d', 't'), ('b', 'p'), ('g', 'k'), ('h', '')]
@@ -210,33 +220,58 @@ def abstand(a, b):
     return min(1.0, d[len(b)] / len(a))
 
 
+def doppelt(t):
+    """Wie oft ein Wort zweimal hintereinander steht. Sprechmodelle verhaspeln sich gern so"""
+    return len(re.findall(r'\b(\w+)[,.!?]? \1\b', t.lower()))
+
+
 def aufnahme(lager, x):
     """Dateiname im Lager. Ändert sich Text, Stimme oder Tempo, entsteht eine neue Aufnahme"""
     m = json.dumps([sprechtext(x['t']), BESETZUNG.get(x['w'], BESETZUNG['']), x['s'] == 'e'], ensure_ascii=False)
     return os.path.join(lager, x['k'] + '-' + hashlib.sha1(m.encode()).hexdigest()[:8] + '.flac')
 
 
-def sprechen(saetze, modelle, lager, teil, nummer):
+def vorhandene():
+    """Die Stücke aus den jetzigen Paketen: Schlüssel und MP3"""
+    stuecke = {}
+    for ordner in ('stimmen', 'stimmen-ab15'):
+        wo = os.path.join(HIER, ordner)
+        if not os.path.exists(os.path.join(wo, 'liste.json')):
+            continue
+        with open(os.path.join(wo, 'liste.json'), encoding='utf-8') as f:
+            pakete = json.load(f)['pakete']
+        for p in pakete:
+            with open(os.path.join(wo, p[0]), 'rb') as f:
+                daten = f.read()
+            ab = 0
+            for i in range(3, len(p), 2):
+                stuecke[p[i]] = daten[ab:ab + p[i + 1]]
+                ab += p[i + 1]
+    return stuecke
+
+
+def sprechen(saetze, modelle, lager, teil, nummer, alles_neu=False):
     os.makedirs(lager, exist_ok=True)
     s = None
+    da = {} if alles_neu else vorhandene()
     zeilen = open(os.path.join(lager, 'gehoert-%d.jsonl' % teil), 'a', encoding='utf-8')
     for x in saetze[teil - 1::nummer]:
         text = sprechtext(x['t'])
         flott = SCHNELLER_AB_15 if x['s'] == 'e' else 1.0
         ziel = aufnahme(lager, x)
-        if os.path.exists(ziel):
+        if os.path.exists(ziel) or x['k'] in da:
             continue
         s = s or Sprecher(modelle)
         bester = None
         for v in range(5):
             y = s.sprich(x['w'], text, 8 + 2 * v, flott)
-            g = s.hoere(y)
-            kurz = len(lautschrift(text)) < 5
+            kurz = len(lautschrift(text)) < 11
+            g = s.hoere(y, kurz)
             tempo = len(text) / (len(y) / RATE)
-            a = abstand(text, g) + (0.5 if not kurz and not 4 < tempo < 22 else 0)
+            a = abstand(text, g) + (0.5 if not kurz and not 4 < tempo < 24 else 0) + 0.3 * max(0, doppelt(g) - doppelt(text))
             if bester is None or a < bester[0]:
                 bester = (a, y, g, v + 1)
-            if a <= 0.06 or (kurz and v >= 1):
+            if a <= (0.2 if kurz else 0.06):
                 break
         soundfile.write(ziel + '.neu', bester[1], RATE, format='FLAC', subtype='PCM_16')
         os.replace(ziel + '.neu', ziel)
@@ -259,22 +294,29 @@ def gruppe(x):
     return 'e' if x['s'] == 'e' else 'a' if 'k' in x['s'] and 'g' in x['s'] else 'k' if 'k' in x['s'] else 'g'
 
 
-def packen(saetze, lager, ziel, guete='8', groesse=600000):
+def packen(saetze, lager, ziel, guete='9', groesse=600000):
     """Ein Paket enthält Sätze aus demselben Kapitel für dieselbe Altersstufe, damit das Spiel nur lädt, was es bald braucht.
     Kapitel 91 bis 94 sind die Plaudereien der vier Welten, ab 95 steht, was überall vorkommen kann. Das kommt in kleinere Pakete"""
     from concurrent.futures import ThreadPoolExecutor
 
+    alt = vorhandene()
+
     def kodiert(x):
         von = aufnahme(lager, x)
-        nach = von[:-5] + '-v%s.mp3' % guete
+        if not os.path.exists(von):
+            return alt[x['k']]
+        text = sprechtext(x['t'])
+        hast = len(text) / max(0.2, soundfile.info(von).duration - 0.15) / (HOECHSTENS * (SCHNELLER_AB_15 if x['s'] == 'e' else 1.0))
+        dehnung = max(0.8, 1 / hast) if len(text) > 9 and hast > 1.03 else 1.0
+        nach = von[:-5] + '-v%s-%d.mp3' % (guete, round(dehnung * 1000))
         if not os.path.exists(nach):
             # Der Kopf mit der Länge (Xing) muss sein, sonst raten manche Browser die Dauer falsch
-            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', von, '-map_metadata', '-1', '-ac', '1', '-ar', str(RATE), '-c:a', 'libmp3lame', '-q:a', guete, '-id3v2_version', '0', '-write_xing', '1', '-f', 'mp3', nach + '.neu'], check=True)
+            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', von] + (['-af', DEHNER % dehnung] if dehnung < 1 else []) + ['-map_metadata', '-1', '-ac', '1', '-ar', str(RATE), '-c:a', 'libmp3lame', '-q:a', guete, '-id3v2_version', '0', '-write_xing', '1', '-f', 'mp3', nach + '.neu'], check=True)
             os.replace(nach + '.neu', nach)
         with open(nach, 'rb') as f:
             return f.read()
 
-    fehlen = [x['t'] for x in saetze if not os.path.exists(aufnahme(lager, x))]
+    fehlen = [x['t'] for x in saetze if x['k'] not in alt and not os.path.exists(aufnahme(lager, x))]
     if fehlen:
         sys.exit('Es fehlen noch %d Aufnahmen, zum Beispiel: %s' % (len(fehlen), fehlen[0]))
     with ThreadPoolExecutor(4) as p:
@@ -309,11 +351,12 @@ def packen(saetze, lager, ziel, guete='8', groesse=600000):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('saetze')
     p.add_argument('modelle')
     p.add_argument('lager')
+    p.add_argument('--saetze', default=os.path.join(HIER, 'werkzeug', 'saetze.json'))
     p.add_argument('--teil', default='1/1')
     p.add_argument('--packen', action='store_true')
+    p.add_argument('--alles-neu', action='store_true')
     o = p.parse_args()
     with open(o.saetze, encoding='utf-8') as f:
         liste = json.load(f)
@@ -321,4 +364,4 @@ if __name__ == '__main__':
         packen(liste, o.lager, HIER)
     else:
         t, n = (int(q) for q in o.teil.split('/'))
-        sprechen(liste, o.modelle, o.lager, t, n)
+        sprechen(liste, o.modelle, o.lager, t, n, o.alles_neu)

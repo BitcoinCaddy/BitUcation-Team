@@ -1,36 +1,50 @@
 # KidUcation Inselwelt: Übergabe
 
-„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 30.12.2026, Version 4.1. **Es ist noch nicht live.**
+„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 30.12.2026, Version 4.2. **Es ist noch nicht live.**
 
 Es ist eine Blockwelt zum Abbauen und Bauen, von schräg oben gesehen und Feld für Feld begehbar. Auf der **Muschelinsel** erlebt man, warum Menschen Geld erfunden haben. Auf der **Papageieninsel** geht es darum, wie man damit umgeht. Die **Schildkröteninsel** zeigt, wie Bank, Versicherung und Zentralbank funktionieren. In der **Sternenwelt** gibt es ein Geld ohne Chef, das Bitcoin ähnelt. Zwischen den Inseln fährt ein Boot, zu den Sternen fliegt eine Rakete.
 
 Es gibt drei Altersstufen: 6 bis 9, 10 bis 14 und **15 bis 99**. Nur in der letzten wird gekämpft.
 
-**Entschieden am 30.12.2026: Kinderseite ohne Kämpfe, volle Fassung auf bitucation.com.** Deshalb entstehen aus denselben Quellen zwei fertige Dateien:
+**Entschieden am 30.12.2026: Kinderseite ohne Kämpfe, volle Fassung auf bitucation.com.** Deshalb entstehen aus denselben Quellen zwei Fassungen:
 
-| Datei | Wohin | Altersstufen |
+| Was | Wohin | Altersstufen |
 |---|---|---|
-| `fertig/kinderseite/index.html` | kids.bitucation.com | 6 bis 9 und 10 bis 14, ohne Kämpfe |
-| `fertig/bitucation/index.html` | bitucation.com | dazu 15 bis 99, mit Kämpfen |
+| `fertig/kinderseite/index.html` und daneben der Ordner `stimmen/` | kids.bitucation.com | 6 bis 9 und 10 bis 14, ohne Kämpfe |
+| `fertig/bitucation-insel.zip`, ein WordPress-Plugin | bitucation.com | dazu 15 bis 99, mit Kämpfen |
+
+Das Spiel selbst ist eine einzige HTML-Datei. In `stimmen/` und `stimmen-ab15/` liegen die gesprochenen Sätze zum Vorlesen. Ohne diese Ordner läuft es auch, dann liest die Stimme des Geräts.
 
 ## Zum Einfügen in den anderen Claude-Account
 
 ```text
 Ich habe in einem anderen Claude-Account ein neues KidUcation-Spiel gebaut: „Die Insel ohne Geld“, eine Blockwelt zum Bauen und Entdecken mit drei Inseln, einer Weltraumwelt und 26 Kapiteln. Es gibt drei Altersstufen: 6 bis 9, 10 bis 14 und 15 bis 99. Nur in der letzten wird gekämpft.
 
-Auf unsere Kinderseite kommt nur die Fassung ohne Kämpfe: fertig/kinderseite/index.html. Die volle Fassung aus fertig/bitucation gehört auf bitucation.com und nie auf die Kinderseite.
+Auf unsere Kinderseite kommt nur die Fassung ohne Kämpfe: fertig/kinderseite/index.html und daneben der Ordner stimmen. Die volle Fassung aus fertig/bitucation und der Ordner stimmen-ab15 gehören auf bitucation.com und nie auf die Kinderseite.
 
 Repo (öffentlich): https://github.com/BitcoinCaddy/BitUcation-Team
 Branch: claude/serene-thompson-f4zhv0
 Ordner: kiducation-inselwelt
-Falls du nicht an das Repo kommst, hänge ich dir das ZIP an.
+Falls du nicht an das Repo kommst, hänge ich dir das ZIP an. Darin fehlen nur die Stimmen, die sind zu groß.
 
 Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 1. Übernimm den Ordner in unser Repo, neben kiducation. Gibt es ihn dort schon, ersetze ihn ganz. An unserem bisherigen Spiel ändert sich dadurch nichts.
 2. Lass das Prüfprogramm laufen und sag mir, ob alles stimmt.
 3. Zeig mir, wie du die Fassung ohne Kämpfe auf der Kinderseite einbauen würdest: Adresse, Knopf auf der Startseite, Absatz auf der Elternseite, Satz für den Datenschutz. Stell erst live, wenn ich Ja sage.
-4. Führ mich danach Schritt für Schritt durch das Hochladen der vollen Fassung auf bitucation.com und das Einfügen der Kachel auf der Tools-Seite.
+4. Führ mich danach Schritt für Schritt durch das Installieren des WordPress-Plugins auf bitucation.com und das Einfügen der Kachel auf der Tools-Seite.
 ```
+
+## Neu in Version 4.2
+
+- **WordPress-Plugin:** ZIP hochladen, aktivieren, dann läuft die volle Fassung unter `bitucation.com/insel/`. Die Kachel gibt es als Shortcode `[insel_kachel]`.
+- **Vorlesen mit eigenen Stimmen:** 5463 Sätze sind vorab gesprochen. Jede Figur hat ihre eigene Stimme, dazu kommt eine Erzählerin für Ziele, Antworten, Fenster und Meldungen. Die Stimme des Geräts springt nur noch ein, wenn eine Aufnahme fehlt.
+- **Mitlesen:** Der Satz, der gerade gesprochen wird, leuchtet. Auch der Antwortknopf leuchtet, während er vorgelesen wird. So wissen Kinder, die noch nicht lesen, worauf sie tippen.
+- **Kein Satz geht mehr an Google oder Microsoft.** Bisher nahm das Vorlesen die letzte deutsche Stimme aus der Liste des Browsers. In Chrome ist das oft „Google Deutsch“ und die spricht über das Internet. Jetzt sind nur noch Stimmen erlaubt, die auf dem Gerät selbst rechnen.
+- **Fenster haben einen Vorleseknopf** und für 6 bis 9 ist das Vorlesen von Anfang an eingeschaltet.
+- **Leise Musik:** sechs eigene kleine Stücke für Laute, Harfe, Flöte und Streicher, im Weltraum mit Glocken. Jede Welt hat ihre Stimmung, nachts wird es ruhiger, im Kampf dunkler. Zwischen den Stücken ist immer wieder Ruhe. Beim Vorlesen tritt sie zurück. Alles wird gerechnet, keine Dateien.
+- **Töne und Musik sind am Anfang an.** Ausschalten geht vor dem Start und im Menü, die Musik auch einzeln. Das Gerät merkt es sich.
+- Im Hintergrund ist jetzt Stille: Wechselt man den Tab, verstummt alles.
+- Ein einzelner Fehler hält nicht mehr das ganze Spiel an.
 
 ## Neu in Version 4.1
 
@@ -135,11 +149,16 @@ Im freien Spiel gibt es zwei Arten: „Alles ist da“ mit Blöcken ohne Ende un
 
 | Pfad | Inhalt |
 |---|---|
-| `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.025 KB, komprimiert 322 KB) |
+| `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.053 KB, komprimiert 334 KB) |
 | `fertig/bitucation/index.html` | volle Fassung für bitucation.com, ebenso groß |
+| `fertig/bitucation-insel.zip` | WordPress-Plugin mit der vollen Fassung und der Kachel |
+| `stimmen/` | gesprochene Sätze für alle, 42 MB in 128 Paketen, dazu `liste.json` und die Lizenz |
+| `stimmen-ab15/` | gesprochene Sätze, die es nur ab 15 gibt, 11 MB |
 | `quelle/` | alle Quellen, nur hier etwas ändern |
+| `wordpress/` | Quellen des Plugins |
+| `werkzeug/` | sammelt alle Sätze des Spiels und lässt sie sprechen |
 | `webseite/kachel-tools-seite.html` | Kachel für bitucation.com/tools/, ein Schnipsel für ein Elementor-HTML-Widget. Das Bild steckt schon darin und liegt als `kachel-bild.webp` daneben |
-| `bauen_welt.py` | baut beide Fassungen, braucht nur Python 3 |
+| `bauen_welt.py` | baut beide Fassungen und die Plugins, braucht nur Python 3 |
 | `pruefen_welt.js` | prüft alles, braucht Node und Playwright mit Chromium |
 
 ```bash
@@ -150,13 +169,20 @@ python3 bauen_welt.py
 node pruefen_welt.js
 ```
 
-Das Prüfprogramm baut das Spiel neu und braucht knapp fünf Minuten. Die wichtigsten Teile:
+Einen Ordner, der genau so auf den Webserver kann, schreibt dieser Befehl:
+
+```bash
+python3 bauen_welt.py --ordner kinderseite ZIELORDNER
+```
+
+Das Prüfprogramm baut das Spiel neu und braucht gut fünf Minuten. Die wichtigsten Teile:
 
 - **Roboter:** spielt alle 26 Kapitel in allen drei Altersstufen durch, einmal auch mit Speichern und Laden nach jedem Schritt.
 - **Kampf:** gewinnt jede Kampfszene, prüft Licht, Türen, Ohnmacht und den Schalter. Und er stellt sicher, dass bei 6 bis 14 nirgends ein Gegner oder eine Waffe auftaucht.
 - **Affen:** tippen, graben, verkaufen und werfen weg, wie sie wollen. Danach muss die Geschichte trotzdem noch zu schaffen sein.
 - **Kind:** kennt keine Lösungen und tippt nur auf das, was zu sehen ist. Bleibt es hängen, fehlt an dieser Stelle ein Hinweis. Dieser Teil hat die meisten echten Schwächen gefunden.
 - **Kinderseite:** öffnet beide fertigen Dateien und stellt sicher, dass auf der Kinderseite nirgends ein Kampf vorkommt.
+- **Vorlesen:** prüft jede Tondatei, spielt alles durch und zählt, zu welchen Sätzen eine Aufnahme fehlt. Dazu das Spiel ohne Stimmenordner und die Musik.
 - **Klicks:** tippt in allen vier Welten wahllos herum. Bleibt ein einziger Tipp ohne Wirkung und ohne Erklärung, ist das ein Fehler.
 
 Einzelne Teile gehen auch, zum Beispiel `node pruefen_welt.js daten geschichte`. Alle Teile stehen am Anfang der Datei. Vor den Befehl kann man setzen:
@@ -203,6 +229,9 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 | Maus, Finger, Tasten | `eingabe.js` |
 | Rucksack, Gespräche, Menü, Meldungen | `oberflaeche.js` |
 | Bett, Truhe, Glocke, Tafel | `orte.js` |
+| Töne und Geräusche | `ton.js` |
+| Musik: die Stücke als Noten, Instrumente, Ablauf | `musik.js` |
+| Vorlesen: Aufnahmen laden, Ersatzstimme, was in Fenstern gelesen wird | `stimmen.js` |
 | Licht, Netze, Zeichnen mit WebGL | `welt.js`, `netz.js`, `zeichner.js` |
 | Spielstände | `speichern.js` |
 | Kamera, Karte, Startbildschirm, Hauptschleife | `start.js` |
@@ -210,7 +239,7 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 
 ## Regeln, die weiter gelten
 
-- **Eine Datei, keine externen Aufrufe**, keine Bibliotheken, altes JavaScript (ES5) für ältere Schul-Tablets.
+- **Eine Datei, keine externen Aufrufe**, nur der eigene Ordner mit den Stimmen, keine Bibliotheken, altes JavaScript (ES5) für ältere Schul-Tablets.
 - **Neue Blöcke in `bloecke.js` nur ganz hinten anhängen.** Spielstände merken sich die Nummern. Auch neue Oberflächen gehören ans Ende, sonst sehen alle anderen plötzlich anders aus.
 - **Neue Kapitel nur hinten anhängen.** Sobald das Spiel live ist, verschiebt ein neuer Schritt in der Mitte alle Spielstände dahinter. Dann `VERSION` in `speichern.js` erhöhen, alte Stände werden dann nicht mehr angeboten.
 - **An einer Insel nachträglich nichts verschieben.** Spielstände merken sich nur, was das Kind verändert hat. Rückt ein Haus, steht der eigene Turm auf einmal mitten darin.
@@ -221,6 +250,8 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 - **Ab 15 nur harmlose Kämpfe:** Comicfiguren, kein Blut, niemand stirbt. Besiegte Gegner zerfallen zu Funken. Menschen und Tiere der Inseln kann man nicht angreifen.
 - **Auf die Kinderseite kommt nur `fertig/kinderseite/`.** Der einzige Unterschied im Spiel ist der Schalter `MIT_KAMPF` in `grund.js`. Das Bauskript setzt ihn, von Hand ändert man dort nichts.
 - **Kein Chat, keine anderen Spieler, keine Käufe.**
+- **Musik nur selbst geschrieben.** Die Stimmung ist ruhiges Mittelalter wie in alten Rollenspielen. Melodien daraus zu übernehmen, wäre eine Urheberrechtsverletzung.
+- **Der Hinweis „Die Stimmen sind mit dem Computer erzeugt“ bleibt stehen**, im Spiel unter „Für Erwachsene“ und in `LIZENZ.txt`. Die Lizenz des Sprachmodells verlangt ihn.
 - **Nicht mit „Minecraft“ oder „Tibia“ werben.** Das sind geschützte Namen. „Blockwelt“ oder „Bauabenteuer“ sagt dasselbe.
 
 ## Live stellen
@@ -229,29 +260,64 @@ Erst die Kinderseite, dann bitucation.com. In der vollen Fassung steht nämlich,
 
 ### Kinderseite: ohne Kämpfe
 
-1. **Adresse:** zum Beispiel `kids.bitucation.com/insel/`. Dort `fertig/kinderseite/index.html` ablegen, mehr Dateien gibt es nicht. Falls die Kinderseite automatisch alles aus dem Repo ausliefert: Der Ordner `fertig/bitucation` darf nicht mitkommen, sonst liegen die Kämpfe doch wieder auf der Kinderadresse.
+1. **Adresse:** zum Beispiel `kids.bitucation.com/insel/`. Dort `fertig/kinderseite/index.html` ablegen und daneben den ganzen Ordner `stimmen/`. Falls die Kinderseite automatisch alles aus dem Repo ausliefert: `fertig/bitucation`, die Plugins und `stimmen-ab15/` dürfen nicht mitkommen, sonst liegen die Kämpfe doch wieder auf der Kinderadresse.
 2. **Knopf auf der Startseite der Kinderwelt:** „Neu: Die Insel ohne Geld“. Das bisherige Spiel bleibt, wie es ist. Es passt besser in eine Schulstunde und hat Arbeitsblätter.
 3. **Elternseite:** Dort steht sinngemäß, dass nichts gespeichert wird. Für dieses Spiel stimmt das nicht mehr, siehe Datenschutz.
 4. Einmal auf einem echten Tablet und einem Handy anspielen, bevor der Knopf sichtbar wird.
 
 ### bitucation.com: volle Fassung
 
-1. **Nicht in ein Elementor-Widget einfügen.** Das Spiel ist eine ganze Seite von einem Megabyte. In WordPress würde das Aussehen des Themes hineinfunken und die Datenbank unnötig wachsen.
-2. **Als eigener Ordner hochladen:** Im Dateimanager des Hosters oder per FTP neben `wp-content` einen Ordner `insel` anlegen und `fertig/bitucation/index.html` hineinlegen. Das Spiel läuft dann unter `bitucation.com/insel/`. Echte Ordner lässt WordPress mit den üblichen Einstellungen in Ruhe.
-3. **Vorher im Browser nachsehen,** ob es unter dieser Adresse schon eine Seite gibt. Auf der Startseite ist keine verlinkt. Automatisch prüfen ließ es sich nicht, der Server weist solche Abfragen ab.
-4. **Kachel einfügen:** Die Seite „Tools“ in Elementor öffnen und zwischen Einleitung und Filterleiste ein HTML-Widget ziehen. Den ganzen Inhalt von `webseite/kachel-tools-seite.html` hineinkopieren und speichern. Danach im Plugin WP Fastest Cache den Cache leeren, sonst sehen Besucher weiter die alte Seite. Erst einfügen, wenn das Spiel unter `/insel/` läuft. Liegt es woanders, in der Kachel `href="/insel/"` anpassen.
-5. **Auch in der Liste darunter?** Die kleinen Kacheln dort entstehen offenbar von selbst aus den Unterseiten von „Tools“. Wer das Spiel auch dort sehen will, legt eine Unterseite an und fügt denselben Schnipsel ein. Vorschlag: Titel „Die Insel ohne Geld“, Adresse `insel-ohne-geld`, Kategorie „Verstehen & Lernen“, Symbol 🏝️, Textauszug „Blockspiel ab 6: tauschen, bauen, forschen und dabei Geld verstehen.“ Ohne eigenen Auszug schneidet WordPress den ersten Text irgendwo ab.
+1. **Plugin installieren:** In WordPress auf „Plugins → Installieren → Plugin hochladen“, `fertig/bitucation-insel.zip` auswählen, „Jetzt installieren“, dann „Aktivieren“. Das Spiel läuft danach unter `bitucation.com/insel/`. Eine Seite muss man dafür nicht anlegen.
+2. **Stimmen holen:** Auf der Plugin-Seite erscheint ein Hinweis mit dem Knopf „Stimmen holen“. Der Server lädt dann 53 MB aus dem öffentlichen Repository, prüft jede Datei und legt sie im Ordner `uploads/bitucation-insel` ab. Dort bleiben sie auch bei späteren Updates. Klappt das nicht, installiert man stattdessen `bitucation-insel-stimmen.zip` als zweites Plugin. Das ZIP ist zu groß fürs Git, `python3 bauen_welt.py` schreibt es nach `fertig/`.
+3. **Hinweise beachten:** Gibt es unter `/insel/` schon eine Seite oder einen Ordner, sagt das Plugin Bescheid. Eine andere Adresse geht mit einer Zeile in der `wp-config.php`, sie steht am Anfang der Plugin-Datei.
+4. **Kachel einfügen:** Die Seite „Tools“ in Elementor öffnen, zwischen Einleitung und Filterleiste das Widget „Shortcode“ ziehen und `[insel_kachel]` eintragen. Danach im Plugin WP Fastest Cache den Cache leeren, sonst sehen Besucher weiter die alte Seite. Erst einfügen, wenn das Spiel läuft. Ohne Shortcode geht es auch: den Inhalt von `webseite/kachel-tools-seite.html` in ein HTML-Widget kopieren.
+5. **Auch in der Liste darunter?** Die kleinen Kacheln dort entstehen offenbar von selbst aus den Unterseiten von „Tools“. Wer das Spiel auch dort sehen will, legt eine Unterseite an und fügt denselben Shortcode ein. Vorschlag: Titel „Die Insel ohne Geld“, Adresse `insel-ohne-geld`, Kategorie „Verstehen & Lernen“, Symbol 🏝️, Textauszug „Blockspiel ab 6: tauschen, bauen, forschen und dabei Geld verstehen.“ Ohne eigenen Auszug schneidet WordPress den ersten Text irgendwo ab.
 6. **Alterskennzeichnung:** Ob für die Kämpfe eine nötig ist, bitte klären lassen.
+
+Ohne Plugin geht es auch: `python3 bauen_welt.py --ordner bitucation insel` schreibt einen Ordner `insel`, den man per FTP neben `wp-content` legt.
 
 ### Datenschutz, für beide Seiten
 
-Ein Haus zu bauen, das beim Schließen verschwindet, wäre Quatsch. Deshalb legt das Spiel bis zu drei Spielstände im Browser des Geräts ab (Local Storage, Schlüssel `kiducation-inselwelt-1` bis `-3` und `-ton`). Übertragen wird nichts. Spielstände der einen Seite sieht die andere nicht. Entwurf für beide Datenschutzerklärungen, bitte prüfen lassen:
+Ein Haus zu bauen, das beim Schließen verschwindet, wäre Quatsch. Deshalb legt das Spiel bis zu drei Spielstände im Browser des Geräts ab (Local Storage, Schlüssel `kiducation-inselwelt-1` bis `-3`, dazu `-ton`, `-musik` und `-lesen` für die Schalter). Übertragen wird nichts. Die Stimmen lädt das Spiel vom selben Server wie die Seite, fremde Adressen ruft es nie auf. Spielstände der einen Seite sieht die andere nicht. Entwurf für beide Datenschutzerklärungen, bitte prüfen lassen:
 
 > Beim Spiel „Die Insel ohne Geld“ speichert dein Browser den Spielstand auf deinem Gerät (Local Storage), damit du später weiterspielen kannst. Diese Daten werden nicht an uns oder andere übertragen. Du kannst sie auf dem Startbildschirm des Spiels oder in den Browsereinstellungen löschen.
 
 ### Später etwas ändern
 
-Immer in `quelle/` ändern, bauen, prüfen und dann **beide** Dateien neu hochladen. Sonst laufen die Seiten auseinander.
+Immer in `quelle/` ändern, bauen, prüfen und dann **beide** Seiten aktualisieren. Sonst laufen sie auseinander. In `bauen_welt.py` die Version hochzählen. Auf bitucation.com lädt man das neue Plugin genauso hoch wie beim ersten Mal, WordPress fragt dann, ob es das alte ersetzen soll. Die Stimmen bleiben liegen.
+
+## Neue Sätze sprechen lassen
+
+Ändert sich ein Text, passt seine Aufnahme nicht mehr. Das Spiel merkt das und nimmt für diesen Satz die Stimme des Geräts. `LAUT=1 node pruefen_welt.js vorlesen` zeigt, welche fehlen. So kommen sie dazu:
+
+1. **Einmal vorbereiten:** ein leerer Ordner `MODELLE`. Hinein kommen zwei Archive aus den Veröffentlichungen von github.com/k2-fsa/sherpa-onnx, beide entpackt: `sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` aus `tts-models` spricht, `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2` aus `asr-models` hört gegen. Dazu `pip install sherpa-onnx numpy soxr soundfile` und das Programm ffmpeg.
+2. **Sätze einsammeln**, dauert zwei bis drei Minuten:
+
+```bash
+python3 bauen_welt.py --probe /tmp/probe.html
+```
+
+```bash
+node werkzeug/stimmen_sammeln.js /tmp/probe.html 6
+```
+
+   Neue Sätze kommen in `werkzeug/saetze.json` dazu, alte bleiben stehen.
+
+3. **Sprechen und packen.** Was schon in den Paketen steckt, wird übernommen. Zehn neue Sätze dauern keine Minute:
+
+```bash
+python3 werkzeug/stimmen_sprechen.py MODELLE /tmp/lager
+```
+
+```bash
+python3 werkzeug/stimmen_sprechen.py MODELLE /tmp/lager --packen
+```
+
+4. **Einchecken und hochladen.** Dann in `wordpress/stimmen-quelle.txt` die Nummer dieses Commits eintragen, noch einmal bauen und auch das einchecken. Von dort holt das Plugin die Stimmen. Das Prüfprogramm meckert, wenn man das vergisst.
+
+Wer welche Stimme hat, wie hoch und wie schnell sie spricht, steht in `BESETZUNG` am Anfang von `stimmen_sprechen.py`. Nach einer Änderung dort braucht es `--alles-neu`. Alle Sätze neu dauern mit vier Prozessorkernen eine gute Stunde, mit `--teil 1/4` bis `--teil 4/4` laufen vier Programme nebeneinander.
+
+Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in zwei Sätze teilen. „Du bist rund 150 Schritte gelaufen. Und du hast 4-mal getauscht.“ braucht ein paar Dutzend Aufnahmen, die genaue Zahl in einem einzigen Satz bräuchte Tausende. Solche Reihen stehen in `LISTEN` in `stimmen_sammeln.js`.
 
 ## Geprüft
 
@@ -259,6 +325,10 @@ Immer in `quelle/` ändern, bauen, prüfen und dann **beide** Dateien neu hochla
 - **Spieler ohne Vorwissen, simuliert:** tippen nur auf das, was zu sehen ist. Bei den letzten 150 zufälligen Durchläufen durch alle vier Welten und alle drei Altersstufen kam jeder ans Ende, auf Tablet und Handy, auch durch alle Kämpfe.
 - **Kämpfe:** jede der 25 Szenen einzeln, dazu Licht, Türen, Ohnmacht, Beutel, Heilen und der Schalter. Bei 6 bis 14 taucht nirgends ein Gegner oder eine Waffe auf.
 - **Kinderseite:** 67 Prüfungen an der Fassung ohne Kämpfe, dazu die ganze Geschichte in beiden Altersstufen. Zur Gegenprobe lag dort einmal die volle Fassung, das fiel sofort auf.
+- **Stimmen:** Jede Aufnahme hat eine Spracherkennung gegengehört. Was sie nicht verstand, wurde neu gesprochen. Am Ende blieben eine Handvoll von 5463 Sätzen mit einer echten Abweichung. Ein Messverfahren von Microsoft, das Sprachqualität wie menschliche Testhörer bewertet, kommt je nach Figur auf 3,5 bis 4,1 von 5 Punkten. Alle sprechen in einem Tempo, bei dem Kinder mitkommen.
+- **Vorlesen im Spiel:** Der Roboter spielt alle Kapitel in allen Altersstufen, zu über 99 Prozent der gelesenen Sätze gibt es eine Aufnahme. Was fehlt, sind Sätze mit seltenen Zufallszahlen. Geprüft ist auch, was ohne Stimmenordner oder mit halb fehlenden Dateien passiert.
+- **Musik:** jedes Stück als Tondatei gerechnet und gemessen. Die Saiten stimmen auf ein Hundertstel Halbton, nichts übersteuert, die Lautstärke liegt rund 20 Dezibel unter den Stimmen.
+- **Plugin:** in einem echten WordPress 6.5 hochgeladen, aktiviert, durch eine neue Version ersetzt, abgeschaltet und gelöscht. Dazu alle Hinweise, das Holen der Stimmen, eine tote Quelle, ein verfälschtes Archiv und ein Aufruf durch Fremde.
 - **Kachel:** in einer lokalen Kopie der echten Tools-Seite mit deren echten Stylesheets, auf vier Breiten von 320 bis 1280 Pixeln. Keines der 851 anderen Elemente der Seite verändert sich. Klick, Finger und Tastatur führen zum Spiel, der kleine Verweis zur Kinderseite. Das Prüfprogramm achtet darauf, dass der Schnipsel nichts von außen lädt.
 - **Freies Spiel** in beiden Arten mit echten Mausklicks: sammeln, fällen, verkaufen, bauen, helfen, segeln, angeln, Geld wechseln, säen, ernten, sparen, Drachen steigen lassen, auf Tilda übers Meer reiten, mit der Rakete fliegen, Achterbahn fahren, speichern und laden.
 - **Sackgassen:** 60 zufällige Durchläufe mit Affen in dieser Version, keiner blieb stecken.
@@ -272,7 +342,9 @@ Immer in `quelle/` ändern, bauen, prüfen und dann **beide** Dateien neu hochla
 - **Kein echtes Kind hat es bisher gespielt** und auch kaum ein Erwachsener. Die Simulation zeigt, ob man weiterkommt. Sie merkt nicht, ob etwas Spaß macht, zu viel Text hat oder langweilig wird.
 - **Ob sich die Kämpfe gut anfühlen.** Gewinnbar sind sie. Ob sie zu leicht, zu schwer oder eintönig sind, weiß niemand.
 - Echte Tablets, vor allem ältere. Die Rechenzeit ist gemessen, die Grafikkarte nicht.
-- Wie die Töne klingen und wie gut die Vorlesestimme verschiedener Geräte ist.
+- **Wie Stimmen und Musik klingen.** Alles ist gemessen und von einer Spracherkennung gegengehört, aber kein Mensch hat es angehört. Ob Zwick niedlich oder nervig klingt und ob die Musik gefällt, kann nur jemand mit Ohren sagen.
+- Das Plugin in eurem echten WordPress mit Elementor, WP Fastest Cache und dem Sicherheits-Plugin. Geprüft ist es in einem frischen WordPress 6.5.
+- Safari auf einem echten iPhone oder iPad. Geprüft ist nur dessen Technik WebKit unter Linux.
 - Die Spieldauer. „Eine halbe bis eine ganze Stunde je Welt“ ist geschätzt.
 
 ## Offen und kritisch
@@ -282,7 +354,9 @@ Immer in `quelle/` ändern, bauen, prüfen und dann **beide** Dateien neu hochla
 - **Erwachsene spielen eine Kindergeschichte mit Zusatz.** Die Gespräche sind dieselben wie bei 10 bis 14. Mehr Tiefe steckt in den Hintergrundtexten, den Meisterfragen und den Kämpfen. Ob das jemandem mit 35 gefällt oder albern vorkommt, ist offen.
 - **Die Sternenwelt ist für 6 bis 9 anspruchsvoll.** Schlüssel, Gebühren und Zahlungskanäle sind stark vereinfacht. Trotzdem ist es das schwerste Thema im ganzen Spiel.
 - **Zahlen veralten.** In den Hintergrundtexten stehen Werte von 2022 bis 2024 mit Jahreszahl, dazu Angaben wie der Stromverbrauch von Bitcoin. Einmal im Jahr nachsehen, alles steht in `erwachsen.js` in `WISSEN`.
-- **Für Sechsjährige ist es viel Text.** Es gibt einen Vorlesen-Knopf an jedem Gespräch und „Alles vorlesen“ auf dem Startbildschirm. Ob das reicht, zeigen nur Kinder.
+- **Für Sechsjährige ist es viel Text.** Vorgelesen wird jetzt alles Wichtige und zwar von Anfang an. Es bleibt trotzdem viel, ob das reicht, zeigen nur Kinder.
+- **Die Stimmen sind groß.** 53 MB passen gut auf einen Webserver und ein paar neue Sätze ändern nur einzelne Pakete. Aber einmal alles neu aufzunehmen, bläht das Git um denselben Betrag auf.
+- **Computerstimmen für Kinder:** Sie klingen heute gut, sind aber keine Schauspieler. Wenn das Spiel ankommt, wären echte Sprecherinnen und Sprecher für die sechs wichtigsten Figuren die schönste Verbesserung.
 - **Versicherung und Zentralbank sind für die Jüngsten vereinfacht.** Bei 6 bis 9 heißt der Hebel im Münzturm: Perlen einsammeln oder verteilen. Eine echte Zentralbank steuert über Zinsen. Ab 10 steht das so im Spiel.
 - **Die Kapitel 16, 19 und 26 spielen vor allem in Fenstern**, weniger in der Blockwelt.
 - **Einiges doppelt sich mit der bisherigen Kinderwelt.** Wer beides spielt, trifft viele Themen ein zweites Mal, nur anders.

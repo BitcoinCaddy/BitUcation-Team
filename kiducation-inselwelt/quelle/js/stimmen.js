@@ -50,9 +50,15 @@ function vorladen(teile) { if (stimmen.da === 2) { teile.forEach(function (t) { 
 function inSaetzen(teile) { var l = []; teile.forEach(function (t) { saetze(t[1]).forEach(function (s) { if (s) { l.push([t[0], s]); } }); }); return l; }
 function vorlesen(teile) { schweig(); teile = inSaetzen(teile); if (!teile.length) { return; } liest = { l: teile, stopp: null }; vorladen(teile); tonGeraet(true); musikLautstaerke(); leserWeiter(liest); }
 function dazuLesen(teile) { if (liest) { teile = inSaetzen(teile); liest.l = liest.l.concat(teile); vorladen(teile); } else { vorlesen(teile); } }
-function schweig() { var s = liest && liest.stopp; liest = null; if (s) { s(); } musikLautstaerke(); }
+function schweig() { var s = liest && liest.stopp; liest = null; if (s) { s(); } satzZeigen(''); musikLautstaerke(); }
+/* Der Satz, der gerade gelesen wird, leuchtet. Auch der Knopf mit der Antwort, denn wer noch nicht lesen kann, muss wissen, welcher gemeint ist */
+function satzSpannen(text) { var l = []; saetze(text).forEach(function (s, i) { if (i) { l.push(' '); } l.push(el('span.w-satz', {}, s)); }); return l; }
+function satzZeigen(satz) {
+  var ort = redeOffen ? ui.rede : ui.fenster, l = ort.querySelectorAll('.w-satz, .w-wahl .w-knopf, .w-fensterinhalt p, .w-spruch'), i, da; [].forEach.call(document.querySelectorAll('.w-dran'), function (e) { e.classList.remove('w-dran'); }); if (!satz) { return; }
+  for (i = 0; i < l.length; i++) { da = saetze(l[i].textContent).indexOf(satz) >= 0; if (da) { l[i].classList.add('w-dran'); return; } }
+}
 function leserWeiter(leser) {
-  var t, e, fertig = false; if (liest !== leser) { return; } leser.stopp = null; t = leser.l.shift(); if (!t) { liest = null; musikLautstaerke(); return; }
+  var t, e, fertig = false; if (liest !== leser) { return; } leser.stopp = null; t = leser.l.shift(); if (!t) { liest = null; satzZeigen(''); musikLautstaerke(); return; }
   e = ak && gibtStimme(t[0], t[1]); if (!e) { geraetLiest(leser, t); return; }
   paketHolen(e[0], function (a) { if (fertig || liest !== leser) { return; } fertig = true; if (a) { stueckLiest(leser, t, a.slice(e[1], e[1] + e[2])); } else { geraetLiest(leser, t); } });
   if (!fertig) { window.setTimeout(function () { if (!fertig && liest === leser) { fertig = true; geraetLiest(leser, t); } }, stimme ? 5000 : 20000); } /* ohne Ersatzstimme lohnt sich mehr Geduld */
@@ -61,7 +67,7 @@ function stueckLiest(leser, t, daten) {
   var p = ak.decodeAudioData(daten, function (b) {
     var s, g, npc; if (liest !== leser) { return; } s = ak.createBufferSource(); g = ak.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(ak.destination);
     s.onended = function () { window.setTimeout(function () { leserWeiter(leser); }, leser.l.length ? 220 : 0); }; leser.stopp = function () { s.onended = null; g.gain.setTargetAtTime(0, ak.currentTime, 0.02); s.stop(ak.currentTime + 0.12); };
-    s.start(); npc = redeOffen && redeOffen.npc; if (npc && npc.id === t[0]) { npc.redetBis = zeit + b.duration; }
+    s.start(); satzZeigen(t[1]); npc = redeOffen && redeOffen.npc; if (npc && npc.id === t[0]) { npc.redetBis = zeit + b.duration; }
   }, function () { if (liest === leser) { geraetLiest(leser, t); } }); if (p && p['catch']) { p['catch'](function () { }); }
 }
 
@@ -79,7 +85,7 @@ function geraetLiest(leser, t) {
   var l = saubererText(t[1]).replace(/[„“‚‘»«]/g, '').match(/[^.!?:]+[.!?:]*/g) || [], i = 0; if (!stimme || !l.length) { window.setTimeout(function () { leserWeiter(leser); }, 0); return; }
   leser.stopp = function () { window.speechSynthesis.cancel(); };
   function weiter() { var u; if (liest !== leser) { return; } if (i >= l.length) { leserWeiter(leser); return; } u = new window.SpeechSynthesisUtterance(l[i++]); u.voice = stimme; u.lang = stimme.lang; u.rate = gross() ? 1 : 0.94; u.onend = weiter; u.onerror = function () { if (liest === leser) { i = l.length; weiter(); } }; window.speechSynthesis.speak(u); }
-  window.speechSynthesis.cancel(); weiter();
+  window.speechSynthesis.cancel(); satzZeigen(t[1]); weiter();
 }
 
 /* ---------- Was im Spiel gelesen wird ---------- */

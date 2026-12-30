@@ -1,1 +1,1 @@
-https://raw.githubusercontent.com/BitcoinCaddy/BitUcation-Team/HIER-STEHT-DER-COMMIT/kiducation-inselwelt/
+https://codeload.github.com/BitcoinCaddy/BitUcation-Team/zip/HIER-STEHT-DER-COMMIT

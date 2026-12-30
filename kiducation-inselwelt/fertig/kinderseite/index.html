@@ -73,6 +73,7 @@ h1, h2, h3, p { margin: 0; } h1 { font-size: clamp(1.7rem, 6vw, 2.5rem); line-he
 .w-rede { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 12px calc(14px + var(--unten)); display: none; pointer-events: none; } .w-rede.w-da { display: block; } .w-ruhig .w-leiste, .w-ruhig .w-tun { display: none !important; }
 .w-redekasten { position: relative; pointer-events: auto; display: flex; gap: 1rem; align-items: flex-start; max-width: 780px; margin: 0 auto; padding: 1rem 1.1rem 1.1rem; border-radius: 26px; background: var(--papier); box-shadow: 0 8px 30px rgba(18, 48, 58, 0.35); animation: w-hoch 0.22s ease; } @keyframes w-hoch { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .w-gesicht { width: 104px; height: 104px; flex: none; border-radius: 22px; background: #DDF0F1; overflow: hidden; } .w-redetext { flex: 1 1 auto; min-width: 0; padding-right: 44px; } .w-redetext p { font-size: 1.14rem; line-height: 1.4; text-wrap: pretty; } .w-name { display: block; color: #A84300; }
+.w-satz { border-radius: 6px; transition: background-color 0.2s, box-shadow 0.2s; } .w-satz.w-dran, p.w-dran, .w-spruch.w-dran { background-color: #FFE9A8; box-shadow: 0 0 0 4px #FFE9A8; } .w-knopf.w-dran { outline: 4px solid #F2B705; outline-offset: 2px; }
 .w-antworten { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; } .w-wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); margin-right: -44px; } .w-wahl .w-knopf { justify-content: flex-start; } .w-fenster .w-wahl { margin-right: 0; }
 .w-lesen { position: absolute; right: 12px; top: 12px; width: 44px; height: 44px; padding: 8px; border: 0; border-radius: 50%; background: #DDF0F1; cursor: pointer; } .w-lesen .w-bild { width: 100%; height: 100%; }
 
@@ -486,9 +487,15 @@ function vorladen(teile) { if (stimmen.da === 2) { teile.forEach(function (t) { 
 function inSaetzen(teile) { var l = []; teile.forEach(function (t) { saetze(t[1]).forEach(function (s) { if (s) { l.push([t[0], s]); } }); }); return l; }
 function vorlesen(teile) { schweig(); teile = inSaetzen(teile); if (!teile.length) { return; } liest = { l: teile, stopp: null }; vorladen(teile); tonGeraet(true); musikLautstaerke(); leserWeiter(liest); }
 function dazuLesen(teile) { if (liest) { teile = inSaetzen(teile); liest.l = liest.l.concat(teile); vorladen(teile); } else { vorlesen(teile); } }
-function schweig() { var s = liest && liest.stopp; liest = null; if (s) { s(); } musikLautstaerke(); }
+function schweig() { var s = liest && liest.stopp; liest = null; if (s) { s(); } satzZeigen(''); musikLautstaerke(); }
+/* Der Satz, der gerade gelesen wird, leuchtet. Auch der Knopf mit der Antwort, denn wer noch nicht lesen kann, muss wissen, welcher gemeint ist */
+function satzSpannen(text) { var l = []; saetze(text).forEach(function (s, i) { if (i) { l.push(' '); } l.push(el('span.w-satz', {}, s)); }); return l; }
+function satzZeigen(satz) {
+  var ort = redeOffen ? ui.rede : ui.fenster, l = ort.querySelectorAll('.w-satz, .w-wahl .w-knopf, .w-fensterinhalt p, .w-spruch'), i, da; [].forEach.call(document.querySelectorAll('.w-dran'), function (e) { e.classList.remove('w-dran'); }); if (!satz) { return; }
+  for (i = 0; i < l.length; i++) { da = saetze(l[i].textContent).indexOf(satz) >= 0; if (da) { l[i].classList.add('w-dran'); return; } }
+}
 function leserWeiter(leser) {
-  var t, e, fertig = false; if (liest !== leser) { return; } leser.stopp = null; t = leser.l.shift(); if (!t) { liest = null; musikLautstaerke(); return; }
+  var t, e, fertig = false; if (liest !== leser) { return; } leser.stopp = null; t = leser.l.shift(); if (!t) { liest = null; satzZeigen(''); musikLautstaerke(); return; }
   e = ak && gibtStimme(t[0], t[1]); if (!e) { geraetLiest(leser, t); return; }
   paketHolen(e[0], function (a) { if (fertig || liest !== leser) { return; } fertig = true; if (a) { stueckLiest(leser, t, a.slice(e[1], e[1] + e[2])); } else { geraetLiest(leser, t); } });
   if (!fertig) { window.setTimeout(function () { if (!fertig && liest === leser) { fertig = true; geraetLiest(leser, t); } }, stimme ? 5000 : 20000); } /* ohne Ersatzstimme lohnt sich mehr Geduld */
@@ -497,7 +504,7 @@ function stueckLiest(leser, t, daten) {
   var p = ak.decodeAudioData(daten, function (b) {
     var s, g, npc; if (liest !== leser) { return; } s = ak.createBufferSource(); g = ak.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(ak.destination);
     s.onended = function () { window.setTimeout(function () { leserWeiter(leser); }, leser.l.length ? 220 : 0); }; leser.stopp = function () { s.onended = null; g.gain.setTargetAtTime(0, ak.currentTime, 0.02); s.stop(ak.currentTime + 0.12); };
-    s.start(); npc = redeOffen && redeOffen.npc; if (npc && npc.id === t[0]) { npc.redetBis = zeit + b.duration; }
+    s.start(); satzZeigen(t[1]); npc = redeOffen && redeOffen.npc; if (npc && npc.id === t[0]) { npc.redetBis = zeit + b.duration; }
   }, function () { if (liest === leser) { geraetLiest(leser, t); } }); if (p && p['catch']) { p['catch'](function () { }); }
 }
 
@@ -515,7 +522,7 @@ function geraetLiest(leser, t) {
   var l = saubererText(t[1]).replace(/[\u201E\u201C\u201A\u2018\u00BB\u00AB]/g, '').match(/[^.!?:]+[.!?:]*/g) || [], i = 0; if (!stimme || !l.length) { window.setTimeout(function () { leserWeiter(leser); }, 0); return; }
   leser.stopp = function () { window.speechSynthesis.cancel(); };
   function weiter() { var u; if (liest !== leser) { return; } if (i >= l.length) { leserWeiter(leser); return; } u = new window.SpeechSynthesisUtterance(l[i++]); u.voice = stimme; u.lang = stimme.lang; u.rate = gross() ? 1 : 0.94; u.onend = weiter; u.onerror = function () { if (liest === leser) { i = l.length; weiter(); } }; window.speechSynthesis.speak(u); }
-  window.speechSynthesis.cancel(); weiter();
+  window.speechSynthesis.cancel(); satzZeigen(t[1]); weiter();
 }
 
 /* ---------- Was im Spiel gelesen wird ---------- */
@@ -2949,7 +2956,7 @@ function hatGesicht(wer) { return !!LEUTE[wer] || !!GEGNER[wer] || ['zwick', 'pl
 function redeMalen(wer, laune, text, antworten, wahl) {
   var n = leuteName(wer), r = el('div.w-antworten' + (wahl && antworten.length > 1 ? '.w-wahl' : '')), npc = leuteFinden(wer), b, teile = redeTeile(wer, text, antworten, wahl); if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; }
   leer(ui.rede); antworten.forEach(function (a) { b = knopf(a[0], a[1], wahl ? 'hell' : 'haupt'); if (a[2]) { b.insertBefore(dingBild(a[2]), b.firstChild); } r.appendChild(b); });
-  ui.rede.appendChild(el('div.w-redekasten', {}, [el('div.w-gesicht', { html: hatGesicht(wer) ? gesicht(wer, laune) : '' }), el('div.w-redetext', {}, [n ? el('b.w-name', {}, n) : null, el('p', {}, text), r]), kannVorlesen() ? el('button.w-lesen', { type: 'button', 'aria-label': 'Vorlesen', klick: function () { vorlesen(teile); } }, bildEl('ton')) : null]));
+  ui.rede.appendChild(el('div.w-redekasten', {}, [el('div.w-gesicht', { html: hatGesicht(wer) ? gesicht(wer, laune) : '' }), el('div.w-redetext', {}, [n ? el('b.w-name', {}, n) : null, el('p', {}, satzSpannen(text)), r]), kannVorlesen() ? el('button.w-lesen', { type: 'button', 'aria-label': 'Vorlesen', klick: function () { vorlesen(teile); } }, bildEl('ton')) : null]));
   if (!hatGesicht(wer)) { ui.rede.querySelector('.w-gesicht').style.display = 'none'; }
   ui.rede.classList.add('w-da'); redeOffen = { npc: npc, antworten: antworten }; if (npc) { npc.redet = true; npc.redetBis = zeit + 1 + text.length * 0.045; schauZu(npc, ich.px, ich.pz); schauZu(ich, npc.px, npc.pz); }
   if (plapper && wer !== 'plapper') { plapperHoert(text); } laufRichtung = null; ich.weg = null; b = r.querySelector('button'); if (b && !finger) { b.focus({ preventScroll: true }); } if (spiel.vorlesen) { vorlesen(teile); }
@@ -4044,7 +4051,7 @@ function raketenplatzBauen() {
 function raketeAufstellen() { var o = raketenOrt(); if (!o || raketenflug || !(spiel.frei || D().rakete)) { return; } if (spiel.insel === 2) { raketenplatzBauen(); } if (hol(o[0], raketenHoehe() + 8, o[1]) !== B.rot) { raketeStellen(o, raketenHoehe(), true); } }
 function raketeFragen() {
   var hin = spiel.insel === 3 ? 2 : 3; if (!raketeDa() || schlaeft) { return; } if (!spiel.frei && spiel.insel === 2 && !D().urkunde3) { return; }
-  frage(hin === 3 ? 'zwick' : 'zwick', '', hin === 3 ? 'Alles angeschnallt! Fliegen wir in die Sternenwelt?' : 'Geht es zur\u00FCck zur Schildkr\u00F6teninsel?', [[hin === 3 ? 'Auf zu den Sternen!' : 'Ab nach Hause!', function () { raketenstart(hin); }, 'rakete'], ['Ich bleibe noch hier', function () { }, 'haus']]);
+  frage('zwick', '', hin === 3 ? 'Alles angeschnallt! Fliegen wir in die Sternenwelt?' : 'Geht es zur\u00FCck zur Schildkr\u00F6teninsel?', [[hin === 3 ? 'Auf zu den Sternen!' : 'Ab nach Hause!', function () { raketenstart(hin); }, 'rakete'], ['Ich bleibe noch hier', function () { }, 'haus']]);
 }
 function zurRakete() { var o = raketenOrt(); if (amRakete()) { raketeFragen(); return; } geheNach(function (a, b, c) { return Math.max(Math.abs(a - o[0]), Math.abs(c - o[1])) <= 4; }, o[0], o[1] + 3, raketeFragen); }
 /* Start: drei, zwei, eins, los. Dann wird es dunkel und die andere Welt l\u00E4dt */
@@ -5569,7 +5576,7 @@ var KAPITEL = [
   ] },
   { titel: 'Ein Dach \u00FCber dem Kopf', schritte: [
     { ziel: 'F\u00E4lle B\u00E4ume f\u00FCr dein Haus', bild: 'axt', wo: baumNah, stand: function () { return [Math.floor(holzWert() / 4), HOLZZIEL / 4]; }, fertig: function () { return holzWert() >= HOLZZIEL; }, tipp: 'Tippe auf einen Baumstamm. Mit der Axt geht das ganz leicht. Milas Apfelb\u00E4ume lassen wir lieber stehen!',
-      los: function () { var n = spiel.wegschritte, t = D().kette || spiel.tausche; D().axtTausche = t; nimmAuf('bauplan', 1); rede([['ben', 'strahlt', 'Endlich warme Ohren! Viel Spa\u00DF mit der Axt.'], ['zwick', '', 'Puh! F\u00FCr eine einzige Axt bist du ' + tausend(n) + ' Schritte gelaufen und hast ' + t + '-mal getauscht.']], function () { lernen(0, function () { rede([['ben', 'froh', 'Mit der Axt kannst du B\u00E4ume f\u00E4llen. Aus St\u00E4mmen werden Bretter und aus Brettern ein Haus!'], ['ben', 'froh', 'Ich schenke dir meinen Bauplan. Auf der Wiese im S\u00FCden ist Platz f\u00FCr dich.']]); }); }); } },
+      los: function () { var n = spiel.wegschritte, t = D().kette || spiel.tausche; D().axtTausche = t; nimmAuf('bauplan', 1); rede([['ben', 'strahlt', 'Endlich warme Ohren! Viel Spa\u00DF mit der Axt.'], ['zwick', '', 'Puh! F\u00FCr eine einzige Axt bist du rund ' + tausend(Math.max(1, Math.round(n / 50)) * 50) + ' Schritte gelaufen. Und du hast ' + t + '-mal getauscht.']], function () { lernen(0, function () { rede([['ben', 'froh', 'Mit der Axt kannst du B\u00E4ume f\u00E4llen. Aus St\u00E4mmen werden Bretter und aus Brettern ein Haus!'], ['ben', 'froh', 'Ich schenke dir meinen Bauplan. Auf der Wiese im S\u00FCden ist Platz f\u00FCr dich.']]); }); }); } },
     { ziel: 'S\u00E4ge die St\u00E4mme zu Brettern', bild: 'bretter', hilfe: werkstattHilfe, stand: function () { return [habe('bretter') + (D().verbaut || 0), 50]; }, fertig: function () { return habe('bretter') + (D().verbaut || 0) >= 50 ; }, immer: function () { if (!spielSteht() && !habe('holz') && habe('bretter') + (D().verbaut || 0) < 50) { zurueckZu(0); } }, tipp: '\u00D6ffne deinen Rucksack und dann die Werkstatt. Aus einem Stamm werden vier Bretter.', bei: verbautMerken },
     { ziel: 'Bau dein Haus auf dem Bauplatz', bild: 'haus',
       /* Wer selbst bauen wollte, kann es sich jederzeit anders \u00FCberlegen, und umgekehrt */
@@ -6016,7 +6023,7 @@ KAPITEL.push(
     { ziel: 'Rede mit Yara', bild: 'yara', wo: 'yara', tipp: 'Yara steht zwischen deinen Beeten.', wieder: gartenPlaetze, spricht: { yara: function () {
       var g = garten(), du = summe(g.ernte), er = summe(g.ben), leere = g.ernte.filter(function (n) { return !n; }).length, lohn = Math.max(2, Math.round(du / 5));
       function ende() { rede([['ben', 'denkt', 'N\u00E4chstes Jahr pflanze ich auch etwas anderes. Versprochen!'], ['yara', 'strahlt', 'Ich kaufe dir alle K\u00F6rbe ab. Das macht ' + anzahl('perle', lohn) + '! Die sechs Beete darfst du behalten. Und hier sind Samen f\u00FCr den Anfang.']], function () { perlenLohn(lohn); beeteGehoeren(''); gartenLeer(); bepflanze(bensZellen(), 0); ['s_melone', 's_karotte', 's_kaktus'].forEach(function (s) { nimmAuf(s, 4); }); plus('s_melone', 4); plus('s_karotte', 4); plus('s_kaktus', 4); lernen(16, naechster); }); }
-      rede([['yara', 'froh', 'In ' + zahlwort(gartenJahre()) + ' Jahren hast du ' + du + ' K\u00F6rbe geerntet und Ben ' + er + '.'], ['yara', leere ? 'denkt' : 'strahlt', leere ? 'Aber in einem Jahr hattest du gar nichts. Stell dir vor, du m\u00FCsstest davon leben!' : 'Und du hattest in jedem Jahr etwas auf dem Teller. Ben hatte einmal gar nichts.']], function () {
+      rede([['yara', 'froh', 'In ' + zahlwort(gartenJahre()) + ' Jahren hast du ' + du + ' K\u00F6rbe geerntet. Ben hat ' + er + '.'], ['yara', leere ? 'denkt' : 'strahlt', leere ? 'Aber in einem Jahr hattest du gar nichts. Stell dir vor, du m\u00FCsstest davon leben!' : 'Und du hattest in jedem Jahr etwas auf dem Teller. Ben hatte einmal gar nichts.']], function () {
         if (gross()) { raetsel('yara', 'Jemand verspricht dir viel Gewinn und \u00FCberhaupt kein Risiko. Was denkst du?', 'Da stimmt etwas nicht.', ['Super, da mache ich mit.', 'Daf\u00FCr leihe ich mir noch Geld dazu.'], 'Sehr gut. Mehr Gewinn hei\u00DFt fast immer mehr Risiko. Wer das Gegenteil verspricht, hat keine Ahnung oder will dich hereinlegen.', function () { raetsel('yara', 'Du brauchst dein Geld n\u00E4chste Woche f\u00FCr die Klassenfahrt. Was machst du bis dahin damit?', 'Es sicher aufheben', ['Es in etwas Riskantes stecken', 'Es jemandem im Internet schicken, der es verdoppelt'], 'Genau. Etwas Riskantes passt h\u00F6chstens zu Geld, das man lange nicht braucht.', ende); }); } else { raetsel('yara', 'Warum hatte Ben in einem Jahr gar nichts?', 'Er hatte nur eine Sorte gepflanzt.', ['Er hatte zu viel gegossen.', 'Melonen wachsen nur nachts.'], 'Genau. Geht diese eine Sorte kaputt, ist alles weg.', ende); }
       });
     } } }
