@@ -157,7 +157,7 @@ async function durchspielen(stufe, reihe, laden) {
     const ohne = await p.evaluate(() => window.__robot.ohneBild); if (ohne) { melde(wer + ': ' + ohne + ' spricht ohne Bild'); }
     if (s === alt) { if (++gleich > 25) { melde(wer + ' hängt bei Schritt ' + s + ' ' + await ev(p, 'JSON.stringify({ich:[ich.x,ich.y,ich.z],rede:ui.rede.textContent.slice(0,120),fenster:ui.fenster.textContent.slice(0,120),wo:zielJetzt()&&zielJetzt().wo})')); break; } } else { gleich = 0; alt = s; }
     if (laden && kurz !== letzter && !(await ev(p, 'schlaeft||!!arbeit||!!redeOffen||!!fensterOffen'))) { /* speichern, zum Anfang, laden: Ist alles noch da? */
-      letzter = kurz; const vor = await ev(p, 'speichern();JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,ich.x,ich.y,ich.z,aussehen.haar,Object.keys(geaendert).length])'); await ev(p, 'zumAnfang()'); await p.click('text=/^Weiterspielen/'); const nach = await ev(p, 'JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,ich.x,ich.y,ich.z,aussehen.haar,Object.keys(geaendert).length])'); if (vor !== nach && !(await ev(p, 'spiel.kapitel===6&&spiel.schritt>4'))) { melde(wer + ': Nach dem Laden ist etwas anders bei ' + kurz + '\n    ' + vor + '\n    ' + nach); } geladen++;
+      letzter = kurz; const vor = await ev(p, 'speichern();JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,jetzt()&&jetzt().blitzspiel?[D().blitz]:[ich.x,ich.y,ich.z],aussehen.haar,Object.keys(geaendert).length])'); await ev(p, 'zumAnfang()'); await p.click('text=/^Weiterspielen/'); const nach = await ev(p, 'JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,jetzt()&&jetzt().blitzspiel?[D().blitz]:[ich.x,ich.y,ich.z],aussehen.haar,Object.keys(geaendert).length])'); if (vor !== nach && !(await ev(p, 'spiel.kapitel===6&&spiel.schritt>4'))) { melde(wer + ': Nach dem Laden ist etwas anders bei ' + kurz + '\n    ' + vor + '\n    ' + nach); } geladen++;
     }
     if (await ev(p, '!!D().urkunde4')) { break; }
     if (fehler.length > 8) { break; }
@@ -168,7 +168,14 @@ async function durchspielen(stufe, reihe, laden) {
 const mische = (l) => l.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 const nur = (l) => l.filter((s) => !process.env.STUFE || process.env.STUFE.indexOf(s) >= 0);
 async function geschichte() { await Promise.all(nur(['k', 'g', 'e']).map((s) => durchspielen(s, (s === 'k' ? [] : mische(['palmblatt', 'apfel', 'brocken'])).concat('muschel')))); }
-async function speichern() { await Promise.all([durchspielen('k', mische(['palmblatt', 'apfel', 'brocken']).concat('muschel'), true), durchspielen('g', mische(['palmblatt', 'apfel', 'brocken']).slice(0, 1).concat('muschel'), true)]); }
+async function speichern() { await Promise.all([fremdeInsel()].concat(nur(['k', 'g', 'e']).map((s) => durchspielen(s, mische(['palmblatt', 'apfel', 'brocken']).slice(0, s === 'k' ? 3 : 1).concat('muschel'), true)))); }
+/* Mitten in der Geschichte zu Besuch auf einer anderen Insel, speichern und laden: Zeigt das Ziel den Weg zurück? */
+async function fremdeInsel() {
+  const p = await seite(800, 600); let n = 0; for (const [kap, daheim] of [[2, 0], [8, 1], [15, 2], [19, 2], [22, 3]]) { for (const ort of [0, 1, 2, 3]) { if (ort === daheim) { continue; } n++;
+    await ev(p, `startInsel=${daheim};spielNeu(0);spiel.stufe='g';if(${daheim}){aufInsel(${daheim})}spiel.kapitel=${kap};spiel.schritt=0;D().rakete=${kap > 19 ? 1 : 0};D().boot=1;platzNr=1;startAn=false;losSpielen(false);redeZu();fensterZu(true);inselWechseln(${ort});speichern();zumAnfang()`); await p.click('text=/^Weiterspielen/');
+    const z = await ev(p, 'JSON.stringify([spiel.insel,(zielJetzt()||{}).text,(zielJetzt()||{}).wo])').then(JSON.parse); if (z[0] !== ort || !/Insel|insel|Sterne/.test(z[1] || '') || !z[2]) { melde('Kapitel ' + (kap + 1) + ', geladen auf Insel ' + (ort + 1) + ': kein Weg zurück ' + JSON.stringify(z)); }
+  } } console.log('speichern: ' + n + '-mal auf einer fremden Insel geladen'); await zu(p);
+}
 
 /* ---------- kampf ---------- */
 async function kampf() {

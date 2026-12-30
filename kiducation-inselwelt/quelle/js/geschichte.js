@@ -33,11 +33,11 @@ function geschichteLos(neu) {
     if (!geld.art) { geldStart(14); gibWeg('muschel', 6); geld.basis = geldmenge(); }
     if (neu) {
       hinstellen(ich, INSEL().frei[0], INSEL().frei[1]); hinstellen(zwick, ich.x + 1, ich.z); spiel.uhr = 10; fundeLegen(); if (!endlos()) { ['axt', 'hacke', 'schaufel', 'laterne'].forEach(function (d) { spiel.entdeckt[d] = 1; nimmAuf(d, 1); }); } if (endlos()) { D().friedlich = 1; /* zum Bauen erst einmal Ruhe, im Menü lassen sich Kämpfe einschalten */ } if (kaempft()) { nimmAuf('holzschwert', 1); melde('Achtung: Nachts und in der Höhle kommen Gegner. Licht hält sie fern.', 'herz'); }
-      melde(endlos() ? 'Alles hier gehört dir. Wähle unten einen Block und bau los!' : 'Axt, Spitzhacke, Schaufel und Laterne hast du schon. Den Rest sammelst du!', 'hammer'); melde('Tippe an, was du haben willst. Es kommt in deinen Rucksack und ins Album.', 'rucksack'); melde('Am Steg im Süden liegt dein Boot. Damit kommst du zur Papageieninsel!', 'boot');
+      melde(endlos() ? 'Alles hier gehört dir. Wähle unten einen Block und bau los!' : 'Axt, Spitzhacke, Schaufel und Laterne hast du schon. Den Rest sammelst du!', 'hammer'); melde('Tippe an, was du haben willst. Es kommt in deinen Rucksack und ins Album.', 'rucksack'); melde('Am Steg im Süden liegt dein Boot. Damit kommst du zu den anderen Inseln. Auf einer steht sogar eine Rakete!', 'boot');
     }
     sofortBild = true; return;
   }
-  if (neu) { kapitelBanner(); losgehen(); } else if (KAPITEL[spiel.kapitel] && jetzt().wieder) { jetzt().wieder(); } sofortBild = true;
+  if (neu) { kapitelBanner(); losgehen(); } else if (jetzt() && jetzt().wieder) { jetzt().wieder(); } /* ohne jetzt(): Das Kapitel spielt auf einer anderen Insel */ sofortBild = true;
 }
 
 /* ---------- Mit jemandem reden ---------- */

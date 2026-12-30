@@ -56,15 +56,17 @@ function raketeDa() { return !!raketenOrt() && (!!spiel.frei || !!D().rakete) &&
 function anRakete(x, z) { var o = raketenOrt(); return raketeDa() && Math.abs(x - o[0]) <= 2 && Math.abs(z - o[1]) <= 2; }
 function amRakete() { var o = raketenOrt(); return raketeDa() && abstand(o[0], o[1]) <= 4; }
 /* Platz für die Rakete auf der Schildkröteninsel: ebnen und pflastern. Was das Kind dort gebaut hat, kommt zurück in den Rucksack */
+function raketenplatzSchuetzen() { besitz('Dorf', RAKETENPLATZ[0] - 4, RAKETENPLATZ[1] - 4, RAKETENPLATZ[0] + 4, RAKETENPLATZ[1] + 4); }
+/* Nur beim ersten Mal wird aufgeräumt. Danach stehen dort schon Teile der Rakete */
 function raketenplatzBauen() {
-  var x, z, y, d, r, g = GRUND; for (z = -4; z < 5; z++) { for (x = -4; x < 5; x++) {
+  var x, z, y, d, r, g = GRUND; if (D().raketenplatz) { raketenplatzSchuetzen(); return; } D().raketenplatz = 1; for (z = -4; z < 5; z++) { for (x = -4; x < 5; x++) {
     r = Math.sqrt(x * x + z * z); if (r > 4.600 || !istFest(RAKETENPLATZ[0] + x, g - 1, RAKETENPLATZ[1] + z)) { continue; }
     for (y = g + 1; y < H; y++) { d = info(RAKETENPLATZ[0] + x, y, RAKETENPLATZ[1] + z); if (d.leer) { continue; } if (d.gibt && !d.ton && !d.baum && !d.blatt && DING[d.gibt[0]] && !spiel.frei && geaendert[platz(RAKETENPLATZ[0] + x, y, RAKETENPLATZ[1] + z)]) { nimmAuf(d.gibt[0], d.gibt[1]); } if (d.id === 'truhe') { truheLeeren(RAKETENPLATZ[0] + x, y, RAKETENPLATZ[1] + z); } setze(RAKETENPLATZ[0] + x, y, RAKETENPLATZ[1] + z, 0); }
     setze(RAKETENPLATZ[0] + x, g, RAKETENPLATZ[1] + z, B[r > 3.700 ? 'marmor' : 'pflaster']);
-  } } besitz('Dorf', RAKETENPLATZ[0] - 4, RAKETENPLATZ[1] - 4, RAKETENPLATZ[0] + 4, RAKETENPLATZ[1] + 4); [ich, zwick].concat(leute).forEach(function (l) { if (l && Math.abs(l.x - RAKETENPLATZ[0]) < 3 && Math.abs(l.z - RAKETENPLATZ[1]) < 3) { hinstellen(l, RAKETENPLATZ[0] + 3, RAKETENPLATZ[1] + 3); } });
+  } } raketenplatzSchuetzen(); [ich, zwick].concat(leute).forEach(function (l) { if (l && Math.abs(l.x - RAKETENPLATZ[0]) < 3 && Math.abs(l.z - RAKETENPLATZ[1]) < 3) { hinstellen(l, RAKETENPLATZ[0] + 3, RAKETENPLATZ[1] + 3); } });
 }
 /* Nach dem Laden und nach jeder Reise: Steht die Rakete da, wo sie hingehört? */
-function raketeAufstellen() { var o = raketenOrt(); if (!o || raketenflug || !(spiel.frei || D().rakete)) { return; } if (spiel.insel === 2 && hol(o[0] + 3, GRUND, o[1]) !== B.pflaster) { raketenplatzBauen(); } if (hol(o[0], raketenHoehe() + 8, o[1]) !== B.rot) { raketeStellen(o, raketenHoehe(), true); } if (spiel.insel === 2) { besitz('Dorf', o[0] - 4, o[1] - 4, o[0] + 4, o[1] + 4); } }
+function raketeAufstellen() { var o = raketenOrt(); if (!o || raketenflug || !(spiel.frei || D().rakete)) { return; } if (spiel.insel === 2) { raketenplatzBauen(); } if (hol(o[0], raketenHoehe() + 8, o[1]) !== B.rot) { raketeStellen(o, raketenHoehe(), true); } }
 function raketeFragen() {
   var hin = spiel.insel === 3 ? 2 : 3; if (!raketeDa() || schlaeft) { return; } if (!spiel.frei && spiel.insel === 2 && !D().urkunde3) { return; }
   frage(hin === 3 ? 'zwick' : 'zwick', '', hin === 3 ? 'Alles angeschnallt! Fliegen wir in die Sternenwelt?' : 'Geht es zurück zur Schildkröteninsel?', [[hin === 3 ? 'Auf zu den Sternen!' : 'Ab nach Hause!', function () { raketenstart(hin); }, 'rakete'], ['Ich bleibe noch hier', function () { }, 'haus']]);
@@ -73,6 +75,7 @@ function zurRakete() { var o = raketenOrt(); if (amRakete()) { raketeFragen(); r
 /* Start: drei, zwei, eins, los. Dann wird es dunkel und die andere Welt lädt */
 function raketenstart(hin) {
   var o = raketenOrt(), t = 0, n = 3; if (!o || schlaeft) { return; } schlaeft = true; ich.weg = null; laufRichtung = null; gegnerWeg(); raketeStellen(o, raketenHoehe(), false); raketenflug = { x: o[0] + 0.5, z: o[1] + 0.5, y: raketenHoehe(), an: 0 }; ich.unsichtbar = 1; kamera.fahrt = [o[0] + 0.5, raketenHoehe() + 5, o[1] + 1, 30];
+  leer(ui.meldungen);
   function zaehl() { if (n) { countdown(String(n)); ton('tipp'); n--; warte(800, zaehl); return; } countdown('Los!'); ton('faellt'); ton('meer'); wackeln(1.2); raketenflug.an = 1; flug(); }
   function flug() { t += 0.05; raketenflug.y = raketenHoehe() + t * t * 2.6; kamera.fahrt = [o[0] + 0.5, raketenHoehe() + 5 + t * t * 1.3, o[1] + 1, 30 + t * 3]; if (t < 3.2) { warte(50, flug); return; } leer(ui.schwarz); ui.schwarz.appendChild(el('div', {}, [bildEl('rakete', '.w-gross'), el('p', {}, hin === 3 ? 'Ihr fliegt vorbei am Mond, immer weiter …' : 'Ihr fliegt zurück zur Schildkröteninsel …')])); ui.schwarz.classList.add('w-da');
     warte(1500, function () { raketenflug = null; ich.unsichtbar = 0; kamera.fahrt = null; inselWechseln(hin); if (hin === 2) { hinstellen(ich, RAKETENPLATZ[0] + 1, RAKETENPLATZ[1] + 4); hinstellen(zwick, ich.x + 1, ich.z); sofortBild = true; } warte(900, function () { schlaeft = false; ui.schwarz.classList.remove('w-da'); angekommen(); speichern(); }); }); }

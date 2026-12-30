@@ -228,13 +228,13 @@ function zahlGefunden(n) {
   });
 }
 var STANDORT4 = [
-  ['Neben die Stadt', 'haus', 'In der Stadt flackern die Lampen, denn die Roboter nehmen den Leuten Strom weg. Das gibt Ärger.'], ['Neben das alte Kohlekraftwerk', 'kraftwerk', 'Strom gibt es hier genug. Aber aus dem Schornstein kommt noch mehr Rauch. Die Luft wird schlecht.'], ['Neben die Windräder', 'windrad', 'Nachts weht viel Wind, aber alle schlafen. Den übrigen Strom nehmen jetzt die Roboter. Bei Flaute stehen sie still.']
+  ['Neben die Stadt', 'haus', 'In der Stadt flackern die Lampen, denn die Roboter nehmen den Leuten Strom weg. Das gibt Ärger.'], ['Neben das alte Kohlekraftwerk', 'kraftwerk', 'Strom gibt es hier genug. Aber aus dem Schornstein kommt noch mehr Rauch. Die Luft wird schlecht.'], ['Neben die Windräder', 'windrad', 'Nachts weht viel Wind, aber alle schlafen. Den übrigen Strom nehmen jetzt die Roboter. Weht kein Wind, stehen sie still.']
 ];
 function standortZeigen(danach) {
   var inhalt = el('div'), an = -1, da = {};
   function male() {
     leer(inhalt); inhalt.appendChild(kopfzeile('quibu', an < 0 ? 'denkt' : an === 2 ? 'froh' : 'staunt', an < 0 ? 'Meine Roboter brauchen viel Strom. Wo soll ich sie hinstellen? Probier alle drei Plätze aus!' : STANDORT4[an][2])); inhalt.appendChild(el('div.w-sorten', {}, STANDORT4.map(function (s, i) { return el('button.w-sorte' + (an === i ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(an === i), klick: function () { ton('tipp'); an = i; da[i] = 1; male(); } }, [bildEl(s[1], '.w-gross'), el('b', {}, s[0])]); })));
-    var b = knopf('Hier bleiben sie', function () { fensterZu(true); D().robos = an; rede([['quibu', an === 2 ? 'strahlt' : 'denkt', an === 2 ? 'Gute Idee! Ganz ohne Nachteil ist es trotzdem nicht. Bei Flaute verdienen sie nichts.' : 'Na gut, erst einmal. Aber auf Dauer suche ich lieber einen besseren Platz.']], danach); }, 'haupt'); b.disabled = Object.keys(da).length < 3; inhalt.appendChild(b);
+    var b = knopf('Hier bleiben sie', function () { fensterZu(true); D().robos = an; rede([['quibu', an === 2 ? 'strahlt' : 'denkt', an === 2 ? 'Gute Idee! Ganz ohne Nachteil ist es trotzdem nicht. Ohne Wind verdienen sie nichts.' : 'Na gut, erst einmal. Aber auf Dauer suche ich lieber einen besseren Platz.']], danach); }, 'haupt'); b.disabled = Object.keys(da).length < 3; inhalt.appendChild(b);
   }
   male(); fenster('Wohin mit den Robotern?', [inhalt], { fest: 1, breit: 1 });
 }
@@ -248,7 +248,7 @@ var BLITZ4 = {
 function roehrenBauen() { roehrenKarte = {}; ROEHREN.forEach(function (r, i) { roehrenFelder(r).forEach(function (f) { roehrenKarte[f[0] + f[1] * W] = i; }); }); }
 function knotenBei(x, z) { var i, k; for (i = 0; i < 6; i++) { k = KNOTEN[i]; if (Math.sqrt((x - k[1]) * (x - k[1]) + (z - k[2]) * (z - k[2])) <= k[3]) { return i; } } return -1; }
 function passt(r, von) { return blitzlauf.kap[r][ROEHREN[r][0] === von ? 0 : 1]; }
-function blitzStart() { var b = nachStufe(BLITZ4); blitzlauf = { runde: 0, kap: b.kap.map(function (k) { return k.slice(); }), weg: [0], rohr: -1 }; if (!roehrenKarte) { roehrenBauen(); } hinstellen(ich, 62, 55); hinstellen(zwick, 61, 55); }
+function blitzStart() { var b = D().blitz || { runde: 0, kap: nachStufe(BLITZ4).kap }; blitzlauf = { runde: b.runde, kap: b.kap.map(function (k) { return k.slice(); }), weg: [0], rohr: -1 }; if (!roehrenKarte) { roehrenBauen(); } hinstellen(ich, 62, 55); hinstellen(zwick, 61, 55); }
 function blitzKauf() { return nachStufe(BLITZ4).kauf[blitzlauf.runde]; }
 function blitzTick4() {
   var b = blitzlauf, s = jetzt(), k, r, n, von, da, w; if (!b) { return; } if (!(s && s.blitzspiel)) { blitzlauf = null; return; } if (spielSteht() || b.warte) { return; } n = knotenBei(ich.x, ich.z); r = roehrenKarte[ich.x + ich.z * W]; w = b.weg; von = w[w.length - 1];
@@ -261,8 +261,8 @@ function blitzWeg(i) { var l = [[i]], ge = {}, q, a, r, n; blitzlauf.weg.forEach
 function blitzZiel() { var b = blitzlauf, k = KNOTEN[b && !b.warte && b.fehl > 3 ? blitzWeg(b.weg[b.weg.length - 1]) : 5]; return [k[1], 12, k[2], 2.6]; }
 /* Angekommen: In jeder Röhre auf dem Weg wandert der Betrag auf die andere Seite */
 function blitzDa() {
-  var b = blitzlauf, q = blitzKauf(), l = nachStufe(BLITZ4).kauf, i, r, a; b.warte = 1; for (i = 0; i < b.weg.length - 1; i++) { ROEHREN.forEach(function (k, j) { if ((k[0] === b.weg[i] && k[1] === b.weg[i + 1]) || (k[1] === b.weg[i] && k[0] === b.weg[i + 1])) { r = j; } }); a = ROEHREN[r][0] === b.weg[i] ? 0 : 1; b.kap[r][a] -= q[2]; b.kap[r][1 - a] += q[2]; } ton('fest'); konfetti(); wetter.blitz = 0.5; b.runde++;
-  if (b.runde < l.length) { rede([['ada', 'strahlt', 'Zisch! Das Geld für ' + q[1] + ' ist da.'], ['blip', 'zeigt', b.runde === 1 ? 'Schau, die Zahlen haben sich geändert! In jeder Röhre liegt das Geld jetzt auf der anderen Seite.' : 'Wieder haben sich die Zahlen geändert. Such dir den Weg genau aus!'], ['ben', 'froh', 'Als Nächstes möchte ich ' + l[b.runde][1] + '. Das macht ' + l[b.runde][2] + ' Sterntaler.']], function () { b.weg = [0]; b.rohr = -1; b.warte = b.fehl = 0; hinstellen(ich, 62, 55); hinstellen(zwick, 61, 55); sofortBild = true; hudStand.stand = null; }); return; }
+  var b = blitzlauf, q = blitzKauf(), l = nachStufe(BLITZ4).kauf, i, r, a; b.warte = 1; for (i = 0; i < b.weg.length - 1; i++) { ROEHREN.forEach(function (k, j) { if ((k[0] === b.weg[i] && k[1] === b.weg[i + 1]) || (k[1] === b.weg[i] && k[0] === b.weg[i + 1])) { r = j; } }); a = ROEHREN[r][0] === b.weg[i] ? 0 : 1; b.kap[r][a] -= q[2]; b.kap[r][1 - a] += q[2]; } ton('fest'); konfetti(); wetter.blitz = 0.5; b.runde++; D().blitz = b.runde < l.length ? { runde: b.runde, kap: b.kap } : null;
+  if (b.runde < l.length) { rede([['ada', 'strahlt', 'Zisch! Das Geld für ' + q[1] + ' ist da.'], ['blip', 'zeigt', b.runde === 1 ? 'Schau, die Zahlen haben sich geändert! In jeder Röhre liegt das Geld jetzt auf der anderen Seite.' : 'Wieder haben sich die Zahlen geändert. Such dir den Weg genau aus!'], ['ben', 'froh', 'Als Nächstes möchte ich ' + l[b.runde][1] + '. Das macht ' + zahlwort(l[b.runde][2]) + ' Sterntaler.']], function () { b.weg = [0]; b.rohr = -1; b.warte = b.fehl = 0; hinstellen(ich, 62, 55); hinstellen(zwick, 61, 55); sofortBild = true; hudStand.stand = null; }); return; }
   rede([['ben', 'strahlt', 'Bezahlt, bevor ich „Limo“ sagen konnte! Und das, obwohl ich gar keine eigene Röhre bis zum Limostand habe.'], ['blip', 'froh', 'Das Geld wandert von Röhre zu Röhre. Die Stationen unterwegs reichen es nur weiter.', 'Bei Bitcoin heißt das Lightning, auf Deutsch Blitz. Behalten können die Stationen das Geld nicht, sie bekommen nur eine winzige Gebühr.']], function () { blitzlauf = null; naechster(); });
 }
 
