@@ -1,9 +1,13 @@
 /* ---------- Töne, alle gerechnet, keine Dateien ---------- */
 var AK = window.AudioContext || window.webkitAudioContext, ak = null, laut = false, meerTon = null;
+/* Das Tongerät des Browsers. Es darf erst nach einem Tippen anfangen. Beim Vorlesen soll es auch bei stumm geschaltetem iPhone zu hören sein, Töne und Musik dagegen nicht */
+function tonGeraet(lesen) {
+  if (!ak && AK) { try { ak = new AK(); } catch (e) { ak = null; } } if (!ak) { return; }
+  if (window.navigator.audioSession) { try { window.navigator.audioSession.type = lesen || spiel.vorlesen ? 'playback' : 'ambient'; } catch (f) { } } tonWecken();
+}
+function tonWecken() { var p; if (ak && ak.state !== 'running' && ak.state !== 'closed' && !document.hidden) { p = ak.resume(); if (p && p['catch']) { p['catch'](function () { }); } } }
 function tonAn(an) {
-  laut = an; if (!AK) { return; }
-  if (an && !ak) { try { ak = new AK(); } catch (e) { ak = null; } } if (!ak) { return; }
-  if (an && ak.state === 'suspended') { ak.resume(); }
+  laut = an; if (an || spiel.vorlesen) { tonGeraet(); } if (!ak) { return; }
   if (an && !meerTon) { meerTon = meeresrauschen(); } if (meerTon) { meerTon.gain.setTargetAtTime(an ? 0.02 : 0, ak.currentTime, 0.6); }
 }
 function note(f, von, dauer, art, stark, bisF) {
@@ -53,10 +57,3 @@ function ton(was) {
     }
   } catch (e) { laut = false; }
 }
-
-/* ---------- Vorlesen mit der Stimme des Geräts ---------- */
-var stimme = null, kannLesen = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
-function stimmeSuchen() { var l, i; if (!kannLesen) { return; } l = window.speechSynthesis.getVoices(); for (i = 0; i < l.length; i++) { if (/^de/i.test(l[i].lang) && (!stimme || /de.DE/i.test(l[i].lang))) { stimme = l[i]; } } }
-if (kannLesen) { stimmeSuchen(); if (window.speechSynthesis.addEventListener) { window.speechSynthesis.addEventListener('voiceschanged', stimmeSuchen); } else { window.speechSynthesis.onvoiceschanged = stimmeSuchen; } }
-function vorlesen(text) { var u; if (!kannLesen) { return; } window.speechSynthesis.cancel(); u = new window.SpeechSynthesisUtterance(text.replace(/[„“‚‘]/g, '')); u.lang = 'de-DE'; if (stimme) { u.voice = stimme; } u.rate = gross() ? 1 : 0.92; window.speechSynthesis.speak(u); }
-function schweig() { if (kannLesen) { window.speechSynthesis.cancel(); } }

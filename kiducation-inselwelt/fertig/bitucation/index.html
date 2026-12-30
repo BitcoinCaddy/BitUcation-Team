@@ -79,7 +79,7 @@ h1, h2, h3, p { margin: 0; } h1 { font-size: clamp(1.7rem, 6vw, 2.5rem); line-he
 /* Fenster */
 .w-fensterplatz { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; place-items: center; padding: calc(12px + var(--oben)) 12px calc(12px + var(--unten)); background: rgba(18, 48, 58, 0.45); } .w-fensterplatz.w-da { display: grid; }
 .w-fenster { display: flex; flex-direction: column; width: 100%; max-width: 520px; max-height: 100%; min-height: 0; border-radius: 26px; background: var(--papier); box-shadow: 0 12px 40px rgba(18, 48, 58, 0.4); overflow: hidden; animation: w-hoch 0.2s ease; } .w-breit { max-width: 800px; } .w-fensterplatz { grid-template-rows: minmax(0, 1fr); } .w-fenster { align-self: center; }
-.w-fensterkopf { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 62px; padding: 0.7rem 0.8rem 0.7rem 1.3rem; background: #DDF0F1; } .w-schliessen { width: 44px; height: 44px; flex: none; padding: 9px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, 0.7); cursor: pointer; } .w-schliessen .w-bild { width: 100%; height: 100%; }
+.w-fensterkopf { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 62px; padding: 0.7rem 0.8rem 0.7rem 1.3rem; background: #DDF0F1; } .w-fensterkopf h2 { flex: 1; } .w-schliessen, .w-lautlesen { width: 44px; height: 44px; flex: none; padding: 9px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, 0.7); cursor: pointer; } .w-schliessen .w-bild, .w-lautlesen .w-bild { width: 100%; height: 100%; }
 .w-fensterinhalt { padding: 1.1rem 1.3rem 1.3rem; overflow-y: auto; -webkit-overflow-scrolling: touch; } .w-fensterinhalt > p + p, .w-fensterinhalt > p + .w-knopf, .w-fensterinhalt > div + .w-knopf { margin-top: 0.8rem; } .w-leise { color: #54666D; font-size: 0.97rem; }
 .w-menue { display: grid; gap: 0.6rem; } .w-menue .w-knopf { justify-content: flex-start; }
 .w-reiter { display: flex; gap: 0.4rem; margin-bottom: 1rem; } .w-reiterknopf { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 60px; padding: 0.3rem; border: 0; border-bottom: 4px solid #DDF0F1; border-radius: 12px 12px 0 0; background: none; font-weight: 700; font-size: 0.92rem; cursor: pointer; } .w-reiterknopf.w-an { background: #FFF0D3; border-color: var(--orange); }
@@ -278,10 +278,14 @@ function mPunkt(m, x, y, z) {
 }
 /* ---------- T\u00F6ne, alle gerechnet, keine Dateien ---------- */
 var AK = window.AudioContext || window.webkitAudioContext, ak = null, laut = false, meerTon = null;
+/* Das Tonger\u00E4t des Browsers. Es darf erst nach einem Tippen anfangen. Beim Vorlesen soll es auch bei stumm geschaltetem iPhone zu h\u00F6ren sein, T\u00F6ne und Musik dagegen nicht */
+function tonGeraet(lesen) {
+  if (!ak && AK) { try { ak = new AK(); } catch (e) { ak = null; } } if (!ak) { return; }
+  if (window.navigator.audioSession) { try { window.navigator.audioSession.type = lesen || spiel.vorlesen ? 'playback' : 'ambient'; } catch (f) { } } tonWecken();
+}
+function tonWecken() { var p; if (ak && ak.state !== 'running' && ak.state !== 'closed' && !document.hidden) { p = ak.resume(); if (p && p['catch']) { p['catch'](function () { }); } } }
 function tonAn(an) {
-  laut = an; if (!AK) { return; }
-  if (an && !ak) { try { ak = new AK(); } catch (e) { ak = null; } } if (!ak) { return; }
-  if (an && ak.state === 'suspended') { ak.resume(); }
+  laut = an; if (an || spiel.vorlesen) { tonGeraet(); } if (!ak) { return; }
   if (an && !meerTon) { meerTon = meeresrauschen(); } if (meerTon) { meerTon.gain.setTargetAtTime(an ? 0.02 : 0, ak.currentTime, 0.6); }
 }
 function note(f, von, dauer, art, stark, bisF) {
@@ -331,13 +335,212 @@ function ton(was) {
     }
   } catch (e) { laut = false; }
 }
+/* ---------- Musik: leise im Hintergrund, alles gerechnet, keine Dateien ----------
+   Eigene kleine St\u00FCcke f\u00FCr Laute, Harfe, Fl\u00F6te und Streicher, in alten Tonarten wie auf einem Dorfplatz im Mittelalter. Keine Melodie ist von irgendwo \u00FCbernommen.
+   Jede Welt hat ihre eigene Stimmung. Nachts wird es ruhiger, im Kampf dunkler. Zwischen den St\u00FCcken ist immer wieder eine Weile Ruhe.
+   Noten: d5:3 hei\u00DFt d in der f\u00FCnften Oktave, drei Achtel lang. - ist eine Pause. Je Takt ein Akkord. */
+var STUECKE = {
+  /* Muschelinsel: g-mixolydisch, wiegend im Dreivierteltakt */
+  muschel: { achtel: 0.37, takt: 6, akkorde: ['G F C Dm G F Dm G', 'Em F Em Dm C G F G'], lied: ['d5:3 c5:1 b4:2 a4:3 b4:1 c5:2 g4:4 e4:2 a4:6 d5:3 c5:1 b4:2 a4:2 c5:2 f5:2 e5:3 d5:1 a4:2 g4:6', 'g4:2 a4:2 b4:2 c5:4 a4:2 b4:3 a4:1 g4:2 a4:6 e4:2 g4:2 c5:2 b4:3 c5:1 d5:2 c5:2 a4:2 f4:2 g4:6'], muster: [[0, 3, 4, 5, 4, 3], [0, -1, 3, 4, 5, 4], [0, -1, 4, -1, 3, -1]] },
+  /* Papageieninsel: d-dorisch im Sechsachteltakt, etwas beweglicher */
+  papagei: { achtel: 0.265, takt: 6, akkorde: ['Dm G Dm C Dm G C Dm', 'F C G Am F Em C Dm'], lied: ['d4:2 f4:1 a4:2 g4:1 b4:3 a4:2 g4:1 a4:3 f4:2 e4:1 g4:3 e4:3 d4:2 f4:1 a4:2 b4:1 d5:3 b4:2 a4:1 g4:2 e4:1 c4:2 e4:1 d4:6', 'c5:3 a4:3 g4:2 a4:1 c5:3 b4:3 d5:2 b4:1 a4:6 c5:2 d5:1 c5:2 a4:1 g4:3 e4:3 g4:2 f4:1 e4:2 c4:1 d4:6'], hoch: 12, muster: [[0, 3, 4, 2, 4, 5], [0, -1, 4, 3, -1, 5], [0, -1, -1, 4, -1, -1]] },
+  /* Schildkr\u00F6teninsel: e-\u00E4olisch, langsam und w\u00FCrdevoll wie Tilda */
+  schildkroete: { achtel: 0.44, takt: 8, akkorde: ['Em C G D Em C D Em', 'Am Em C D G D C Em'], lied: ['e4:4 g4:2 a4:2 g4:6 e4:2 d4:4 g4:2 b4:2 a4:8 b4:4 a4:2 g4:2 e4:4 g4:4 f#4:3 e4:1 d4:4 e4:8', 'a4:4 c5:2 b4:2 b4:6 g4:2 g4:4 e4:2 g4:2 a4:8 d5:4 b4:2 g4:2 a4:6 f#4:2 g4:3 f#4:1 e4:4 e4:8'], muster: [[0, 2, 3, 4, 5, 4, 3, 2], [0, -1, 3, 4, -1, 5, 4, -1], [0, -1, -1, 3, -1, -1, 4, -1]] },
+  /* Sternenwelt: c-lydisch, weit und schwebend, mit Glocken statt Fl\u00F6te */
+  sterne: { achtel: 0.52, takt: 8, all: 1, akkorde: ['Cmaj D Em Cmaj Am Em D G', 'Em Cmaj G D Am Cmaj D Em'], lied: ['e5:4 b4:4 a4:4 f#5:4 g5:6 e5:2 b4:8 c5:4 e5:4 b4:4 g4:4 a4:4 f#4:2 a4:2 g4:8', 'b4:6 e5:2 d5:4 b4:4 d5:4 g5:4 f#5:8 e5:4 c5:4 b4:4 g4:4 a4:2 b4:2 d5:4 e5:8'], muster: [[0, -1, 3, -1, 4, -1, 5, -1], [0, -1, -1, 4, -1, -1, 5, -1], [0, -1, -1, -1, 4, -1, -1, -1]] },
+  /* Am Lagerfeuer: d-\u00E4olisch, fast nur Laute. Kommt \u00FCberall au\u00DFer im All zwischendurch */
+  lager: { achtel: 0.4, takt: 8, laute: 1, akkorde: ['Dm Bb F C Dm Gm A5 Dm', 'F C Gm Dm Bb F Gm A5'], lied: ['a4:3 g4:1 f4:4 d4:6 f4:2 a4:4 c5:4 g4:8 f4:3 g4:1 a4:4 bb4:4 a4:2 g4:2 e4:4 a4:4 d4:8', 'c5:4 a4:4 g4:6 e4:2 bb4:3 a4:1 g4:4 f4:8 d4:4 f4:4 a4:3 bb4:1 c5:4 bb4:4 g4:4 a4:8'], muster: [[0, 3, 4, 5, 3, 5, 4, 3], [0, -1, 4, 3, -1, 5, -1, 4], [0, -1, -1, 4, -1, 3, -1, -1]] },
+  /* Kampf: a-\u00E4olisch, tiefe Saiten und eine weiche Rahmentrommel, ohne Melodie */
+  kampf: { achtel: 0.27, takt: 8, akkorde: ['Am Am F G Am C Em Am', 'Dm Am F Em Am F G Am'], muster: [[0, 3, 4, 3, 5, 3, 4, 3], [0, 2, 3, 2, 4, 2, 3, 2]], trommel: 1 }
+};
+var musikWunsch = true, mu = null;
+var TONART = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+function halbton(n) { return TONART[n.charAt(0)] + (n.charAt(1) === '#' ? 1 : n.charAt(1) === 'b' ? -1 : 0); }
+function hoehe(n) { return halbton(n) + 12 * (+n.charAt(n.length - 1) + 1); }
+function hertz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+function melodie(text) { var t = 0; return text.split(' ').map(function (q) { var p = q.split(':'), n = { m: p[0] === '-' ? 0 : hoehe(p[0]), t: t, d: +p[1] }; t += n.d; return n; }); }
+/* Griff auf der Laute: tiefer Grundton, Quinte, Oktave, Terz, Quinte, zweite Oktave */
+function griff(a) { var g = halbton(a.toLowerCase()), r = 40 + (g + 8) % 12, k = a.replace(/^[A-G][b#]?/, ''), t = k === 'm' ? 3 : k === '5' ? 7 : 4; return { alle: [r, r + 7, r + 12, r + 12 + t, r + 19, r + 24], weich: [0, t, 7].concat(k === 'maj' ? [11] : []).map(function (x) { return 55 + (g + x + 12 - 7) % 12; }) }; }
 
-/* ---------- Vorlesen mit der Stimme des Ger\u00E4ts ---------- */
-var stimme = null, kannLesen = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
-function stimmeSuchen() { var l, i; if (!kannLesen) { return; } l = window.speechSynthesis.getVoices(); for (i = 0; i < l.length; i++) { if (/^de/i.test(l[i].lang) && (!stimme || /de.DE/i.test(l[i].lang))) { stimme = l[i]; } } }
-if (kannLesen) { stimmeSuchen(); if (window.speechSynthesis.addEventListener) { window.speechSynthesis.addEventListener('voiceschanged', stimmeSuchen); } else { window.speechSynthesis.onvoiceschanged = stimmeSuchen; } }
-function vorlesen(text) { var u; if (!kannLesen) { return; } window.speechSynthesis.cancel(); u = new window.SpeechSynthesisUtterance(text.replace(/[\u201E\u201C\u201A\u2018]/g, '')); u.lang = 'de-DE'; if (stimme) { u.voice = stimme; } u.rate = gross() ? 1 : 0.92; window.speechSynthesis.speak(u); }
-function schweig() { if (kannLesen) { window.speechSynthesis.cancel(); } }
+/* ---------- Instrumente ---------- */
+/* Eine gezupfte Saite nach Karplus und Strong: ein kurzes Rauschen l\u00E4uft im Kreis und wird dabei immer weicher. hell: 0.2 weich bis 0.8 klar */
+function saite(m, hell) {
+  var name = m + '/' + hell, r = 24000, p, n, d, c, dauer, l, b, y, g, i, lp = 0, w, pos, a, va = 0, ap = 0, q, s = 0, z; if (mu.saiten[name]) { return mu.saiten[name]; }
+  p = r / hertz(m); z = klemme(0.5 - (m - 52) * 0.0095, 0.16, 0.5); /* hohe Saiten d\u00E4mpfen weniger, sonst klingen sie abgehackt */ n = Math.floor(p - z - 0.1); d = p - z - n; c = (1 - d) / (1 + d); dauer = klemme(3.5 - (m - 40) * 0.04, 1.5, 3.4); l = Math.floor(r * dauer); b = ak.createBuffer(1, l, r); y = b.getChannelData(0); g = Math.pow(10, -3 * p / (r * dauer)); w = []; pos = Math.max(1, Math.round(n * 0.18));
+  for (i = 0; i <= n; i++) { lp += (Math.random() * 2 - 1 - lp) * hell; w[i] = lp; s += lp; } for (i = 0; i <= n; i++) { y[i] = w[i] - s / (n + 1) - (i >= pos ? (w[i - pos] - s / (n + 1)) * 0.7 : 0); }
+  for (i = n + 1; i < l; i++) { a = y[i - n] * (1 - z) + y[i - n - 1] * z; q = c * a + va - c * ap; va = a; ap = q; y[i] = q * g; }
+  s = 0; q = Math.min(l, 7200); for (i = 0; i < q; i++) { s += y[i] * y[i]; } s = 0.2 / Math.sqrt(s / q + 1e-9); for (i = 0; i < l; i++) { y[i] *= s * Math.min(1, i / 40) * Math.min(1, (l - i) / 2400); }
+  mu.saiten[name] = b; return b;
+}
+/* Nur jede zweite Saite wird gerechnet, die dazwischen ist einen Halbton h\u00F6her gespielt. Das spart Speicher */
+function zupf(m, t, stark, hell, ort) { var s = ak.createBufferSource(), g = ak.createGain(); s.buffer = saite(m - m % 2, hell); s.playbackRate.value = m % 2 ? 1.0594631 : 1; g.gain.value = stark; s.connect(g); hin(g, ort, 0.28); s.start(t); }
+function hin(n, ort, hall) { var p, h = ak.createGain(); h.gain.value = hall; if (ak.createStereoPanner) { p = ak.createStereoPanner(); p.pan.value = ort; n.connect(p); n = p; } n.connect(mu.bus); n.connect(h); h.connect(mu.hall); }
+/* Fl\u00F6te: fast ein reiner Ton, dazu etwas Luft und nach einer Weile ein leichtes Beben */
+function floete(m, t, d, stark, ort) {
+  var f = hertz(m), g = ak.createGain(), l = ak.createOscillator(), lg = ak.createGain(), r = ak.createBufferSource(), rb = ak.createBiquadFilter(), rg = ak.createGain(), e = t + d; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(stark * 0.8, t + 0.09); g.gain.linearRampToValueAtTime(stark, t + Math.min(d * 0.5, 0.6)); g.gain.setValueAtTime(stark, Math.max(t + Math.min(d * 0.5, 0.6), e - 0.12)); g.gain.linearRampToValueAtTime(0, e + 0.14);
+  l.frequency.value = 4.8; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(d > 0.8 ? 7 : 2, t + 0.7); l.connect(lg); l.start(t); l.stop(e + 0.2);
+  [[1, 1, 'sine'], [2, 0.16, 'sine'], [3, 0.07, 'sine'], [1, 0.16, 'triangle']].forEach(function (q) { var o = ak.createOscillator(), og = ak.createGain(); o.type = q[2]; o.frequency.value = f * q[0]; if (o.detune) { lg.connect(o.detune); } og.gain.value = q[1]; o.connect(og); og.connect(g); o.start(t); o.stop(e + 0.2); });
+  r.buffer = rauschBild; r.loop = true; rb.type = 'bandpass'; rb.frequency.value = f * 2; rb.Q.value = 3; rg.gain.value = 0.05; r.connect(rb); rb.connect(rg); rg.connect(g); r.start(t); r.stop(e + 0.2); hin(g, ort, 0.55);
+}
+/* Streicher: weiche Fl\u00E4che ganz hinten */
+function streicher(l, t, d, stark) {
+  var g = ak.createGain(), b = ak.createBiquadFilter(); b.type = 'lowpass'; b.frequency.setValueAtTime(420, t); b.frequency.linearRampToValueAtTime(760, t + d * 0.6); b.frequency.linearRampToValueAtTime(420, t + d + 1.2); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(stark, t + Math.min(1.3, d * 0.6)); g.gain.setValueAtTime(stark, t + Math.max(Math.min(1.3, d * 0.6), d - 0.3)); g.gain.linearRampToValueAtTime(0, t + d + 1.3); b.connect(g); hin(g, 0, 0.7);
+  l.forEach(function (m, i) { [-5, 5].forEach(function (v) { var o = ak.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hertz(m); if (o.detune) { o.detune.value = v + i; } o.connect(b); o.start(t); o.stop(t + d + 1.4); }); });
+}
+function glockenspiel(m, t, stark, ort) { var f = hertz(m); [[1, 1, 3.6], [2.01, 0.32, 2.2], [3.02, 0.14, 1.3], [5.4, 0.05, 0.5]].forEach(function (q) { var o = ak.createOscillator(), g = ak.createGain(); o.frequency.value = f * q[0]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(stark * q[1], t + 0.012); g.gain.exponentialRampToValueAtTime(0.00002, t + q[2]); o.connect(g); hin(g, ort, 0.9); o.start(t); o.stop(t + q[2] + 0.05); }); }
+function trommel(t, stark) { var o = ak.createOscillator(), g = ak.createGain(); o.frequency.setValueAtTime(96, t); o.frequency.exponentialRampToValueAtTime(52, t + 0.16); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(stark, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42); o.connect(g); hin(g, 0, 0.35); o.start(t); o.stop(t + 0.45); }
+
+/* ---------- Spielen ---------- */
+var MUSIK_LAUT = 0.18;   /* so leise, dass man sie erst vermisst, wenn sie fehlt */
+function musikBereit() {
+  var n, b, i, k, d, f; if (mu || !ak) { return !!mu; } if (!rauschBild) { rausch(0, 0.01, 400, 0.0001); }
+  mu = { saiten: {}, aus: ak.createGain(), bus: ak.createGain(), hall: ak.createConvolver(), ruhe: 0, satz: null }; mu.aus.gain.value = 0; f = ak.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 5200; mu.bus.connect(f); mu.hall.connect(f); f.connect(mu.aus); mu.aus.connect(ak.destination);
+  /* Hall wie in einem kleinen Steinsaal */
+  n = Math.floor(ak.sampleRate * 2.1); b = ak.createBuffer(2, n, ak.sampleRate); for (k = 0; k < 2; k++) { d = b.getChannelData(k); f = 0; for (i = 0; i < n; i++) { f += (Math.random() * 2 - 1 - f) * (0.5 - 0.38 * i / n); d[i] = f * Math.pow(1 - i / n, 2.6) * Math.min(1, i / 400); } } mu.hall.buffer = b; return true;
+}
+function musikWelt() { return szeneLaeuft() || boss() ? 'kampf' : ['muschel', 'papagei', 'schildkroete', 'sterne'][spiel.insel] || 'muschel'; }
+function boss() { return kaempft() && gegner.some(function (g) { return GEGNER[g.art].boss; }); }
+/* Ein Durchgang: Vorspiel, Lied, Zwischenspiel, zweiter Teil, Lied auf der Harfe, Schluss. Jedes Mal ein wenig anders */
+function satzNeu(name) {
+  var s = STUECKE[name], nacht = !imAll && istNacht(), l = [], tief = name === 'kampf' ? 0 : [0, 0, -2, 2, 3][Math.floor(Math.random() * 5)], harfe = Math.random() < 0.5;
+  function teilDazu(k, art, takte) { var i; for (i = 0; i < (takte || 8); i++) { l.push({ k: k, i: i, art: art }); } }
+  if (name === 'kampf') { teilDazu(0, 'voll'); teilDazu(1, 'voll'); } else { teilDazu(0, 'vor', 2); teilDazu(0, nacht ? 'still' : 'lied'); teilDazu(1, 'zwischen', 4); teilDazu(1, 'lied'); if (!nacht) { teilDazu(0, 'harfe'); } l.push({ k: 0, i: 0, art: 'schluss' }); }
+  return { name: name, s: s, l: l, n: 0, tief: tief, nacht: nacht, harfe: harfe, achtel: s.achtel * (nacht ? 1.22 : 1), lied: (s.lied || []).map(melodie), muster: nacht ? 2 : 0 };
+}
+function etwa(x, v) { return x * (1 + (Math.random() - 0.5) * v); }
+function taktSpielen(z, t) {
+  var q = z.l[z.n], s = z.s, a = z.achtel, g = griff(s.akkorde[q.k].split(' ')[q.i]), i, m, still = q.art === 'vor' || q.art === 'still', ende = q.art === 'schluss', mu2, langsam = q.i === 7 && q.art !== 'voll' ? 1.07 : 1; a *= langsam;
+  if (q.i % 4 === 0) { z.muster = z.nacht || still ? 2 : Math.random() < 0.55 ? 0 : 1; if (z.name === 'kampf') { z.muster = Math.floor(Math.random() * 2); } } m = s.muster[z.muster] || s.muster[0];
+  if (ende) { g.alle.forEach(function (n, k) { zupf(n + z.tief, t + k * 0.11, 0.34 - k * 0.02, s.all ? 0.35 : 0.45, -0.15); }); streicher(g.weich.map(function (n) { return n + z.tief; }), t, 3.4, 0.05); return 4.6; }
+  for (i = 0; i < s.takt; i++) { if (m[i] < 0 || (i && Math.random() < 0.1)) { continue; } zupf(g.alle[m[i]] + z.tief, etwa(t + i * a, 0) + Math.random() * 0.014, etwa((i ? 0.2 : 0.34) * (s.all ? 0.6 : 1), 0.3), s.all ? 0.32 : 0.45, -0.22); }
+  if (!still || s.all) { streicher(g.weich.map(function (n) { return n + z.tief; }), t, s.takt * a, s.all ? 0.055 : s.laute ? 0.02 : q.art === 'zwischen' || q.k ? 0.045 : 0.026); }
+  if (s.trommel) { [0, 3, 4].forEach(function (k, j) { trommel(t + k * a, j ? 0.16 : 0.3); }); }
+  if ((q.art === 'lied' || q.art === 'harfe') && z.lied[q.k]) {
+    mu2 = q.i * s.takt; z.lied[q.k].forEach(function (n) {
+      if (!n.m || n.t < mu2 || n.t >= mu2 + s.takt) { return; } var o = n.m + z.tief + (s.hoch || 0), v = t + (n.t - mu2) * a + Math.random() * 0.012, d = n.d * a;
+      if (s.all) { glockenspiel(o, v, 0.1, 0.25); } else if (s.laute) { zupf(o, v, 0.34, 0.6, 0.2); } else if (q.art === 'harfe' || (q.k === 1 && z.harfe)) { zupf(o + (s.hoch ? 0 : 12), v, 0.3, 0.7, 0.28); if (n.d >= 4) { zupf(o, v + 0.05, 0.16, 0.55, 0.28); } } else { floete(o, v, d * 0.94, z.nacht ? 0.05 : 0.07, 0.2); }
+    });
+  }
+  return s.takt * a;
+}
+/* Immer ein paar Sekunden voraus. L\u00E4uft in der Hauptschleife mit */
+function musikTick() {
+  var t, welt; if (!ak || !laut || !musikWunsch || startAn || ak.state !== 'running') { if (mu && mu.an) { mu.an = false; mu.satz = null; mu.aus.gain.setTargetAtTime(0, ak.currentTime, 0.4); } return; } if (!musikBereit()) { return; }
+  t = ak.currentTime; welt = musikWelt(); if (!mu.an) { mu.an = true; mu.ruhe = t + 2.5; mu.welt = welt; musikLautstaerke(); }
+  if (mu.welt !== welt) { mu.welt = welt; mu.satz = null; mu.ruhe = t + (welt === 'kampf' ? 1.2 : 3.5); mu.aus.gain.cancelScheduledValues(t); mu.aus.gain.setTargetAtTime(0, t, 0.35); mu.wieder = mu.ruhe - 0.3; }
+  if (mu.wieder && t > mu.wieder) { mu.wieder = 0; musikLautstaerke(); }
+  if (!mu.satz) { if (t < mu.ruhe) { return; } mu.satz = satzNeu(welt !== 'kampf' && welt !== 'sterne' && Math.random() < 0.3 ? 'lager' : welt); mu.zeit = t + 0.15; }
+  while (mu.satz && mu.zeit < t + 2.2) { mu.zeit += taktSpielen(mu.satz, mu.zeit); if (++mu.satz.n >= mu.satz.l.length) { if (mu.satz.name === 'kampf') { mu.satz.n = 0; } else { mu.satz = null; mu.ruhe = mu.zeit + 9 + Math.random() * 14; } } }
+}
+/* Beim Vorlesen geht die Musik in den Hintergrund */
+function musikLautstaerke() { if (mu && mu.an && ak) { mu.aus.gain.cancelScheduledValues(ak.currentTime); mu.aus.gain.setTargetAtTime(MUSIK_LAUT * (liest ? 0.3 : 1), ak.currentTime, liest ? 0.15 : 0.6); } }
+/* ---------- Vorlesen ----------
+   Zuerst die vorab gesprochenen S\u00E4tze aus dem Ordner stimmen/ neben dem Spiel. Dort hat jede Figur ihre eigene Stimme.
+   Fehlt ein Satz oder der ganze Ordner, springt die Stimme des Ger\u00E4ts ein. Das Spiel l\u00E4uft also auch als einzelne Datei.
+   In stimmen/liste.json stehen die Pakete: [Name, Gruppe, Kapitel, Schl\u00FCssel, L\u00E4nge, Schl\u00FCssel, L\u00E4nge, \u2026]. Ein Paket ist eine Datei mit vielen MP3-St\u00FCcken
+   hintereinander, die Gruppe sagt, f\u00FCr wen: a alle, k nur 6 bis 9, g ab 10, e nur ab 15. Die S\u00E4tze ab 15 liegen im Ordner stimmen-ab15/.
+   Gebaut wird der Ordner mit werkzeug/stimmen_sammeln.js und werkzeug/stimmen_sprechen.py, siehe UEBERGABE.md. */
+var STIMMENORT = (document.documentElement.getAttribute('data-stimmen') || 'stimmen/' + (MIT_KAMPF ? ' stimmen-ab15/' : '')).split(' ').filter(function (o) { return o !== '-'; }), stimmen = { da: 0, wo: {}, pakete: [], daten: {}, reihe: [], warten: {}, kapitel: '' };
+/* liest: was gerade vorgelesen wird, { l: Rest der Teile, stopp: h\u00E4lt das laufende St\u00FCck an } */
+var liest = null, stimme = null, geraetKann = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+
+function saubererText(t) { return String(t).replace(/\u00ad/g, '').replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
+function schluessel(wer, text) { var t = (hatGesicht(wer) ? wer : '') + '|' + saubererText(text), h = 2166136261, i; for (i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0; } return h.toString(36); }
+/* Gesprochen und gemerkt wird Satz f\u00FCr Satz. So passt \u201EKurz.\u201C auch zu \u201EKurz. Und noch etwas mehr.\u201C */
+function saetze(text) { return saubererText(text).replace(/([.!?\u2026][\u201C\u201D"\u00BB)]*) (?=[\u201E"\u00BB(]?[A-Z\u00C4\u00D6\u00DC0-9])(?!Jahrhundert|Becher)/g, '$1\n').split('\n'); }
+function gibtStimme(wer, satz) { return stimmen.wo[schluessel(wer, satz)] || null; }
+function allesGesprochen(wer, text) { return saetze(text).every(function (s) { return !!gibtStimme(wer, s); }); }
+function kannVorlesen() { return stimmen.da === 2 || !!stimme; }
+
+/* ---------- Laden ---------- */
+function holen(name, art, danach) {
+  var x = new XMLHttpRequest(); try { x.open('GET', name); x.responseType = art; } catch (e) { danach(null); return; }
+  x.onload = function () { danach(x.status === 200 || (x.status === 0 && x.response) ? x.response : null); }; x.onerror = x.ontimeout = function () { danach(null); }; try { x.send(); } catch (f) { danach(null); }
+}
+/* H\u00F6chstens einen Tag alt, denn die Namen der Pakete \u00E4ndern sich mit ihrem Inhalt */
+function stimmenliste() {
+  if (stimmen.da || !/^http/.test(window.location.protocol)) { return; } var offen = STIMMENORT.length; stimmen.da = offen ? 1 : -1;
+  STIMMENORT.forEach(function (ort) {
+    holen(ort + 'liste.json?t=' + Math.floor(Date.now() / 864e5), 'text', function (t) {
+      var l; try { l = JSON.parse(t); } catch (e) { l = null; } offen--;
+      if (l && l.pakete) { l.pakete.forEach(function (p) { var i, ab = 0, n = stimmen.pakete.length; stimmen.pakete.push({ url: ort + p[0], art: p[1], kapitel: p[2] }); for (i = 3; i < p.length; i += 2) { stimmen.wo[p[i]] = [n, ab, p[i + 1]]; ab += p[i + 1]; } }); stimmen.da = 2; } else if (!offen && stimmen.da === 1) { stimmen.da = -1; }
+    });
+  });
+}
+/* Ein Paket laden. Die letzten zw\u00F6lf bleiben im Speicher, das sind h\u00F6chstens sieben Megabyte */
+function paketHolen(n, danach) {
+  var d = stimmen.daten[n], w = stimmen.warten; if (d) { stimmen.reihe.splice(stimmen.reihe.indexOf(n), 1); stimmen.reihe.push(n); if (danach) { danach(d); } return; }
+  if (w[n]) { if (danach) { w[n].push(danach); } return; } w[n] = danach ? [danach] : [];
+  holen(stimmen.pakete[n].url, 'arraybuffer', function (a) { var l = w[n]; delete w[n]; if (a) { stimmen.daten[n] = a; stimmen.reihe.push(n); if (stimmen.reihe.length > 12) { delete stimmen.daten[stimmen.reihe.shift()]; } } l.forEach(function (f) { f(a); }); });
+}
+/* Beim Vorlesen: zu Beginn eines Kapitels alles daf\u00FCr holen, damit niemand auf eine Stimme warten muss. Danach die Plaudereien dieser Welt, die Kapitel 91 bis 94 */
+function kapitelHolen() {
+  var k = spiel.frei ? 0 : spiel.kapitel + 1, w = 91 + spiel.insel, marke = k + spiel.stufe + w; if (stimmen.kapitel === marke) { return; } stimmen.kapitel = marke;
+  [k, w].forEach(function (nr) { stimmen.pakete.forEach(function (p, n) { if (p.kapitel === nr && (p.art === 'a' || p.art === (gross() ? 'g' : 'k') || (p.art === 'e' && erwachsen()))) { paketHolen(n); } }); });
+}
+/* Was gleich gebraucht wird, schon einmal holen */
+function vorladen(teile) { if (stimmen.da === 2) { teile.forEach(function (t) { var e = gibtStimme(t[0], t[1]); if (e) { paketHolen(e[0]); } }); } }
+
+/* ---------- Lesen ---------- */
+/* teile: [[wer, Text], \u2026]. Was gerade gelesen wird, h\u00F6rt daf\u00FCr auf */
+function inSaetzen(teile) { var l = []; teile.forEach(function (t) { saetze(t[1]).forEach(function (s) { if (s) { l.push([t[0], s]); } }); }); return l; }
+function vorlesen(teile) { schweig(); teile = inSaetzen(teile); if (!teile.length) { return; } liest = { l: teile, stopp: null }; vorladen(teile); tonGeraet(true); musikLautstaerke(); leserWeiter(liest); }
+function dazuLesen(teile) { if (liest) { teile = inSaetzen(teile); liest.l = liest.l.concat(teile); vorladen(teile); } else { vorlesen(teile); } }
+function schweig() { var s = liest && liest.stopp; liest = null; if (s) { s(); } musikLautstaerke(); }
+function leserWeiter(leser) {
+  var t, e, fertig = false; if (liest !== leser) { return; } leser.stopp = null; t = leser.l.shift(); if (!t) { liest = null; musikLautstaerke(); return; }
+  e = ak && gibtStimme(t[0], t[1]); if (!e) { geraetLiest(leser, t); return; }
+  paketHolen(e[0], function (a) { if (fertig || liest !== leser) { return; } fertig = true; if (a) { stueckLiest(leser, t, a.slice(e[1], e[1] + e[2])); } else { geraetLiest(leser, t); } });
+  if (!fertig) { window.setTimeout(function () { if (!fertig && liest === leser) { fertig = true; geraetLiest(leser, t); } }, stimme ? 5000 : 20000); } /* ohne Ersatzstimme lohnt sich mehr Geduld */
+}
+function stueckLiest(leser, t, daten) {
+  var p = ak.decodeAudioData(daten, function (b) {
+    var s, g, npc; if (liest !== leser) { return; } s = ak.createBufferSource(); g = ak.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(ak.destination);
+    s.onended = function () { window.setTimeout(function () { leserWeiter(leser); }, leser.l.length ? 220 : 0); }; leser.stopp = function () { s.onended = null; g.gain.setTargetAtTime(0, ak.currentTime, 0.02); s.stop(ak.currentTime + 0.12); };
+    s.start(); npc = redeOffen && redeOffen.npc; if (npc && npc.id === t[0]) { npc.redetBis = zeit + b.duration; }
+  }, function () { if (liest === leser) { geraetLiest(leser, t); } }); if (p && p['catch']) { p['catch'](function () { }); }
+}
+
+/* ---------- Ersatz: die Stimme des Ger\u00E4ts ----------
+   Nur Stimmen, die auf dem Ger\u00E4t selbst rechnen. Manche Browser schicken den Text sonst zu Google oder Microsoft, das wollen wir bei Kindern nicht. */
+function stimmePunkte(v) {
+  var n = (v.name + ' ' + v.voiceURI).toLowerCase(), p = 10; if (!/^de/i.test(v.lang) || v.localService === false || /online/.test(n)) { return 0; }
+  if (/^de.de/i.test(v.lang)) { p += 2; } if (/premium|hochwertig/.test(n)) { p += 8; } else if (/enhanced|erweitert|verbessert/.test(n)) { p += 6; } else if (/siri|natural|neural|vocalizer/.test(n)) { p += 5; } else if (/google|anna|petra|markus|viktor|katja|hedda|helena/.test(n)) { p += 3; }
+  if (/eloquence|espeak|pico|festival|mbrola/.test(n)) { p -= 9; } if (v['default']) { p += 1; } return p;
+}
+function stimmeSuchen() { var l = window.speechSynthesis.getVoices() || [], i, p, b = 0; stimme = null; for (i = 0; i < l.length; i++) { p = stimmePunkte(l[i]); if (p > b) { b = p; stimme = l[i]; } } }
+if (geraetKann) { stimmeSuchen(); if (window.speechSynthesis.addEventListener) { window.speechSynthesis.addEventListener('voiceschanged', stimmeSuchen); } else { window.speechSynthesis.onvoiceschanged = stimmeSuchen; } }
+/* Satz f\u00FCr Satz, sonst h\u00F6ren manche Ger\u00E4te mittendrin auf */
+function geraetLiest(leser, t) {
+  var l = saubererText(t[1]).replace(/[\u201E\u201C\u201A\u2018\u00BB\u00AB]/g, '').match(/[^.!?:]+[.!?:]*/g) || [], i = 0; if (!stimme || !l.length) { window.setTimeout(function () { leserWeiter(leser); }, 0); return; }
+  leser.stopp = function () { window.speechSynthesis.cancel(); };
+  function weiter() { var u; if (liest !== leser) { return; } if (i >= l.length) { leserWeiter(leser); return; } u = new window.SpeechSynthesisUtterance(l[i++]); u.voice = stimme; u.lang = stimme.lang; u.rate = gross() ? 1 : 0.94; u.onend = weiter; u.onerror = function () { if (liest === leser) { i = l.length; weiter(); } }; window.speechSynthesis.speak(u); }
+  window.speechSynthesis.cancel(); weiter();
+}
+
+/* ---------- Was im Spiel gelesen wird ---------- */
+/* Alles Lesbare in einem Fenster: \u00DCberschrift, Abs\u00E4tze, Spr\u00FCche und die Antworten zum Antippen. Zahlen, Z\u00E4hler und Beschriftungen bleiben weg */
+function fensterText(e, l) {
+  var i, n = e.childNodes, k = ' ' + (e.getAttribute('class') || '') + ' ', eigen = false, t; l = l || [];
+  if (e.getAttribute('aria-hidden') === 'true' || e.tagName === 'svg' || e.style.display === 'none' || / w-schliessen | w-stempel /.test(k)) { return l; }
+  if (e.tagName === 'BUTTON') { if (/ w-wahl /.test(' ' + e.parentNode.className + ' ')) { t = saubererText(e.textContent); if (t) { l.push(t); } } else if (/ w-regel | w-sorte /.test(k)) { for (i = 0; i < n.length; i++) { t = n[i].nodeType === 1 && n[i].tagName !== 'svg' ? saubererText(n[i].textContent) : ''; if (/[a-z\u00E4\u00F6\u00FC\u00DF]{3}/i.test(t)) { l.push(t); } } } return l; }
+  for (i = 0; i < n.length; i++) { if (n[i].nodeType === 3 && /\S/.test(n[i].nodeValue)) { eigen = true; } }
+  if (!eigen) { for (i = 0; i < n.length; i++) { if (n[i].nodeType === 1) { fensterText(n[i], l); } } return l; }
+  t = saubererText(e.textContent); if ((/^(H2|H3|P)$/.test(e.tagName) || / w-spruch /.test(k)) && /[a-z\u00E4\u00F6\u00FC\u00DF]{3}/i.test(t) && !/^[^.!?]{0,24}\d von \d+[^.!?]{0,12}$/.test(t)) { l.push(t); } return l;
+}
+function fensterLesen() { if (fensterOffen) { fensterOffen.gelesen = {}; vorlesen(fensterText(fensterOffen.e).map(function (t) { fensterOffen.gelesen[t] = 1; return ['', t]; })); } }
+/* Gespr\u00E4ch: erst die Figur, dann die Antworten mit der Erz\u00E4hlstimme */
+function redeTeile(wer, text, antworten, wahl) { var l = [[wer, text]]; if (wahl) { antworten.forEach(function (a, i) { if (i) { l.push(['', 'Oder:']); } l.push(['', a[0]]); }); } return l; }
+/* \u201EAlles vorlesen\u201C: neue Abs\u00E4tze in Fenstern, neue Ziele und Meldungen. Hier nur mit den gesprochenen S\u00E4tzen, damit nie eine zweite Stimme dazwischenredet */
+var leseStand = { ziel: '', t: 0, gemeldet: {} };
+function leseTick(dt) {
+  var f = fensterOffen, z, n, l; leseStand.t -= dt; if (!spiel.vorlesen || stimmen.da !== 2 || startAn || leseStand.t > 0) { return; } leseStand.t = 0.25; kapitelHolen();
+  if (f) { /* \u00C4ndert sich ein Fenster, zum Beispiel nach einer Antwort, geht es gleich mit dem Neuen weiter */
+    n = f.gelesen ? 0 : 1; if (n) { f.gelesen = {}; } l = fensterText(f.e).filter(function (t) { var neu = !f.gelesen[t]; f.gelesen[t] = 1; return neu && allesGesprochen('', t); }).map(function (t) { return ['', t]; }); if (l.length) { (n ? dazuLesen : vorlesen)(l); } return;
+  }
+  if (redeOffen || spielSteht()) { return; } z = zielJetzt(); if (z && z.text !== leseStand.ziel) { leseStand.ziel = z.text; if (allesGesprochen('', z.text)) { dazuLesen([['', z.text]]); } }
+}
+function meldungLesen(text) { if (spiel.vorlesen && !startAn && !/^Neu im Album/.test(text) && !liest && !leseStand.gemeldet[text] && allesGesprochen('', text)) { leseStand.gemeldet[text] = 1; dazuLesen([['', text]]); } }
 /* ---------- Zeichnungen f\u00FCr Rucksack, Kn\u00F6pfe und Gespr\u00E4che ----------
    Die Dinge und Gesichter stammen aus der ersten KidUcation-Welt, das Werkzeug ist neu. Jedes Bild passt in 64 mal 64. */
 var BILD = {
@@ -2636,7 +2839,8 @@ function laden2(s) {
   hinstellen(ich, s.ich[0], s.ich[2], s.ich[1]); ich.reitet = D().reitet ? 1 : 0; taschenNeu = true;
 }
 /* T\u00F6ne und Vorlesen merkt sich das Ger\u00E4t getrennt vom Spielstand */
-function merkeWunsch() { var l = lager(); if (l) { l.setItem(SPEICHER + '-ton', laut ? '1' : '0'); } }
+function merkeWunsch() { var l = lager(); if (l) { try { l.setItem(SPEICHER + '-ton', laut ? '1' : '0'); l.setItem(SPEICHER + '-musik', musikWunsch ? '1' : '0'); l.setItem(SPEICHER + '-lesen', spiel.vorlesen ? '1' : '0'); } catch (e) { } } }
+function wunsch(was, sonst) { var l = lager(), w = l && l.getItem(SPEICHER + '-' + was); return w ? w === '1' : sonst; }
 /* ---------- Oberfl\u00E4che: alles, was \u00FCber der Welt liegt ---------- */
 function el(was, a, kinder) {
   var t = was.match(/^[a-z0-9]+|[.#][\w-]+/g), e = document.createElement(t[0]), i, k; for (i = 1; i < t.length; i++) { if (t[i].charAt(0) === '#') { e.id = t[i].slice(1); } else { e.classList.add(t[i].slice(1)); } }
@@ -2720,7 +2924,7 @@ function waehle(id) { gewaehlt = id; if (id && !spiel.daten.bauhilfe) { spiel.da
 /* ---------- Meldungen und kleine Zahlen ---------- */
 function melde(text, bild) {
   var e, l = ui.meldungen.children, i; for (i = 0; i < l.length; i++) { if (l[i].getAttribute('data-t') === text) { return; } }
-  e = el('div.w-meldung', { 'data-t': text }, [bild ? dingBild(bild) : null, el('span', {}, text)]); ui.meldungen.appendChild(e); if (l.length > 3) { ui.meldungen.removeChild(l[0]); }
+  e = el('div.w-meldung', { 'data-t': text }, [bild ? dingBild(bild) : null, el('span', {}, text)]); ui.meldungen.appendChild(e); meldungLesen(text); if (l.length > 3) { ui.meldungen.removeChild(l[0]); }
   warte(2600 + text.length * 45, function () { e.classList.add('w-weg'); warte(400, function () { if (e.parentNode) { e.parentNode.removeChild(e); } }); });
 }
 var plusListe = [];
@@ -2743,20 +2947,19 @@ function raetsel(wer, text, richtig, falsch, lob, danach) {
 }
 function hatGesicht(wer) { return !!LEUTE[wer] || !!GEGNER[wer] || ['zwick', 'plapper', 'tilda'].indexOf(wer) >= 0; }
 function redeMalen(wer, laune, text, antworten, wahl) {
-  var n = leuteName(wer), r = el('div.w-antworten' + (wahl && antworten.length > 1 ? '.w-wahl' : '')), npc = leuteFinden(wer), b, lesbar = text; if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; }
+  var n = leuteName(wer), r = el('div.w-antworten' + (wahl && antworten.length > 1 ? '.w-wahl' : '')), npc = leuteFinden(wer), b, teile = redeTeile(wer, text, antworten, wahl); if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; }
   leer(ui.rede); antworten.forEach(function (a) { b = knopf(a[0], a[1], wahl ? 'hell' : 'haupt'); if (a[2]) { b.insertBefore(dingBild(a[2]), b.firstChild); } r.appendChild(b); });
-  if (wahl) { lesbar += ' ' + antworten.map(function (a) { return a[0]; }).join('. Oder: '); }
-  ui.rede.appendChild(el('div.w-redekasten', {}, [el('div.w-gesicht', { html: hatGesicht(wer) ? gesicht(wer, laune) : '' }), el('div.w-redetext', {}, [n ? el('b.w-name', {}, n) : null, el('p', {}, text), r]), kannLesen ? el('button.w-lesen', { type: 'button', 'aria-label': 'Vorlesen', klick: function () { vorlesen(lesbar); } }, bildEl('ton')) : null]));
+  ui.rede.appendChild(el('div.w-redekasten', {}, [el('div.w-gesicht', { html: hatGesicht(wer) ? gesicht(wer, laune) : '' }), el('div.w-redetext', {}, [n ? el('b.w-name', {}, n) : null, el('p', {}, text), r]), kannVorlesen() ? el('button.w-lesen', { type: 'button', 'aria-label': 'Vorlesen', klick: function () { vorlesen(teile); } }, bildEl('ton')) : null]));
   if (!hatGesicht(wer)) { ui.rede.querySelector('.w-gesicht').style.display = 'none'; }
   ui.rede.classList.add('w-da'); redeOffen = { npc: npc, antworten: antworten }; if (npc) { npc.redet = true; npc.redetBis = zeit + 1 + text.length * 0.045; schauZu(npc, ich.px, ich.pz); schauZu(ich, npc.px, npc.pz); }
-  if (plapper && wer !== 'plapper') { plapperHoert(text); } laufRichtung = null; ich.weg = null; b = r.querySelector('button'); if (b && !finger) { b.focus({ preventScroll: true }); } if (spiel.vorlesen) { vorlesen(lesbar); }
+  if (plapper && wer !== 'plapper') { plapperHoert(text); } laufRichtung = null; ich.weg = null; b = r.querySelector('button'); if (b && !finger) { b.focus({ preventScroll: true }); } if (spiel.vorlesen) { vorlesen(teile); }
 }
 function redeZu() { if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; } redeOffen = null; ui.rede.classList.remove('w-da'); leer(ui.rede); schweig(); sperre = 0.15; bild.focus({ preventScroll: true }); }
 
 /* ---------- Fenster ---------- */
 function fenster(titel, inhalt, o) {
-  o = o || {}; fensterZu(true); var k = el('div.w-fenster' + (o.breit ? '.w-breit' : ''), { role: 'dialog', 'aria-modal': 'true', 'aria-label': titel }, [el('div.w-fensterkopf', {}, [el('h2', { tabindex: '-1' }, titel), o.fest ? null : el('button.w-schliessen', { type: 'button', 'aria-label': 'Schlie\u00DFen', klick: function () { ton('tipp'); fensterZu(); } }, bildEl('zu'))]), el('div.w-fensterinhalt', {}, inhalt)]);
-  ui.fenster.appendChild(k); ui.fenster.classList.add('w-da'); fensterOffen = { neu: o.neu, zu: o.zu, fest: o.fest, e: k }; laufRichtung = null; ich.weg = null; k.querySelector('h2').focus({ preventScroll: true }); return k;
+  o = o || {}; fensterZu(true); var k = el('div.w-fenster' + (o.breit ? '.w-breit' : ''), { role: 'dialog', 'aria-modal': 'true', 'aria-label': titel }, [el('div.w-fensterkopf', {}, [el('h2', { tabindex: '-1' }, titel), el('button.w-lautlesen', { type: 'button', 'aria-label': 'Vorlesen', klick: fensterLesen }, bildEl('ton')), o.fest ? null : el('button.w-schliessen', { type: 'button', 'aria-label': 'Schlie\u00DFen', klick: function () { ton('tipp'); fensterZu(); } }, bildEl('zu'))]), el('div.w-fensterinhalt', {}, inhalt)]);
+  ui.fenster.appendChild(k); ui.fenster.classList.add('w-da'); fensterOffen = { neu: o.neu, zu: o.zu, fest: o.fest, e: k }; if (o.leise || !(stimme || fensterText(k).some(function (t) { return allesGesprochen('', t); }))) { k.querySelector('.w-lautlesen').style.display = 'none'; } laufRichtung = null; ich.weg = null; k.querySelector('h2').focus({ preventScroll: true }); return k;
 }
 function fensterZu(ersetzen) { var f = fensterOffen; if (!f) { return; } fensterOffen = null; leer(ui.fenster); ui.fenster.classList.remove('w-da'); schweig(); if (!ersetzen) { sperre = 0.15; bild.focus({ preventScroll: true }); if (f.zu) { f.zu(); } } }
 
@@ -2774,7 +2977,7 @@ function rucksackZeigen(reiter) {
     inhalt.appendChild(el('div.w-raster', {}, k.map(function (id) { return el('button.w-ding' + (detail === id ? '.w-an' : ''), { type: 'button', 'aria-label': anzahl(id, habe(id)), klick: function () { ton('tipp'); detail = detail === id ? null : id; male(); } }, [dingBild(id), el('b', {}, String(habe(id))), el('span', {}, habe(id) === 1 ? DING[id].n : DING[id].m)]); })));
     if (detail && habe(detail)) { d = DING[detail]; inhalt.appendChild(el('div.w-detail', {}, [el('p', {}, dingText(detail)), el('div.w-reihe', {}, [d.block ? knopf('Zum Bauen nehmen', function () { waehle(detail); fensterZu(); }, 'haupt') : null, ESSEN[detail] ? knopf('Aufessen', function () { aufessen(detail); if (!habe(detail)) { detail = null; } male(); }, 'haupt') : null, detail === 'drachen' ? knopf(D().fliegt ? 'Drachen einholen' : 'Steigen lassen', function () { if (D().fliegt) { drachenAus(); } else { drachenAn(); } fensterZu(); }, 'haupt') : null, d.fund || d.werkzeug || d.fest || /^(bauplan|segel|wunschglas|bett|buch)$/.test(detail) ? null : knopf('Eins weglegen', function () { gibWeg(detail, 1); }, 'hell')])])); }
   }
-  male(); fenster('Dein Rucksack', [reihe, inhalt], { breit: 1, neu: male });
+  male(); fenster('Dein Rucksack', [reihe, inhalt], { breit: 1, neu: male, leise: 1 });
 }
 function aufessen(id) { var h; if (!gibWeg(id, 1)) { return; } flott = Math.max(flott, ESSEN[id]); ton('ja'); passiert('isst', id, 1); if (kaempft() && (h = heile(HEILT[id] || 2))) { zahlZeigen(ich.px, ich.py + 2, ich.pz, '+' + h, 'w-heil'); melde('Das tat gut! ' + h + ' Leben zur\u00FCck.', id); return; } melde('Mmh, lecker! Jetzt l\u00E4ufst du ein bisschen schneller.', id); }
 function dingText(id) { var d = DING[id], t; t = d.waffe ? (id === 'schleuder' ? 'Schie\u00DFt mit Kieselsteinen auf Gegner, die noch weg sind. Du benutzt sie von selbst.' : 'Schaden ' + WAFFEN.filter(function (w) { return w[0] === id; })[0][1] + '. Du k\u00E4mpfst immer mit der st\u00E4rksten Waffe, die du hast.') : d.schutz ? 'Jeder Treffer tut dir ' + RUESTUNG[id] * 10 + ' Prozent weniger weh, solange du ' + (d.der === 'die' ? 'sie' : 'ihn') + ' dabeihast.' : id === 'drachen' ? 'Bei gutem Wind steigt er bis \u00FCber die B\u00E4ume.' : d.saat ? 'Pflanz ihn in ein Beet. In zwei Tagen ist er reif.' : ESSEN[id] ? 'Das kannst du essen. ' + (kaempft() ? 'Bringt ' + (HEILT[id] || 2) + ' Leben zur\u00FCck. ' : '') + (d.tage ? 'H\u00E4lt nur ' + (d.tage === 1 ? 'einen Tag' : zahlwort(d.tage) + ' Tage') + '.' : 'H\u00E4lt lange.') : d.tage ? 'H\u00E4lt nur ' + d.tage + ' Tage, dann verdirbt ' + (d.der === 'die' ? 'sie' : d.der === 'das' ? 'es' : 'er') + '.' : d.werkzeug ? 'Dein Werkzeug. Du benutzt es von selbst.' : d.kg > 4 ? 'Geht nie kaputt, ist aber furchtbar schwer.' : d.block ? 'Damit kannst du bauen.' : 'H\u00E4lt lange.'; return (d.n.charAt(0).toUpperCase() + d.n.slice(1)) + '. ' + t; }
@@ -2807,14 +3010,15 @@ function menueZeigen() {
   var l = el('div.w-menue');
   l.appendChild(knopf('Weiterspielen', function () { fensterZu(); }, 'haupt', 'pfeil'));
   l.appendChild(knopf(laut ? 'T\u00F6ne ausschalten' : 'T\u00F6ne einschalten', function () { tonAn(!laut); merkeWunsch(); fensterZu(); melde(laut ? 'T\u00F6ne sind an.' : 'T\u00F6ne sind aus.', 'ton'); }, 'hell', 'ton'));
-  if (kannLesen) { l.appendChild(knopf(spiel.vorlesen ? 'Nicht mehr alles vorlesen' : 'Alles vorlesen', function () { spiel.vorlesen = !spiel.vorlesen; if (!spiel.vorlesen) { schweig(); } fensterZu(); melde(spiel.vorlesen ? 'Alle Gespr\u00E4che werden vorgelesen.' : 'Vorlesen ist aus.', 'sprechblase'); }, 'hell', 'sprechblase')); }
+  if (laut) { l.appendChild(knopf(musikWunsch ? 'Musik ausschalten' : 'Musik einschalten', function () { musikWunsch = !musikWunsch; merkeWunsch(); fensterZu(); melde(musikWunsch ? 'Die Musik spielt gleich wieder.' : 'Die Musik ist aus.', 'ton'); }, 'hell', 'ton')); }
+  if (kannVorlesen()) { l.appendChild(knopf(spiel.vorlesen ? 'Nicht mehr alles vorlesen' : 'Alles vorlesen', function () { spiel.vorlesen = !spiel.vorlesen; if (spiel.vorlesen) { tonGeraet(); } else { schweig(); } merkeWunsch(); fensterZu(); melde(spiel.vorlesen ? 'Ab jetzt wird alles vorgelesen.' : 'Vorlesen ist aus.', 'sprechblase'); }, 'hell', 'sprechblase')); }
   l.appendChild(knopf('Speichern', function () { var ok = speichern(); fensterZu(); melde(ok ? 'Gespeichert, nur auf diesem Ger\u00E4t.' : 'Speichern geht hier leider nicht.', 'buch'); }, 'hell', 'buch'));
   if (erwachsen() && MIT_KAMPF) { l.appendChild(knopf(D().friedlich ? 'K\u00E4mpfe einschalten' : 'K\u00E4mpfe ausschalten', function () { D().friedlich = D().friedlich ? 0 : 1; gegnerWeg(); fensterZu(); hudStand = {}; melde(D().friedlich ? 'Friedlich: Es kommen keine Gegner mehr.' : 'Achtung: Nachts und im Dunkeln kommen Gegner.', 'herz'); }, 'hell', 'herz')); }
   l.appendChild(knopf('Kamera drehen', function () { fensterZu(); kameraDrehen(1); }, 'hell', 'dreh'));
   l.appendChild(knopf('So wird gespielt', hilfeZeigen, 'hell', 'fragekiste'));
   l.appendChild(knopf('Ich stecke fest!', function () { fensterZu(); befreien(); }, 'hell', 'krebs'));
   l.appendChild(knopf('Zum Anfang', function () { speichern(); zumAnfang(); }, 'hell', 'floss'));
-  fenster('Pause', [l]);
+  fenster('Pause', [l], { leise: 1 });
 }
 function befreien() {
   reitenAus(); D().tilda = null; if (tilda) { hinstellen(tilda, TILDAPLATZ[0], TILDAPLATZ[1]); }
@@ -2829,6 +3033,7 @@ function hilfeZeigen() {
     ['schatzkarte', 'Karte', 'Zeigt die ganze Insel. Mit zwei Fingern oder dem Mausrad kommst du n\u00E4her heran.'],
     kaempft() ? [waffe()[0] || 'steinschwert', 'K\u00E4mpfen', 'Tippe einen Gegner an, dann schl\u00E4gst du von selbst zu. Beim roten Ausrufezeichen gehst du schnell einen Schritt weg. Nachts und in der H\u00F6hle hilft Licht. Am Computer: Leertaste.'] : null,
     kaempft() ? ['herz', 'Leben', 'Tippe auf den Balken mit dem Herz, dann isst du etwas. In Ruhe erholst du dich auch von selbst.'] : null,
+    kannVorlesen() ? ['ton', 'Vorlesen', 'Tippe auf den Lautsprecher, dann liest dir jemand den Text vor.'] : null,
     ['krebs', 'Zwick', 'Du wei\u00DFt nicht weiter? Tippe oben auf dein Ziel oder auf Zwick. Der Krebs l\u00E4uft dir \u00FCberallhin nach.']
   ].filter(Boolean).map(function (h) { return el('div.w-hilfezeile', {}, [dingBild(h[0]), el('div', {}, [el('b', {}, h[1]), el('p', {}, h[2])])]); })), knopf('Alles klar!', function () { fensterZu(); }, 'haupt')]);
 }
@@ -3748,12 +3953,14 @@ function bittenHeute() {
 }
 function bitteErledigt(b) { return (D().bitten || []).indexOf(spiel.insel + '.' + spiel.tag + '.' + b[0]) >= 0; }
 function bitteVon(id) { return bittenHeute().filter(function (b) { return b[0] === id && !bitteErledigt(b); })[0] || null; }
-function bitteText(b) { return LEUTE[b[0]].name + ' braucht ' + anzahl(b[1], b[2]) + '.'; }
+/* \u201E1 alter Stiefel\u201C klingt in einem Satz falsch */
+function wieviel(b) { return b[1] === 'stiefel' && b[2] === 1 ? 'einen alten Stiefel' : anzahl(b[1], b[2]); }
+function bitteText(b) { return LEUTE[b[0]].name + ' braucht ' + wieviel(b) + '.'; }
 /* Eine Antwort mehr im Gespr\u00E4ch: fragen oder abgeben */
 function bitteAntwort(id) {
   var b = bitteVon(id); if (!b) { return null; }
   if (habe(b[1]) >= b[2]) { return ['Hier, f\u00FCr dich: ' + anzahl(b[1], b[2]), function () { bitteAbgeben(b); }, b[1]]; }
-  return ['Kann ich dir helfen?', function () { rede([[id, 'froh', 'Gern! Bringst du mir ' + anzahl(b[1], b[2]) + '? ' + b[4]], [id, 'froh', 'Daf\u00FCr bekommst du ' + anzahl(muenze(), b[3]) + ' von mir. Aber nur heute!']]); }, 'stern'];
+  return ['Kann ich dir helfen?', function () { rede([[id, 'froh', 'Gern! Bringst du mir ' + wieviel(b) + '? ' + b[4]], [id, 'froh', 'Daf\u00FCr bekommst du ' + anzahl(muenze(), b[3]) + ' von mir. Aber nur heute!']]); }, 'stern'];
 }
 function bitteAbgeben(b) {
   if (!gibWeg(b[1], b[2])) { return; } var k = geld.kassen[b[0]] || 0, von = Math.min(k, b[3]); geld.kassen[b[0]] = k - von; geld.basis += b[3] - von; nimmAuf(muenze(), b[3]); plus(muenze(), b[3]); (D().bitten || (D().bitten = [])).push(spiel.insel + '.' + spiel.tag + '.' + b[0]); if (D().bitten.length > 40) { D().bitten.splice(0, 20); }
@@ -6315,7 +6522,8 @@ function simuliere(dt) {
 }
 function zeige(dt) { lichtTick(); lichtNachholen(); netzeNachbauen(false); kameraTick(dt); groesse(); kameraRechnen(); lochTick(dt); beweglichesMalen(); zeichne(); schilderTick(dt); kampfSchilder(dt); if (!startAn) { hudTick(); blickTick(dt); } }
 function schleife(t) {
-  var dt = klemme((t - letzteZeit) / 1000, 0, 0.1); letzteZeit = t; if (!gl.isContextLost()) { simuliere(dt); zeige(dt); schaerfeTick(dt); } window.requestAnimationFrame(schleife);
+  window.requestAnimationFrame(schleife); /* zuerst, damit ein einzelner Fehler nicht das ganze Spiel anh\u00E4lt */
+  var dt = klemme((t - letzteZeit) / 1000, 0, 0.1); letzteZeit = t; if (!gl.isContextLost()) { simuliere(dt); zeige(dt); schaerfeTick(dt); musikTick(); leseTick(dt); }
 }
 function wetterTick(dt) {
   var w = wetter, r = ui.regen.style; w.sturm += (w.ziel - w.sturm) * Math.min(1, dt * 0.9); w.blitz = Math.max(0, w.blitz - dt * 3.5); if (w.ziel && Math.random() < dt * 0.4) { w.blitz = 1; w.donner = 0.5; } if (w.donner > 0) { w.donner -= dt; if (w.donner <= 0) { ton('donner'); wackeln(0.3); } }
@@ -6331,7 +6539,7 @@ function spielNeu(n) {
   raketenflug = null; ich.unsichtbar = 0; fracht = suche = blitzlauf = netzSturm = fahrt = null; dinge3d = []; reitenAus(); hinstellen(ich, INSEL().start[0], INSEL().start[1]); ich.dreh = ich.zielDreh = 0; ich.hand = ''; schnitt.modus = 0; schnittStand = ''; taschenNeu = true;
 }
 function losSpielen(neu) {
-  startAn = false; startSchritt = ''; spiel.an = true; document.getElementById('welt').classList.toggle('w-frei', !!spiel.frei); spiel.pause = false; document.getElementById('welt').classList.remove('w-amstart'); leer(ui.start); ui.start.style.display = 'none'; schutzSetzen(); raketeAufstellen(); leuteBauen(); if (!neu) { leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); } weltLicht(); kamera.zielDreh = 0; anzeigeNeu(); schnittPruefen(ich.x, ich.y, ich.z, true); bild.focus({ preventScroll: true }); geschichteLos(neu); if (neu) { speichern(); }
+  if (spiel.vorlesen) { tonGeraet(); } leseStand.ziel = ''; startAn = false; startSchritt = ''; spiel.an = true; document.getElementById('welt').classList.toggle('w-frei', !!spiel.frei); spiel.pause = false; document.getElementById('welt').classList.remove('w-amstart'); leer(ui.start); ui.start.style.display = 'none'; schutzSetzen(); raketeAufstellen(); leuteBauen(); if (!neu) { leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); } weltLicht(); kamera.zielDreh = 0; anzeigeNeu(); schnittPruefen(ich.x, ich.y, ich.z, true); bild.focus({ preventScroll: true }); geschichteLos(neu); if (neu) { speichern(); }
 }
 function zumAnfang() { fensterZu(true); redeZu(); spiel.an = false; startAn = true; karteAn = false; schnitt.modus = 0; schnittStand = ''; spielNeu(); leuteBauen(); weltLicht(); startZeigen(); }
 function startZeigen() {
@@ -6341,7 +6549,7 @@ function startZeigen() {
   k.appendChild(knopf('Neues Abenteuer', function () { neuFragen(false); }, s.length ? 'hell' : 'haupt', 'schatzkarte')); k.appendChild(knopf('Freies Spiel', freiFragen, 'hell', 'hammer'));
   k.appendChild(el('div.w-reihe.w-klein', {}, [el('button.w-link', { type: 'button', klick: erwachseneZeigen }, 'F\u00FCr Erwachsene')])); ui.start.appendChild(k); k.querySelector('button').focus({ preventScroll: true });
 }
-function tonWunsch() { var l = lager(); tonAn(l ? l.getItem(SPEICHER + '-ton') === '1' : laut); }
+function tonWunsch() { musikWunsch = wunsch('musik', true); tonAn(wunsch('ton', true)); }
 function platzDa() { platzNr = freierPlatz(); if (!platzNr) { fenster('Kein Platz mehr', [el('p', {}, 'Auf diesem Ger\u00E4t sind schon drei Spielst\u00E4nde. L\u00F6sche zuerst einen davon.'), knopf('Alles klar!', function () { fensterZu(true); }, 'haupt')]); return false; } return true; }
 /* Freies Spiel: mit unbegrenzten Bl\u00F6cken oder mit dem, was man selbst sammelt */
 function freiFragen() {
@@ -6366,27 +6574,28 @@ function aufInsel(n) {
 var WAHL = { haut: ['#F6D7B8', '#EDBE9A', '#D9A077', '#B97A4E', '#8A5636', '#5E3A26'], art: ['kurz', 'strubbel', 'pony', 'zoepfe', 'locken', 'dutt', 'kappe', 'tuch'], haar: ['#1F1512', '#5B3420', '#A5552A', '#E0B04A', '#C9672C', '#8C979B'], kleid: ['#FFC93C', '#ED7807', '#D9534F', '#F2A9C8', '#8B6FC0', '#3F92C4', '#1C8C94', '#5BAE52'] };
 var ARTNAME = { kurz: 'Kurze Haare', strubbel: 'Strubbelhaare', pony: 'Lange Haare', zoepfe: 'Z\u00F6pfe', locken: 'Locken', dutt: 'Dutt', kappe: 'Kappe', tuch: 'Kopftuch' };
 function figurFragen() {
-  var l = lager(), mitTon = !!l && l.getItem(SPEICHER + '-ton') === '1'; startSchritt = 'figur'; ui.start.classList.add('w-figur'); hinstellen(ich, 15, 51); ich.zielDreh = ich.dreh = 0.25; leuteBauen(); hinstellen(zwick, 16, 52); weltLicht(); var k = el('div.w-startkasten.w-figurwahl');
+  var mitTon = wunsch('ton', true); musikWunsch = wunsch('musik', true); spiel.vorlesen = kannVorlesen() && wunsch('lesen', !gross() && stimmen.da === 2); startSchritt = 'figur'; ui.start.classList.add('w-figur'); hinstellen(ich, 15, 51); ich.zielDreh = ich.dreh = 0.25; leuteBauen(); hinstellen(zwick, 16, 52); weltLicht(); var k = el('div.w-startkasten.w-figurwahl');
   function zufall() { var w; for (w in WAHL) { aussehen[w] = WAHL[w][Math.floor(Math.random() * WAHL[w].length)]; } aussehen.rand = heller(aussehen.kleid, -0.18); aussehen.kappe = WAHL.kleid[Math.floor(Math.random() * 8)]; aussehen.hose = ['#2C6FA8', '#3F5560', '#8A5A3C', '#2F6B4F'][Math.floor(Math.random() * 4)]; }
   function male() {
     leer(k); k.appendChild(el('h1', {}, 'Wer bist du?'));
     function reihe(name, feld, inhalt) { k.appendChild(el('div.w-wahlreihe', { role: 'group', 'aria-label': name }, WAHL[feld].map(function (w, i) { return el('button.w-wahlknopf' + (feld === 'art' ? '.w-wort' : '') + (aussehen[feld] === w ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(aussehen[feld] === w), 'aria-label': feld === 'art' ? ARTNAME[w] : name + ' ' + (i + 1), klick: function () { ton('tipp'); aussehen[feld] = w; if (feld === 'kleid') { aussehen.rand = heller(w, -0.18); } ich.jubelt = 1; male(); } }, inhalt(w)); }))); }
     reihe('Hautfarbe', 'haut', function (w) { return el('i', { style: 'background:' + w }); }); reihe('Frisur', 'art', function (w) { return el('span.w-frisur', {}, ARTNAME[w]); }); reihe(aussehen.art === 'tuch' || aussehen.art === 'kappe' ? 'Haarfarbe' : 'Haarfarbe', 'haar', function (w) { return el('i', { style: 'background:' + w }); }); reihe('Kleidung', 'kleid', function (w) { return el('i.w-eckig', { style: 'background:' + w }); });
     k.appendChild(el('div.w-wahlreihe', {}, [el('button.w-wahlknopf.w-wort' + (aussehen.rolli ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(!!aussehen.rolli), klick: function () { ton('tipp'); if (aussehen.rolli) { delete aussehen.rolli; } else { aussehen.rolli = 1; } male(); } }, el('span.w-frisur', {}, 'Mit Rollstuhl')), el('button.w-wahlknopf.w-wort', { type: 'button', klick: function () { ton('tipp'); zufall(); male(); } }, el('span.w-frisur', {}, '\u00DCberrasch mich!'))]));
-    k.appendChild(el('div.w-wahlreihe', {}, [el('button.w-wahlknopf.w-wort' + (mitTon ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(mitTon), klick: function () { mitTon = !mitTon; tonAn(mitTon); ton('nimm'); male(); } }, el('span.w-frisur', {}, mitTon ? 'T\u00F6ne an' : 'T\u00F6ne aus')), kannLesen ? el('button.w-wahlknopf.w-wort' + (spiel.vorlesen ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(!!spiel.vorlesen), klick: function () { spiel.vorlesen = !spiel.vorlesen; if (spiel.vorlesen) { vorlesen('Ich lese dir alles vor.'); } else { schweig(); } male(); } }, el('span.w-frisur', {}, spiel.vorlesen ? 'Vorlesen an' : 'Vorlesen aus')) : null]));
+    k.appendChild(el('div.w-wahlreihe', {}, [el('button.w-wahlknopf.w-wort' + (mitTon ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(mitTon), klick: function () { mitTon = !mitTon; tonAn(mitTon); ton('nimm'); male(); } }, el('span.w-frisur', {}, mitTon ? 'T\u00F6ne an' : 'T\u00F6ne aus')), kannVorlesen() ? el('button.w-wahlknopf.w-wort' + (spiel.vorlesen ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(!!spiel.vorlesen), klick: function () { spiel.vorlesen = !spiel.vorlesen; if (spiel.vorlesen) { vorlesen([['zwick', 'Ich lese dir alles vor.']]); } else { schweig(); } male(); } }, el('span.w-frisur', {}, spiel.vorlesen ? 'Vorlesen an' : 'Vorlesen aus')) : null]));
     k.appendChild(el('div.w-reihe', {}, [knopf('Zur\u00FCck', function () { if (spiel.frei) { neuFragen(spiel.frei); } else { inselFragen(); } }, 'hell'), knopf('Los geht\u2019s!', function () { tonAn(mitTon); merkeWunsch(); if (startInsel) { aufInsel(startInsel); } losSpielen(true); }, 'haupt')]));
   }
   male(); leer(ui.start); ui.start.appendChild(k);
 }
 function erwachseneZeigen() {
-  fenster('F\u00FCr Erwachsene', [el('p', {}, 'Dieses Spiel geh\u00F6rt zu KidUcation. Wer hier spielt, erlebt selbst, wie Geld funktioniert. Auf der Muschelinsel wird getauscht, Geld gepr\u00FCft und auf ein Boot gespart. Auf der Papageieninsel geht es um Gewinn, Geheimnisse, Werbetricks, Steuern, Falschgeld und Schulden. Auf der Schildkr\u00F6teninsel um Wechselkurse, Arbeitsteilung, Banken, Risiko, Versicherungen und die Zentralbank. In der Sternenwelt gibt es Anteile, ein Netz ohne Chef, geheime Schl\u00FCssel, Geb\u00FChren und wackelnde Preise. Das Sternengeld dort \u00E4hnelt Bitcoin. Das Spiel nennt Vorteile und Nachteile und \u00FCberredet niemanden.'), el('p', {}, MIT_KAMPF ? 'Es gibt drei Fassungen: 6 bis 9, 10 bis 14 und 15 bis 99 Jahre. Nur in der Fassung ab 15 wird gek\u00E4mpft, mit Comicfiguren und ohne Blut. Wer verliert, wacht am n\u00E4chsten Morgen wieder auf. Im Men\u00FC lassen sich die K\u00E4mpfe abschalten. Eine Alterskontrolle gibt es nicht. Am besten w\u00E4hlen Eltern und Kind die Fassung zusammen aus. Ganz ohne K\u00E4mpfe gibt es das Spiel auf der Kinderseite kids.bitucation.com.' : 'Es gibt zwei Fassungen: 6 bis 9 und 10 bis 14 Jahre. K\u00E4mpfe kommen nicht vor.'), el('p', {}, 'Keine Werbung, keine K\u00E4ufe, kein Chat, keine anderen Spieler. Es wird nichts ins Internet \u00FCbertragen. Der Spielstand liegt nur im Browser dieses Ger\u00E4ts und l\u00E4sst sich auf dem Startbildschirm l\u00F6schen.'), el('p', {}, 'Eine Welt dauert gesch\u00E4tzt eine halbe bis eine ganze Stunde, mit Umwegen auch l\u00E4nger. Man kann jederzeit unterbrechen und sp\u00E4ter weiterspielen. Im freien Spiel gibt es keine Geschichte. Dort sammeln, bauen und handeln alle, wie sie wollen. Wer mag, hilft den Leuten bei kleinen Aufgaben.'), el('p.w-leise', { html: 'Lernspiel mit vereinfachten Modellen, keine Anlageberatung. Stand: Dezember 2026.<br><a href="https://bitucation.com/kiducation/" target="_blank" rel="noopener noreferrer">Mehr \u00FCber KidUcation</a> \u00B7 <a href="https://bitucation.com/impressum/" target="_blank" rel="noopener noreferrer">Impressum</a> \u00B7 <a href="https://bitucation.com/datenschutz/" target="_blank" rel="noopener noreferrer">Datenschutz</a>' })]);
+  fenster('F\u00FCr Erwachsene', [el('p', {}, 'Dieses Spiel geh\u00F6rt zu KidUcation. Wer hier spielt, erlebt selbst, wie Geld funktioniert. Auf der Muschelinsel wird getauscht, Geld gepr\u00FCft und auf ein Boot gespart. Auf der Papageieninsel geht es um Gewinn, Geheimnisse, Werbetricks, Steuern, Falschgeld und Schulden. Auf der Schildkr\u00F6teninsel um Wechselkurse, Arbeitsteilung, Banken, Risiko, Versicherungen und die Zentralbank. In der Sternenwelt gibt es Anteile, ein Netz ohne Chef, geheime Schl\u00FCssel, Geb\u00FChren und wackelnde Preise. Das Sternengeld dort \u00E4hnelt Bitcoin. Das Spiel nennt Vorteile und Nachteile und \u00FCberredet niemanden.'), el('p', {}, MIT_KAMPF ? 'Es gibt drei Fassungen: 6 bis 9, 10 bis 14 und 15 bis 99 Jahre. Nur in der Fassung ab 15 wird gek\u00E4mpft, mit Comicfiguren und ohne Blut. Wer verliert, wacht am n\u00E4chsten Morgen wieder auf. Im Men\u00FC lassen sich die K\u00E4mpfe abschalten. Eine Alterskontrolle gibt es nicht. Am besten w\u00E4hlen Eltern und Kind die Fassung zusammen aus. Ganz ohne K\u00E4mpfe gibt es das Spiel auf der Kinderseite kids.bitucation.com.' : 'Es gibt zwei Fassungen: 6 bis 9 und 10 bis 14 Jahre. K\u00E4mpfe kommen nicht vor.'), el('p', {}, 'Keine Werbung, keine K\u00E4ufe, kein Chat, keine anderen Spieler. Es wird nichts ins Internet \u00FCbertragen. Der Spielstand liegt nur im Browser dieses Ger\u00E4ts und l\u00E4sst sich auf dem Startbildschirm l\u00F6schen.'), el('p', {}, 'Wer noch nicht gut liest, l\u00E4sst sich alles vorlesen. Die Stimmen sind mit dem Computer erzeugt, kein Mensch hat diese S\u00E4tze gesprochen. T\u00F6ne, Musik und Vorlesen lassen sich im Men\u00FC einzeln abschalten.'), el('p', {}, 'Eine Welt dauert gesch\u00E4tzt eine halbe bis eine ganze Stunde, mit Umwegen auch l\u00E4nger. Man kann jederzeit unterbrechen und sp\u00E4ter weiterspielen. Im freien Spiel gibt es keine Geschichte. Dort sammeln, bauen und handeln alle, wie sie wollen. Wer mag, hilft den Leuten bei kleinen Aufgaben.'), el('p.w-leise', { html: 'Lernspiel mit vereinfachten Modellen, keine Anlageberatung. Stand: Dezember 2026.<br><a href="https://bitucation.com/kiducation/" target="_blank" rel="noopener noreferrer">Mehr \u00FCber KidUcation</a> \u00B7 <a href="https://bitucation.com/impressum/" target="_blank" rel="noopener noreferrer">Impressum</a> \u00B7 <a href="https://bitucation.com/datenschutz/" target="_blank" rel="noopener noreferrer">Datenschutz</a>' })]);
 }
 
 function start() {
   var w = document.getElementById('welt'); bild = document.getElementById('bild'); w.removeChild(document.getElementById('lade')); hudBauen(); ui.start = el('div.w-start'); w.insertBefore(ui.start, ui.fenster); 
   spielNeu(); if (!zeichnerStart(bild)) { leer(w); w.appendChild(el('div.w-geht-nicht', {}, [el('h1', {}, 'Oje!'), el('p', {}, 'Dieses Ger\u00E4t kann leider keine 3D-Welt zeichnen. Probiere es mit einem anderen Browser oder Ger\u00E4t.')])); return; }
   bild.addEventListener('webglcontextlost', function (e) { e.preventDefault(); }); bild.addEventListener('webglcontextrestored', function () { zeichnerStart(bild); schnittStand = ''; netzMerken(0, W - 1, 0, T - 1); });
-  leuteBauen(); weltLicht(); eingabeStart(); startZeigen(); window.addEventListener('pagehide', function () { if (spiel.an) { speichern(); } }); document.addEventListener('visibilitychange', function () { if (document.hidden && spiel.an) { speichern(); } });
+  leuteBauen(); weltLicht(); eingabeStart(); startZeigen(); window.addEventListener('pagehide', function () { if (spiel.an) { speichern(); } }); document.addEventListener('visibilitychange', function () { if (document.hidden && spiel.an) { speichern(); } if (!document.hidden) { tonWecken(); } else if (ak && ak.state === 'running') { ak.suspend(); } });
+  ['pointerup', 'touchend', 'keydown'].forEach(function (was) { window.addEventListener(was, function () { if (laut || liest || spiel.vorlesen) { tonWecken(); } }, true); }); stimmenliste();
   if (!window.__stumm) { window.requestAnimationFrame(schleife); }
 }
 start();

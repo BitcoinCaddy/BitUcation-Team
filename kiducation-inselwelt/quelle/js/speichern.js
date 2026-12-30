@@ -18,4 +18,5 @@ function laden2(s) {
   hinstellen(ich, s.ich[0], s.ich[2], s.ich[1]); ich.reitet = D().reitet ? 1 : 0; taschenNeu = true;
 }
 /* Töne und Vorlesen merkt sich das Gerät getrennt vom Spielstand */
-function merkeWunsch() { var l = lager(); if (l) { l.setItem(SPEICHER + '-ton', laut ? '1' : '0'); } }
+function merkeWunsch() { var l = lager(); if (l) { try { l.setItem(SPEICHER + '-ton', laut ? '1' : '0'); l.setItem(SPEICHER + '-musik', musikWunsch ? '1' : '0'); l.setItem(SPEICHER + '-lesen', spiel.vorlesen ? '1' : '0'); } catch (e) { } } }
+function wunsch(was, sonst) { var l = lager(), w = l && l.getItem(SPEICHER + '-' + was); return w ? w === '1' : sonst; }

@@ -25,12 +25,14 @@ function bittenHeute() {
 }
 function bitteErledigt(b) { return (D().bitten || []).indexOf(spiel.insel + '.' + spiel.tag + '.' + b[0]) >= 0; }
 function bitteVon(id) { return bittenHeute().filter(function (b) { return b[0] === id && !bitteErledigt(b); })[0] || null; }
-function bitteText(b) { return LEUTE[b[0]].name + ' braucht ' + anzahl(b[1], b[2]) + '.'; }
+/* „1 alter Stiefel“ klingt in einem Satz falsch */
+function wieviel(b) { return b[1] === 'stiefel' && b[2] === 1 ? 'einen alten Stiefel' : anzahl(b[1], b[2]); }
+function bitteText(b) { return LEUTE[b[0]].name + ' braucht ' + wieviel(b) + '.'; }
 /* Eine Antwort mehr im Gespräch: fragen oder abgeben */
 function bitteAntwort(id) {
   var b = bitteVon(id); if (!b) { return null; }
   if (habe(b[1]) >= b[2]) { return ['Hier, für dich: ' + anzahl(b[1], b[2]), function () { bitteAbgeben(b); }, b[1]]; }
-  return ['Kann ich dir helfen?', function () { rede([[id, 'froh', 'Gern! Bringst du mir ' + anzahl(b[1], b[2]) + '? ' + b[4]], [id, 'froh', 'Dafür bekommst du ' + anzahl(muenze(), b[3]) + ' von mir. Aber nur heute!']]); }, 'stern'];
+  return ['Kann ich dir helfen?', function () { rede([[id, 'froh', 'Gern! Bringst du mir ' + wieviel(b) + '? ' + b[4]], [id, 'froh', 'Dafür bekommst du ' + anzahl(muenze(), b[3]) + ' von mir. Aber nur heute!']]); }, 'stern'];
 }
 function bitteAbgeben(b) {
   if (!gibWeg(b[1], b[2])) { return; } var k = geld.kassen[b[0]] || 0, von = Math.min(k, b[3]); geld.kassen[b[0]] = k - von; geld.basis += b[3] - von; nimmAuf(muenze(), b[3]); plus(muenze(), b[3]); (D().bitten || (D().bitten = [])).push(spiel.insel + '.' + spiel.tag + '.' + b[0]); if (D().bitten.length > 40) { D().bitten.splice(0, 20); }

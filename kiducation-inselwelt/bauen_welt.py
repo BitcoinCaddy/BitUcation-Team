@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
 """Setzt das Spiel aus den Quellen zusammen. Heraus kommen zwei Fassungen, jede ist eine einzige HTML-Datei:
 
-    fertig/kinderseite/index.html    für kids.bitucation.com: 6 bis 9 und 10 bis 14 Jahre, ohne Kämpfe
-    fertig/bitucation/index.html     für bitucation.com: dazu 15 bis 99 Jahre, mit Kämpfen
+    fertig/kinderseite/index.html       für kids.bitucation.com: 6 bis 9 und 10 bis 14 Jahre, ohne Kämpfe
+    fertig/bitucation/index.html        für bitucation.com: dazu 15 bis 99 Jahre, mit Kämpfen
 
-Dazu kommt fertig/bitucation-insel.zip, ein WordPress-Plugin mit der vollen Fassung und der Kachel. In WordPress
-hochladen und aktivieren, dann läuft das Spiel unter bitucation.com/insel/.
+Dazu zwei WordPress-Plugins. Das erste in WordPress hochladen und aktivieren, dann läuft das Spiel unter bitucation.com/insel/.
+Das zweite braucht man nur, wenn der Server die Stimmen nicht selbst holen darf:
+
+    fertig/bitucation-insel.zip         volle Fassung und Kachel
+    fertig/bitucation-insel-stimmen.zip nur die Tondateien zum Vorlesen, groß und darum nicht im Git
 
     python3 bauen_welt.py                              schreibt alles
+    python3 bauen_welt.py --ordner kinderseite ZIEL    schreibt einen Ordner mit Spiel und Stimmen, fertig für den Webserver
     python3 bauen_welt.py --probe DATEI [kinderseite]  schreibt eine Prüffassung, bei der man von außen an das Innere
                                                        kommt (window.__welt). Für pruefen_welt.js, nie veröffentlichen
 
 Es braucht nur Python 3, keine weiteren Pakete.
 """
+import hashlib
+import json
 import os
 import re
 import sys
@@ -20,9 +26,7 @@ import zipfile
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 # Die Reihenfolge ist wichtig: Jede Datei benutzt, was weiter oben steht
-SKRIPTE = [l for l in """grund ton bilder bilder3 bilder4 bloecke welt netz zeichner figuren figuren4 insel insel2 insel3 insel4 dinge laufen speichern oberflaeche handel orte spieler leute kampf inseln aufgaben sterne eingabe flaschenpost geschichte spiele2 spiele3 spiele4 kapitel kapitel2 kapitel3 kapitel4 erwachsen start""".split()]
-
-
+SKRIPTE = [l for l in """grund ton musik stimmen bilder bilder3 bilder4 bloecke welt netz zeichner figuren figuren4 insel insel2 insel3 insel4 dinge laufen speichern oberflaeche handel orte spieler leute kampf inseln aufgaben sterne eingabe flaschenpost geschichte spiele2 spiele3 spiele4 kapitel kapitel2 kapitel3 kapitel4 erwachsen start""".split()]
 VERSION = '4.2'
 STAND = '30.12.2026'
 # Der einzige Unterschied im Spiel ist der Schalter MIT_KAMPF aus grund.js
@@ -73,40 +77,67 @@ def baue(name, probe=False):
     return seite
 
 
-def plugin(ziel):
-    """Das WordPress-Plugin. Feste Zeitangaben, damit gleicher Inhalt immer dieselbe Datei ergibt."""
-    with open(os.path.join(HIER, 'wordpress', 'bitucation-insel.php'), encoding='utf-8') as f:
-        php = f.read().replace('{{VERSION}}', VERSION)
-    with open(os.path.join(HIER, 'webseite', 'kachel-tools-seite.html'), encoding='utf-8') as f:
-        kachel = f.read()
-    inhalt = [('bitucation-insel.php', php.encode('utf-8')), ('kachel.html', kachel.encode('utf-8')), ('spiel/index.html', baue('bitucation').encode('utf-8'))]
-    inhalt += [(n + '/index.php', b'<?php // Hier gibt es nichts zu sehen\n') for n in ('spiel', 'stimmen')]
-    stimmen = os.path.join(HIER, 'stimmen')
-    for n in sorted(os.listdir(stimmen)) if os.path.isdir(stimmen) else []:
-        if n.endswith(('.json', '.bin', '.txt')):
-            with open(os.path.join(stimmen, n), 'rb') as f:
-                inhalt.append(('stimmen/' + n, f.read()))
+STIMMEN = ('stimmen', 'stimmen-ab15')
+
+
+def stimmdateien():
+    """Alle Dateien der beiden Stimmenordner als (ordner, name, inhalt)"""
+    for ordner in STIMMEN:
+        wo = os.path.join(HIER, ordner)
+        for n in sorted(os.listdir(wo)) if os.path.isdir(wo) else []:
+            with open(os.path.join(wo, n), 'rb') as f:
+                yield ordner, n, f.read()
+
+
+def packe(ziel, oben, inhalt):
+    """Ein ZIP mit festen Zeitangaben, damit gleicher Inhalt immer dieselbe Datei ergibt"""
     with zipfile.ZipFile(ziel, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name, daten in inhalt:
-            i = zipfile.ZipInfo('bitucation-insel/' + name, (2026, 12, 30, 12, 0, 0))
-            i.compress_type = zipfile.ZIP_STORED if name.endswith('.bin') else zipfile.ZIP_DEFLATED
+            i = zipfile.ZipInfo(oben + '/' + name, (2026, 12, 30, 12, 0, 0))
+            i.compress_type = zipfile.ZIP_STORED if name.endswith('.mp3') else zipfile.ZIP_DEFLATED
             i.external_attr = 0o644 << 16
-            z.writestr(i, daten)
+            z.writestr(i, daten.encode('utf-8') if isinstance(daten, str) else daten)
+
+
+def plugin(ziel):
+    """Das WordPress-Plugin mit Spiel und Kachel. Die Stimmen stehen nur als Liste darin, der Server holt sie auf Knopfdruck selbst"""
+    php = lies('..', 'wordpress', 'bitucation-insel.php').replace('{{VERSION}}', VERSION).replace('{{QUELLE}}', lies('..', 'wordpress', 'stimmen-quelle.txt').strip())
+    liste = {}
+    for ordner, n, daten in stimmdateien():
+        liste.setdefault(ordner, {})[n] = [len(daten), hashlib.sha256(daten).hexdigest()]
+    packe(ziel, 'bitucation-insel', [('bitucation-insel.php', php), ('kachel.html', lies('..', 'webseite', 'kachel-tools-seite.html')), ('stimmen.json', json.dumps(liste, indent=0)),
+                                     ('spiel/index.html', baue('bitucation')), ('spiel/index.php', '<?php // Hier gibt es nichts zu sehen\n')])
+
+
+def stimmenplugin(ziel):
+    """Ersatzweg, falls der Server die Stimmen nicht selbst holen darf: ein zweites Plugin, das nur die Tondateien enthält"""
+    packe(ziel, 'bitucation-insel-stimmen', [('bitucation-insel-stimmen.php', lies('..', 'wordpress', 'bitucation-insel-stimmen.php').replace('{{VERSION}}', VERSION))] + [(o + '/' + n, d) for o, n, d in stimmdateien()])
+
+
+def schreibe(ziel, text):
+    os.makedirs(os.path.dirname(os.path.abspath(ziel)), exist_ok=True)
+    with open(ziel, 'w', encoding='utf-8') as f:
+        f.write(text)
+    print('Geschrieben: %s (%d KB)' % (os.path.relpath(ziel, HIER) if ziel.startswith(HIER) else ziel, len(text.encode('utf-8')) // 1024))
 
 
 if __name__ == '__main__':
     wunsch = sys.argv[1:]
-    probe = len(wunsch) in (2, 3) and wunsch[0] == '--probe' and (wunsch[2:] or ['bitucation'])[0] in FASSUNGEN
-    if wunsch and not probe:
+    if not wunsch:
+        for name in FASSUNGEN:
+            schreibe(os.path.join(HIER, 'fertig', name, 'index.html'), baue(name))
+        for name, bauer in (('bitucation-insel.zip', plugin), ('bitucation-insel-stimmen.zip', stimmenplugin)):
+            bauer(os.path.join(HIER, 'fertig', name))
+            print('Geschrieben: fertig/%s (%d KB)' % (name, os.path.getsize(os.path.join(HIER, 'fertig', name)) // 1024))
+    elif wunsch[0] == '--probe' and len(wunsch) in (2, 3) and (wunsch[2:] or ['bitucation'])[0] in FASSUNGEN:
+        schreibe(wunsch[1], baue((wunsch[2:] or ['bitucation'])[0], True))
+    elif wunsch[0] == '--ordner' and len(wunsch) == 3 and wunsch[1] in FASSUNGEN:
+        schreibe(os.path.join(wunsch[2], 'index.html'), baue(wunsch[1]))
+        for ordner, n, daten in stimmdateien():
+            if ordner == 'stimmen' or FASSUNGEN[wunsch[1]]['kampf']:
+                os.makedirs(os.path.join(wunsch[2], ordner), exist_ok=True)
+                with open(os.path.join(wunsch[2], ordner, n), 'wb') as f:
+                    f.write(daten)
+        print('Dieser Ordner kann so auf den Webserver: ' + wunsch[2])
+    else:
         raise SystemExit(__doc__)
-    for name in (wunsch[2:] or ['bitucation']) if probe else FASSUNGEN:
-        ziel = wunsch[1] if probe else os.path.join(HIER, 'fertig', name, 'index.html')
-        os.makedirs(os.path.dirname(os.path.abspath(ziel)), exist_ok=True)
-        text = baue(name, probe)
-        with open(ziel, 'w', encoding='utf-8') as f:
-            f.write(text)
-        print('Geschrieben: %s (%d KB)' % (ziel if probe else os.path.relpath(ziel, HIER), len(text.encode('utf-8')) // 1024))
-    if not probe:
-        ziel = os.path.join(HIER, 'fertig', 'bitucation-insel.zip')
-        plugin(ziel)
-        print('Geschrieben: %s (%d KB)' % (os.path.relpath(ziel, HIER), os.path.getsize(ziel) // 1024))

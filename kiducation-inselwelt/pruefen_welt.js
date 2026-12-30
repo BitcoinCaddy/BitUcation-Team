@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Prüfprogramm für die Inselwelt.
 
-     node pruefen_welt.js                      prüft alles, dauert knapp fünf Minuten
+     node pruefen_welt.js                      prüft alles, dauert gut fünf Minuten
      node pruefen_welt.js geschichte groessen  prüft nur die genannten Teile
 
    Teile:
@@ -13,6 +13,7 @@
      kind        Ein Kind ohne Vorwissen tippt nur auf Nadel, Pfeil, Knopf und Fenster. Kommt es bis zum Ende jeder Insel?
      kampf       Fassung 15 bis 99: Lässt sich jede Kampfszene gewinnen, hält Licht die Gegner fern, was passiert nach einer Niederlage, bleiben die Jüngeren verschont?
      kinderseite Die Fassung ohne Kämpfe: Bietet sie nur zwei Altersstufen an, taucht wirklich nirgends ein Kampf auf, lässt sie sich durchspielen?
+     vorlesen    Stimmen und Musik: Sind die Tondateien heil, gibt es zu jedem Gespräch eine Aufnahme, was passiert ohne sie, wird die Musik beim Lesen leiser?
      hausbau     Ein Haus nur durch Antippen, ohne Bauplan: Wird es erst mit Dach anerkannt?
      frei        Beide Arten des freien Spiels: Lässt sich alles sammeln, verkaufen, bauen und wieder laden?
      perlen      Freies Spiel auf der Schildkröteninsel: wechseln, säen, ernten, essen, sparen, Drachen, auf Tilda übers Meer
@@ -23,7 +24,7 @@
 
    Braucht python3 und Playwright mit Chromium. */
 'use strict';
-const fs = require('fs'), os = require('os'), pfad = require('path'), { execFileSync } = require('child_process');
+const fs = require('fs'), os = require('os'), pfad = require('path'), http = require('http'), { createHash } = require('crypto'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const ORDNER = fs.mkdtempSync(pfad.join(os.tmpdir(), 'inselwelt-')), PROBE = pfad.join(ORDNER, 'probe.html'), KINDERPROBE = pfad.join(ORDNER, 'kinderseite.html');
 const fehler = [], melde = (t) => { if (fehler.indexOf(t) < 0) { fehler.push(t); console.log('  FEHLER ' + t); } };
@@ -36,10 +37,10 @@ function platzFrei() { offen--; if (schlange.length) { schlange.shift()(); } }
 async function seite(breite, hoehe, o) {
   if (offen >= PLAETZE) { await new Promise((r) => schlange.push(r)); } offen++; o = o || {}; const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: !!o.finger, reducedMotion: o.ruhig ? 'reduce' : 'no-preference' }), p = await c.newPage(); p.setDefaultTimeout(8000);
   if (o.saat) { await p.addInitScript((s) => { Math.random = () => { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }, o.saat); } /* gleicher Zufall, damit sich ein Fehler wiederholen lässt */
-  p.on('pageerror', (e) => melde('Skriptfehler: ' + String(e.stack || e).slice(0, 400))); p.on('console', (m) => { if (m.type() === 'error') { melde('Konsole: ' + m.text().slice(0, 300)); } }); p.on('request', (r) => { if (!/^(file|data|about|blob):/.test(r.url())) { melde('Externe Anfrage: ' + r.url()); } });
-  if (!o.laeuft) { await p.addInitScript(() => { window.__stumm = true; }); } await p.goto('file://' + (o.datei || PROBE)); return p;
+  p.on('pageerror', (e) => melde('Skriptfehler: ' + String(e.stack || e).slice(0, 400))); p.on('console', (m) => { if (m.type() === 'error' && !(o.adresse && /404/.test(m.text()))) { melde('Konsole: ' + m.text().slice(0, 300)); } }); p.on('request', (r) => { if (!/^(file|data|about|blob):/.test(r.url()) && !(o.adresse && r.url().indexOf(o.adresse) === 0)) { melde('Externe Anfrage: ' + r.url()); } });
+  if (!o.laeuft) { await p.addInitScript(() => { window.__stumm = true; }); } await p.goto(o.adresse || 'file://' + (o.datei || PROBE)); return p;
 }
-const ev = (p, t) => p.evaluate((t) => window.__welt.ev(t), t), zu = async (p) => { await p.context().close(); platzFrei(); };
+const pause = (p, ms) => p.waitForTimeout(ms), ev = (p, t) => p.evaluate((t) => window.__welt.ev(t), t), zu = async (p) => { await p.context().close(); platzFrei(); };
 /* frei: 1 alle Blöcke sind da, 2 selbst sammeln. ab: 1 heißt, die Geschichte beginnt auf der Papageieninsel */
 async function neuesSpiel(p, stufe, frei, ab) { await p.click(frei ? 'text=Freies Spiel' : 'text=Neues Abenteuer'); if (frei) { await p.click('.w-frei-' + frei); } await p.click('.w-alter-' + stufe); if (!frei) { await p.click('.w-insel-' + (ab || 0)); } await p.click('text=Los geht'); }
 
@@ -513,7 +514,7 @@ async function bedienung() {
     await ev(p, "hinstellen(ich,38,56);waehle('bretter');laufeZu(44,56)"); for (let i = 0; i < 40 && await ev(p, 'ich.t>=1'); i++) { await pause(p, 15); } await ev(p, 'setzeAn({x:40,y:11,z:54,seite:[0,1,0],d:info(40,11,54)})'); await ruhe(p); soll(await block(p, 40, 12, 54) === 'bretter', 'Im Laufen lässt sich kein Block setzen'); await ev(p, "waehle(null);setze(40,12,54,0);for(var i=12;i<18;i++){setze(41,i,57,0)}hinstellen(ich,41,56);sofortBild=true"); await ruhe(p);
     await p.mouse.move(500, 300); const z = await ev(p, 'kamera.zielWeit'); await p.mouse.wheel(0, 300); await pause(p, 200); soll(await ev(p, 'kamera.zielWeit') > z, 'Mausrad zoomt nicht'); await p.keyboard.press('m'); await pause(p, 200); soll(await ev(p, 'karteAn'), 'Taste M öffnet die Karte nicht'); await p.keyboard.press('m'); await pause(p, 200); soll(!(await ev(p, 'karteAn')), 'Karte geht nicht zu');
     await p.keyboard.press('q'); await pause(p, 900); o = await ort(p); await p.keyboard.down('ArrowUp'); await pause(p, 420); await p.keyboard.up('ArrowUp'); await ruhe(p); q = await ort(p); soll(q[0] < o[0] && q[2] === o[2], 'Nach dem Drehen läuft Pfeil hoch nicht vom Kind weg');
-    await p.click('.w-mehr'); await pause(p, 200); await p.click('.w-ding:has-text("Blaue"), .w-ding:has-text("blaue")'); soll(/blau/.test(await ev(p, 'String(gewaehlt)')), 'Blockfenster wählt nicht'); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await pause(p, 200); soll(await ev(p, '!!fensterOffen'), 'Esc öffnet die Pause nicht'); await p.click('text=Töne einschalten'); await pause(p, 300); await ev(p, "['schritt','platsch','nimm','muschel','holz','stein','erde','setz','faellt','nein','ja','fest','fund','glocke','donner','schlaf','tipp','schaf'].forEach(ton)"); soll(await ev(p, '!AK||laut'), 'Töne gehen beim Abspielen aus'); await zu(p);
+    await p.click('.w-mehr'); await pause(p, 200); await p.click('.w-ding:has-text("Blaue"), .w-ding:has-text("blaue")'); soll(/blau/.test(await ev(p, 'String(gewaehlt)')), 'Blockfenster wählt nicht'); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await pause(p, 200); soll(await ev(p, '!!fensterOffen'), 'Esc öffnet die Pause nicht'); soll(await ev(p, '!AK||laut'), 'Am Anfang sind keine Töne an'); await p.click('text=Töne ausschalten'); await pause(p, 200); soll(await ev(p, '!laut'), 'Töne lassen sich nicht ausschalten'); await p.keyboard.press('Escape'); await pause(p, 200); await p.click('text=Töne einschalten'); await pause(p, 300); await ev(p, "['schritt','platsch','nimm','muschel','holz','stein','erde','setz','faellt','nein','ja','fest','fund','glocke','donner','schlaf','tipp','schaf'].forEach(ton)"); soll(await ev(p, '!AK||laut'), 'Töne gehen beim Abspielen aus'); await zu(p);
   }
   async function fingern() {
     const p = await seite(420, 800, { laeuft: true, finger: true }); await neuesSpiel(p, 'k', 1); await pause(p, 1200); await ruhe(p); let q = await punkt(p, 38.5, 12, 54.5), o; await p.touchscreen.tap(q[0], q[1]); await ruhe(p); o = await ort(p); soll(o[0] === 38 && o[2] === 54, 'Antippen führt nicht hin, sondern nach ' + o); soll(await ev(p, 'finger'), 'Finger nicht erkannt');
@@ -680,19 +681,65 @@ function messen() {
 }
 async function groessen() {
   let n = 0; await Promise.all(GROESSEN.map(async ([b, h]) => {
-    const p = await seite(b, h, { ruhig: true });
+    const p = await seite(b, h, { ruhig: true }); await ev(p, 'stimmen.da=2;allesGesprochen=function(){return true}'); /* mit allen Knöpfen zum Vorlesen */
     for (const [name, tun] of SZENEN) { await ev(p, `(function(){${tun};sofortBild=true;schlaeft=false;for(var i=0;i<4;i++){simuliere(1/30);zeige(1/30)}document.querySelectorAll('.w-banner').forEach(function(e){e.parentNode.removeChild(e)})})()`); await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); (await p.evaluate(messen)).forEach((f) => melde(b + 'x' + h + ' ' + name + ': ' + f)); n++; if (process.env.BILDER) { await p.screenshot({ path: pfad.join(process.env.BILDER, b + '-' + name + '.png') }); } }
     await zu(p);
   })); console.log(`groessen: ${n} Ansichten auf ${GROESSEN.length} Bildschirmgrößen gemessen`);
 }
 
+/* ---------- vorlesen ---------- */
+/* Ein kleiner Webserver: das Spiel und daneben die Stimmen, wie auf der echten Seite. ohne: diese Dateien fehlen */
+async function webserver(spiel, ohne) {
+  const s = http.createServer((q, r) => { const n = decodeURIComponent(q.url.split('?')[0]).slice(1), d = n ? pfad.join(__dirname, n) : spiel; if (n && (!/^stimmen(-ab15)?\/[\w-]+\.(json|mp3)$/.test(n) || !fs.existsSync(d) || (ohne && ohne.test(n)))) { r.statusCode = 404; r.end(); return; } r.setHeader('Content-Type', n ? (/json$/.test(n) ? 'application/json' : 'audio/mpeg') : 'text/html; charset=utf-8'); r.end(fs.readFileSync(d)); });
+  await new Promise((r) => s.listen(0, '127.0.0.1', r)); s.adresse = 'http://127.0.0.1:' + s.address().port + '/'; return s;
+}
+async function vorlesen() {
+  let n = 0; const soll = (gut, t) => { n++; if (!gut) { melde('Vorlesen: ' + t); } }, wo = {}, ORDNERNAMEN = ['stimmen', 'stimmen-ab15'];
+  for (const o of ORDNERNAMEN) {
+    const lies = (x) => fs.readFileSync(pfad.join(__dirname, o, x)); if (!fs.existsSync(pfad.join(__dirname, o, 'liste.json'))) { melde('Vorlesen: Der Ordner ' + o + ' fehlt'); return; } const namen = ['LIZENZ.txt', 'liste.json'];
+    for (const p of JSON.parse(lies('liste.json')).pakete) {
+      const d = lies(p[0]); let ab = 0; namen.push(p[0]); for (let i = 3; i < p.length; i += 2) { if (d[ab] !== 0xFF || (d[ab + 1] & 0xE0) !== 0xE0) { melde('Vorlesen: ' + p[0] + ', Stück ' + p[i] + ' ist kein MP3'); } if (wo[p[i]]) { melde('Vorlesen: Satz doppelt: ' + p[i]); } wo[p[i]] = [0, 0, p[i + 1]]; ab += p[i + 1]; }
+      soll(ab === d.length, p[0] + ' hat die falsche Länge'); soll(p[0].indexOf(createHash('sha256').update(d).digest('hex').slice(0, 8)) > 0, p[0] + ' passt nicht zu seinem Namen');
+    }
+    soll(fs.readdirSync(pfad.join(__dirname, o)).sort().join() === namen.sort().join(), 'Im Ordner ' + o + ' liegt etwas Fremdes'); soll(/Computer erzeugt/.test(lies('LIZENZ.txt')), 'Der Hinweis auf die Computerstimmen fehlt in ' + o);
+  }
+  /* Ein Roboter spielt alles durch und zählt, zu welchen Sätzen es keine Aufnahme gibt */
+  const fehlt = {}; let da = 0;
+  const abdeckung = Promise.all(nur(['k', 'g', 'e']).flatMap((s) => [0, 1, 2, 3].map(async (i) => {
+    const p = await seite(900, 640, { saat: 4711 + i }); await p.click('text=Neues Abenteuer'); await p.click('.w-alter-' + s); await p.click('.w-insel-' + i);
+    await ev(p, `(function(){stimmen.wo=${JSON.stringify(wo)};stimmen.da=2;window.__vor={da:0,fehlt:{}};vorlesen=function(l){inSaetzen(l).forEach(function(q){if(gibtStimme(q[0],q[1])){__vor.da++}else{__vor.fehlt[(q[0]||'erzählt')+': '+q[1]]=1}})};dazuLesen=vorlesen;schweig=function(){};spiel.vorlesen=true})()`); await p.click('text=Los geht'); await ev(p, ROBOTER); await ev(p, ANTWORTEN);
+    for (let j = 0; j < 900; j++) { if (await ev(p, `(function(){window.__robot.stop=function(){return false};for(var i=0;i<4;i++){spiel.vorlesen=true;window.__robot.takt();for(var j=0;j<4;j++){simuliere(1/30)}lichtNachholen();leseStand.t=0;leseTick(0)}return spiel.insel!==${i}||(!!D().urkunde4&&!fensterOffen&&!redeOffen)})()`)) { break; } }
+    const v = await ev(p, '__vor'); da += v.da; Object.assign(fehlt, v.fehlt); await zu(p);
+  })));
+  const spur = "(function(){window.__spur=[];var a=stueckLiest,g=geraetLiest;stueckLiest=function(l,t,d){__spur.push('Aufnahme '+t[1]);return a(l,t,d)};geraetLiest=function(l,t){__spur.push('Gerät '+t[1]);return g(l,t)}})()", bis = async (p, t, s) => { for (let i = 0; i < s * 5; i++) { if (await ev(p, t)) { return true; } await pause(p, 200); } return false; };
+  await Promise.all([abdeckung,
+    (async () => { /* Kinderseite mit Stimmen: Zwick spricht sofort, Fenster und Ziele werden gelesen, Zumachen bringt ihn zum Schweigen */
+      const s = await webserver(KINDERPROBE), p = await seite(900, 640, { adresse: s.adresse, laeuft: 1 }); soll(await bis(p, 'stimmen.da===2', 5), 'Die Liste wird nicht geladen'); soll(await ev(p, 'STIMMENORT.join()') === 'stimmen/', 'Die Kinderseite sucht die Stimmen ab 15'); await p.click('text=Neues Abenteuer'); await p.click('.w-alter-k'); await p.click('.w-insel-0');
+      soll(/Töne an/.test(await p.locator('.w-figurwahl').innerText()) && /Vorlesen an/.test(await p.locator('.w-figurwahl').innerText()), 'Für die Jüngsten sind Töne und Vorlesen nicht an'); await ev(p, spur); await p.click('text=Los geht'); soll(await bis(p, '__spur.length>2', 15), 'Nach 15 Sekunden erst ' + await ev(p, '__spur.length') + ' Sätze'); soll(!(await ev(p, '__spur.join()')).match(/Gerät/), 'Zu Beginn fehlt eine Aufnahme: ' + await ev(p, '__spur.join(" / ")')); soll(await p.locator('.w-lesen').count() === 1, 'Im Gespräch fehlt der Knopf zum Vorlesen');
+      await ev(p, 'redeZu()'); soll(await ev(p, '!liest||!liest.stopp'), 'Zwick redet nach dem Zumachen weiter'); await ev(p, '__spur=[];hilfeZeigen()'); soll(await bis(p, '__spur.length>1', 8) && /So wird gespielt/.test(await ev(p, '__spur[0]')), 'Das Hilfefenster wird nicht gelesen'); soll(await p.locator('.w-lautlesen').isVisible(), 'Im Fenster fehlt der Knopf zum Vorlesen'); await p.click('.w-schliessen'); soll(await ev(p, '!liest'), 'Nach dem Fenster wird weitergelesen');
+      await ev(p, "spiel.vorlesen=false;__spur=[];rede([['mila','froh','Hallo!']])"); await pause(p, 600); soll(!(await ev(p, '__spur.length')), 'Trotz Ausschalten wird gelesen'); await zu(p); s.close();
+    })(),
+    (async () => { /* Volle Fassung: Musik spielt, wird beim Lesen leiser und lässt sich abschalten */
+      const s = await webserver(PROBE), p = await seite(900, 640, { adresse: s.adresse, laeuft: 1 }); await bis(p, 'stimmen.da===2', 5); await p.click('text=Neues Abenteuer'); await p.click('.w-alter-e'); await p.click('.w-insel-0'); soll(/Vorlesen aus/.test(await p.locator('.w-figurwahl').innerText()), 'Für Erwachsene ist Vorlesen von selbst an'); await p.click('text=Los geht'); await ev(p, 'redeZu()');
+      soll(await bis(p, 'mu&&mu.satz&&mu.aus.gain.value>MUSIK_LAUT*0.8', 12), 'Die Musik fängt nicht an'); await ev(p, "vorlesen([['jonte','Ich habe drei Aufträge.'],['','Das ist ein langer Satz. Und noch einer.']]);liest=liest||{l:[]};musikLautstaerke()"); await pause(p, 1000); soll(await ev(p, 'mu.aus.gain.value<MUSIK_LAUT*0.5'), 'Beim Lesen wird die Musik nicht leiser'); await ev(p, 'schweig()'); soll(await bis(p, 'mu.aus.gain.value>MUSIK_LAUT*0.8', 6), 'Nach dem Lesen bleibt die Musik leise');
+      await ev(p, 'menueZeigen()'); await p.click('text=Musik ausschalten'); soll(await bis(p, 'mu.aus.gain.value<0.01', 5), 'Die Musik lässt sich nicht abschalten'); soll(await ev(p, "wunsch('musik',true)===false&&laut"), 'Der Wunsch ohne Musik wird nicht gemerkt'); await ev(p, 'menueZeigen()'); await p.click('text=Töne ausschalten'); await ev(p, 'menueZeigen()'); soll(await p.locator('.w-menue >> text=Musik').count() === 0, 'Ohne Töne steht die Musik noch im Menü'); await zu(p); s.close();
+    })(),
+    ...[[/liste/, 'ohne den Ordner', -1], [/mp3$/, 'ohne die Pakete', 2]].map(async ([ohne, name, stand]) => { /* Fehlt etwas, läuft das Spiel trotzdem */
+      const s = await webserver(PROBE, ohne), p = await seite(900, 640, { adresse: s.adresse, laeuft: 1 }); soll(await bis(p, 'stimmen.da===' + stand, 5), name + ': falscher Stand ' + await ev(p, 'stimmen.da')); await p.click('text=Neues Abenteuer'); await p.click('.w-alter-k'); await p.click('.w-insel-0'); soll((await p.locator('.w-figurwahl >> text=/^Vorlesen/').count() === 1) === (stand === 2), name + ': Schalter zum Vorlesen passt nicht'); await p.click('text=Los geht');
+      soll(await p.locator('.w-rede .w-knopf').first().isVisible(), name + ': kein Gespräch'); soll(await bis(p, '!liest', 10), name + ': Das Vorlesen bleibt hängen'); for (let i = 0; i < 6 && await p.locator('.w-rede .w-knopf').count(); i++) { await p.locator('.w-rede .w-knopf').first().click(); await pause(p, 150); } soll(!(await ev(p, '!!redeOffen')), name + ': Das Gespräch geht nicht zu Ende'); await zu(p); s.close();
+    })
+  ]);
+  const l = Object.keys(fehlt), quote = da / Math.max(1, da + l.length); soll(quote > 0.97, 'Nur zu ' + Math.round(quote * 100) + ' Prozent der Sätze gibt es Aufnahmen');
+  console.log(`vorlesen: ${n} Prüfungen, ${Object.keys(wo).length} Aufnahmen, zu ${(quote * 100).toFixed(1)} Prozent der gelesenen Sätze gibt es eine${l.length ? '. Es fehlen ' + l.length + ', zum Beispiel ' + l.slice(0, process.env.LAUT ? 99 : 4).join(' / ') : ''}`);
+}
+
 (async () => {
-  const teile = { daten, insel, geschichte, speichern, affe, kind, kampf, kinderseite, hausbau, frei, perlen, sterne, klicks, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
+  const teile = { daten, insel, geschichte, speichern, affe, kind, kampf, kinderseite, vorlesen, hausbau, frei, perlen, sterne, klicks, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
   execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', KINDERPROBE, 'kinderseite']); browser = await chromium.launch();
   const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { platzFrei(); melde(t + ' abgebrochen: ' + String(e.message).split('\n').slice(0, 4).join(' ').slice(0, 300) + ' ' + ((String(e.stack).match(/pruefen_welt\.js:\d+/) || [''])[0])); } };
   /* Echte Klicks brauchen flüssige Bilder, deshalb laufen diese Teile vor den anderen */
-  const echt = ['bedienung', 'frei', 'perlen', 'sterne'];
+  const echt = ['bedienung', 'frei', 'perlen', 'sterne', 'vorlesen'];
   await Promise.all(los.filter((t) => echt.indexOf(t) >= 0).map(tu)); await Promise.all(los.filter((t) => echt.indexOf(t) < 0).map(tu));
   await browser.close(); fs.rmSync(ORDNER, { recursive: true, force: true }); console.log(fehler.length ? fehler.length + ' Fehler' : 'Alles in Ordnung'); process.exit(fehler.length ? 1 : 0);
 })();

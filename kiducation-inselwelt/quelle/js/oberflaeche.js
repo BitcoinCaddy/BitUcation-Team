@@ -81,7 +81,7 @@ function waehle(id) { gewaehlt = id; if (id && !spiel.daten.bauhilfe) { spiel.da
 /* ---------- Meldungen und kleine Zahlen ---------- */
 function melde(text, bild) {
   var e, l = ui.meldungen.children, i; for (i = 0; i < l.length; i++) { if (l[i].getAttribute('data-t') === text) { return; } }
-  e = el('div.w-meldung', { 'data-t': text }, [bild ? dingBild(bild) : null, el('span', {}, text)]); ui.meldungen.appendChild(e); if (l.length > 3) { ui.meldungen.removeChild(l[0]); }
+  e = el('div.w-meldung', { 'data-t': text }, [bild ? dingBild(bild) : null, el('span', {}, text)]); ui.meldungen.appendChild(e); meldungLesen(text); if (l.length > 3) { ui.meldungen.removeChild(l[0]); }
   warte(2600 + text.length * 45, function () { e.classList.add('w-weg'); warte(400, function () { if (e.parentNode) { e.parentNode.removeChild(e); } }); });
 }
 var plusListe = [];
@@ -104,20 +104,19 @@ function raetsel(wer, text, richtig, falsch, lob, danach) {
 }
 function hatGesicht(wer) { return !!LEUTE[wer] || !!GEGNER[wer] || ['zwick', 'plapper', 'tilda'].indexOf(wer) >= 0; }
 function redeMalen(wer, laune, text, antworten, wahl) {
-  var n = leuteName(wer), r = el('div.w-antworten' + (wahl && antworten.length > 1 ? '.w-wahl' : '')), npc = leuteFinden(wer), b, lesbar = text; if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; }
+  var n = leuteName(wer), r = el('div.w-antworten' + (wahl && antworten.length > 1 ? '.w-wahl' : '')), npc = leuteFinden(wer), b, teile = redeTeile(wer, text, antworten, wahl); if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; }
   leer(ui.rede); antworten.forEach(function (a) { b = knopf(a[0], a[1], wahl ? 'hell' : 'haupt'); if (a[2]) { b.insertBefore(dingBild(a[2]), b.firstChild); } r.appendChild(b); });
-  if (wahl) { lesbar += ' ' + antworten.map(function (a) { return a[0]; }).join('. Oder: '); }
-  ui.rede.appendChild(el('div.w-redekasten', {}, [el('div.w-gesicht', { html: hatGesicht(wer) ? gesicht(wer, laune) : '' }), el('div.w-redetext', {}, [n ? el('b.w-name', {}, n) : null, el('p', {}, text), r]), kannLesen ? el('button.w-lesen', { type: 'button', 'aria-label': 'Vorlesen', klick: function () { vorlesen(lesbar); } }, bildEl('ton')) : null]));
+  ui.rede.appendChild(el('div.w-redekasten', {}, [el('div.w-gesicht', { html: hatGesicht(wer) ? gesicht(wer, laune) : '' }), el('div.w-redetext', {}, [n ? el('b.w-name', {}, n) : null, el('p', {}, text), r]), kannVorlesen() ? el('button.w-lesen', { type: 'button', 'aria-label': 'Vorlesen', klick: function () { vorlesen(teile); } }, bildEl('ton')) : null]));
   if (!hatGesicht(wer)) { ui.rede.querySelector('.w-gesicht').style.display = 'none'; }
   ui.rede.classList.add('w-da'); redeOffen = { npc: npc, antworten: antworten }; if (npc) { npc.redet = true; npc.redetBis = zeit + 1 + text.length * 0.045; schauZu(npc, ich.px, ich.pz); schauZu(ich, npc.px, npc.pz); }
-  if (plapper && wer !== 'plapper') { plapperHoert(text); } laufRichtung = null; ich.weg = null; b = r.querySelector('button'); if (b && !finger) { b.focus({ preventScroll: true }); } if (spiel.vorlesen) { vorlesen(lesbar); }
+  if (plapper && wer !== 'plapper') { plapperHoert(text); } laufRichtung = null; ich.weg = null; b = r.querySelector('button'); if (b && !finger) { b.focus({ preventScroll: true }); } if (spiel.vorlesen) { vorlesen(teile); }
 }
 function redeZu() { if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; } redeOffen = null; ui.rede.classList.remove('w-da'); leer(ui.rede); schweig(); sperre = 0.15; bild.focus({ preventScroll: true }); }
 
 /* ---------- Fenster ---------- */
 function fenster(titel, inhalt, o) {
-  o = o || {}; fensterZu(true); var k = el('div.w-fenster' + (o.breit ? '.w-breit' : ''), { role: 'dialog', 'aria-modal': 'true', 'aria-label': titel }, [el('div.w-fensterkopf', {}, [el('h2', { tabindex: '-1' }, titel), o.fest ? null : el('button.w-schliessen', { type: 'button', 'aria-label': 'Schließen', klick: function () { ton('tipp'); fensterZu(); } }, bildEl('zu'))]), el('div.w-fensterinhalt', {}, inhalt)]);
-  ui.fenster.appendChild(k); ui.fenster.classList.add('w-da'); fensterOffen = { neu: o.neu, zu: o.zu, fest: o.fest, e: k }; laufRichtung = null; ich.weg = null; k.querySelector('h2').focus({ preventScroll: true }); return k;
+  o = o || {}; fensterZu(true); var k = el('div.w-fenster' + (o.breit ? '.w-breit' : ''), { role: 'dialog', 'aria-modal': 'true', 'aria-label': titel }, [el('div.w-fensterkopf', {}, [el('h2', { tabindex: '-1' }, titel), el('button.w-lautlesen', { type: 'button', 'aria-label': 'Vorlesen', klick: fensterLesen }, bildEl('ton')), o.fest ? null : el('button.w-schliessen', { type: 'button', 'aria-label': 'Schließen', klick: function () { ton('tipp'); fensterZu(); } }, bildEl('zu'))]), el('div.w-fensterinhalt', {}, inhalt)]);
+  ui.fenster.appendChild(k); ui.fenster.classList.add('w-da'); fensterOffen = { neu: o.neu, zu: o.zu, fest: o.fest, e: k }; if (o.leise || !(stimme || fensterText(k).some(function (t) { return allesGesprochen('', t); }))) { k.querySelector('.w-lautlesen').style.display = 'none'; } laufRichtung = null; ich.weg = null; k.querySelector('h2').focus({ preventScroll: true }); return k;
 }
 function fensterZu(ersetzen) { var f = fensterOffen; if (!f) { return; } fensterOffen = null; leer(ui.fenster); ui.fenster.classList.remove('w-da'); schweig(); if (!ersetzen) { sperre = 0.15; bild.focus({ preventScroll: true }); if (f.zu) { f.zu(); } } }
 
@@ -135,7 +134,7 @@ function rucksackZeigen(reiter) {
     inhalt.appendChild(el('div.w-raster', {}, k.map(function (id) { return el('button.w-ding' + (detail === id ? '.w-an' : ''), { type: 'button', 'aria-label': anzahl(id, habe(id)), klick: function () { ton('tipp'); detail = detail === id ? null : id; male(); } }, [dingBild(id), el('b', {}, String(habe(id))), el('span', {}, habe(id) === 1 ? DING[id].n : DING[id].m)]); })));
     if (detail && habe(detail)) { d = DING[detail]; inhalt.appendChild(el('div.w-detail', {}, [el('p', {}, dingText(detail)), el('div.w-reihe', {}, [d.block ? knopf('Zum Bauen nehmen', function () { waehle(detail); fensterZu(); }, 'haupt') : null, ESSEN[detail] ? knopf('Aufessen', function () { aufessen(detail); if (!habe(detail)) { detail = null; } male(); }, 'haupt') : null, detail === 'drachen' ? knopf(D().fliegt ? 'Drachen einholen' : 'Steigen lassen', function () { if (D().fliegt) { drachenAus(); } else { drachenAn(); } fensterZu(); }, 'haupt') : null, d.fund || d.werkzeug || d.fest || /^(bauplan|segel|wunschglas|bett|buch)$/.test(detail) ? null : knopf('Eins weglegen', function () { gibWeg(detail, 1); }, 'hell')])])); }
   }
-  male(); fenster('Dein Rucksack', [reihe, inhalt], { breit: 1, neu: male });
+  male(); fenster('Dein Rucksack', [reihe, inhalt], { breit: 1, neu: male, leise: 1 });
 }
 function aufessen(id) { var h; if (!gibWeg(id, 1)) { return; } flott = Math.max(flott, ESSEN[id]); ton('ja'); passiert('isst', id, 1); if (kaempft() && (h = heile(HEILT[id] || 2))) { zahlZeigen(ich.px, ich.py + 2, ich.pz, '+' + h, 'w-heil'); melde('Das tat gut! ' + h + ' Leben zurück.', id); return; } melde('Mmh, lecker! Jetzt läufst du ein bisschen schneller.', id); }
 function dingText(id) { var d = DING[id], t; t = d.waffe ? (id === 'schleuder' ? 'Schießt mit Kieselsteinen auf Gegner, die noch weg sind. Du benutzt sie von selbst.' : 'Schaden ' + WAFFEN.filter(function (w) { return w[0] === id; })[0][1] + '. Du kämpfst immer mit der stärksten Waffe, die du hast.') : d.schutz ? 'Jeder Treffer tut dir ' + RUESTUNG[id] * 10 + ' Prozent weniger weh, solange du ' + (d.der === 'die' ? 'sie' : 'ihn') + ' dabeihast.' : id === 'drachen' ? 'Bei gutem Wind steigt er bis über die Bäume.' : d.saat ? 'Pflanz ihn in ein Beet. In zwei Tagen ist er reif.' : ESSEN[id] ? 'Das kannst du essen. ' + (kaempft() ? 'Bringt ' + (HEILT[id] || 2) + ' Leben zurück. ' : '') + (d.tage ? 'Hält nur ' + (d.tage === 1 ? 'einen Tag' : zahlwort(d.tage) + ' Tage') + '.' : 'Hält lange.') : d.tage ? 'Hält nur ' + d.tage + ' Tage, dann verdirbt ' + (d.der === 'die' ? 'sie' : d.der === 'das' ? 'es' : 'er') + '.' : d.werkzeug ? 'Dein Werkzeug. Du benutzt es von selbst.' : d.kg > 4 ? 'Geht nie kaputt, ist aber furchtbar schwer.' : d.block ? 'Damit kannst du bauen.' : 'Hält lange.'; return (d.n.charAt(0).toUpperCase() + d.n.slice(1)) + '. ' + t; }
@@ -168,14 +167,15 @@ function menueZeigen() {
   var l = el('div.w-menue');
   l.appendChild(knopf('Weiterspielen', function () { fensterZu(); }, 'haupt', 'pfeil'));
   l.appendChild(knopf(laut ? 'Töne ausschalten' : 'Töne einschalten', function () { tonAn(!laut); merkeWunsch(); fensterZu(); melde(laut ? 'Töne sind an.' : 'Töne sind aus.', 'ton'); }, 'hell', 'ton'));
-  if (kannLesen) { l.appendChild(knopf(spiel.vorlesen ? 'Nicht mehr alles vorlesen' : 'Alles vorlesen', function () { spiel.vorlesen = !spiel.vorlesen; if (!spiel.vorlesen) { schweig(); } fensterZu(); melde(spiel.vorlesen ? 'Alle Gespräche werden vorgelesen.' : 'Vorlesen ist aus.', 'sprechblase'); }, 'hell', 'sprechblase')); }
+  if (laut) { l.appendChild(knopf(musikWunsch ? 'Musik ausschalten' : 'Musik einschalten', function () { musikWunsch = !musikWunsch; merkeWunsch(); fensterZu(); melde(musikWunsch ? 'Die Musik spielt gleich wieder.' : 'Die Musik ist aus.', 'ton'); }, 'hell', 'ton')); }
+  if (kannVorlesen()) { l.appendChild(knopf(spiel.vorlesen ? 'Nicht mehr alles vorlesen' : 'Alles vorlesen', function () { spiel.vorlesen = !spiel.vorlesen; if (spiel.vorlesen) { tonGeraet(); } else { schweig(); } merkeWunsch(); fensterZu(); melde(spiel.vorlesen ? 'Ab jetzt wird alles vorgelesen.' : 'Vorlesen ist aus.', 'sprechblase'); }, 'hell', 'sprechblase')); }
   l.appendChild(knopf('Speichern', function () { var ok = speichern(); fensterZu(); melde(ok ? 'Gespeichert, nur auf diesem Gerät.' : 'Speichern geht hier leider nicht.', 'buch'); }, 'hell', 'buch'));
   if (erwachsen() && MIT_KAMPF) { l.appendChild(knopf(D().friedlich ? 'Kämpfe einschalten' : 'Kämpfe ausschalten', function () { D().friedlich = D().friedlich ? 0 : 1; gegnerWeg(); fensterZu(); hudStand = {}; melde(D().friedlich ? 'Friedlich: Es kommen keine Gegner mehr.' : 'Achtung: Nachts und im Dunkeln kommen Gegner.', 'herz'); }, 'hell', 'herz')); }
   l.appendChild(knopf('Kamera drehen', function () { fensterZu(); kameraDrehen(1); }, 'hell', 'dreh'));
   l.appendChild(knopf('So wird gespielt', hilfeZeigen, 'hell', 'fragekiste'));
   l.appendChild(knopf('Ich stecke fest!', function () { fensterZu(); befreien(); }, 'hell', 'krebs'));
   l.appendChild(knopf('Zum Anfang', function () { speichern(); zumAnfang(); }, 'hell', 'floss'));
-  fenster('Pause', [l]);
+  fenster('Pause', [l], { leise: 1 });
 }
 function befreien() {
   reitenAus(); D().tilda = null; if (tilda) { hinstellen(tilda, TILDAPLATZ[0], TILDAPLATZ[1]); }
@@ -190,6 +190,7 @@ function hilfeZeigen() {
     ['schatzkarte', 'Karte', 'Zeigt die ganze Insel. Mit zwei Fingern oder dem Mausrad kommst du näher heran.'],
     kaempft() ? [waffe()[0] || 'steinschwert', 'Kämpfen', 'Tippe einen Gegner an, dann schlägst du von selbst zu. Beim roten Ausrufezeichen gehst du schnell einen Schritt weg. Nachts und in der Höhle hilft Licht. Am Computer: Leertaste.'] : null,
     kaempft() ? ['herz', 'Leben', 'Tippe auf den Balken mit dem Herz, dann isst du etwas. In Ruhe erholst du dich auch von selbst.'] : null,
+    kannVorlesen() ? ['ton', 'Vorlesen', 'Tippe auf den Lautsprecher, dann liest dir jemand den Text vor.'] : null,
     ['krebs', 'Zwick', 'Du weißt nicht weiter? Tippe oben auf dein Ziel oder auf Zwick. Der Krebs läuft dir überallhin nach.']
   ].filter(Boolean).map(function (h) { return el('div.w-hilfezeile', {}, [dingBild(h[0]), el('div', {}, [el('b', {}, h[1]), el('p', {}, h[2])])]); })), knopf('Alles klar!', function () { fensterZu(); }, 'haupt')]);
 }
