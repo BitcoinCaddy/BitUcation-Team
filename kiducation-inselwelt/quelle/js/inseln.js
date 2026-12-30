@@ -29,7 +29,7 @@ var LADEN3 = {
   klunker: { verkauft: [['eis', 1, 2], ['goldblock', 1, 5], ['muetze', 1, 4]], kauft: [] }
 };
 var TAGPLATZ3 = { sami: [54, 47], taler: [36, 31, 14], yara: [20, 52], ota: [42, 21, 17], ada: [41, 45], wolle: [50, 37], ben: [28, 52], lin: [66, 53], noa: [68, 57], tarik: [48, 53], klunker: [36, 49] };
-var NACHTPLATZ3 = { sami: [55, 46], taler: [33, 30, 14], yara: [16, 41, 12], ota: [41, 21, 17], ada: [32, 43, 12], wolle: [49, 32, 14], ben: [64, 52], lin: [66, 52], noa: [69, 52], tarik: [65, 52], klunker: [65, 13, 12] };
+var NACHTPLATZ3 = { sami: [55, 46], taler: [33, 30, 14], yara: [19, 41, 12], ota: [41, 21, 17], ada: [32, 43, 12], wolle: [49, 32, 14], ben: [64, 52], lin: [66, 52], noa: [69, 52], tarik: [65, 52], klunker: [65, 13, 12] };
 function truheBei(x, z) { for (var y = 9; y < 24; y++) { if (hol(x, y, z) === B.truhe) { return platz(x, y, z); } } return 0; }
 var INSELN = [  { name: 'Muschelinsel', bauen: inselBauen, ort: ORT, bauplatz: BAUPLATZ, start: [15, 51], frei: [41, 52], steg: [63, 62], boot: [66.8, 10.84, 64], einstieg: [61, 60, 66, 69], bootWo: [66, 11, 64, 4], bettWo: [40, 12, 57, 2],
     leute: ['mila', 'ben', 'wolle', 'jonte', 'ada', 'tarik', 'lin', 'klunker'], tag: TAGPLATZ, nacht: NACHTPLATZ, laden: LADEN, namen: KARTENNAMEN,
@@ -68,7 +68,7 @@ function inselEinrichten() { var i = INSEL(); ORT = i.ort; BAUPLATZ = i.bauplatz
 function weltNeu() { weltFertig = false; geaendert = {}; inselEinrichten(); INSEL().bauen(); weltFertig = true; tuerenSuchen(); }
 
 /* In der Geschichte gehören Brücke und Saftstand den Leuten. Im freien Spiel darf man auch dort bauen */
-function schutzSetzen() { if (spiel.insel === 1 && !spiel.frei) { besitz('Dorf', BRUECKE[0], BRUECKE[1], BRUECKE[2], BRUECKE[3]); besitz('Noa', STANDORT[0] - 1, STANDORT[1] - 2, STANDORT[0] + 4, STANDORT[1] + 1); } }
+function schutzSetzen() { if (spiel.insel === 1 && !spiel.frei) { besitz('Dorf', BRUECKE[0], BRUECKE[1], BRUECKE[2], BRUECKE[3]); besitz('Noa', STANDORT[0] - 1, STANDORT[1] - 2, STANDORT[0] + 4, STANDORT[1] + 1); } if (spiel.insel === 2 && !spiel.frei && spiel.kapitel < 17) { beeteGehoeren('Yara'); } }
 
 /* ---------- Was auf den anderen Inseln gerade ist ---------- */
 var andere = {};

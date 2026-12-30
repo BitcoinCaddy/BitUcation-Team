@@ -26,10 +26,11 @@ function leuteTick(dt) {
       l.pause = 0.4; return;
     }
     l.pause = 2 + Math.random() * 5; if (p[3] === 'still') { l.zielDreh = p[4] || 0; return; }
-    w = RICHTUNG[Math.floor(Math.random() * 4)]; if (Math.max(Math.abs(l.x + w[0] - p[0]), Math.abs(l.z + w[1] - p[1])) <= 1 && !hol(l.x + w[0], l.y, l.z + w[1])) { schritt(l, w[0], w[1], 2.4); } else { l.zielDreh = (Math.random() - 0.5) * 1.6; }
+    w = RICHTUNG[Math.floor(Math.random() * 4)]; if (Math.max(Math.abs(l.x + w[0] - p[0]), Math.abs(l.z + w[1] - p[1])) <= 1 && !hol(l.x + w[0], l.y, l.z + w[1]) && !beiTilda(l.x + w[0], l.z + w[1])) { schritt(l, w[0], w[1], 2.4); } else { l.zielDreh = (Math.random() - 0.5) * 1.6; }
   });
   zwickTick(dt); if (plapper) { plapperTick(dt); } if (tilda) { tildaTick(dt); } tiere.forEach(function (t) { TIERTICK[t.tier](t, dt); });
 }
+function beiTilda(x, z) { return !!tilda && !ich.reitet && Math.abs(tilda.x - x) < 2 && Math.abs(tilda.z - z) < 2; } /* Niemand läuft durch Tilda hindurch */
 function zwickTick(dt) {
   var d, w, z = zwick; if (ich.reitet) { /* Zwick sitzt hinten auf dem Panzer */ z.x = z.vx = ich.x; z.y = z.vy = ich.y; z.z = z.vz = ich.z; z.t = 1; z.weg = null; z.lauf = 0; z.dreh = z.zielDreh = ich.dreh; z.px = ich.px - Math.sin(ich.dreh) * 0.5; z.pz = ich.pz - Math.cos(ich.dreh) * 0.5; z.py = ich.py + reitHoehe() + 0.1; if (z.redet && zeit > z.redetBis) { z.redet = false; } return; } bewege(z, dt); if (z.redet && zeit > z.redetBis) { z.redet = false; } if (z.t < 1 || fallen(z)) { return; } d = Math.max(Math.abs(z.x - ich.x), Math.abs(z.z - ich.z));
   if (d > 14 || Math.abs(z.y - ich.y) > 7) { hinstellen(z, ich.vx, ich.vz, ich.vy); return; }

@@ -103,7 +103,7 @@ function netzeNachbauen(alle) {
 function kameraRechnen() {
   var b = leinwand.width, h = leinwand.height, c = Math.cos(kamera.neigung) * kamera.weit;
   kamera.ax = kamera.x + Math.sin(kamera.dreh) * c; kamera.ay = kamera.y + Math.sin(kamera.neigung) * kamera.weit; kamera.az = kamera.z + Math.cos(kamera.dreh) * c;
-  kamera.matrix = mMal(mPerspektive(kamera.winkel, b / h, Math.max(0.5, kamera.weit - 40), kamera.weit + 90), mBlick(kamera.ax, kamera.ay, kamera.az, kamera.x, kamera.y, kamera.z));
+  kamera.matrix = mMal(mPerspektive(kamera.winkel, b / h, Math.max(0.5, kamera.weit - Math.max(40, kamera.weit * 0.3)), kamera.weit + 90), mBlick(kamera.ax, kamera.ay, kamera.az, kamera.x, kamera.y, kamera.z));
   kamera.umkehr = mUmkehr(kamera.matrix);
 }
 /* Ort in der Welt → Punkt auf dem Bildschirm (in CSS-Pixeln) */

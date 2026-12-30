@@ -34,12 +34,19 @@ function lochTick(dt) {
 var tafeln = {};
 function tafel(k, kl) { var t = tafeln[k]; if (!t) { t = tafeln[k] = { e: el('div.' + kl), an: true, x: 0, y: 0 }; ui.schilder.appendChild(t.e); } t.neu = true; return t; }
 function stellTafel(t, x, y, z, inhalt) { var p = aufSchirm(x, y, z), s = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; if (t.pos !== s) { t.pos = s; t.e.style.transform = s; } if (t.inhalt !== inhalt) { t.inhalt = inhalt; t.e.innerHTML = inhalt; } }
+/* Ortsnamen auf der Karte: nie über den Rand hinaus. „Du bist hier“ rutscht unter einen Namen, der im Weg ist */
+function kartenNamen() {
+  var b = bild.clientWidth, l = [], p, i, y;
+  function leg(k, kl, text, x, y, halb) { var t = tafel(k, kl), s = 'translate(' + klemme(x, halb, b - halb).toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; if (t.pos !== s) { t.pos = s; t.e.style.transform = s; } if (t.inhalt !== text) { t.inhalt = text; t.e.innerHTML = text; } return klemme(x, halb, b - halb); }
+  KARTENNAMEN.forEach(function (n) { if (!n[3] && (aufBauplatz(4) || spiel.frei)) { return; } p = aufSchirm(n[1], n[0] === 'Leuchtturm' ? 13 : 16, n[2] + (n[0] === 'Leuchtturm' ? 4 : -1)); i = n[0].length * (b < 421 ? 3.6 : 4.5) + 6; l.push([leg('k' + n[0], 'w-ortsname', n[0], p[0], p[1], i), p[1], i]); });
+  p = aufSchirm(ich.px, ich.py + 2, ich.pz); y = p[1]; l.sort(function (a, c) { return a[1] - c[1]; }).forEach(function (n) { if (Math.abs(n[0] - p[0]) < n[2] + 48 && Math.abs(n[1] - y + 18) < 17) { y = n[1] + 36; } }); leg('ich', 'w-bisthier', 'Du bist hier', p[0], y, 54);
+}
 function schilderTick(dt) {
   var k, t, z = zielJetzt(), ort = null, p, i, b = bild.clientWidth, h = bild.clientHeight, a, r, offen = !fensterOffen && !startAn;
   for (k in tafeln) { tafeln[k].neu = false; }
   if (z && z.wo && !startAn) { ort = zielOrt(z.wo); }
   if (offen) {
-    if (karteAn) { if (Math.abs(kamera.weit - kartenWeite()) < 22) { KARTENNAMEN.forEach(function (n) { if (!n[3] && (aufBauplatz(4) || spiel.frei)) { return; } stellTafel(tafel('k' + n[0], 'w-ortsname'), n[1], n[0] === 'Leuchtturm' ? 13 : 16, n[2] + (n[0] === 'Leuchtturm' ? 4 : -1), n[0]); }); stellTafel(tafel('ich', 'w-bisthier'), ich.px, ich.py + 2, ich.pz, 'Du bist hier'); } }
+    if (karteAn) { if (Math.abs(kamera.weit - kartenWeite() * (INSEL().karte || [0, 0, 0, 1])[3]) < 22) { kartenNamen(); } }
     else { leute.forEach(function (l) { if (Math.abs(l.px - ich.px) < 8 && Math.abs(l.pz - ich.pz) < 7 && !redeOffen && !(schnitt.modus === 2)) { stellTafel(tafel('n' + l.id, 'w-namensschild'), l.px, l.py + (l.wer.gross ? 2.35 : 2.1), l.pz, l.wer.name + (bitteVon(l.id) ? '<em>!</em>' : '')); } }); }
     gaeste.forEach(function (g) { if (g.blase) { stellTafel(tafel('g' + g.nr, 'w-blase'), g.px, g.py + 2.3, g.pz, g.blase); } });
     if (ort && !redeOffen && !verkauf) { p = aufSchirm(ort[0], ort[1], ort[2]); if (karteAn || (p[0] > 30 && p[0] < b - 30 && p[1] > 60 && p[1] < h - 60)) { t = tafel('ziel', 'w-hier'); stellTafel(t, ort[0], ort[1], ort[2], '<i></i>'); i = typeof z.wo === 'string' && tafeln['n' + z.wo] && tafeln['n' + z.wo].neu; if (t.hoch !== !!i) { t.hoch = !!i; t.e.className = i ? 'w-hier w-hoch' : 'w-hier'; /* sonst verdeckt die Nadel den Namen */ } } }
@@ -120,7 +127,7 @@ function neuFragen(frei) {
 var startInsel = 0;
 function inselFragen() {
   startSchritt = ''; ui.start.classList.remove('w-figur'); leer(ui.start);
-  ui.start.appendChild(el('div.w-startkasten', {}, [el('h1', {}, 'Wo beginnt deine Reise?'), el('div.w-alter.w-inselwahl', {}, [[0, 'k', 'muschel', 'Muschelinsel', 'Hier fängt die Geschichte an.'], [1, 'g', 'papagei', 'Papageieninsel', 'Für alle, die weiterreisen.'], [2, 's', 'schildkroete', 'Schildkröteninsel', 'Für echte Weltenbummler.']].map(function (a) { return el('button.w-alterknopf.w-alter-' + a[1] + '.w-insel-' + a[0], { type: 'button', klick: function () { ton('tipp'); startInsel = a[0]; figurFragen(); } }, [bildEl(a[2], '.w-riesig'), el('strong', {}, a[3]), el('span', {}, a[4])]); })), knopf('Zurück', function () { neuFragen(0); }, 'hell')])); ui.start.querySelector('button').focus({ preventScroll: true });
+  ui.start.appendChild(el('div.w-startkasten.w-weit', {}, [el('h1', {}, 'Wo beginnt deine Reise?'), el('div.w-alter.w-inselwahl', {}, [[0, 'k', 'muschel', 'Muschelinsel', 'Hier fängt die Geschichte an.'], [1, 'g', 'papagei', 'Papageieninsel', 'Für alle, die weiterreisen.'], [2, 's', 'schildkroete', 'Schildkröteninsel', 'Für echte Weltenbummler.']].map(function (a) { return el('button.w-alterknopf.w-alter-' + a[1] + '.w-insel-' + a[0], { type: 'button', klick: function () { ton('tipp'); startInsel = a[0]; figurFragen(); } }, [bildEl(a[2], '.w-riesig'), el('strong', {}, a[3]), el('span', {}, a[4])]); })), knopf('Zurück', function () { neuFragen(0); }, 'hell')])); ui.start.querySelector('button').focus({ preventScroll: true });
 }
 function aufInsel(n) {
   var s = spiel.stufe; spielNeu(n); spiel.stufe = s; spiel.kapitel = n === 2 ? 13 : 7; D().boot = 1; D().urkunde = 1; if (n === 2) { D().urkunde2 = 1; } geldFrisch(); ['axt', 'hacke', 'schaufel', 'laterne'].forEach(function (d) { spiel.entdeckt[d] = 1; nimmAuf(d, 1); }); nimmAuf('muschel', 10); geld.basis = geldmenge();

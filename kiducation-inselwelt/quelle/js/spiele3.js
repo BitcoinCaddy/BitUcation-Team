@@ -3,6 +3,10 @@
    Wechselstube, Bank, Garten, Drachen und das Reiten auf Tilda bleiben auch nach der Geschichte und im freien Spiel. */
 function regler(bildname, text, wertText, runter, hoch, aus1, aus2) { return el('div.w-regler', {}, [el('span', {}, [bildEl(bildname), el('b', {}, text)]), el('div', {}, [anzahlKnopf('−', 'Weniger', runter, aus1), el('strong', {}, String(wertText)), anzahlKnopf('+', 'Mehr', hoch, aus2)])]); }
 function kopfzeile(id, laune, text, gut) { return el('div.w-tauschkopf', {}, [el('span.w-kopf.w-grosskopf', { html: gesicht(id, laune) }), el('div.w-spruch' + (gut ? '.w-gut' : ''), { role: 'status' }, text)]); }
+function wieLeute(a) { return { name: 'Du', haut: a.haut, haar: a.haar, kleid: a.kleid, rand: a.rand, art: a.art, hose: a.hose, kappe: a.kappe }; }
+function meinGesicht(laune) { WER.ich = wieLeute(aussehen); return gesicht('ich', laune); }
+function blockBild(name) { return BILD[name] ? bildEl(name) : el('span.w-bild', { 'aria-hidden': 'true' }, el('img', { src: wuerfelBild(B[name]), alt: '' })); }
+function perlenLohn(n) { nimmAuf('perle', n); plus('perle', n); geld.basis += n; } /* Lohn aus der Geschichte soll die Preise auf der Insel nicht hochtreiben */
 function zahlwort(n, f) { return n === 1 ? (f ? 'eine' : 'ein') : ZAHLWORT[n] || String(n); }
 
 /* ---------- Tilda ---------- */
@@ -14,7 +18,7 @@ function tildaFragen() {
 
 /* ---------- Kapitel 14: Wechselstube ----------
    Für wie viele Muscheln gibt es eine Perle? Der Kurs ändert sich von Tag zu Tag. Bei den Großen kostet die Perle eine Muschel mehr, als man zurückbekommt */
-function kursHeute() { var k = !spiel.frei && spiel.kapitel < 14 ? 2 : hasch(spiel.tag, 7, 301) > 0.62 ? 3 : 2; return { kauf: gross() ? k + 1 : k, zurueck: k }; }
+function kursHeute() { if (!spiel.frei && spiel.kapitel < 14) { return { kauf: 2, zurueck: 2 }; } var k = hasch(spiel.tag, 7, 301) > 0.62 ? 3 : 2; return { kauf: gross() ? k + 1 : k, zurueck: k }; }
 function samiKasse() { var d = D(); if (!d.sami || d.sami.tag !== spiel.tag) { d.sami = { tag: spiel.tag, perle: 40, muschel: 60 }; } return d.sami; }
 function wechselZeigen() {
   var s = jetzt(), n = 1, hin = true, inhalt = el('div'), k = kursHeute(), spruch = '', gut = false; if (s && s.wechselt) { s.wechselt(); return; }
@@ -26,12 +30,12 @@ function wechselZeigen() {
     inhalt.appendChild(el('div.w-kursreihe', {}, [[true, 'Muscheln in Perlen'], [false, 'Perlen in Muscheln']].map(function (r) { return el('button.w-knopf.' + (hin === r[0] ? 'w-haupt' : 'w-hell'), { type: 'button', 'aria-pressed': String(hin === r[0]), klick: function () { ton('tipp'); hin = r[0]; n = 1; spruch = ''; gut = false; male(); } }, r[1]); })));
     inhalt.appendChild(el('div.w-handel', {}, [el('div.w-seite', {}, [el('span', {}, 'Du gibst'), bildEl(hin ? 'muschel' : 'perle', '.w-gross'), el('b', {}, String(hin ? n * je : n))]), bildEl('tausch', '.w-gross'), el('div.w-seite', {}, [el('span', {}, 'Du bekommst'), bildEl(hin ? 'perle' : 'muschel', '.w-gross'), el('b', {}, String(hin ? n : n * je))])]));
     if (!m) { inhalt.appendChild(el('p.w-brief', {}, hin ? 'Dafür hast du zu wenige Muscheln. Du brauchst mindestens ' + zahlwort(je) + '.' : habe('perle') ? 'Sami hat für heute keine Muscheln mehr. Komm morgen wieder!' : 'Du hast keine Perlen.')); } else { inhalt.appendChild(regler('perle', hin ? 'Wie viele Perlen?' : 'Wie viele Perlen gibst du?', n, function () { n--; spruch = ''; gut = false; male(); }, function () { n++; spruch = ''; gut = false; male(); }, n < 2, n >= m)); }
-    inhalt.appendChild(el('p.w-leise', {}, 'Du hast ' + anzahl('muschel', habe('muschel')) + ' und ' + anzahl('perle', habe('perle')) + '.' + (gross() ? ' Beim Zurücktauschen bekommst du nur ' + zahlwort(k.zurueck) + ' Muscheln für eine Perle. Vom Unterschied lebt die Wechselstube.' : '')));
-    inhalt.appendChild(el('div.w-reihe', {}, [m ? knopf('Wechseln', wechseln, 'haupt', 'tausch') : null, knopf('Fertig', function () { fensterZu(); }, 'hell')]));
+    inhalt.appendChild(el('p.w-leise', {}, 'Du hast ' + anzahl('muschel', habe('muschel')) + ' und ' + anzahl('perle', habe('perle')) + '.' + (k.kauf > k.zurueck ? ' Beim Zurücktauschen bekommst du nur ' + zahlwort(k.zurueck) + ' Muscheln für eine Perle. Vom Unterschied lebt die Wechselstube.' : '')));
+    inhalt.appendChild(el('div.w-reihe', {}, [m ? knopf('Wechseln', wechseln, 'haupt') : null, knopf('Fertig', function () { fensterZu(); }, 'hell')]));
   }
   function wechseln() {
-    var je = hin ? k.kauf : k.zurueck, c = samiKasse(); if (n > max()) { return; } if (hin) { gibWeg('muschel', n * je); nimmAuf('perle', n); c.perle -= n; c.muschel += n * je; } else { gibWeg('perle', n); nimmAuf('muschel', n * je); c.muschel -= n * je; c.perle += n; }
-    geld.basis += hin ? n : -n; ton('muschel'); gut = true; spruch = 'Bitte schön! ' + (hin ? anzahl('muschel', n * je) + ' gegen ' + anzahl('perle', n) : anzahl('perle', n) + ' gegen ' + anzahl('muschel', n * je)) + '.'; passiert('wechselt', hin ? 'perle' : 'muschel', n); male();
+    var je = hin ? k.kauf : k.zurueck, c = samiKasse(), k0; if (n > max()) { return; } /* Perlen kommen zuerst aus Samis Kasse, der Rest von außerhalb. So bleiben die Preise auf der Insel gleich */ if (hin) { gibWeg('muschel', n * je); nimmAuf('perle', n); c.perle -= n; c.muschel += n * je; } else { gibWeg('perle', n); nimmAuf('muschel', n * je); c.muschel -= n * je; c.perle += n; }
+    k0 = geld.kassen.sami || 0; if (hin) { geld.kassen.sami = Math.max(0, k0 - n); geld.basis += n - Math.min(k0, n); } else { geld.kassen.sami = k0 + n; } ton('muschel'); gut = true; spruch = 'Bitte schön! ' + (hin ? anzahl('muschel', n * je) + ' gegen ' + anzahl('perle', n) : anzahl('perle', n) + ' gegen ' + anzahl('muschel', n * je)) + '.'; passiert('wechselt', hin ? 'perle' : 'muschel', n); male();
   }
   male(); fenster('Samis Wechselstube', [inhalt]);
 }
@@ -48,16 +52,22 @@ var KUNDEN = {
     { hat: 6, je: 3, zurueck: 1, sagt: 'Ich fahre nach Hause und habe noch 6 Perlen. Dafür hätte ich gern wieder Muscheln.', neu: 'Jetzt geht es andersherum: Für jede Perle gibst du Muscheln zurück.' }
   ]
 };
+/* Alles, was der Kunde hinlegt. Nach einer falschen Antwort liegt es in Haufen, dann kann man abzählen */
+function haufenBild(c, ding, gruppen) {
+  var l = el('div.w-haufen' + (gruppen ? '.w-gruppen' : ''), { 'aria-hidden': 'true' }), i, k, h = null;
+  for (i = 0; i < c.hat; i++) { if (!h || gruppen && (c.zurueck || i % c.je === 0)) { h = el('span'); l.appendChild(h); } h.appendChild(bildEl(ding)); if (c.zurueck && gruppen) { h.appendChild(el('b', {}, '=')); for (k = 0; k < c.je; k++) { h.appendChild(bildEl('muschel')); } } }
+  return l;
+}
 function kundeZeigen(danach) {
-  var l = KUNDEN[spiel.stufe], i = D().kunde || 0, c = l[i], soll = c.zurueck ? c.hat * c.je : c.hat / c.je * (c.paar || 1), gibt = c.zurueck ? 'muschel' : 'perle', nimmt = c.zurueck ? 'perle' : c.ding || 'muschel', n = 0, inhalt = el('div'), text = c.sagt, gut = false, g = gaeste[0];
+  var l = KUNDEN[spiel.stufe], i = D().kunde || 0, c = l[i], soll = c.zurueck ? c.hat * c.je : c.hat / c.je * (c.paar || 1), gibt = c.zurueck ? 'muschel' : 'perle', nimmt = c.zurueck ? 'perle' : c.ding || 'muschel', n = 0, inhalt = el('div'), text = c.sagt, gut = false, falsch = false, g = gaeste[0]; WER.gast = wieLeute(g ? g.wer : gastAussehen());
   function male() {
-    leer(inhalt); inhalt.appendChild(el('div.w-tauschkopf', {}, [bildEl(nimmt, '.w-gross'), el('div.w-spruch' + (gut ? '.w-gut' : ''), { role: 'status' }, text)]));
-    if (c.neu && !gut) { inhalt.appendChild(el('p.w-brief', {}, c.neu)); }
-    inhalt.appendChild(el('div.w-kurstafel', { 'aria-label': 'Kurstafel' }, [el('b', {}, 'Heute'), el('span', {}, [String(c.je), bildEl(c.zurueck ? 'muschel' : nimmt), ' = ', String(c.paar || 1), bildEl('perle')])]));
+    leer(inhalt); inhalt.appendChild(kopfzeile('gast', gut ? 'strahlt' : falsch ? 'denkt' : 'froh', text, gut)); inhalt.appendChild(haufenBild(c, nimmt, falsch || gut));
+    if (c.neu && !gut && !falsch) { inhalt.appendChild(el('p.w-brief', {}, c.neu)); }
+    inhalt.appendChild(el('div', {}, el('div.w-kurstafel', { 'aria-label': 'Kurstafel' }, [el('b', {}, 'Heute'), el('span', {}, [String(c.je), bildEl(c.zurueck ? 'muschel' : nimmt), ' = ', String(c.paar || 1), bildEl('perle')])])));
     if (gut) { inhalt.appendChild(knopf('Weiter', function () { fensterZu(true); D().kunde = i + 1; hudStand.stand = null; if (g) { g.zustand = 'geht'; g.jubel = 0.9; g.pause = 0.9; } danach(); }, 'haupt')); return; }
     inhalt.appendChild(regler(gibt, 'So viele gibst du:', n, function () { n--; male(); }, function () { n++; male(); }, n < 1, n > 29));
     inhalt.appendChild(knopf('Hier, bitte!', function () {
-      if (n === soll) { ton('ja'); gut = true; text = 'Danke! Genau richtig.'; geld.basis += 0; } else { ton('nein'); text = (n < soll ? 'Hm, das ist zu wenig.' : 'Oh, das ist zu viel!') + ' ' + (c.zurueck ? 'Für jede Perle gibt es ' + zahlwort(c.je) + ' Muscheln.' : c.paar ? 'Leg immer 5 Federn auf einen Haufen. Für jeden Haufen gibt es 2 Perlen.' : 'Leg immer ' + zahlwort(c.je) + ' Muscheln auf einen Haufen. Für jeden Haufen gibt es eine Perle.'); } male();
+      if (n === soll) { ton('ja'); gut = true; text = 'Danke! Genau richtig.'; } else { ton('nein'); falsch = true; text = (n < soll ? 'Hm, das ist zu wenig.' : 'Oh, das ist zu viel!') + ' ' + (c.zurueck ? 'Für jede Perle gibt es ' + zahlwort(c.je) + ' Muscheln.' : c.paar ? 'Auf jedem Haufen liegen 5 Federn. Für jeden Haufen gibt es 2 Perlen.' : 'Auf jedem Haufen liegen ' + zahlwort(c.je) + ' Muscheln. Für jeden Haufen gibt es eine Perle.'); } male();
     }, 'haupt'));
   }
   male(); fenster('Kunde ' + (i + 1) + ' von ' + l.length, [inhalt], { fest: 1 });
@@ -94,7 +104,7 @@ function teamZeigen() {
   function male() {
     leer(inhalt); inhalt.appendChild(el('p', { role: 'status' }, D().teamtipp || (gross() ? 'Jeder kann etwas anderes gut. Die Punkte zeigen, wie viele Drachen jemand in einer Stunde schafft. Wer kommt an welchen Tisch?' : 'Jeder kann etwas anderes gut. Je mehr Punkte, desto schneller! Wer kommt an welchen Tisch?')));
     inhalt.appendChild(el('div.w-teamwahl', {}, namen.map(function (n) { var frei2 = frei().indexOf(n) >= 0; return el('button.w-teamkarte' + (an === n ? '.w-an' : '') + (frei2 ? '' : '.w-weg'), { type: 'button', 'aria-pressed': String(an === n), klick: function () { ton('tipp'); an = an === n ? null : n; male(); } }, [el('span.w-kopf', { html: gesicht(n) }), el('b', {}, LEUTE[n].name), el('span.w-talente', {}, t.stationen.map(function (s, i) { return el('span', {}, [bildEl(STATION[s][1]), sterne(n, i)]); }))]); })));
-    inhalt.appendChild(el('p.w-leise', {}, an ? 'Tippe jetzt den Tisch für ' + LEUTE[an].name + ' an.' : 'Tippe zuerst jemanden an, dann einen Tisch.'));
+    inhalt.appendChild(el('p.w-leise', {}, an ? 'Tippe jetzt den Tisch für ' + LEUTE[an].name + ' an.' : t.stationen.every(function (s) { return wer[s]; }) ? 'Alle Tische sind besetzt. Zum Tauschen tippst du einfach wieder jemanden an.' : 'Tippe zuerst jemanden an, dann einen Tisch.'));
     inhalt.appendChild(el('div.w-tische', {}, t.stationen.map(function (s) { return el('button.w-tischknopf' + (wer[s] ? '.w-voll' : ''), { type: 'button', 'aria-label': STATION[s][0] + (wer[s] ? ': ' + LEUTE[wer[s]].name : ', noch frei'), klick: function () { if (an) { t.stationen.forEach(function (q) { if (wer[q] === an) { delete wer[q]; } }); wer[s] = an; an = null; ton('setz'); } else if (wer[s]) { an = wer[s]; delete wer[s]; ton('tipp'); } else { ton('nein'); } male(); } }, [bildEl(STATION[s][1]), el('b', {}, STATION[s][0]), wer[s] ? el('span.w-kopf', { html: gesicht(wer[s]) }) : el('span.w-leerplatz', {}, '?')]); })));
     inhalt.appendChild(knopf('An die Arbeit!', function () { if (frei().length > namen.length - t.stationen.length) { ton('nein'); D().teamtipp = 'An jedem Tisch muss jemand stehen.'; male(); return; } fensterZu(true); werkstattStart(); }, 'haupt', 'drachen'));
   }
@@ -141,7 +151,15 @@ function lohnZeigen() {
 
 /* ---------- Drachen steigen lassen ----------
    Zwölf Drachen stehen nach dem Fest über dem Werkhof am Himmel. Der eigene fliegt hinter dem Kind her */
-var DRACHENHIMMEL = [[60, 8.5, 60], [64, 10.5, 58], [68, 9, 61], [72, 11, 58], [76, 9.5, 61], [62, 12.5, 62], [66, 13.5, 63], [70, 14, 62], [74, 13, 64], [78, 12, 60], [58, 11, 63], [80, 10, 57]], flieger = null;
+var DRACHENHIMMEL = [[60, 8.5, 56], [64, 10.5, 54], [68, 9, 57], [72, 11, 54], [76, 9.5, 57], [62, 12.5, 58], [66, 13.5, 59], [70, 14, 58], [74, 13, 60], [78, 12, 56], [58, 11, 59], [80, 10, 53]], flieger = null,
+  DRACHENFEST = [[33.5, 5, 50], [32, 7, 46], [34.5, 8.5, 42.5], [38, 9, 41], [41, 10, 40], [44, 10.5, 39.5], [47, 10, 40], [50, 9, 41], [53.5, 8.5, 42.5], [56, 7, 46], [54.5, 5, 50], [44, 13, 43]]; /* beim großen Fest am Ende stehen sie im Halbkreis über dem Perlenplatz */
+/* Die zwölf Drachen treiben zur Seite, wenn sie zwischen Kamera und Kind geraten. Sonst sieht man vor lauter Papier nichts mehr */
+var drachenAb = [];
+function ausweichen(i) {
+  var o = (D().fest === 2 ? DRACHENFEST : DRACHENHIMMEL)[i], x = o[0], y = GRUND + o[1], z = o[2], dx = kamera.x - kamera.ax, dy = kamera.y - kamera.ay, dz = kamera.z - kamera.az, l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1, t, rx, rz, r, q, ab = drachenAb[i] || 0, soll = 0;
+  if (!karteAn && !kamera.fahrt) { t = ((x - kamera.ax) * dx + (y - kamera.ay) * dy + (z - kamera.az) * dz) / l; q = Math.sqrt(dx * dx + dz * dz) || 1; rx = -dz / q; rz = dx / q; r = (x - kamera.ax) * rx + (z - kamera.az) * rz; l = 6.5 * klemme(t / l + 0.35, 0.5, 1); if (t > -2 && Math.abs(r) < l && t < Math.sqrt(dx * dx + dy * dy + dz * dz) + 2) { soll = (r >= 0 ? 1 : -1) * (l - Math.abs(r)); } ab += (soll - ab) * 0.06; drachenAb[i] = ab; x += rx * ab; z += rz * ab; }
+  return [x, y, z];
+}
 function drachenAn() { D().fliegt = 1; flieger = null; melde('Dein Drachen steigt! Lauf ein Stück, dann fliegt er dir nach.', 'drachen'); ton('nimm'); }
 function drachenAus() { D().fliegt = 0; flieger = null; }
 function drachenTick(dt) {
@@ -153,15 +171,15 @@ function drachenTick(dt) {
    wer sich etwas leihen möchte. gibt: so viel kommt am Ende zurück */
 var KREDIT = {
   k: [
-    { wer: 'ada', bild: 'ofen', betrag: 8, gibt: 10, sagt: 'Ich brauche 8 Perlen für einen neuen Ofen. Dann backe ich doppelt so viel Brot. Zurück bekommst du 10.', ja: 'Ada strahlt. Morgen wird der Ofen geliefert.', nein: 'Ada ist traurig. Dann muss der alte Ofen noch halten.' },
-    { wer: 'klunker', bild: 'hut', betrag: 10, gibt: 0, sagt: 'Ich brauche 10 Perlen für einen Hut mit Goldrand. Zurückzahlen? Ähm, irgendwann bestimmt!', ja: 'Klunker rennt sofort los und kauft den Hut. Hoffentlich geht das gut!', nein: 'Klunker schimpft: „Dann eben nicht!“' },
-    { wer: 'tarik', bild: 'angel', betrag: 6, gibt: 7, sagt: 'Mein Netz ist gerissen. Ein neues kostet 6 Perlen. Sobald ich wieder Fische verkaufe, bringe ich dir 7.', ja: 'Tarik kann wieder hinausfahren.', nein: 'Tarik muss sein altes Netz flicken. Das dauert.' }
+    { wer: 'ada', bild: 'ofen', betrag: 8, gibt: 10, sagt: 'Ich brauche 8 Perlen für einen neuen Ofen. Dann backe ich doppelt so viel Brot. Zurück bekommst du 10.', dank: 'Vielen Dank! Das erste Brot aus dem neuen Ofen ist für dich.', ja: 'Mehr Brot heißt mehr Perlen. Davon kann Ada alles zurückzahlen.', pech: 'Schade. Dann muss der alte Ofen noch halten.', nein: 'Arme Ada! Sie hätte die Perlen bestimmt zurückgebracht.' },
+    { wer: 'klunker', bild: 'hut', betrag: 10, gibt: 0, sagt: 'Ich brauche 10 Perlen für einen Hut mit Goldrand. Zurückzahlen? Ähm, irgendwann bestimmt!', dank: 'Ha! Den Hut kaufe ich sofort!', ja: 'Oje. Mit einem Hut verdient man nichts. Womit will er das zurückzahlen?', pech: 'Pah! Dann eben nicht!', nein: 'Gut aufgepasst! „Irgendwann bestimmt“ ist kein Plan.' },
+    { wer: 'tarik', bild: 'angel', betrag: 6, gibt: 7, sagt: 'Mein Netz ist gerissen. Ein neues kostet 6 Perlen. Sobald ich wieder Fische verkaufe, bringe ich dir 7.', dank: 'Super! Gleich morgen fahre ich wieder hinaus.', ja: 'Mit dem Netz fängt er Fische und verdient Perlen. Das klappt bestimmt.', pech: 'Dann muss ich mein altes Netz flicken. Das dauert.', nein: 'Schade. Jetzt gibt es erst einmal weniger Fisch.' }
   ],
   g: [
-    { wer: 'ada', bild: 'ofen', betrag: 8, gibt: 10, sagt: 'Ich brauche 8 Perlen für einen Ofen. Jeden Morgen ist mein Brot schon um neun ausverkauft. Zurück bekommst du 10.', ja: 'Der neue Ofen ist bestellt.', nein: 'Ada backt weiter mit dem alten Ofen.' },
-    { wer: 'klunker', bild: 'krone', betrag: 20, gibt: 0, sagt: 'Ich brauche 20 Perlen für eine Statue von mir. Wie ich das zurückzahle? Mach dir doch nicht so viele Sorgen!', ja: 'Klunker bestellt sofort die Statue. In Lebensgröße, mit Krone.', nein: 'Klunker schimpft: „Diese Bank versteht nichts von Kunst!“' },
-    { wer: 'noa', bild: 'schere', betrag: 12, gibt: 14, sagt: 'Ich habe drei Aufträge für neue Drachen. Für Papier und Stoff brauche ich 12 Perlen. Du bekommst 14 zurück und mein bestes Werkzeug als Pfand.', ja: 'Noa legt sofort los.', nein: 'Noa muss zwei Aufträge absagen.' },
-    { wer: 'tarik', bild: 'angel', betrag: 6, gibt: 7, sagt: 'Mein Netz ist gerissen. Ein neues kostet 6 Perlen. Sobald ich wieder Fische verkaufe, bringe ich dir 7.', ja: 'Tarik kann wieder hinausfahren.', nein: 'Tarik flickt sein altes Netz. Das dauert Wochen.' }
+    { wer: 'ada', bild: 'ofen', betrag: 8, gibt: 10, sagt: 'Ich brauche 8 Perlen für einen Ofen. Jeden Morgen ist mein Brot schon um neun ausverkauft. Zurück bekommst du 10.', dank: 'Danke! Der Ofen ist so gut wie bestellt.', ja: 'Klug. Sie weiß genau, womit sie das Geld verdient.', pech: 'Schade. Dann bleibt es morgens bei der langen Schlange.', nein: 'Hm. Eigentlich war das ein guter Plan.' },
+    { wer: 'klunker', bild: 'krone', betrag: 20, gibt: 0, sagt: 'Ich brauche 20 Perlen für eine Statue von mir. Wie ich das zurückzahle? Mach dir doch nicht so viele Sorgen!', dank: 'Wunderbar! In Lebensgröße und mit Krone!', ja: 'Eine Statue verdient keine Perlen. Ob wir die je wiedersehen?', pech: 'Diese Bank versteht nichts von Kunst!', nein: 'Gut aufgepasst. Wer nicht sagen kann, wie er zurückzahlt, sollte nichts leihen.' },
+    { wer: 'noa', bild: 'schere', betrag: 12, gibt: 14, sagt: 'Ich habe drei Aufträge für neue Drachen. Für Papier und Stoff brauche ich 12 Perlen. Du bekommst 14 zurück und mein bestes Werkzeug als Pfand.', dank: 'Danke! Ich lege gleich los.', ja: 'Drei Aufträge und ein Pfand. Das ist ziemlich sicher.', pech: 'Dann muss ich zwei Aufträge absagen.', nein: 'Schade. Sie hatte Aufträge und sogar ein Pfand.' },
+    { wer: 'tarik', bild: 'angel', betrag: 6, gibt: 7, sagt: 'Mein Netz ist gerissen. Ein neues kostet 6 Perlen. Sobald ich wieder Fische verkaufe, bringe ich dir 7.', dank: 'Super! Gleich morgen fahre ich wieder hinaus.', ja: 'Mit dem Netz verdient er wieder Geld. Das klappt bestimmt.', pech: 'Dann muss ich mein altes Netz flicken. Das dauert Wochen.', nein: 'Schade. Ohne Netz verdient er jetzt gar nichts.' }
   ]
 };
 function bank() { return D().bank || (D().bank = { guthaben: 0, tag: spiel.tag }); }
@@ -178,15 +196,15 @@ function bankZeigen() {
   }
   male(); fenster('Frau Talers Perlenbank', [inhalt]);
 }
-function zinsenMorgen() { var b = D().bank, z; if (!b || b.guthaben < 10) { return; } z = Math.min(3, Math.floor(b.guthaben / 10)); b.guthaben += z; if (spiel.insel === 2) { melde('Dein Sparbuch hat ' + anzahl('perle', z) + ' Zinsen bekommen.', 'sparbuch'); } }
+function zinsenMorgen() { var b = D().bank, z; if (D().fest === 2) { D().fest = 1; } /* nach dem Fest ziehen die Drachen wieder zum Werkhof */ if (!b || b.guthaben < 10) { return; } z = Math.min(3, Math.floor(b.guthaben / 10)); b.guthaben += z; if (spiel.insel === 2) { melde('Dein Sparbuch hat ' + anzahl('perle', z) + ' Zinsen bekommen.', 'sparbuch'); } }
 function tresorZeigen() { var s = jetzt(); if (s && s.tresor) { s.tresor(); return; } melde(D().bankfertig || spiel.frei ? 'Der Tresor. Ein Teil der Perlen ist gerade verliehen.' : 'Der Tresor ist aus dickem Stahl.', 'tresor'); }
 /* Bankchef: Einer nach dem anderen fragt nach Geld */
 function kreditZeigen(danach) {
   var l = KREDIT[spiel.stufe], d = D(), i = d.kredite ? d.kredite.length : 0, k = l[i], inhalt = el('div'), da = d.tresorinhalt === undefined ? (d.tresorinhalt = tresorVoll()) : d.tresorinhalt; if (!d.kredite) { d.kredite = []; }
-  inhalt.appendChild(kopfzeile(k.wer, k.gibt ? 'froh' : 'frech', k.sagt)); inhalt.appendChild(el('div.w-kassen', {}, [el('span', {}, [bildEl('tresor'), el('b', {}, 'Im Tresor: ' + da)]), el('span', {}, [bildEl(k.bild), el('b', {}, 'Braucht ' + k.betrag)])]));
+  inhalt.appendChild(kopfzeile(k.wer, k.gibt ? 'froh' : 'frech', k.sagt)); inhalt.appendChild(el('div.w-kassen', {}, [el('span', {}, [bildEl('tresor'), el('b', {}, 'Im Tresor: ' + da)]), el('span', {}, [blockBild(k.bild), el('b', {}, 'Braucht ' + k.betrag)])]));
   inhalt.appendChild(el('p.w-leise', {}, 'Die Perlen gehören den Leuten, die sie zur Bank gebracht haben. Überleg gut: Kommen sie wieder zurück?'));
   inhalt.appendChild(el('div.w-antworten.w-wahl', {}, [da >= k.betrag ? knopf('Ja, das leihen wir', function () { entscheide(1); }, 'hell', 'daumen') : null, knopf(da >= k.betrag ? 'Nein, lieber nicht' : 'So viel haben wir nicht mehr', function () { entscheide(0); }, 'hell', 'zu')]));
-  function entscheide(ja) { d.kredite.push(ja); if (ja) { d.tresorinhalt -= k.betrag; tresorStellen(d.tresorinhalt); ton('muschel'); } else { ton('tipp'); } hudStand.stand = null; if (k.wer === 'ada' && ja) { d.adaofen = 1; } fensterZu(true); rede([[k.wer, ja ? 'strahlt' : k.gibt ? 'traurig' : 'frech', ja ? 'Vielen Dank! Das vergesse ich dir nie.' : k.gibt ? 'Schade. Dann muss es eben so gehen.' : 'Pah! Dann eben nicht!'], ['zwick', '', ja ? k.ja : k.nein]], danach); }
+  function entscheide(ja) { d.kredite.push(ja); if (ja) { d.tresorinhalt -= k.betrag; tresorStellen(d.tresorinhalt); ton('muschel'); } else { ton('tipp'); } hudStand.stand = null; if (k.wer === 'ada' && ja) { d.adaofen = 1; } fensterZu(true); rede([[k.wer, ja ? 'strahlt' : k.gibt ? 'traurig' : 'frech', ja ? k.dank : k.pech], ['zwick', '', ja ? k.ja : k.nein]], danach); }
   fenster('Heute bist du der Bankchef', [inhalt], { fest: 1 });
 }
 function kreditFolgen() { var l = KREDIT[spiel.stufe], d = D(), zurueck = 0, weg = 0, extra = 0; l.forEach(function (k, i) { if (d.kredite[i]) { zurueck += k.gibt; if (k.gibt) { extra += k.gibt - k.betrag; } else { weg += k.betrag; } } }); return { zurueck: zurueck, weg: weg, extra: extra }; }
@@ -210,18 +228,19 @@ function bensZellen() { var l = []; BENSBEETE.forEach(function (b) { for (var i 
 function bepflanze(zellen, block) { zellen.forEach(function (c) { if (hol(c[0], GRUND, c[1]) !== B.acker) { setze(c[0], GRUND, c[1], B.acker); } setze(c[0], GRUND + 1, c[1], block); }); }
 /* Ein Beet antippen: in der Geschichte das ganze Beet, sonst eigene Samen aus dem Rucksack */
 function beetZeigen(x, y, z) {
-  var s = jetzt(), i = beetNr(x, z), inhalt = el('div'), g, l; if (hol(x, y + 1, z)) { return; }
+  var s = jetzt(), i = beetNr(x, z), inhalt = el('div'), g, l, n, alle = 0, wahl, male; if (hol(x, y + 1, z)) { return; }
   if (s && s.pflanzt) {
     if (i < 0) { melde('Das ist Bens Beet. Deine sechs Beete sind weiter links.', 'melone'); return; } g = garten();
-    inhalt.appendChild(el('p', {}, 'Was willst du in dieses Beet pflanzen?')); inhalt.appendChild(el('div.w-sorten', {}, sorten().map(function (n) { return el('button.w-sorte', { type: 'button', klick: function () { ton('setz'); g.saat[i] = n; bepflanze(beetZellen(i), B.spross); hudStand.stand = null; fensterZu(); } }, [bildEl(n, '.w-gross'), el('b', {}, SAAT[n].name), el('span', {}, SAAT[n].mag)]); }))); fenster('Beet ' + (i + 1), [inhalt]); return;
+    inhalt.appendChild(el('p', {}, 'Was willst du pflanzen?')); n = 6 - g.saat.filter(Boolean).length; wahl = el('div.w-kursreihe'); male = function () { leer(wahl); [[0, 'Nur in dieses Beet'], [1, 'In alle leeren Beete']].forEach(function (r) { wahl.appendChild(el('button.w-knopf.' + (alle === r[0] ? 'w-haupt' : 'w-hell'), { type: 'button', 'aria-pressed': String(alle === r[0]), klick: function () { ton('tipp'); alle = r[0]; male(); } }, r[1])); }); }; male(); if (n > 1) { inhalt.appendChild(wahl); }
+    inhalt.appendChild(el('div.w-sorten', {}, sorten().map(function (n) { return el('button.w-sorte', { type: 'button', klick: function () { ton('setz'); [0, 1, 2, 3, 4, 5].forEach(function (k) { if (k === i || alle && !g.saat[k]) { g.saat[k] = n; bepflanze(beetZellen(k), B.spross); funken(BEETE[k][0] + 1, GRUND + 1.3, BEETE[k][1] + 1, '#57AA4E', 6, 1.2); } }); hudStand.stand = null; fensterZu(); } }, [bildEl(n, '.w-gross'), el('b', {}, SAAT[n].name), el('span', {}, SAAT[n].mag)]); }))); fenster('Beet ' + (i + 1), [inhalt]); return;
   }
   if (gehoert(x, z) && !endlos()) { melde('Dieses Beet gehört ' + BESITZER[gehoert(x, z)] + '.', 'melone'); return; }
-  l = Object.keys(DING).filter(function (d) { return DING[d].saat && habe(d); }); if (!l.length) { melde(spiel.insel === 2 ? 'Dafür brauchst du Samen. Yara verkauft welche.' : 'Dafür brauchst du Samen. Die gibt es bei Yara auf der Schildkröteninsel.', 'samen'); return; }
-  inhalt.appendChild(el('p', {}, 'Was willst du pflanzen? In zwei Tagen ist es reif.')); inhalt.appendChild(el('div.w-raster', {}, l.map(function (d) { return el('button.w-ding', { type: 'button', 'aria-label': anzahl(d, habe(d)), klick: function () { pflanzen(x, y, z, d); fensterZu(); } }, [dingBild(DING[d].saat), el('b', {}, String(habe(d))), el('span', {}, DING[d].n)]); }))); fenster('Dein Beet', [inhalt]);
+  l = Object.keys(DING).filter(function (d) { return DING[d].saat && (endlos() || habe(d)); }); if (!l.length) { melde(spiel.insel === 2 ? 'Dafür brauchst du Samen. Yara verkauft welche.' : 'Dafür brauchst du Samen. Die gibt es bei Yara auf der Schildkröteninsel.', 'samen'); return; }
+  inhalt.appendChild(el('p', {}, 'Was willst du pflanzen? In zwei Tagen ist es reif.')); inhalt.appendChild(el('div.w-raster', {}, l.map(function (d) { return el('button.w-ding', { type: 'button', 'aria-label': anzahl(d, habe(d)), klick: function () { pflanzen(x, y, z, d); fensterZu(); } }, [dingBild(DING[d].saat), endlos() ? null : el('b', {}, String(habe(d))), el('span', {}, DING[d].n)]); }))); fenster('Dein Beet', [inhalt]);
 }
 /* Setzt den Samen und dazu gleich die Nachbarfelder im selben Beet, solange Samen da sind */
 function pflanzen(x, y, z, d) {
-  var l = [[x, z]], i, a, b, n = 0; for (i = 0; i < l.length && n < 4; i++) { a = l[i][0]; b = l[i][1]; if (hol(a, y, b) !== B.acker || (hol(a, y + 1, b) && n) || !habe(d)) { continue; } setze(a, y + 1, b, B.spross); spiel.wuchs.push([a, y + 1, b, DING[d].saat, spiel.tag + 2]); gibWeg(d, 1); n++; [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(function (q) { if (!l.some(function (e) { return e[0] === a + q[0] && e[1] === b + q[1]; }) && hol(a + q[0], y, b + q[1]) === B.acker && !hol(a + q[0], y + 1, b + q[1])) { l.push([a + q[0], b + q[1]]); } }); }
+  var l = [[x, z]], i, a, b, n = 0; for (i = 0; i < l.length && n < 4; i++) { a = l[i][0]; b = l[i][1]; if (hol(a, y, b) !== B.acker || (hol(a, y + 1, b) && n) || !(endlos() || habe(d))) { continue; } setze(a, y + 1, b, B.spross); spiel.wuchs.push([a, y + 1, b, DING[d].saat, spiel.tag + 2]); if (!endlos()) { gibWeg(d, 1); } n++; [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(function (q) { if (!l.some(function (e) { return e[0] === a + q[0] && e[1] === b + q[1]; }) && hol(a + q[0], y, b + q[1]) === B.acker && !hol(a + q[0], y + 1, b + q[1])) { l.push([a + q[0], b + q[1]]); } }); }
   ton('setz'); funken(x + 0.5, y + 1.2, z + 0.5, '#57AA4E', 7, 1.2); passiert('pflanzt', DING[d].saat, n);
 }
 function keimZeigen(x, y, z) { var w = spiel.wuchs.filter(function (e) { return e[0] === x && e[1] === y && e[2] === z; })[0]; if (jetzt() && jetzt().pflanzt) { melde('Hier wächst schon etwas.', 'samen'); return; } melde(w && DING[w[3]] ? DING[w[3]].m + '. In ' + (w[4] - spiel.tag > 1 ? zahlwort(w[4] - spiel.tag) + ' Tagen' : 'einem Tag') + ' ist es reif.' : 'Hier wächst etwas. Es braucht noch Zeit.', 'samen'); }
@@ -234,16 +253,30 @@ function gartenJahr(danach) {
     spiel.tag += 20; neuerTag(); spiel.uhr = 10; wetter.ziel = wetter.sturm = 0; schlaeft = false; ui.schwarz.classList.remove('w-da'); sofortBild = true; danach();
   });
 }
+/* Bis das Kind seine Beete geschenkt bekommt, gehören sie Yara. Sonst könnte jemand sie vorher umgraben oder zubauen */
+function beeteGehoeren(wem) { BEETE.forEach(function (b) { besitz(wem, b[0], b[1], b[0] + 1, b[1] + 1); }); }
 function gartenLeer() { [0, 1, 2, 3, 4, 5].forEach(function (i) { beetZellen(i).forEach(function (c) { if (hol(c[0], GRUND + 1, c[1])) { setze(c[0], GRUND + 1, c[1], 0); } }); }); garten().saat = []; }
 function bensGarten() { bepflanze(bensZellen(), B.spross); }
 function ernteBlock() { var i, c, l = []; for (i = 0; i < 6; i++) { l = l.concat(beetZellen(i)); } for (i = 0; i < l.length; i++) { c = l[i]; if (info(c[0], GRUND + 1, c[1]).nimm) { return [c[0], GRUND + 1, c[1], 1.4]; } } return null; }
-/* Wie viele Beete sind noch leer? */
+/* In der Geschichte erntet ein Griff das ganze Beet. Die Körbe trägt Yara gleich weg, sonst würden sie bis zum nächsten Jahr verderben */
+function beetErnten(i) {
+  var g = garten(), s = g.saat[i], n = SAAT[s][spiel.stufe][g.wetter[g.jahr]]; beetZellen(i).forEach(function (c) { if (info(c[0], GRUND + 1, c[1]).nimm) { setze(c[0], GRUND + 1, c[1], 0); funken(c[0] + 0.5, GRUND + 1.5, c[1] + 0.5, '#F2B705', 6, 1.6); } });
+  plus(s, n); ton('nimm'); hudStand.ziel = null; if (!ernteBlock()) { melde('Geschafft! Yara bringt deine Körbe in den Schuppen.', 'korb'); }
+}
+/* Welches Beet ist noch leer? */
 function beetFrei() { var i, g = garten(); for (i = 0; i < 6; i++) { if (!g.saat[i]) { return i; } } return -1; }
 function ernteZeigen(danach) {
   var g = garten(), j = g.jahr, w = GARTENWETTER[g.wetter[j]], m = Math.max(1, g.ernte[j], g.ben[j]), arten = {}, n; g.saat.forEach(function (s) { arten[s] = 1; }); n = Object.keys(arten).length;
-  function zeile(id, name, z) { return el('div.w-ratszeile', {}, [el('span.w-kopf', { html: id === 'ich' ? icon('korb2') || icon('melone') : gesicht(id, z ? 'froh' : 'traurig') }), el('div.w-besitz', {}, el('i', { style: 'width:' + z / m * 100 + '%' })), el('span.w-klein2', {}, name + ': ' + z)]); }
+  function zeile(id, name, z) { return el('div.w-ratszeile', {}, [el('span.w-kopf', { html: id === 'ich' ? meinGesicht(z ? 'froh' : 'traurig') : gesicht(id, z ? 'froh' : 'traurig') }), el('div.w-besitz', {}, el('i', { style: 'width:' + z / m * 100 + '%' })), el('span.w-klein2', {}, name + ': ' + z)]); }
+  function urteil(du, er) {
+    if (!du) { return er ? 'Oje, bei dir ist alles kaputt! Genau dieses Wetter mag deine Sorte nicht. Mit verschiedenen Sorten wäre etwas übrig geblieben.' : 'Oje, alles kaputt! Genau wie bei Ben. Probier es nächstes Mal mit verschiedenen Sorten.'; }
+    if (!er) { return 'Bei Ben ist alles vertrocknet, er hatte ja nur Melonen. ' + (n > 1 ? 'Bei dir hat trotzdem etwas überlebt.' : 'Du hattest auch nur eine Sorte, aber diesmal Glück.'); }
+    if (er > du) { return 'Diesmal hat Ben mehr. Melonen bringen am meisten, wenn alles gut geht. Aber was ist, wenn es wieder heiß wird?'; }
+    if (er === du) { return n > 1 ? 'Gleich viel wie Ben! Und falls eine Sorte ausfällt, hast du noch die anderen.' : 'Gleich viel wie Ben. Kein Wunder, ihr hattet ja beide nur eine Sorte.'; }
+    return n > 1 ? 'Deine Mischung hat sich gelohnt!' : 'Glück gehabt! Deine Sorte mag genau so ein Wetter. Nächstes Mal kann es anders kommen.';
+  }
   fenster('Die Ernte im ' + ['ersten', 'zweiten', 'dritten', 'vierten'][j] + ' Jahr', [el('div.w-tauschkopf', {}, [bildEl(w[1], '.w-gross'), el('div.w-spruch', {}, w[0] + '. ' + w[2])]), el('div.w-ratsliste.w-voll2', {}, [zeile('ich', 'Du', g.ernte[j]), zeile('ben', 'Ben', g.ben[j])]),
-    el('p.w-brief', {}, !g.ernte[j] ? 'Oje, alles kaputt! Genau wie bei Ben. Probier es nächstes Mal mit verschiedenen Sorten.' : !g.ben[j] ? 'Bei Ben ist alles vertrocknet, er hatte ja nur Melonen. ' + (n > 1 ? 'Bei dir hat trotzdem etwas überlebt.' : 'Du hattest auch nur eine Sorte, aber diesmal Glück.') : g.ben[j] > g.ernte[j] ? 'Diesmal hat Ben mehr. Melonen bringen am meisten, wenn alles gut geht. Aber was ist, wenn es wieder heiß wird?' : 'Deine Mischung hat sich gelohnt!'),
+    el('p.w-leise', {}, 'So viele Körbe habt ihr dieses Jahr geerntet.'), el('p.w-brief', {}, urteil(g.ernte[j], g.ben[j])),
     knopf('Weiter', function () { fensterZu(true); danach(); }, 'haupt')], { fest: 1 });
 }
 
@@ -259,7 +292,6 @@ function dachteilZahl() { return (D().teile || []).filter(function (t) { return 
 function amWolledach() { return Math.abs(ich.x - 50) < 8 && Math.abs(ich.z - 34) < 7; }
 function amWerkdach() { return Math.abs(ich.x - 67) < 10 && Math.abs(ich.z - 54) < 7; }
 /* Alle im Dorf legen Beiträge in den Topf. Klunker will nicht */
-var TOPFLEUTE = { sami: 2, taler: 2, yara: 2, ada: 2, ben: 1, noa: 2, lin: 1, tarik: 2, wolle: 1, ota: 2 };
 function topfListe() { return gross() ? ['ada', 'sami', 'taler', 'noa', 'yara', 'klunker'] : ['ada', 'sami', 'noa', 'klunker']; }
 
 /* ---------- Kapitel 19: Der Hebel im Münzturm ---------- 
@@ -282,39 +314,42 @@ function hebelZeigen() {
   function lagen(art) { return mischen(MARKTLAGE.filter(function (m) { return art === 0 ? m[2] === 0 : art > 0 ? m[2] >= art : m[2] <= art; })); }
   /* Kleine: Der Hebel wirkt nach einem Monat, dann kommt das nächste Ereignis. Große: Ereignis und Wirkung kommen zusammen, dafür gibt es eine Vorschau */
   if (gross()) { folge = lagen(0).concat(mischen(MARKTLAGE.filter(function (m) { return m[2]; })).slice(0, monate - 1)); } else { folge = [lagen(2)[0]].concat(mischen(lagen(-1).slice(0, 2).concat(lagen(0), mischen(MARKTLAGE.filter(function (m) { return m[2] === 1; })).slice(0, 1)))); }
-  var HEBEL = gross() ? [[-2, 'Zinsen stark erhöhen'], [-1, 'Zinsen etwas erhöhen'], [0, 'Nichts ändern'], [1, 'Zinsen etwas senken'], [2, 'Zinsen stark senken']] : [[-2, 'Perlen einsammeln'], [0, 'Nichts tun'], [2, 'Perlen verteilen']];
+  var HEBEL = gross() ? [[-2, 'stark erhöhen'], [-1, 'etwas erhöhen'], [0, 'so lassen'], [1, 'etwas senken'], [2, 'stark senken']] : [[-2, 'Perlen einsammeln'], [0, 'Nichts tun'], [2, 'Perlen verteilen']], monatsliste = [];
+  function punkte() { return el('div.w-monate', { 'aria-label': 'Monat ' + Math.min(monate, monat + 1) + ' von ' + monate }, [el('b', {}, 'Monat ' + Math.min(monate, monat + 1) + ' von ' + monate)].concat(lagen2())); }
+  function lagen2() { var l = [], i; for (i = 0; i < monate; i++) { l.push(el('i' + (monatsliste[i] === undefined ? '' : monatsliste[i] ? '.w-ja' : '.w-nein'))); } return l; }
   function uhr() { D().uhrstand = stand; return el('div.w-preisuhr', { 'aria-label': 'Preisuhr: ' + preisLage(stand), html: preisuhrBild(stand) }); }
-  function zaehle() { if (Math.abs(stand) < 2) { gruen++; ton('ja'); } else { ton('nein'); } }
+  function zaehle() { var ok = Math.abs(stand) < 2; monatsliste.push(ok); if (ok) { gruen++; ton('ja'); } else { ton('nein'); } }
   function neuerMonat() {
-    var m = folge[monat], v; stand = klemme(stand + m[2] + (gross() ? hebel : 0), -4, 4); if (gross()) { zaehle(); } leer(inhalt); inhalt.appendChild(uhr());
+    var m = folge[monat], v; stand = klemme(stand + m[2] + (gross() ? hebel : 0), -4, 4); if (gross()) { zaehle(); } leer(inhalt); inhalt.appendChild(punkte()); inhalt.appendChild(uhr());
     inhalt.appendChild(el('div.w-tauschkopf', {}, [bildEl(m[1], '.w-gross'), el('div.w-spruch', { role: 'status' }, m[0])])); inhalt.appendChild(el('p.w-brief', {}, (gross() && monat ? (hebel ? 'Dein Hebel vom letzten Monat wirkt jetzt. ' : 'Letzten Monat hast du nichts geändert. ') : '') + preisLage(stand)));
     if (gross()) { if (monat === monate - 1) { inhalt.appendChild(knopf('Auswertung', auswertung, 'haupt')); return; } v = folge[monat + 1]; if ([2, 5].indexOf(monat) >= 0) { v = mischen(MARKTLAGE.filter(function (q) { return q[2] !== v[2]; }))[0]; } inhalt.appendChild(el('p.w-leise', {}, 'Blick durch das Fernrohr. Nächsten Monat vielleicht: ' + v[0])); }
-    inhalt.appendChild(el('div.w-antworten.w-wahl', {}, HEBEL.map(function (h) { return knopf(h[1], function () { hebel = h[0]; D().hebelzug = zeit; ton('holz'); if (gross()) { monat++; neuerMonat(); } else { wirkt(h); } }, 'hell'); })));
+    if (gross()) { inhalt.appendChild(el('p.w-zinsen', {}, 'Was machst du mit den Zinsen?')); }
+    inhalt.appendChild(el('div.w-antworten.w-hebelreihe', {}, HEBEL.map(function (h) { return knopf(h[1], function () { hebel = h[0]; D().hebelzug = zeit; ton('holz'); if (gross()) { monat++; neuerMonat(); } else { wirkt(h); } }, 'hell'); })));
   }
   function wirkt(h) {
-    var alt = stand, ok; stand = klemme(stand + h[0], -4, 4); ok = Math.abs(stand) < 2; zaehle(); leer(inhalt); inhalt.appendChild(uhr());
+    var alt = stand, ok; stand = klemme(stand + h[0], -4, 4); ok = Math.abs(stand) < 2; zaehle(); leer(inhalt); inhalt.appendChild(punkte()); inhalt.appendChild(uhr());
     inhalt.appendChild(el('p.w-brief' + (ok ? '.w-gut' : ''), { role: 'status' }, 'Einen Monat später: ' + (ok ? (h[0] ? 'Gut gemacht! Die Preise sind wieder ruhig.' : 'Manchmal ist Nichtstun genau richtig. Die Preise bleiben ruhig.') : Math.abs(alt) < 2 && h[0] ? 'Zu viel gezogen! Vorher war alles ruhig. ' + preisLage(stand) : alt > 1 && h[0] > 0 || alt < -1 && h[0] < 0 ? 'Das war die falsche Richtung. ' + preisLage(stand) : preisLage(stand) + ' Das reicht noch nicht.')));
     monat++; inhalt.appendChild(knopf(monat < monate ? 'Nächster Monat' : 'Auswertung', monat < monate ? neuerMonat : auswertung, 'haupt'));
   }
   function auswertung() {
-    var gut = gruen > monate / 2; leer(inhalt); ton(gut ? 'fest' : 'ja'); D().hebelgruen = gruen; D().uhrstand = 0; inhalt.appendChild(kopfzeile('ota', gut ? 'strahlt' : 'froh', gut ? 'Gut gemacht! Die Preise waren fast immer ruhig. Du hast ein Händchen für den Hebel.' : 'Ganz schön wackelig! Aber glaub mir, das ging mir am Anfang genauso.', gut));
-    inhalt.appendChild(el('p.w-brief', {}, gruen + ' von ' + monate + ' Monaten waren im grünen Bereich.' + (gross() ? ' Zweimal hat das Fernrohr etwas Falsches gezeigt. Genau so geht es echten Zentralbanken: Sie können nur vermuten, was kommt, und liegen manchmal daneben.' : '')));
+    var gut = gruen > monate / 2; leer(inhalt); ton(gut ? 'fest' : 'ja'); D().hebelgruen = gruen; D().uhrstand = 0; inhalt.appendChild(kopfzeile('ota', gut ? 'strahlt' : 'froh', gut ? (gruen > monate * 0.7 ? 'Gut gemacht! Die Preise waren fast immer ruhig. Du hast ein Händchen für den Hebel.' : 'Gut gemacht! Meistens waren die Preise ruhig. Das schaffen nicht viele beim ersten Mal.') : 'Ganz schön wackelig! Aber glaub mir, das ging mir am Anfang genauso.', gut));
+    inhalt.appendChild(el('p.w-brief', {}, gruen + ' von ' + monate + ' Monaten waren im grünen Bereich.' + (gross() ? ' Zweimal hat das Fernrohr etwas Falsches gezeigt. Genau so geht es echten Zentralbanken: Sie können nur vermuten, was kommt. Manchmal liegen sie daneben.' : '')));
     inhalt.appendChild(el('div.w-reihe', {}, [knopf('Weiter', function () { fensterZu(true); if (s && s.hebel) { naechster(); } }, 'haupt'), knopf('Noch einmal', function () { fensterZu(true); hebelZeigen(); }, 'hell')]));
   }
-  neuerMonat(); fenster(gross() ? 'Monat für Monat am Hebel' : 'Du sitzt am Hebel!', [inhalt], { fest: s && s.hebel ? 0 : 0 });
+  neuerMonat(); fenster(gross() ? 'Monat für Monat am Hebel' : 'Du sitzt am Hebel!', [inhalt], { breit: gross() ? 1 : 0 });
 }
 function hebelWer() { dreiWege('Wer soll bestimmen, wie viel Geld es gibt?', 'Auch Erwachsene sind sich da nicht einig. Schau dir alle drei Vorschläge an.', HEBELWER, function (r) { return [el('div.w-angebote', {}, [el('div.w-angebot.w-dafuer', {}, [el('b', {}, 'Das spricht dafür'), el('p', {}, r[2])]), el('div.w-angebot.w-dagegen', {}, [el('b', {}, 'Das spricht dagegen'), el('p', {}, r[3])])])]; }, 'Dafür bin ich', function (n) { D().hebelwer = n; naechster(); }); }
 
 /* ---------- Läuft und malt mit ---------- */
 function spiele3Tick(dt) { if (werkstatt) { werkstattTick(dt); } gaeste.forEach(function (g) { if (g.art === 'kunde') { kundeTick(g, dt); } }); if (gaeste.length && gaeste[0].art === 'kunde') { gaeste = gaeste.filter(function (g) { return g.zustand !== 'fort'; }); } }
 function spiele3Malen() {
-  var i, w, o, t, a, x, y, z, n; if (flieger && D().fliegt) { drachenMalen(flieger.x, flieger.y, flieger.z, 0, 1); schnurMalen(ich.px + 0.3, ich.py + 0.9 + (ich.reitet ? reitHoehe() : 0), ich.pz, flieger.x, flieger.y - 0.3, flieger.z, 12); }
+  var i, w, o, t, a, x, y, z, n; if (flieger && D().fliegt && !schnitt.modus) { drachenMalen(flieger.x, flieger.y, flieger.z, 0, 1); schnurMalen(ich.px + 0.3, ich.py + 0.9 + (ich.reitet ? reitHoehe() : 0), ich.pz, flieger.x, flieger.y - 0.3, flieger.z, 12); }
   if (spiel.insel !== 2) { return; }
   gaeste.forEach(function (g) { if (g.art !== 'kunde') { return; } figurLicht(g, g.px, g.py, g.pz); menschMalen(g.wer, g, g.px, g.py, g.pz); schattenFleck(g.px, g.py + 0.02, g.pz, 0.5); });
-  if (D().fest || spiel.frei) { if (ich.px > 40 && ich.pz > 38 || karteAn) { for (i = 0; i < 12; i++) { o = DRACHENHIMMEL[i]; drachenMalen(o[0], GRUND + o[1], o[2] - 4, i, 1.15); } } }
+  if (D().fest || spiel.frei) { for (i = 0; i < 12; i++) { o = ausweichen(i); if (karteAn || Math.abs(o[0] - kamera.x) < 32 && Math.abs(o[2] - kamera.z) < 32) { drachenMalen(o[0], o[1], o[2], i, 1.15); } } }
   if (werkstatt) { w = werkstatt; t = TEAM[spiel.stufe].stationen; for (i = 0; i < t.length; i++) { o = stationOrt(t[i]); tl.so = 1; tl.hi = 15; tl.la = 0; tl.sx = o[0]; tl.sz = o[1]; for (n = 0; n < w.stapel[i]; n++) { figurSetzen(o[0] + 0.5 + (n % 2) * 0.1, GRUND + 1 + n * 0.13, STATIONZ + 1.5, n * 0.5, 0.9); kiste(-5, 0, -5, 5, 1.300, 5, DRACHENFARBEN[n % 6][i ? 0 : 1]); } } }
   /* Preisuhr am Münzturm */
-  if (Math.abs(ich.px - TURM[0]) < 26 && ich.pz < 48 || karteAn) { x = TURM[0] + 0.5; y = GRUND + 10.6; z = TURM[1] + 5.02; tl.so = 1; tl.hi = 15; tl.la = 6; tl.sx = TURM[0]; tl.sz = TURM[1] + 6; figurSetzen(x, y, z, 0, 1.5); kiste(-17, -17, -1, 17, 17, 1, '#8A5A3C'); kiste(-15, -15, 0.800, 15, 15, 1.400, '#FFF7E6'); kiste(-13, 4, 1.300, -6, 13, 1.800, '#5BB3D0'); kiste(-5, 8, 1.300, 5, 13, 1.800, '#5BAE52'); kiste(6, 4, 1.300, 13, 13, 1.800, '#E2573F'); a = uhrzeiger += (uhrStand() / 4 * 0.95 - uhrzeiger) * 0.04; teil(0, -7, 2, 0, -a); kiste(-1, -2, 0, 1, 15, 0.800, '#12303A'); teil(0, -7, 2); kiste(-2.200, -2.200, 0, 2.200, 2.200, 1.200, '#FFC93C'); }
+  if ((Math.abs(ich.px - TURM[0]) < 26 && ich.pz < 48 || karteAn) && !(schnitt.modus === 1 && imTurm())) { x = TURM[0] + 0.5; y = GRUND + 10.6; z = TURM[1] + 5.02; tl.so = 1; tl.hi = 15; tl.la = 6; tl.sx = TURM[0]; tl.sz = TURM[1] + 6; figurSetzen(x, y, z, 0, 1.5); kiste(-17, -17, -1, 17, 17, 1, '#8A5A3C'); kiste(-15, -15, 0.800, 15, 15, 1.400, '#FFF7E6'); kiste(-13, 4, 1.300, -6, 13, 1.800, '#5BB3D0'); kiste(-5, 8, 1.300, 5, 13, 1.800, '#5BAE52'); kiste(6, 4, 1.300, 13, 13, 1.800, '#E2573F'); a = uhrzeiger += (uhrStand() / 4 * 0.95 - uhrzeiger) * 0.04; teil(0, -7, 2, 0, -a); kiste(-1, -2, 0, 1, 15, 0.800, '#12303A'); teil(0, -7, 2); kiste(-2.200, -2.200, 0, 2.200, 2.200, 1.200, '#FFC93C'); }
   /* Der Hebel steht schräg, je nachdem, wohin man ihn zuletzt gezogen hat */
   if (Math.abs(ich.px - TURM[0]) < 9 && Math.abs(ich.pz - TURM[1]) < 9) { tl.so = 0.4; tl.hi = 12; tl.la = 10; tl.sx = TURM[0]; tl.sz = TURM[1] - 2; figurSetzen(TURM[0] + 0.5, GRUND + 6.7, TURM[1] - 1.5, 0, 1); teil(0, 0, 0, 0, Math.sin(Math.min(1.5, Math.max(0, (zeit - (D().hebelzug || -9)) * 2)) * 2) * 0.8 - 0.35); kiste(-0.900, 0, -0.900, 0.900, 15, 0.900, '#8C979B'); kiste(-2.200, 14, -2.200, 2.200, 18.500, 2.200, '#D9412F'); }
   /* Windsack auf der Sturmwarte */

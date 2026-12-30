@@ -90,11 +90,11 @@ function blickTick(dt) { var t, s = ui.blick.style; blickZeit += dt; if (blickZe
 /* Was ist direkt vor dem Kind? Für die Leertaste und den Knopf unten rechts */
 function vorne() { var a = Math.round(ich.zielDreh / (Math.PI / 4)); return [Math.round(Math.sin(a * Math.PI / 4)), Math.round(Math.cos(a * Math.PI / 4))]; }
 function vorneWas() {
+  if (ich.reitet && abstieg()) { return { text: 'Absteigen', bild: 'schildkroete', tun: absteigen }; } /* Pflücken und reden geht auch vom Panzer aus: einfach antippen */
   var best = null, d = 9, v = vorne(), i, x, y, z, b, q, r, s = jetzt(); if (angel) { return angelKnopf(); } if (planAn() && planNah() && planOffen().length) { return { text: 'Nach Plan bauen', bild: 'bauplan', tun: planBauen }; } if (s && s.knopf && (r = s.knopf())) { return r; } leute.forEach(function (l) { q = Math.max(Math.abs(l.px - ich.px), Math.abs(l.pz - ich.pz)); if (q < 2.1 && Math.abs(l.py - ich.py) < 2 && q < d) { d = q; best = l; } }); if (amBoot() && !best) { return { text: 'Einsteigen', bild: 'boot', tun: bootFragen }; } if (best) { r = best; return { text: 'Reden', bild: 'sprechblase', tun: function () { ansprechen(r); } }; }
   if (tilda && !ich.reitet && darfReiten() && !gewaehlt && abstand(tilda.x, tilda.z) < 3 && Math.abs(tilda.y - ich.y) < 3) { return { text: 'Aufsteigen', bild: 'schildkroete', tun: aufsteigen }; }
   for (i = 0; i < 6; i++) { x = ich.x + (i < 3 ? v[0] : 0); z = ich.z + (i < 3 ? v[1] : 0); y = ich.y + [0, 1, -1, 0, 1, -1][i]; b = info(x, y, z); if (i === 5 || (i === 2 && !b.nimm)) { continue; } r = dranTun(x, y, z, b); if (r) { return r; } }
   if (!endlos() || !gewaehlt) { for (y = 0; y < 6; y++) { for (i = 0; i < 25; i++) { x = ich.x + (i % 5) - 2; z = ich.z + Math.floor(i / 5) - 2; b = info(x, ich.y + y, z); if (b.ernte || b.nimm && Math.abs(x - ich.x) < 2 && Math.abs(z - ich.z) < 2 && y < 1) { return dranTun(x, ich.y + y, z, b); } } } }
-  if (ich.reitet && abstieg()) { return { text: 'Absteigen', bild: 'schildkroete', tun: absteigen }; }
   if (!gewaehlt && !ich.reitet && habe('angel') && angelOrt()) { return { text: 'Angeln', bild: 'angel', tun: angelStart }; }
   if (gewaehlt) { x = ich.x + v[0]; z = ich.z + v[1]; for (y = ich.y - 1; y < ich.y + 3; y++) { if (ersetzbar(x, y, z) && istFest(x, y - 1, z)) { q = y; return { text: 'Bauen', bild: gewaehlt, tun: function () { hinsetzen(x, q, z, gewaehlt); } }; } } }
   return null;

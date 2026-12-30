@@ -2,7 +2,7 @@
    Von oben sieht sie aus wie eine Schildkröte: Der Panzer ist ein Hügel aus Platten, die wie Stufen übereinanderliegen. Dazu kommen Kopf,
    vier Flossen und ein Schwanz. Vor dem Kopf schwimmt eine kleine Schildkröte, dorthin kommt man nur übers Wasser. */
 var ORT3 = {
-  hafen: [44, 58], platz: [44, 46], eis: [37, 51], wechsel: [54, 49], huette: [61, 46], ada: [31, 47], garten: [20, 52], yara: [16, 45], bank: [35, 37], wolle: [50, 36], turm: [42, 25], werkhof: [67, 55], warte: [79, 31], villa: [65, 18], baby: [88, 50]
+  hafen: [44, 58], platz: [44, 46], eis: [37, 51], wechsel: [54, 49], huette: [61, 46], ada: [31, 47], garten: [20, 52], yara: [19, 45], bank: [35, 37], wolle: [50, 36], turm: [42, 25], werkhof: [67, 55], warte: [79, 31], villa: [65, 18], baby: [88, 50]
 };
 var BAUPLATZ3 = [55, 34, 65, 39];
 /* Mitte und Höhe der Panzerplatten */
@@ -67,8 +67,8 @@ function inselBauen3() {
   /* 5. Häuser im Tal: Bäckerei, Yaras Haus und die Hütte für das Kind */
   haus('Ada', 27, 40, 8, 6, { wand: 'rot', eck: 'stamm', dach: 'dachblau', tuer: 4, fenster: [2, 6], schlot: 1, tuerfarbe: '#5BB3D0' });
   setze(28, g, 41, B.ofen); setze(30, g, 41, B.tisch); setze(30, g + 1, 41, B.brotkorb); setze(33, g, 41, B.bettkopf); setze(33, g, 42, B.bettfuss); setze(28, g, 43, B.fass); setze(31, g, 41, B.regal);
-  haus('Yara', 13, 39, 7, 6, { wand: 'bretter', eck: 'stamm', dach: 'dachsee', tuer: 3, fenster: [1, 5], tuerfarbe: '#4E8F3A' });
-  setze(14, g, 40, B.bettkopf); setze(14, g, 41, B.bettfuss); setze(18, g, 40, B.korb); setze(17, g, 40, B.fass); setze(18, g, 42, B.tisch); setze(18, g + 1, 42, B.laterne);
+  haus('Yara', 16, 39, 7, 6, { wand: 'bretter', eck: 'stamm', dach: 'dachsee', tuer: 3, fenster: [1, 5], tuerfarbe: '#4E8F3A' });
+  setze(17, g, 40, B.bettkopf); setze(17, g, 41, B.bettfuss); setze(21, g, 40, B.korb); setze(20, g, 40, B.fass); setze(21, g, 42, B.tisch); setze(21, g + 1, 42, B.laterne);
   haus('', 59, 41, 6, 5, { wand: 'bretter', eck: 'stamm', dach: 'stroh', tuer: 2, fenster: [4], tuerfarbe: '#ED7807' });
   setze(60, g, 42, B.bettkopf); setze(60, g, 43, B.bettfuss); setze(63, g, 42, B.werkbank); setze(63, g, 44, B.truhe); setze(62, g, 42, B.laterne); setze(65, g, 47, B.bank);
 
@@ -130,7 +130,7 @@ function inselBauen3() {
     if ((d === B.gras || d === B.moos) && !(x >= BAUPLATZ3[0] && x <= BAUPLATZ3[2] && z >= BAUPLATZ3[1] && z <= BAUPLATZ3[3])) {
       if (r < 0.04 + rauschen(x / 5, z / 5, 207) * 0.12) { setze(x, y, z, B.halme); } else if (r > 0.955 && rauschen(x / 6, z / 6, 208) > 0.4) { setze(x, y, z, B[['blumegelb', 'blumepink', 'blumeblau', 'blumerot'][Math.floor(rauschen(x / 4, z / 4, 209) * 3.99)]]); } else if (r > 0.94 && r < 0.948 && !k) { setze(x, y, z, B.beeren); } else if (r > 0.925 && r < 0.938) { setze(x, y, z, B.stock); } else if (!k && r > 0.915 && r < 0.923 && z < 34) { setze(x, y, z, B.erdbeere); } else if (d === B.moos && r > 0.9 && r < 0.912) { setze(x, y, z, B.farn); }
     }
-    if (d === B.sand && y === 11) { if (r < 0.014) { setze(x, y, z, B.kiesel); } else if (r < 0.022) { setze(x, y, z, B.seestern); } else if (r < 0.032) { setze(x, y, z, B.stock); } else if (r < 0.052) { setze(x, y, z, B.auster); } else if (!k && r > 0.985 && x > 60) { setze(x, y, z, B.kaktus); } }
+    if (d === B.sand && y === 11) { if (r < 0.018) { setze(x, y, z, B.kiesel); } else if (r < 0.034) { setze(x, y, z, B.seestern); } else if (r < 0.044) { setze(x, y, z, B.stock); } else if (r < 0.064) { setze(x, y, z, B.auster); } else if (!k && r > 0.965 && x > 60) { setze(x, y, z, B.kaktus); } }
   } }
   setze(90, standplatz(90, 50), 50, B.truhe); [[85, 47], [90, 54], [92, 49]].forEach(function (q) { y = standplatz(q[0], q[1]); if (!hol(q[0], y, q[1])) { setze(q[0], y, q[1], B.auster); } }); setze(7, standplatz(7, 35), 35, B.truhe);
 }

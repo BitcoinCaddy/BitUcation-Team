@@ -8,8 +8,8 @@ var GRUND = 11;                       /* oberster fester Block im Flachland, die
 var BAUPLATZ = [35, 53, 46, 61];      /* x0, z0, x1, z1 */
 var TUERFARBE = {}, LEUCHTFEUER = null, SOCKEL = [];
 
-function besitz(name, x0, z0, x1, z1) {
-  var n = BESITZER.indexOf(name), x, z; if (n < 0) { n = BESITZER.length; BESITZER.push(name); }
+function besitz(name, x0, z0, x1, z1) { /* ohne Namen: gehört niemandem mehr */
+  var n = name ? BESITZER.indexOf(name) : 0, x, z; if (n < 0) { n = BESITZER.length; BESITZER.push(name); }
   for (z = z0; z <= z1; z++) { for (x = x0; x <= x1; x++) { if (drin(x, 0, z)) { geschuetzt[x + z * W] = n; } } }
 }
 function fuelle(x0, y0, z0, x1, y1, z1, nr) { var x, y, z; for (y = y0; y <= y1; y++) { for (z = z0; z <= z1; z++) { for (x = x0; x <= x1; x++) { setze(x, y, z, nr); } } } }

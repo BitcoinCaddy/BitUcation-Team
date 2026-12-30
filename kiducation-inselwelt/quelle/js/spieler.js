@@ -69,6 +69,7 @@ function darfHier(x, y, z, laut) {
 function aufheben(x, y, z) {
   var d = info(x, y, z), n; if (!d.nimm) { return false; }
   if (d.id === 'flasche') { setze(x, y, z, 0); ton('fund'); flascheOeffnen(); return true; } if (d.id === 'spur') { setze(x, y, z, 0); ton('nimm'); funken(x + 0.5, y + 0.2, z + 0.5, '#8B6FC0', 6, 1.2); passiert('spur', 'spur', 1, x, y, z); return true; }
+  if (jetzt() && jetzt().beeternte && beetNr(x, z) >= 0 && y === GRUND + 1) { beetErnten(beetNr(x, z)); return true; }
   n = d.nimm; setze(x, y, z, 0); nimmAuf(n[0], n[1]); plus(n[0], n[1]); ton(n[0] === 'muschel' ? 'muschel' : 'nimm');
   if (n[0] === 'muschel') { spiel.daten.strandmuscheln = (spiel.daten.strandmuscheln || 0) + 1; geldRein(1); }
   merkeWuchs(x, y, z, d);

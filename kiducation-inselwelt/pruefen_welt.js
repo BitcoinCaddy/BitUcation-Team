@@ -12,6 +12,7 @@
      affe        Ein Affe tippt, gräbt, baut, verkauft und wirft weg, wie er will. Danach muss die Geschichte noch zu schaffen sein
      hausbau     Ein Haus nur durch Antippen, ohne Bauplan: Wird es erst mit Dach anerkannt?
      frei        Beide Arten des freien Spiels: Lässt sich alles sammeln, verkaufen, bauen und wieder laden?
+     perlen      Freies Spiel auf der Schildkröteninsel: wechseln, säen, ernten, essen, sparen, Drachen, auf Tilda übers Meer
      klicks      Tippt wie ein Kind auf alles, was zu sehen ist, sammelt und baut: Klappt es, oder sagt das Spiel wenigstens, warum nicht?
      bedienung   Echte Mausklicks, Tasten und Finger bei laufendem Spiel
      groessen    Alle Fenster auf fünf Bildschirmgrößen: Ragt etwas hinaus? Ist ein Knopf zu klein?
@@ -51,7 +52,7 @@ const ROBOTER = String.raw`(function () {
     s = spiel.kapitel + '.' + spiel.schritt + (z ? ' ' + z.text : ''); if (s !== R.letzter) { R.letzter = s; R.still = 0; sag(z ? z.text + (z.stand ? ' (' + z.stand.join('/') + ')' : '') : 'kein Ziel'); } R.still++;
     if (schlaeft || verkauf) { return; } if (angel) { if (angel.phase === 'biss') { angelZiehen(); } return; }
     if (redeOffen) {
-      a = [].slice.call(ui.rede.querySelectorAll('.w-antworten button')); if (R.texte !== ui.rede.textContent) { R.texte = ui.rede.textContent; if (R.laut) { sag('   ' + ui.rede.querySelector('.w-redetext').innerText.replace(/\n+/g, ' | ')); } }
+      a = [].slice.call(ui.rede.querySelectorAll('.w-antworten button')); if (ui.rede.querySelector('.w-name') && !ui.rede.querySelector('.w-gesicht svg')) { R.ohneBild = ui.rede.querySelector('.w-name').textContent; } if (R.texte !== ui.rede.textContent) { R.texte = ui.rede.textContent; if (R.laut) { sag('   ' + ui.rede.querySelector('.w-redetext').innerText.replace(/\n+/g, ' | ')); } }
       if (a.length === 1) { klick(a[0]); return; }
       if (/Womit wollen wir|Was probieren wir/.test(ui.rede.textContent)) { k = KANDIDAT[R.probe.filter(function (q) { return !D().probe[q]; })[0]][0]; klick(a.filter(function (b) { return b.textContent === k; })[0]); return; }
       i = R.wahl ? R.wahl(ui.rede.textContent, a) : -1; klick(a[i >= 0 ? i : Math.floor(Math.random() * a.length)]); return;
@@ -98,11 +99,11 @@ const ROBOTER = String.raw`(function () {
   function regler(w, soll) { var a = w.querySelectorAll('.w-regler button'), n = +w.querySelector('.w-regler strong').textContent; if (n < soll && !a[1].disabled) { return klick(a[1]); } return n > soll ? klick(a[0]) : false; }
   function fenster3(w) {
     var a, i, s, c, t, wer; if (spiel.insel !== 2) { return false; }
+    if (w.querySelector('.w-sorten')) { a = [].slice.call(w.querySelectorAll('.w-kursreihe button')); if (a.length && Math.random() < 0.1) { klick(a[1]); } a = w.querySelectorAll('.w-sorte'); klick(a[Math.floor(Math.random() * a.length)]); return true; }
     if (w.querySelector('.w-kursreihe')) { a = [].slice.call(w.querySelectorAll('.w-reihe .w-haupt')).filter(function (b) { return !b.disabled; }); i = spiel.kapitel === 13 && spiel.schritt < 3 ? eisFehlt() - habe('perle') : 1 - habe('perle'); if (i > 0 && a.length) { if (!regler(w, i)) { klick(a[0]); } } else { fensterZu(); } return true; }
     if (w.querySelector('.w-kurstafel') && w.querySelector('.w-regler')) { c = KUNDEN[spiel.stufe][D().kunde || 0]; s = c.zurueck ? c.hat * c.je : c.hat / c.je * (c.paar || 1); if (R.patzer !== D().kunde) { if (regler(w, s - 1)) { return true; } R.patzer = D().kunde; } else if (regler(w, s)) { return true; } klick(w.querySelector('.w-haupt')); return true; }
     if (w.querySelector('.w-teamwahl')) { t = TEAM[spiel.stufe]; wer = D().team || {}; if (!R.team || R.teamnr !== D().versuche) { R.teamnr = D().versuche; R.team = (D().versuche ? (spiel.stufe === 'g' ? ['wolle', 'noa', 'lin', 'ben'] : ['wolle', 'lin', 'ben']) : Object.keys(t.leute).sort(function () { return Math.random() - 0.5; })); }
       i = t.stationen.findIndex(function (q, k) { return wer[q] !== R.team[k]; }); if (i < 0) { klick([].slice.call(w.querySelectorAll('.w-haupt')).pop()); return true; } a = [].slice.call(w.querySelectorAll('.w-teamkarte')); c = a[Object.keys(t.leute).indexOf(R.team[i])]; if (!c.classList.contains('w-an')) { klick(c); return true; } klick(w.querySelectorAll('.w-tischknopf')[i]); return true; }
-    if (w.querySelector('.w-sorten')) { a = w.querySelectorAll('.w-sorte'); klick(a[Math.floor(Math.random() * a.length)]); return true; }
     if (w.querySelector('.w-preisuhr') && w.querySelector('.w-antworten')) { a = [].slice.call(w.querySelectorAll('.w-antworten button')); s = D().uhrstand; i = s > 1 ? 0 : s < -1 ? a.length - 1 : Math.floor(a.length / 2); klick(a[Math.random() < 0.2 ? Math.floor(Math.random() * a.length) : i]); return true; }
     return false;
   }
@@ -130,6 +131,7 @@ async function durchspielen(stufe, reihe, laden) {
     const log = await p.evaluate(() => window.__robot.spiele(6)); schritte += log.length; if (process.env.LAUT) { log.forEach((z) => console.log('    ' + stufe + ' ' + z)); }
     const s = await ev(p, 'spiel.kapitel+"."+spiel.schritt+"|"+JSON.stringify(zielJetzt()&&zielJetzt().stand)+"|"+Object.keys(tasche).map(function(k){return k+habe(k)}).join()'), kurz = s.split('|')[0];
     if (/undefined|NaN|\[object/.test(await p.evaluate(() => document.getElementById('welt').innerText))) { melde(wer + ': kaputter Text bei ' + kurz); }
+    const ohne = await p.evaluate(() => window.__robot.ohneBild); if (ohne) { melde(wer + ': ' + ohne + ' spricht ohne Bild'); }
     if (s === alt) { if (++gleich > 25) { melde(wer + ' hängt bei Schritt ' + s + ' ' + await ev(p, 'JSON.stringify({ich:[ich.x,ich.y,ich.z],rede:ui.rede.textContent.slice(0,120),fenster:ui.fenster.textContent.slice(0,120),wo:zielJetzt()&&zielJetzt().wo})')); break; } } else { gleich = 0; alt = s; }
     if (laden && kurz !== letzter && !(await ev(p, 'schlaeft||!!arbeit||!!redeOffen||!!fensterOffen'))) { /* speichern, zum Anfang, laden: Ist alles noch da? */
       letzter = kurz; const vor = await ev(p, 'speichern();JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,ich.x,ich.y,ich.z,aussehen.haar,Object.keys(geaendert).length])'); await ev(p, 'zumAnfang()'); await p.click('text=/^Weiterspielen/'); const nach = await ev(p, 'JSON.stringify([spiel.kapitel,spiel.schritt,spiel.tag,Math.round(spiel.uhr*10),tasche,geld.kassen,ich.x,ich.y,ich.z,aussehen.haar,Object.keys(geaendert).length])'); if (vor !== nach && !(await ev(p, 'spiel.kapitel===6&&spiel.schritt>4'))) { melde(wer + ': Nach dem Laden ist etwas anders bei ' + kurz + '\n    ' + vor + '\n    ' + nach); } geladen++;
@@ -158,16 +160,17 @@ const AFFE = `window.__affe = function (sek) {
   }
   laufRichtung = null; waehle(null); kamera.zielDreh = 0; if (karteAn) { karteUm(); } return 1;
 };`;
-/* Zwei Affen fangen auf der Muschelinsel an, zwei auf der Papageieninsel */
+/* Je Altersstufe ein Affe auf jeder Insel. Jeder spielt seine Insel bis zum Fest am Ende */
 async function affe() {
-  await Promise.all([['k', 0], ['g', 0], ['k', 1], ['g', 1]].map(async ([stufe, ab]) => {
-    const saat = +(process.env.SAAT || 0) || 1 + Math.floor(Math.random() * 1e6), p = await seite(900, 640, { saat }), wer = 'Affe ' + saat + ' (' + (stufe === 'k' ? '6 bis 9' : '10 bis 14') + (ab ? ', ab Insel 2)' : ')'); let alt = '', gleich = 0, tobt = 0, letztes = -1; const logs = []; await neuesSpiel(p, stufe, 0, ab); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, AFFE); await ev(p, "window.__robot.probe=['apfel','brocken','palmblatt','muschel']");
+  /* Einen Fehler wiederholen: SAAT=4711 NUR=k3 node pruefen_welt.js affe */
+  await Promise.all([['k', 0], ['g', 0], ['k', 1], ['g', 1], ['k', 2], ['g', 2]].filter(([s, i]) => !process.env.NUR || process.env.NUR === s + (i + 1)).map(async ([stufe, ab]) => { const ENDE = '!!D().' + ['urkunde', 'urkunde2', 'urkunde3'][ab];
+    const saat = +(process.env.SAAT || 0) || 1 + Math.floor(Math.random() * 1e6), p = await seite(900, 640, { saat }), wer = 'Affe ' + saat + ' (' + (stufe === 'k' ? '6 bis 9' : '10 bis 14') + ', Insel ' + (ab + 1) + ')'; let alt = '', gleich = 0, tobt = 0, letztes = -1; const logs = []; await neuesSpiel(p, stufe, 0, ab); await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, AFFE); await ev(p, "window.__robot.probe=['apfel','brocken','palmblatt','muschel']");
     for (let i = 0; i < 900; i++) {
       const k = await ev(p, 'spiel.kapitel*20+spiel.schritt'); if (k !== letztes && !(await ev(p, '!!D().abfahrt||!!verkauf||schlaeft'))) { letztes = k; try { await p.evaluate((s) => window.__affe(s), 25); } catch (e) { melde(wer + ' bei Schritt ' + k + ': ' + String(e.message).split('\n')[0]); break; } tobt++; await ev(p, 'if(redeOffen&&redeOffen.antworten.length===1){}'); }
       try { (await p.evaluate(() => window.__robot.spiele(6))).forEach((z) => logs.push(z)); } catch (e) { melde(wer + ' danach bei Schritt ' + k + ', ' + await ev(p, 'spiel.kapitel+1+"."+spiel.schritt+" "+JSON.stringify(zielJetzt())') + ': ' + String(e.stack || e).split('\n').slice(0, 3).join(' ')); break; } const s = await ev(p, 'spiel.kapitel+"."+spiel.schritt+"|"+Object.keys(tasche).map(function(k){return k+habe(k)}).join()+"|"+geld.verlauf.length');
-      if (s === alt) { if (++gleich > 40) { melde(wer + ': Nach dem Toben geht es nicht weiter bei ' + s + ' ' + await ev(p, 'JSON.stringify({ich:[ich.x,ich.y,ich.z],ziel:zielJetzt()&&zielJetzt().text,wo:zielJetzt()&&zielJetzt().wo,rede:ui.rede.textContent.slice(0,90),fenster:ui.fenster.textContent.slice(0,90)})')); break; } } else { gleich = 0; alt = s; } if (await ev(p, '!!D().urkunde2')) { break; }
+      if (s === alt) { if (++gleich > 40) { melde(wer + ': Nach dem Toben geht es nicht weiter bei ' + s + ' ' + await ev(p, 'JSON.stringify({ich:[ich.x,ich.y,ich.z],ziel:zielJetzt()&&zielJetzt().text,wo:zielJetzt()&&zielJetzt().wo,rede:ui.rede.textContent.slice(0,90),fenster:ui.fenster.textContent.slice(0,90)})')); break; } } else { gleich = 0; alt = s; } if (await ev(p, ENDE)) { break; }
     }
-    const e = await ev(p, 'JSON.stringify([!!D().urkunde2,(zeit/60).toFixed(0),spiel.gesetzt,Object.keys(geaendert).length])').then(JSON.parse); if (!e[0] && !fehler.some((f) => f.indexOf('Affe ' + saat) >= 0)) { melde(wer + ' wird nicht fertig. Zuletzt:\n    ' + logs.slice(-8).join('\n    ')); } console.log(`affe ${wer}: ${tobt}-mal getobt, ${e[0] ? 'Geschichte trotzdem geschafft' : 'Geschichte NICHT geschafft'}, ${e[1]} Spielminuten, ${e[3]} Blöcke verändert`); await zu(p);
+    const e = await ev(p, 'JSON.stringify([' + ENDE + ',(zeit/60).toFixed(0),spiel.gesetzt,Object.keys(geaendert).length])').then(JSON.parse); if (!e[0] && !fehler.some((f) => f.indexOf('Affe ' + saat) >= 0)) { melde(wer + ' wird nicht fertig. Zuletzt:\n    ' + logs.slice(-8).join('\n    ')); } console.log(`affe ${wer}: ${tobt}-mal getobt, ${e[0] ? 'Geschichte trotzdem geschafft' : 'Geschichte NICHT geschafft'}, ${e[1]} Spielminuten, ${e[3]} Blöcke verändert`); await zu(p);
   }));
 }
 
@@ -207,7 +210,7 @@ async function daten() {
 }
 
 /* ---------- insel ---------- */
-async function insel() { await Promise.all([insel1(), insel2()]); }
+async function insel() { await Promise.all([insel1(), insel2(), insel3()]); }
 async function insel1() {
   const p = await seite(800, 600), r = await ev(p, `(function () {
     var m = [], k, o, w, n = 0, x, z, y, s; spielNeu(); leuteBauen();
@@ -259,6 +262,31 @@ async function insel2() {
     for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { for (y = 11; y < H - 1; y++) { if (info(x, y, z).blatt && !info(x, y, z).haengt) { for (k = 0, i = 0; i < 27 && !k; i++) { w = info(x + i % 3 - 1, y + Math.floor(i / 9) - 1, z + Math.floor(i / 3) % 3 - 1); if (w.blatt && i !== 13 || w.baum) { k = 1; } } if (!k) { m.push('Blatt schwebt bei ' + [x, y, z]); } } } } }
     return JSON.stringify([m.slice(0, 14), n, s]);
   })()`).then(JSON.parse); r[0].forEach((f) => melde('Papageieninsel: ' + f)); console.log(`insel 2: ${r[1]} Wege gefunden, ${r[2].orange} Orangenstellen, ${r[2].feder} Federn, ${r[2].liane} Lianen`); await zu(p);
+}
+
+async function insel3() {
+  const p = await seite(800, 600), r = await ev(p, `(function () {
+    var m = [], k, w, n = 0, x, z, y, s = {}, i, S = [44, 11, 60]; spielNeu(2); spiel.frei = 2; leuteBauen(); hinstellen(ich, S[0], S[2]); S[1] = ich.y;
+    function weg(x, z, y, sprung) { return wegSuchen(S[0], S[1], S[2], x, z, function (a, b, c) { return Math.max(Math.abs(a - x), Math.abs(c - z)) <= 1 && (y === undefined || y === null || Math.abs(b - y) < 2); }, 9000, sprung); }
+    function hin(name, x, z, y) { n++; w = weg(x, z, y); if (!w || !w.da) { m.push('Kein Weg: ' + name); } }
+    /* Wo Leute stehen, muss Platz für Beine und Kopf sein und Boden unter den Füßen */
+    function steht(name, q) { var b = q[2] === undefined || q[2] === null ? standplatz(q[0], q[1]) : q[2]; if (istFest(q[0], b, q[1]) || istFest(q[0], b + 1, q[1]) || !istFest(q[0], b - 1, q[1])) { m.push('Kein Platz zum Stehen: ' + name + ' bei ' + q); } hin(name, q[0], q[1], b); }
+    [['am Tag', TAGPLATZ3], ['in der Nacht', NACHTPLATZ3], ['in der Schlange', SCHLANGE], ['beim Fest', FESTRUNDE3]].forEach(function (l) { for (k in l[1]) { steht(k + ' ' + l[0], l[1][k]); } }); BANKREIHE.forEach(function (q, i) { steht('Bankkunde ' + i, q); });
+    [['ben', 36, 54], ['sami', 44, 58], ['noa', 75, 57], ['lin', 60, 57], ['ben', 59, 55], ['wolle', 60, 53], ['yara', 20, 52], ['ben', 28, 52], ['wolle', 50, 38], ['ben', 52, 38], ['wolle', 51, 37], ['ben', 47, 37], ['ada', 54, 36], ['noa', 67, 57], ['klunker', 70, 58], ['klunker', 59, 57], ['ben', 60, 54], ['lin', 75, 54]].forEach(function (q) { steht(q[0] + ' in der Geschichte', [q[1], q[2]]); });
+    STATIONEN.forEach(function (q) { hin(q[0], q[1], STATIONZ, 12); steht('hinter ' + q[0], [q[1], STATIONZ - 1]); }); BEETE.concat(BENSBEETE).forEach(function (q, i) { hin('Beet ' + i, q[0], q[1], 12); }); for (i = 0; i < 6; i++) { beetZellen(i).forEach(function (c) { if (hol(c[0], GRUND, c[1]) !== B.acker || hol(c[0], GRUND + 1, c[1])) { m.push('Beet ' + i + ' ist nicht bereit'); } }); }
+    hin('Tresor', 32, 29, 14); hin('Hebel', TURM[0], TURM[1] - 2, 17); hin('Sturmwarte', WARTE[0], WARTE[1]); hin('Bett in der Hütte', 60, 43, 12); hin('Boot', 44, 60); hin('Tilda', TILDAPLATZ[0], TILDAPLATZ[1]); for (k in truhenOrte()) { hin('Truhe', truhenOrte()[k][0], truhenOrte()[k][1]); }
+    /* Zur kleinen Schildkröte kommt man nur übers Wasser, auf Tilda aber schon */
+    [0, SPRUNG].forEach(function (t) { w = weg(88, 50, null, t); if (w && w.da) { m.push('Man kommt trocken zur kleinen Schildkröte' + (t ? ', wenn man springt' : '')); } });
+    schwimmt = true; w = weg(88, 50); schwimmt = false; if (!w || !w.da) { m.push('Tilda schwimmt nicht bis zur kleinen Schildkröte'); }
+    function truhenOrte() { return [[7, 35], [63, 44]]; }
+    /* Dachteile liegen frei, auch die drei auf der kleinen Schildkröte */
+    dachteileLegen(); if (D().teile.length !== DACHTEILE.length) { m.push('Dachteile fehlen'); } D().teile.forEach(function (t) { if (hol(t[0], t[1], t[2]) !== B.dachteil || !istFest(t[0], t[1] - 1, t[2]) || info(t[0], t[1] - 1, t[2]).blatt) { m.push('Dachteil liegt schlecht bei ' + t); } if (kleineSchildkroete(t[0], t[2]) > 0) { hin('Dachteil', t[0], t[2], t[1]); } setze(t[0], t[1], t[2], 0); }); if (D().teile.filter(function (t) { return kleineSchildkroete(t[0], t[2]) < 1; }).length !== 3) { m.push('Auf der kleinen Schildkröte liegen nicht drei Dachteile'); }
+    [DACHWOLLE, DACHWERK, DACHVILLA].forEach(function (d, i) { if (d.length < 30 || d.some(function (q) { return hol(q[0], q[1], q[2]) !== B[q[3]]; })) { m.push('Dachliste ' + i + ' stimmt nicht: ' + d.length); } });
+    for (y = 10; y < 26; y++) { for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { k = info(x, y, z); if (k.ernte || k.nimm) { i = k.ernte || k.nimm[0]; s[i] = (s[i] || 0) + 1; } } } }
+    [['perle', 8], ['palmblatt', 40], ['blume', 20], ['stock', 12], ['kiesel', 8], ['seestern', 4], ['kaktus', 4]].forEach(function (q) { if ((s[q[0]] || 0) < q[1]) { m.push('Zu wenig ' + q[0] + ': ' + (s[q[0]] || 0)); } });
+    for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { for (y = 11; y < H - 1; y++) { if (info(x, y, z).blatt && !info(x, y, z).haengt) { for (k = 0, i = 0; i < 27 && !k; i++) { w = info(x + i % 3 - 1, y + Math.floor(i / 9) - 1, z + Math.floor(i / 3) % 3 - 1); if (w.blatt && i !== 13 || w.baum) { k = 1; } } if (!k) { m.push('Blatt schwebt bei ' + [x, y, z]); } } } } }
+    return JSON.stringify([m.slice(0, 16), n, s]);
+  })()`).then(JSON.parse); r[0].forEach((f) => melde('Schildkröteninsel: ' + f)); console.log(`insel 3: ${r[1]} Wege gefunden, ${r[2].perle} Austern, ${r[2].kaktus} Kakteen, ${r[2].stock} Stöcke, ${r[2].blume} Blumen`); await zu(p);
 }
 
 /* ---------- bedienung: echte Eingaben bei laufendem Spiel ---------- */
@@ -353,7 +381,7 @@ async function frei() {
    Erst sammeln, dann bauen. Klappt es? Und wenn nicht, sagt das Spiel, warum? */
 async function klicks() {
   const zahl = { klicks: 0, gut: 0, meldung: 0, jemand: 0, bau: 0, bauGut: 0, bauMeldung: 0, stumm: [] };
-  await Promise.all([[1, 0], [2, 0], [1, 1], [2, 1]].map(async ([art, insel]) => {
+  await Promise.all([[1, 0], [2, 0], [1, 1], [2, 1], [1, 2], [2, 2]].map(async ([art, insel]) => {
     const p = await seite(1000, 700); await neuesSpiel(p, 'k', art);
     await ev(p, `(function(){var alt=melde,nein={},gesagt=0;melde=function(){gesagt++;return alt.apply(null,arguments)};redeZu();fensterZu(true);if(${insel}){inselWechseln(${insel})}spiel.uhr=10;spiel.uhrSteht=true;
       function dreh(s,bis){for(var i=0;i<s*30;i++){simuliere(1/30);if(bis&&bis()){return}}} function voll(){var n=0,k;for(k in tasche){n+=habe(k)}return n}
@@ -367,11 +395,43 @@ async function klicks() {
         kameraTick(1);kameraRechnen();lochTick(1);x=60+Math.random()*880;y=130+Math.random()*400;b=blockTreffer(strahl(x,y));if(!b){return null}waehle('bretter');vor=spiel.gesetzt;gesagt=0;
         setze=function(X,Y,Z,n){if(n===B.bretter){ort=[X,Y,Z]}return alt.apply(null,arguments)};tippen(x,y);dreh(30,function(){return spiel.gesetzt>vor||redeOffen||fensterOffen||(gesagt&&!(ich.weg&&ich.weg.length))});setze=alt;
         erg=spiel.gesetzt>vor?'gut':redeOffen||fensterOffen?'jemand':gesagt?'meldung':'Kein Block auf '+b.d.id+' bei '+[b.x,b.y,b.z]+', Kind bei '+[ich.x,ich.y,ich.z];if(ort){setze(ort[0],ort[1],ort[2],0)}waehle(null);redeZu();fensterZu(true);return erg}})()`);
-    let ende = Date.now() + 10000; while (Date.now() < ende) { JSON.parse(await ev(p, '(function(){var l=[],i,r;for(i=0;i<5;i++){r=__klick();if(r){l.push(r)}}return JSON.stringify(l)})()')).forEach((r) => { zahl.klicks++; if (r === 'gut') { zahl.gut++; } else if (r === 'meldung') { zahl.meldung++; } else if (r === 'jemand') { zahl.jemand++; } /* Steht Ben genau vor dem Busch, ist auch Ben gemeint */ else { zahl.stumm.push((insel ? 'Insel 2: ' : 'Insel 1: ') + r); } }); }
-    ende = Date.now() + 6000; while (Date.now() < ende) { JSON.parse(await ev(p, '(function(){var l=[],i,r;for(i=0;i<5;i++){r=__bau();if(r){l.push(r)}}return JSON.stringify(l)})()')).forEach((r) => { zahl.bau++; if (r === 'gut') { zahl.bauGut++; } else if (r === 'meldung' || r === 'jemand') { zahl.bauMeldung++; } else { zahl.stumm.push((insel ? 'Insel 2: ' : 'Insel 1: ') + r); } }); } await zu(p);
+    let ende = Date.now() + 10000; while (Date.now() < ende) { JSON.parse(await ev(p, '(function(){var l=[],i,r;for(i=0;i<5;i++){r=__klick();if(r){l.push(r)}}return JSON.stringify(l)})()')).forEach((r) => { zahl.klicks++; if (r === 'gut') { zahl.gut++; } else if (r === 'meldung') { zahl.meldung++; } else if (r === 'jemand') { zahl.jemand++; } /* Steht Ben genau vor dem Busch, ist auch Ben gemeint */ else { zahl.stumm.push('Insel ' + (insel + 1) + ': ' + r); } }); }
+    ende = Date.now() + 6000; while (Date.now() < ende) { JSON.parse(await ev(p, '(function(){var l=[],i,r;for(i=0;i<5;i++){r=__bau();if(r){l.push(r)}}return JSON.stringify(l)})()')).forEach((r) => { zahl.bau++; if (r === 'gut') { zahl.bauGut++; } else if (r === 'meldung' || r === 'jemand') { zahl.bauMeldung++; } else { zahl.stumm.push('Insel ' + (insel + 1) + ': ' + r); } }); } await zu(p);
   }));
   zahl.stumm.slice(0, 6).forEach((t) => melde('Klicks: ' + t)); if (zahl.gut < zahl.klicks * 0.95) { melde('Sammeln klappt nur in ' + Math.round(zahl.gut / zahl.klicks * 100) + ' % der Fälle'); }
   console.log(`klicks: ${zahl.klicks}-mal gesammelt, ${(zahl.gut / zahl.klicks * 100).toFixed(1)} % geklappt, ${zahl.meldung}-mal mit Erklärung nicht. ${zahl.bau}-mal gebaut, ${(zahl.bauGut / zahl.bau * 100).toFixed(1)} % geklappt, ${zahl.bauMeldung}-mal mit Erklärung nicht`);
+}
+
+/* ---------- perlen: freies Spiel auf der Schildkröteninsel ---------- */
+async function perlen() {
+  let n = 0; const wegeUeberSee = [];
+  await Promise.all([1, 2].map(async (art) => {
+    const p = await seite(1000, 700, { laeuft: true }), wer = 'Schildkröteninsel, ' + (art === 1 ? 'alles da' : 'selbst sammeln'), soll = (gut, t) => { n++; if (!gut) { melde(wer + ': ' + t); } }, hat = (d) => ev(p, `habe(${JSON.stringify(d)})`), warte = async (test, ms) => { for (let t = 0; t < (ms || 6000); t += 80) { if (await ev(p, test)) { return true; } await p.waitForTimeout(80); } return false; };
+    const ruhe = async () => { await warte('ich.t>=1&&!(ich.weg&&ich.weg.length)&&!arbeit&&!laufRichtung'); await p.waitForTimeout(120); }, klickWelt = async (x, y, z) => { const q = await ev(p, `aufSchirm(${x},${y},${z}).slice(0,2)`); await p.mouse.move(q[0], q[1]); await p.waitForTimeout(60); await p.mouse.click(q[0], q[1]); };
+    await neuesSpiel(p, art === 1 ? 'g' : 'k', art); await p.waitForTimeout(300); await ev(p, "redeZu();fensterZu(true);inselWechseln(2);spiel.uhr=9;spiel.uhrSteht=true;hinstellen(ich,53,52);sofortBild=true"); await p.waitForTimeout(300);
+    /* Hier zählen nur Perlen. Muscheln wechselt Sami */
+    soll(await ev(p, "muenze()==='perle'&&habe('perle')===0"), 'Bezahlt wird nicht mit Perlen'); await ev(p, "ladenZeigen('klunker')"); soll(await p.locator('[aria-label*="Eis kaufen"]:not([disabled])').count() === 0, 'Klunker verkauft Eis ohne Perlen'); await ev(p, 'fensterZu(true)');
+    await ev(p, "nimmAuf('muschel',40);ansprechen(leuteFinden('sami'))"); soll(await warte('!!redeOffen'), 'Sami lässt sich nicht ansprechen'); await p.click('text=Geld wechseln'); const kurs = JSON.parse(await ev(p, 'JSON.stringify(kursHeute())')), m0 = await hat('muschel');
+    for (let i = 0; i < 4; i++) { await p.click('.w-fenster [aria-label="Mehr"]'); } await p.click('.w-reihe .w-haupt'); soll(await hat('perle') === 5 && await hat('muschel') === m0 - 5 * kurs.kauf, 'Beim Wechseln stimmt der Betrag nicht'); await p.click('text=Perlen in Muscheln'); await p.click('.w-reihe .w-haupt'); soll(await hat('perle') === 4 && await hat('muschel') === m0 - 5 * kurs.kauf + kurs.zurueck, 'Zurückwechseln stimmt nicht'); soll(await ev(p, 'Math.abs(geldmenge()/geld.basis-1)<0.12'), 'Wechseln treibt die Preise'); await p.click('text=Fertig'); await ev(p, 'redeZu()');
+    /* Samen kaufen, säen, zwei Nächte warten, ernten, aufessen */
+    await ev(p, "ladenZeigen('yara')"); await p.click('[aria-label*="Karottensamen kaufen"]'); soll(await hat('s_karotte') === 4 && await hat('perle') === 3, 'Yara verkauft keine Samen'); await p.keyboard.press('Escape'); await ev(p, 'redeZu();hinstellen(ich,20,51);hinstellen(zwick,24,52);sofortBild=true;leuteFinden("yara").pause=99;hinstellen(leuteFinden("yara"),12,51)'); await p.waitForTimeout(250); await klickWelt(18.5, 12, 49.5); soll(await warte('!!fensterOffen'), 'Das Beet lässt sich nicht antippen'); await p.click('.w-raster .w-ding:has-text("Karotten")'); await ruhe();
+    soll(await ev(p, "beetZellen(1).every(function(c){return hol(c[0],12,c[1])===B.spross})&&habe('s_karotte')===" + (art === 1 ? 4 : 0)), 'Ein Griff bepflanzt nicht das ganze Beet'); await ev(p, 'neuerTag()'); soll(await ev(p, 'hol(18,12,49)===B.spross'), 'Karotten sind nach einem Tag schon reif'); await ev(p, 'speichern();zumAnfang()'); await p.click('text=/freies Spiel/'); await p.waitForTimeout(300); soll(await ev(p, "spiel.insel===2&&hol(18,12,49)===B.spross&&habe('perle')===3&&geld.art==='perle'"), 'Beet oder Perlen fehlen nach dem Laden'); await ev(p, 'neuerTag()'); soll(await ev(p, 'beetZellen(1).every(function(c){return hol(c[0],12,c[1])===B.karotte})'), 'Karotten sind nach zwei Tagen nicht reif');
+    await ev(p, 'redeZu();fensterZu(true);hinstellen(ich,20,51);hinstellen(zwick,24,52);sofortBild=true;hinstellen(leuteFinden("yara"),12,51)'); await p.waitForTimeout(250); await klickWelt(18.5, 12.3, 49.5); await warte("habe('karotte')>0"); await ruhe(); soll(await hat('karotte') >= 2, 'Reife Karotten lassen sich nicht ernten'); await p.keyboard.press('i'); await p.waitForTimeout(150); if (!(await ev(p, '!!fensterOffen'))) { await ev(p, "rucksackZeigen('rucksack')"); } await p.click('.w-raster [aria-label*="Karotte"]:not([aria-label*="samen"])'); await p.click('text=Aufessen'); soll(await ev(p, 'flott>0'), 'Essen macht nicht schneller'); await ev(p, 'fensterZu(true)');
+    /* Sparbuch mit Zinsen am Morgen */
+    await ev(p, "nimmAuf('perle',9);geld.basis+=9;ansprechen(leuteFinden('taler'))"); soll(await warte('!!redeOffen', 15000), 'Frau Taler lässt sich nicht ansprechen'); await p.click('text=Zum Sparbuch'); for (let i = 0; i < 9; i++) { await p.click('.w-fenster [aria-label="Mehr"]'); } await p.click('text=Einzahlen'); soll(await ev(p, 'bank().guthaben===10&&habe("perle")===2'), 'Einzahlen stimmt nicht'); await ev(p, 'fensterZu(true);redeZu();neuerTag()'); soll(await ev(p, 'bank().guthaben===11'), 'Zinsen fehlen');
+    /* Eigener Drachen: herstellen, steigen lassen, einholen */
+    await ev(p, "redeZu();hinstellen(ich,62,43);nimmAuf('stock',3);nimmAuf('palmblatt',9);nimmAuf('seil',1);rucksackZeigen('werkstatt')"); await p.click('[aria-label*="Drachen herstellen"]'); soll(await hat('drachen') === 1, 'Drachen lässt sich nicht herstellen'); await ev(p, "rucksackZeigen('rucksack')"); await p.click('.w-raster [aria-label*="Drachen"]'); await p.click('text=Steigen lassen'); await p.waitForTimeout(700); soll(await ev(p, '!!flieger&&flieger.y>ich.py+2'), 'Der Drachen steigt nicht');
+    /* Auf Tilda über das Meer zur kleinen Schildkröte, dort an die Truhe, wieder zurück. Vom Wasser aus kommt man nirgends ins Bodenlose */
+    await ev(p, 'fensterZu(true);redeZu();hinstellen(zwick,TILDAPLATZ[0]-4,TILDAPLATZ[1]);hinstellen(ich,TILDAPLATZ[0]-1,TILDAPLATZ[1]+2);hinstellen(tilda,TILDAPLATZ[0],TILDAPLATZ[1]);sofortBild=true'); await p.waitForTimeout(300); soll(/Aufsteigen/.test(await p.locator('.w-tun').innerText().catch(() => '')), 'Knopf „Aufsteigen“ fehlt'); await p.click('.w-tun'); soll(await warte('!!ich.reitet'), 'Kind sitzt nicht auf Tilda'); await ev(p, 'laufeZu(86,42)'); soll(await warte('ich.x>=85&&ich.z>=41', 20000), 'Tilda schwimmt nicht aufs Meer: ' + await ev(p, '[ich.x,ich.y,ich.z]')); soll(await ev(p, "info(ich.x,ich.y-1,ich.z).wasser||hol(ich.x,ich.y-1,ich.z)===B.wasser||hol(ich.x,ich.y,ich.z)===B.wasser"), 'Tilda schwimmt nicht im Wasser');
+    await ev(p, 'speichern();zumAnfang()'); await p.click('text=/freies Spiel/'); await p.waitForTimeout(300); const nachLaden = JSON.parse(await ev(p, 'JSON.stringify([!!ich.reitet,istFest(ich.x,ich.y-1,ich.z)])')); soll(nachLaden[0] || nachLaden[1], 'Nach dem Laden steht das Kind im Meer'); if (!nachLaden[0]) { await ev(p, 'hinstellen(ich,TILDAPLATZ[0]-1,TILDAPLATZ[1]+2);hinstellen(tilda,TILDAPLATZ[0],TILDAPLATZ[1]);aufsteigen()'); await warte('!!ich.reitet'); }
+    await ev(p, 'laufeZu(88,51)'); soll(await warte('kleineSchildkroete(ich.x,ich.z)<1&&ich.t>=1&&!(ich.weg&&ich.weg.length)', 20000), 'Tilda kommt nicht zur kleinen Schildkröte: ' + await ev(p, '[ich.x,ich.y,ich.z]')); await ev(p, 'absteigen()'); await p.waitForTimeout(300); soll(await ev(p, '!ich.reitet&&istFest(ich.x,ich.y-1,ich.z)&&kleineSchildkroete(ich.x,ich.z)<2'), 'Absteigen klappt nicht'); await ev(p, 'benutze(90,standplatz(90,50)-1,50)'); await p.waitForTimeout(200); soll(await ev(p, '!!fensterOffen||!!redeOffen'), 'Die Truhe auf der kleinen Schildkröte geht nicht auf'); await ev(p, 'fensterZu(true);redeZu();aufsteigen()'); await warte('!!ich.reitet'); await ev(p, 'laufeZu(76,36)'); soll(await warte('kleineSchildkroete(ich.x,ich.z)>8&&ich.t>=1&&!(ich.weg&&ich.weg.length)', 20000), 'Zurück kommt man nicht'); await ev(p, 'absteigen()');
+    /* Hebel, Tresor und Werkstatt tun auch hier etwas */
+    await ev(p, 'fensterZu(true);redeZu();hebelZeigen()'); soll(await p.locator('.w-preisuhr').count() === 1, 'Hebel geht im freien Spiel nicht'); await ev(p, 'fensterZu(true);tresorZeigen();stationZeigen(61)'); soll(!(await ev(p, '!!fensterOffen')), 'Tresor öffnet ein Fenster');
+    /* Heimfahrt: Dort gelten wieder Muscheln, die Perlen bleiben im Rucksack, das Sparbuch auch */
+    const pl = await hat('perle'); await ev(p, 'segeln(0)'); await warte('spiel.insel===0&&!schlaeft', 9000); soll(await ev(p, "muenze()==='muschel'&&geld.art==='muschel'") && await hat('perle') === pl && await ev(p, 'bank().guthaben===11'), 'Nach der Heimfahrt stimmt das Geld nicht'); await ev(p, 'neuerTag();segeln(2)'); await warte('spiel.insel===2&&!schlaeft', 9000); soll(await ev(p, "geld.art==='perle'&&bank().guthaben>=11"), 'Beim zweiten Besuch stimmt das Geld nicht'); await zu(p);
+    const q = await seite(900, 640); await neuesSpiel(q, art === 1 ? 'k' : 'g', art); await ev(q, 'redeZu();fensterZu(true);inselWechseln(2)'); await ev(q, AFFE); for (let i = 0; i < 6; i++) { try { await q.evaluate((s) => window.__affe(s), 40); } catch (e) { melde(wer + ' mit Affe: ' + String(e.message).split('\n')[0]); break; } } n++; await zu(q);
+  }));
+  console.log(`perlen: ${n} Prüfungen im freien Spiel auf der Schildkröteninsel`);
 }
 
 /* ---------- hausbau ---------- */
@@ -398,7 +458,11 @@ const SZENEN = [
   ['Spiel', 'fensterZu(true);redeZu();spiel.kapitel=5;spiel.schritt=4;D().zettelDa=["mila"];hudStand={};melde("Das gehört allen im Dorf. Bau lieber woanders!","haus")'], ['Karte', 'karteUm()'], ['Blöcke', 'karteUm();alleBloecke()'], ['Erwachsene', 'erwachseneZeigen()'],
   /* Papageieninsel */
   ['Karte 2', 'fensterZu(true);redeZu();waehle(null);inselWechseln(1);spiel.kapitel=7;spiel.schritt=3;D().saft=null;nimmAuf("orange",9);karteUm()'], ['Saftstand', 'karteUm();saft().runde=1;standZeigen()'], ['Verkauf', 'fensterZu(true);saft().runde=0;verkaufStart(false);for(var j=0;j<240;j++){simuliere(1/30)}'], ['Feierabend', 'verkaufEnde()'], ['Geheimschrift', 'fensterZu(true);D().geheim={ort:"wasserfall",dreh:7};geheimZeigen()'], ['Ware', 'fensterZu(true);spiel.kapitel=9;spiel.schritt=2;wareZeigen(71,30)'], ['Ware 2', 'fensterZu(true);D().geprueft=["fragekiste"];wareZeigen(79,30)'],
-  ['Sammelkasse', 'fensterZu(true);kasseZeigen();ui.fenster.querySelector(".w-haupt").click();ui.fenster.querySelector(".w-haupt").click()'], ['Regeln', 'fensterZu(true);regelZeigen();ui.fenster.querySelectorAll(".w-regel")[1].click()'], ['Geldschein', 'fensterZu(true);spiel.kapitel=11;spiel.schritt=2;presseZeigen()'], ['Scheinprüfung', 'fensterZu(true);scheineVerteilen();scheinPruefen("ada");ui.fenster.querySelectorAll(".w-pruefen button")[0].click();ui.fenster.querySelectorAll(".w-pruefen button")[1].click()'], ['Leihen', 'fensterZu(true);leihenZeigen(function(){});for(var j=0;j<4;j++){[].slice.call(ui.fenster.querySelectorAll(".w-regler button")).pop().click()}'], ['Urkunde 2', 'fensterZu(true);D().gefangen=6;urkundeZeigen2()'], ['Spiel 2', 'fensterZu(true);spiel.kapitel=7;spiel.schritt=3;D().urkunde2=0;hinstellen(ich,62,45)']
+  ['Sammelkasse', 'fensterZu(true);kasseZeigen();ui.fenster.querySelector(".w-haupt").click();ui.fenster.querySelector(".w-haupt").click()'], ['Regeln', 'fensterZu(true);regelZeigen();ui.fenster.querySelectorAll(".w-regel")[1].click()'], ['Geldschein', 'fensterZu(true);spiel.kapitel=11;spiel.schritt=2;presseZeigen()'], ['Scheinprüfung', 'fensterZu(true);scheineVerteilen();scheinPruefen("ada");ui.fenster.querySelectorAll(".w-pruefen button")[0].click();ui.fenster.querySelectorAll(".w-pruefen button")[1].click()'], ['Leihen', 'fensterZu(true);leihenZeigen(function(){});for(var j=0;j<4;j++){[].slice.call(ui.fenster.querySelectorAll(".w-regler button")).pop().click()}'], ['Urkunde 2', 'fensterZu(true);D().gefangen=6;urkundeZeigen2()'], ['Spiel 2', 'fensterZu(true);spiel.kapitel=7;spiel.schritt=3;D().urkunde2=0;hinstellen(ich,62,45)'],
+  /* Schildkröteninsel */
+  ['Karte 3', 'fensterZu(true);redeZu();waehle(null);inselWechseln(2);spiel.kapitel=13;spiel.schritt=1;hudStand={};karteUm()'], ['Wechselstube', 'karteUm();nimmAuf("muschel",30);spiel.kapitel=14;wechselZeigen()'], ['Kunde', 'fensterZu(true);spiel.kapitel=13;spiel.schritt=4;D().kunde=1;kundeZeigen(function(){});ui.fenster.querySelector(".w-haupt").click()'], ['Kunde zurück', 'fensterZu(true);D().kunde=3;kundeZeigen(function(){});ui.fenster.querySelector(".w-haupt").click()'],
+  ['Mannschaft', 'fensterZu(true);spiel.kapitel=14;spiel.schritt=2;D().team={st_schneiden:"wolle",st_malen:"lin"};teamZeigen()'], ['Drachen fertig', 'fensterZu(true);werkstatt={t:4,fertig:12,stapel:[],arbeit:[],tempo:[6,5,3,5]};werkstattEnde()'], ['Lohn', 'fensterZu(true);lohnZeigen();ui.fenster.querySelectorAll(".w-regel")[2].click()'], ['Sparbuch', 'fensterZu(true);spiel.schritt=9;bank().guthaben=12;nimmAuf("perle",7);bankZeigen()'], ['Kredit', 'fensterZu(true);D().kredite=[1];D().tresorinhalt=22;kreditZeigen(function(){})'], ['Ansturm', 'fensterZu(true);D().kredite=[1,1,0,0];D().tresorinhalt=2;bankrun();ui.fenster.querySelector(".w-haupt").click()'],
+  ['Beet', 'fensterZu(true);spiel.kapitel=16;spiel.schritt=1;D().garten=null;beetZeigen(14,11,49)'], ['Ernte', 'fensterZu(true);var g=garten();g.ernte=[24];g.ben=[0];g.saat=["melone","karotte","kaktus","kaktus","kaktus","karotte"];ernteZeigen(function(){})'], ['Hebel', 'fensterZu(true);spiel.kapitel=18;spiel.schritt=1;hebelZeigen();ui.fenster.querySelectorAll(".w-hebelreihe button")[0].click()'], ['Wer bestimmt', 'fensterZu(true);hebelWer();ui.fenster.querySelectorAll(".w-regel")[2].click()'], ['Urkunde 3', 'fensterZu(true);D().hebelgruen=4;garten().ernte=[24,30,12,40];urkundeZeigen3()'], ['Spiel 3', 'fensterZu(true);spiel.kapitel=14;spiel.schritt=2;D().urkunde3=0;werkstatt=null;hinstellen(ich,67,57)'], ['Auf Tilda', 'D().reiten=1;hinstellen(ich,77,37);hinstellen(tilda,77,35);aufsteigen()']
 ];
 function messen() {
   const a = [], W = innerWidth, H = innerHeight, sicht = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', rollt = (e) => { for (let s = e.parentElement; s; s = s.parentElement) { const c = getComputedStyle(s); if (/auto|scroll/.test(c.overflowX + c.overflowY)) { return true; } } return false; };
@@ -415,11 +479,12 @@ async function groessen() {
 }
 
 (async () => {
-  const teile = { daten, insel, geschichte, speichern, affe, hausbau, frei, klicks, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
+  const teile = { daten, insel, geschichte, speichern, affe, hausbau, frei, perlen, klicks, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
   execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); browser = await chromium.launch();
-  const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { melde(t + ' abgebrochen: ' + String(e.message).split('\n')[0]); } };
-  /* Echte Klicks brauchen flüssige Bilder, deshalb laufen diese beiden Teile vor den anderen */
-  await Promise.all(los.filter((t) => t === 'bedienung' || t === 'frei').map(tu)); await Promise.all(los.filter((t) => t !== 'bedienung' && t !== 'frei').map(tu));
+  const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { melde(t + ' abgebrochen: ' + String(e.message).split('\n').slice(0, 4).join(' ').slice(0, 300) + ' ' + ((String(e.stack).match(/pruefen_welt\.js:\d+/) || [''])[0])); } };
+  /* Echte Klicks brauchen flüssige Bilder, deshalb laufen diese Teile vor den anderen */
+  const echt = ['bedienung', 'frei', 'perlen'];
+  await Promise.all(los.filter((t) => echt.indexOf(t) >= 0).map(tu)); await Promise.all(los.filter((t) => echt.indexOf(t) < 0).map(tu));
   await browser.close(); fs.rmSync(ORDNER, { recursive: true, force: true }); console.log(fehler.length ? fehler.length + ' Fehler' : 'Alles in Ordnung'); process.exit(fehler.length ? 1 : 0);
 })();
