@@ -1,6 +1,6 @@
 # KidUcation Inselwelt: Übergabe
 
-„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 31.12.2026, Version 4.4. Die volle Fassung läuft unter **bitucation.com/insel/**, dort am 31.12. noch in Version 4.2 und ohne die gesprochenen Stimmen. Die Kinderfassung ist noch nicht live.
+„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 31.12.2026, Version 4.4. Die volle Fassung läuft unter **bitucation.com/insel/**, dort am Abend des 31.12. in Version 4.3 mit den vorigen Stimmen. Die Kinderfassung ist noch nicht live.
 
 Es ist eine Blockwelt zum Abbauen und Bauen, von schräg oben gesehen und Feld für Feld begehbar. Auf der **Muschelinsel** erlebt man, warum Menschen Geld erfunden haben. Auf der **Papageieninsel** geht es darum, wie man damit umgeht. Die **Schildkröteninsel** zeigt, wie Bank, Versicherung und Zentralbank funktionieren. In der **Sternenwelt** gibt es ein Geld ohne Chef, das Bitcoin ähnelt. Zwischen den Inseln fährt ein Boot, zu den Sternen fliegt eine Rakete.
 
