@@ -88,7 +88,7 @@ function taktSpielen(z, t) {
 }
 /* Immer ein paar Sekunden voraus. Läuft in der Hauptschleife mit */
 function musikTick() {
-  var t, welt; if (!ak || !laut || !musikWunsch || startAn || ak.state !== 'running') { if (mu && mu.an) { mu.an = false; mu.satz = null; mu.aus.gain.setTargetAtTime(0, ak.currentTime, 0.4); } return; } if (!musikBereit()) { return; }
+  var t, welt; if (!ak || !musikWunsch || startAn || ak.state !== 'running') { if (mu && mu.an) { mu.an = false; mu.satz = null; mu.aus.gain.setTargetAtTime(0, ak.currentTime, 0.4); } return; } if (!musikBereit()) { return; }
   t = ak.currentTime; welt = musikWelt(); if (!mu.an) { mu.an = true; mu.ruhe = t + 2.5; mu.welt = welt; musikLautstaerke(); }
   if (mu.welt !== welt) { mu.welt = welt; mu.satz = null; mu.ruhe = t + (welt === 'kampf' ? 1.2 : 3.5); mu.aus.gain.cancelScheduledValues(t); mu.aus.gain.setTargetAtTime(0, t, 0.35); mu.wieder = mu.ruhe - 0.3; }
   if (mu.wieder && t > mu.wieder) { mu.wieder = 0; musikLautstaerke(); }

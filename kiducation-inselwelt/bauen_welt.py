@@ -27,8 +27,8 @@ import zipfile
 HIER = os.path.dirname(os.path.abspath(__file__))
 # Die Reihenfolge ist wichtig: Jede Datei benutzt, was weiter oben steht
 SKRIPTE = [l for l in """grund ton musik stimmen bilder bilder3 bilder4 bloecke welt netz zeichner figuren figuren4 insel insel2 insel3 insel4 dinge laufen speichern oberflaeche handel orte spieler leute kampf inseln aufgaben sterne eingabe flaschenpost geschichte spiele2 spiele3 spiele4 kapitel kapitel2 kapitel3 kapitel4 erwachsen start""".split()]
-VERSION = '4.2'
-STAND = '30.12.2026'
+VERSION = '4.3'
+STAND = '31.12.2026'
 # Der einzige Unterschied im Spiel ist der Schalter MIT_KAMPF aus grund.js
 SCHALTER = 'var MIT_KAMPF = 1;'
 FASSUNGEN = {

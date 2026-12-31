@@ -53,8 +53,14 @@ function dazuLesen(teile) { if (liest) { teile = inSaetzen(teile); liest.l = lie
 function schweig() { var s = liest && liest.stopp; liest = null; if (s) { s(); } satzZeigen(''); musikLautstaerke(); }
 /* Der Satz, der gerade gelesen wird, leuchtet. Auch der Knopf mit der Antwort, denn wer noch nicht lesen kann, muss wissen, welcher gemeint ist */
 function satzSpannen(text) { var l = []; saetze(text).forEach(function (s, i) { if (i) { l.push(' '); } l.push(el('span.w-satz', {}, s)); }); return l; }
+/* Der Lautsprecher: einmal tippen liest vor, noch einmal tippen hört auf. Beim ersten Mal steht dabei, wo man das einstellt */
+function lautsprecher(lesen) {
+  if (liest) { schweig(); if (spiel.vorlesen) { leseTipp('Es soll nichts mehr von selbst vorgelesen werden? Das stellst du im Menü bei „Ton und Vorlesen“ ein.'); } return; }
+  lesen(); if (!spiel.vorlesen) { leseTipp('Im Menü bei „Ton und Vorlesen“ kannst du einstellen, dass Gespräche von selbst vorgelesen werden.'); }
+}
+function leseTipp(text) { if (!leseStand.tipp) { leseStand.tipp = 1; melde(text, 'sprechblase'); } }
 function satzZeigen(satz) {
-  var ort = redeOffen ? ui.rede : ui.fenster, l = ort.querySelectorAll('.w-satz, .w-wahl .w-knopf, .w-fensterinhalt p, .w-spruch'), i, da; [].forEach.call(document.querySelectorAll('.w-dran'), function (e) { e.classList.remove('w-dran'); }); if (!satz) { return; }
+  var ort = redeOffen ? ui.rede : ui.fenster, l = ort.querySelectorAll('.w-satz, .w-wahl .w-knopf, .w-fensterinhalt p, .w-spruch'), i, da; [].forEach.call(document.querySelectorAll('.w-dran'), function (e) { e.classList.remove('w-dran'); }); [].forEach.call(document.querySelectorAll('.w-lesen, .w-lautlesen'), function (e) { e.classList.toggle('w-an', !!liest); }); if (!satz) { return; }
   for (i = 0; i < l.length; i++) { da = saetze(l[i].textContent).indexOf(satz) >= 0; if (da) { l[i].classList.add('w-dran'); return; } }
 }
 function leserWeiter(leser) {
@@ -101,13 +107,13 @@ function fensterText(e, l) {
 function fensterLesen() { if (fensterOffen) { fensterOffen.gelesen = {}; vorlesen(fensterText(fensterOffen.e).map(function (t) { fensterOffen.gelesen[t] = 1; return ['', t]; })); } }
 /* Gespräch: erst die Figur, dann die Antworten mit der Erzählstimme */
 function redeTeile(wer, text, antworten, wahl) { var l = [[wer, text]]; if (wahl) { antworten.forEach(function (a, i) { if (i) { l.push(['', 'Oder:']); } l.push(['', a[0]]); }); } return l; }
-/* „Alles vorlesen“: neue Absätze in Fenstern, neue Ziele und Meldungen. Hier nur mit den gesprochenen Sätzen, damit nie eine zweite Stimme dazwischenredet */
+/* Wer „Alles“ gewählt hat, hört auch neue Absätze in Fenstern, neue Ziele und Meldungen. Hier nur mit den gesprochenen Sätzen, damit nie eine zweite Stimme dazwischenredet */
 var leseStand = { ziel: '', t: 0, gemeldet: {} };
 function leseTick(dt) {
-  var f = fensterOffen, z, n, l; leseStand.t -= dt; if (!spiel.vorlesen || stimmen.da !== 2 || startAn || leseStand.t > 0) { return; } leseStand.t = 0.25; kapitelHolen();
+  var f = fensterOffen, z, n, l; leseStand.t -= dt; if (!spiel.vorlesen || stimmen.da !== 2 || startAn || leseStand.t > 0) { return; } leseStand.t = 0.25; kapitelHolen(); if (+spiel.vorlesen !== 1 || (f && f.leise)) { return; }
   if (f) { /* Ändert sich ein Fenster, zum Beispiel nach einer Antwort, geht es gleich mit dem Neuen weiter */
     n = f.gelesen ? 0 : 1; if (n) { f.gelesen = {}; } l = fensterText(f.e).filter(function (t) { var neu = !f.gelesen[t]; f.gelesen[t] = 1; return neu && allesGesprochen('', t); }).map(function (t) { return ['', t]; }); if (l.length) { (n ? dazuLesen : vorlesen)(l); } return;
   }
   if (redeOffen || spielSteht()) { return; } z = zielJetzt(); if (z && z.text !== leseStand.ziel) { leseStand.ziel = z.text; if (allesGesprochen('', z.text)) { dazuLesen([['', z.text]]); } }
 }
-function meldungLesen(text) { if (spiel.vorlesen && !startAn && !/^Neu im Album/.test(text) && !liest && !leseStand.gemeldet[text] && allesGesprochen('', text)) { leseStand.gemeldet[text] = 1; dazuLesen([['', text]]); } }
+function meldungLesen(text) { if (+spiel.vorlesen === 1 && !startAn && !/^Neu im Album/.test(text) && !liest && !leseStand.gemeldet[text] && allesGesprochen('', text)) { leseStand.gemeldet[text] = 1; dazuLesen([['', text]]); } }

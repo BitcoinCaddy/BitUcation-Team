@@ -15,8 +15,12 @@ function laden2(s) {
   var k; spielNeu(s.spiel.insel); platzNr = s.nr; for (k in s.spiel) { spiel[k] = s.spiel[k]; } for (k in s.aussehen) { aussehen[k] = s.aussehen[k]; } if (!s.aussehen.rolli) { delete aussehen.rolli; }
   tasche = s.tasche; leiste = s.leiste; if (!s.spiel.entdeckt) { spiel.entdeckt = {}; for (k in tasche) { spiel.entdeckt[k] = 1; } } for (k in s.geld) { geld[k] = s.geld[k]; } truhen = s.truhen || {}; andere = s.andere || {};
   weltAuspacken(s.welt);
-  hinstellen(ich, s.ich[0], s.ich[2], s.ich[1]); ich.reitet = D().reitet ? 1 : 0; taschenNeu = true;
+  hinstellen(ich, s.ich[0], s.ich[2], s.ich[1]); ich.reitet = D().reitet ? 1 : 0; taschenNeu = true; spiel.vorlesen = leseWunsch(spiel.vorlesen);
 }
-/* Töne und Vorlesen merkt sich das Gerät getrennt vom Spielstand */
-function merkeWunsch() { var l = lager(); if (l) { try { l.setItem(SPEICHER + '-ton', laut ? '1' : '0'); l.setItem(SPEICHER + '-musik', musikWunsch ? '1' : '0'); l.setItem(SPEICHER + '-lesen', spiel.vorlesen ? '1' : '0'); } catch (e) { } } }
+/* Töne, Musik und Vorlesen merkt sich das Gerät getrennt vom Spielstand. Beim Vorlesen nur, was jemand selbst gewählt hat, sonst gilt je nach Alter etwas anderes */
+function merken(was, wert) { var l = lager(); if (l) { try { l.setItem(SPEICHER + '-' + was, String(wert)); } catch (e) { } } }
+function merkeWunsch() { merken('ton', laut ? 1 : 0); merken('lied', musikWunsch ? 1 : 0); }
+/* spiel.vorlesen: 0 nur auf Tippen, 1 alles von selbst, 2 nur Gespräche von selbst. In alten Spielständen steht true oder false */
+function vorlesenAuf(n) { spiel.vorlesen = n; merken('lesen', n); if (n) { vorlesen([['zwick', n === 2 ? 'Ich lese dir jedes Gespräch vor.' : 'Ich lese dir alles vor.']]); } else { schweig(); } }
+function leseWunsch(sonst) { var l = lager(), w = l && l.getItem(SPEICHER + '-lesen'); return +(w || sonst) || 0; }
 function wunsch(was, sonst) { var l = lager(), w = l && l.getItem(SPEICHER + '-' + was); return w ? w === '1' : sonst; }

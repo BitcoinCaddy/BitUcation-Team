@@ -7,7 +7,7 @@ function tonGeraet(lesen) {
 }
 function tonWecken() { var p; if (ak && ak.state !== 'running' && ak.state !== 'closed' && !document.hidden) { p = ak.resume(); if (p && p['catch']) { p['catch'](function () { }); } } }
 function tonAn(an) {
-  laut = an; if (an || spiel.vorlesen) { tonGeraet(); } if (!ak) { return; }
+  laut = an; if (an || musikWunsch || spiel.vorlesen) { tonGeraet(); } if (!ak) { return; }
   if (an && !meerTon) { meerTon = meeresrauschen(); } if (meerTon) { meerTon.gain.setTargetAtTime(an ? 0.02 : 0, ak.currentTime, 0.6); }
 }
 function note(f, von, dauer, art, stark, bisF) {

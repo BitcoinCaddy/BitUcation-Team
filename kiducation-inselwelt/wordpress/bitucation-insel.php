@@ -232,6 +232,7 @@ function bitu_insel_stimmen_aufraeumen() {
 }
 register_uninstall_hook( __FILE__, 'bitu_insel_weg' );
 function bitu_insel_weg() {
+	delete_option( 'bitu_insel_version' );
 	list( $pfad ) = bitu_insel_lager();
 	foreach ( array( 'stimmen', 'stimmen-ab15' ) as $ordner ) {
 		foreach ( (array) glob( $pfad . $ordner . '/*.{mp3,json,txt}', GLOB_BRACE ) as $datei ) {
@@ -247,74 +248,167 @@ function bitu_insel_weg() {
 	}
 }
 
-/* ---------- Hinweise im Admin-Bereich ---------- */
-register_activation_hook( __FILE__, 'bitu_insel_an' );
-function bitu_insel_an() {
-	set_transient( 'bitu_insel_neu', 1, HOUR_IN_SECONDS );
+/* ---------- Eigene Seite im Admin-Bereich ----------
+   Links im Menü steht „Insel-Spiel“ mit einer Palme. Dort gibt es alles an einem Ort: Spiel öffnen, Stimmen holen, Kachel einfügen */
+function bitu_insel_seite_adresse() {
+	return admin_url( 'admin.php?page=bitucation-insel' );
+}
+/* leer: alles da. Sonst: fehlt oder neu. extra: Die Stimmen kommen aus dem Zusatz-Plugin */
+function bitu_insel_stimmen_stand() {
+	if ( ! bitu_insel_stimmen_liste() ) {
+		return '';
+	}
+	if ( false !== strpos( bitu_insel_stimmen_orte(), '/bitucation-insel-stimmen/' ) ) {
+		return 'extra';
+	}
+	if ( ! bitu_insel_stimmen_offen() ) {
+		return '';
+	}
+	return '-' === bitu_insel_stimmen_orte() ? 'fehlt' : 'neu';
+}
+function bitu_insel_problem() {
+	if ( '' === (string) get_option( 'permalink_structure' ) ) {
+		return 'Unter „Einstellungen → Permalinks“ ist „Einfach“ gewählt. Damit das Spiel erreichbar ist, wähle dort „Beitragsname“.';
+	}
+	if ( is_dir( ABSPATH . BITU_INSEL_PFAD ) ) {
+		return 'Auf dem Server gibt es schon einen Ordner „' . BITU_INSEL_PFAD . '“. Besucher sehen dessen Inhalt und nicht das Spiel. Lösche oder benenne ihn um.';
+	}
+	if ( get_page_by_path( BITU_INSEL_PFAD ) ) {
+		return 'Es gibt schon eine Seite mit der Adresse „/' . BITU_INSEL_PFAD . '/“. Besucher sehen dort jetzt das Spiel und nicht mehr diese Seite.';
+	}
+	return '';
+}
+
+add_action( 'admin_menu', 'bitu_insel_menue' );
+function bitu_insel_menue() {
+	$marke = in_array( bitu_insel_stimmen_stand(), array( 'fehlt', 'neu' ), true ) ? ' <span class="update-plugins count-1"><span class="plugin-count">1</span></span>' : '';
+	add_menu_page( 'BitUcation Insel', 'Insel-Spiel' . $marke, 'install_plugins', 'bitucation-insel', 'bitu_insel_seite', 'dashicons-palmtree', 81 );
 }
 
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'bitu_insel_verweise' );
 function bitu_insel_verweise( $l ) {
+	$fehlt = in_array( bitu_insel_stimmen_stand(), array( 'fehlt', 'neu' ), true );
 	array_unshift( $l, '<a href="' . esc_url( bitu_insel_adresse() ) . '" target="_blank" rel="noopener noreferrer">Spiel öffnen</a>' );
+	if ( current_user_can( 'install_plugins' ) ) {
+		array_unshift( $l, '<a href="' . esc_url( bitu_insel_seite_adresse() ) . '">' . ( $fehlt ? '<strong>Stimmen holen</strong>' : 'Einstellungen' ) . '</a>' );
+	}
 	return $l;
 }
 
+/* Nach dem Aktivieren und nach einem Update einmal auf die eigene Seite springen, wenn dort etwas zu tun ist */
+register_activation_hook( __FILE__, 'bitu_insel_an' );
+function bitu_insel_an() {
+	set_transient( 'bitu_insel_neu', 1, HOUR_IN_SECONDS );
+}
+add_action( 'admin_init', 'bitu_insel_springen' );
+function bitu_insel_springen() {
+	global $pagenow;
+	if ( wp_doing_ajax() || is_network_admin() || ! current_user_can( 'install_plugins' ) || ! isset( $_SERVER['REQUEST_METHOD'] ) || 'GET' !== $_SERVER['REQUEST_METHOD'] ) {
+		return;
+	}
+	if ( ! in_array( $pagenow, array( 'plugins.php', 'plugin-install.php', 'index.php' ), true ) || isset( $_GET['activate-multi'] ) || isset( $_GET['action'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		return;
+	}
+	$frisch = get_transient( 'bitu_insel_neu' );
+	$update = BITU_INSEL_VERSION !== get_option( 'bitu_insel_version' );
+	if ( ! $frisch && ! $update ) {
+		return;
+	}
+	delete_transient( 'bitu_insel_neu' );
+	update_option( 'bitu_insel_version', BITU_INSEL_VERSION, false );
+	if ( $frisch || in_array( bitu_insel_stimmen_stand(), array( 'fehlt', 'neu' ), true ) ) {
+		wp_safe_redirect( bitu_insel_seite_adresse() );
+		exit;
+	}
+}
+
+/* Kurzer Hinweis auf der Startseite des Admin-Bereichs und in der Plugin-Liste. Manche Webseiten blenden solche Hinweise aus, darum gibt es die eigene Seite */
 add_action( 'admin_notices', 'bitu_insel_hinweis' );
 function bitu_insel_hinweis() {
-	if ( ! current_user_can( 'activate_plugins' ) ) {
-		return;
-	}
 	$seite = get_current_screen();
-	if ( ! $seite || 'plugins' !== $seite->id ) {
+	if ( ! $seite || ! in_array( $seite->id, array( 'plugins', 'dashboard' ), true ) || ! current_user_can( 'install_plugins' ) ) {
 		return;
 	}
-	$problem = '';
-	if ( '' === (string) get_option( 'permalink_structure' ) ) {
-		$problem = 'Unter „Einstellungen → Permalinks“ ist „Einfach“ gewählt. Damit das Spiel erreichbar ist, wähle dort „Beitragsname“.';
-	} elseif ( is_dir( ABSPATH . BITU_INSEL_PFAD ) ) {
-		$problem = 'Auf dem Server gibt es schon einen Ordner „' . BITU_INSEL_PFAD . '“. Besucher sehen dessen Inhalt und nicht das Spiel. Lösche oder benenne ihn um.';
-	} elseif ( get_page_by_path( BITU_INSEL_PFAD ) ) {
-		$problem = 'Es gibt schon eine Seite mit der Adresse „/' . BITU_INSEL_PFAD . '/“. Besucher sehen dort jetzt das Spiel und nicht mehr diese Seite.';
-	}
+	$problem = bitu_insel_problem();
 	if ( $problem ) {
 		echo '<div class="notice notice-warning"><p><strong>BitUcation Insel:</strong> ' . esc_html( $problem ) . '</p></div>';
 	}
-	if ( get_transient( 'bitu_insel_neu' ) ) {
-		delete_transient( 'bitu_insel_neu' );
-		echo '<div class="notice notice-success is-dismissible"><p><strong>Das Spiel läuft jetzt unter <a href="' . esc_url( bitu_insel_adresse() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( bitu_insel_adresse() ) . '</a>.</strong> Die Kachel fügst du mit dem Shortcode <code>[insel_kachel]</code> ein, zum Beispiel in Elementor mit dem Widget „Shortcode“.</p></div>';
+	$stand = bitu_insel_stimmen_stand();
+	if ( 'fehlt' === $stand || 'neu' === $stand ) {
+		echo '<div class="notice notice-info"><p><strong>BitUcation Insel: ' . ( 'fehlt' === $stand ? 'Die Stimmen zum Vorlesen fehlen noch.' : 'Es gibt neue Stimmen zum Vorlesen.' ) . '</strong> <a class="button button-primary" href="' . esc_url( bitu_insel_seite_adresse() ) . '">Stimmen holen</a></p></div>';
 	}
-	bitu_insel_stimmen_hinweis();
 }
-function bitu_insel_stimmen_hinweis() {
-	if ( ! current_user_can( 'install_plugins' ) || ! bitu_insel_stimmen_liste() || false !== strpos( bitu_insel_stimmen_orte(), '/bitucation-insel-stimmen/' ) ) {
-		return; /* Die Stimmen kommen aus dem Zusatz-Plugin */
+
+function bitu_insel_seite() {
+	$problem = bitu_insel_problem();
+	$stand   = bitu_insel_stimmen_stand();
+	$liste   = bitu_insel_stimmen_liste();
+	$offen   = in_array( $stand, array( 'fehlt', 'neu' ), true ) ? bitu_insel_stimmen_offen() : array();
+	$bytes   = 0;
+	$alle    = 0;
+	foreach ( $liste as $dateien ) {
+		foreach ( $dateien as $d ) {
+			$alle += $d[0];
+		}
 	}
-	$offen = bitu_insel_stimmen_offen();
-	if ( ! $offen ) {
-		return;
-	}
-	$bytes = 0;
-	$liste = bitu_insel_stimmen_liste();
 	foreach ( $offen as $o ) {
 		$bytes += $liste[ $o[0] ][ $o[1] ][0];
 	}
-	echo '<div class="notice notice-info" id="bitu-insel-stimmen"><p><strong>BitUcation Insel: ' . ( '-' === bitu_insel_stimmen_orte() ? 'Die Stimmen zum Vorlesen fehlen noch.' : 'Es gibt neue Stimmen.' ) . '</strong> Der Server holt ' . esc_html( max( 1, round( $bytes / 1e6 ) ) ) . ' MB aus dem öffentlichen BitUcation-Repository auf GitHub und legt sie im Ordner uploads ab. Das dauert ein bis zwei Minuten. Das Spiel läuft auch ohne sie.</p><p><button type="button" class="button button-primary">Stimmen holen</button> <span role="status"></span></p></div>';
 	?>
+	<div class="wrap" id="bitu-insel-seite">
+		<h1>Die Insel ohne Geld</h1>
+		<?php if ( $problem ) { ?>
+			<div class="notice notice-warning inline"><p><?php echo esc_html( $problem ); ?></p></div>
+		<?php } ?>
+		<div class="card">
+			<h2>1. Das Spiel</h2>
+			<p>Es läuft unter <a href="<?php echo esc_url( bitu_insel_adresse() ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( bitu_insel_adresse() ); ?></a></p>
+			<p><a class="button" href="<?php echo esc_url( bitu_insel_adresse() ); ?>" target="_blank" rel="noopener noreferrer">Spiel öffnen</a></p>
+		</div>
+		<div class="card" id="bitu-insel-stimmen">
+			<h2>2. Die Stimmen zum Vorlesen</h2>
+			<?php if ( $offen ) { ?>
+				<p><strong><?php echo 'fehlt' === $stand ? 'Sie fehlen noch.' : 'Es gibt neue Stimmen.'; ?></strong>
+				<?php echo 'fehlt' === $stand ? 'Bis dahin liest die Stimme des Geräts vor und die klingt oft blechern.' : 'Bis dahin gelten die alten weiter.'; ?></p>
+				<p>Dein Server holt <?php echo esc_html( max( 1, round( $bytes / 1e6 ) ) ); ?> MB aus dem öffentlichen BitUcation-Repository auf GitHub. Meistens dauert das unter einer Minute.</p>
+				<p><button type="button" class="button button-primary button-hero"><?php echo 'fehlt' === $stand ? 'Stimmen holen' : 'Neue Stimmen holen'; ?></button></p>
+				<p><progress max="100" value="0" style="display:none;width:100%"></progress></p>
+				<p role="status"></p>
+			<?php } elseif ( 'extra' === $stand ) { ?>
+				<p><span class="dashicons dashicons-yes-alt" style="color:#2f8f3e"></span> Sie kommen aus dem Zusatz-Plugin „BitUcation Insel: Stimmen“.</p>
+			<?php } else { ?>
+				<p><span class="dashicons dashicons-yes-alt" style="color:#2f8f3e"></span> <strong>Alle da</strong>, <?php echo esc_html( round( $alle / 1e6 ) ); ?> MB.</p>
+			<?php } ?>
+		</div>
+		<div class="card">
+			<h2>3. Die Kachel für die Tools-Seite</h2>
+			<p>Zieh in Elementor das Widget „Shortcode“ auf die Seite und trag das hier ein:</p>
+			<p><input type="text" readonly class="regular-text code" value="[insel_kachel]" aria-label="Shortcode für die Kachel" onclick="this.select()"></p>
+			<p>Leere danach den Zwischenspeicher, zum Beispiel in WP Fastest Cache. Sonst sehen Besucher weiter die alte Seite.</p>
+		</div>
+		<p class="description">BitUcation Insel <?php echo esc_html( BITU_INSEL_VERSION ); ?></p>
+	</div>
+	<?php if ( $offen ) { ?>
 	<script>
 	(function () {
-		var k = document.getElementById('bitu-insel-stimmen'), b = k.querySelector('button'), s = k.querySelector('[role=status]'), alle = <?php echo (int) count( $offen ); ?>, zuletzt = alle, versuch = 0;
+		var k = document.getElementById('bitu-insel-stimmen'), b = k.querySelector('button'), s = k.querySelector('[role=status]'), f = k.querySelector('progress'), alle = <?php echo (int) count( $offen ); ?>, zuletzt = alle, versuch = 0;
 		function weiter() {
 			var x = new XMLHttpRequest(); x.open('POST', ajaxurl); x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
 			x.onload = x.onerror = function () {
 				var a = null; try { a = JSON.parse(x.responseText); } catch (e) { a = null; }
-				if (a && a.success) { if (a.data.offen < zuletzt) { zuletzt = a.data.offen; versuch = 0; } if (!a.data.offen) { s.textContent = 'Fertig. Das Spiel kann jetzt vorlesen.'; b.style.display = 'none'; if (alle) { alle = 0; weiter(); } return; } s.textContent = Math.round((alle - a.data.offen) / alle * 100) + ' Prozent'; weiter(); return; }
-				if (++versuch < 4) { window.setTimeout(weiter, 1500 * versuch); return; }
-				s.textContent = (a && a.data ? a.data : 'Der Server antwortet nicht.') + ' Versuch es noch einmal. Klappt es nicht, installiere stattdessen das Plugin bitucation-insel-stimmen.zip.'; b.disabled = false; versuch = 0; zuletzt = alle;
+				if (a && a.success) {
+					if (a.data.offen < zuletzt) { zuletzt = a.data.offen; versuch = 0; }
+					if (alle) { f.value = Math.round((alle - a.data.offen) / alle * 100); }
+					if (!a.data.offen) { s.innerHTML = '<strong>Fertig!</strong> Das Spiel liest jetzt mit den neuen Stimmen vor.'; b.style.display = 'none'; if (alle) { alle = 0; weiter(); } return; }
+					s.textContent = 'Wird ausgepackt, ' + f.value + ' Prozent'; weiter(); return;
+				}
+				if (++versuch < 4) { s.textContent = 'Das hat nicht geklappt. Neuer Versuch …'; window.setTimeout(weiter, 1500 * versuch); return; }
+				f.style.display = 'none'; s.textContent = (a && a.data ? a.data : 'Der Server antwortet nicht.') + ' Versuch es noch einmal. Klappt es nicht, installiere stattdessen das Plugin bitucation-insel-stimmen.zip.'; b.disabled = false; versuch = 0; zuletzt = alle;
 			};
 			x.send('action=bitu_insel_stimme&_ajax_nonce=<?php echo esc_js( wp_create_nonce( 'bitu_insel_stimme' ) ); ?>');
 		}
-		b.addEventListener('click', function () { b.disabled = true; s.textContent = 'Wird heruntergeladen …'; weiter(); });
+		b.addEventListener('click', function () { b.disabled = true; f.style.display = ''; f.removeAttribute('value'); s.textContent = 'Wird heruntergeladen …'; weiter(); });
 	})();
 	</script>
-	<?php
+	<?php }
 }

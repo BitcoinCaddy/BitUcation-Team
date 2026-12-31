@@ -106,7 +106,7 @@ function hatGesicht(wer) { return !!LEUTE[wer] || !!GEGNER[wer] || ['zwick', 'pl
 function redeMalen(wer, laune, text, antworten, wahl) {
   var n = leuteName(wer), r = el('div.w-antworten' + (wahl && antworten.length > 1 ? '.w-wahl' : '')), npc = leuteFinden(wer), b, teile = redeTeile(wer, text, antworten, wahl); if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; }
   leer(ui.rede); antworten.forEach(function (a) { b = knopf(a[0], a[1], wahl ? 'hell' : 'haupt'); if (a[2]) { b.insertBefore(dingBild(a[2]), b.firstChild); } r.appendChild(b); });
-  ui.rede.appendChild(el('div.w-redekasten', {}, [el('div.w-gesicht', { html: hatGesicht(wer) ? gesicht(wer, laune) : '' }), el('div.w-redetext', {}, [n ? el('b.w-name', {}, n) : null, el('p', {}, satzSpannen(text)), r]), kannVorlesen() ? el('button.w-lesen', { type: 'button', 'aria-label': 'Vorlesen', klick: function () { vorlesen(teile); } }, bildEl('ton')) : null]));
+  ui.rede.appendChild(el('div.w-redekasten', {}, [el('div.w-gesicht', { html: hatGesicht(wer) ? gesicht(wer, laune) : '' }), el('div.w-redetext', {}, [n ? el('b.w-name', {}, n) : null, el('p', {}, satzSpannen(text)), r]), kannVorlesen() ? el('button.w-lesen', { type: 'button', 'aria-label': 'Vorlesen', klick: function () { lautsprecher(function () { vorlesen(teile); }); } }, bildEl('ton')) : null]));
   if (!hatGesicht(wer)) { ui.rede.querySelector('.w-gesicht').style.display = 'none'; }
   ui.rede.classList.add('w-da'); redeOffen = { npc: npc, antworten: antworten }; if (npc) { npc.redet = true; npc.redetBis = zeit + 1 + text.length * 0.045; schauZu(npc, ich.px, ich.pz); schauZu(ich, npc.px, npc.pz); }
   if (plapper && wer !== 'plapper') { plapperHoert(text); } laufRichtung = null; ich.weg = null; b = r.querySelector('button'); if (b && !finger) { b.focus({ preventScroll: true }); } if (spiel.vorlesen) { vorlesen(teile); }
@@ -115,8 +115,8 @@ function redeZu() { if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = fals
 
 /* ---------- Fenster ---------- */
 function fenster(titel, inhalt, o) {
-  o = o || {}; fensterZu(true); var k = el('div.w-fenster' + (o.breit ? '.w-breit' : ''), { role: 'dialog', 'aria-modal': 'true', 'aria-label': titel }, [el('div.w-fensterkopf', {}, [el('h2', { tabindex: '-1' }, titel), el('button.w-lautlesen', { type: 'button', 'aria-label': 'Vorlesen', klick: fensterLesen }, bildEl('ton')), o.fest ? null : el('button.w-schliessen', { type: 'button', 'aria-label': 'Schließen', klick: function () { ton('tipp'); fensterZu(); } }, bildEl('zu'))]), el('div.w-fensterinhalt', {}, inhalt)]);
-  ui.fenster.appendChild(k); ui.fenster.classList.add('w-da'); fensterOffen = { neu: o.neu, zu: o.zu, fest: o.fest, e: k }; if (o.leise || !(stimme || fensterText(k).some(function (t) { return allesGesprochen('', t); }))) { k.querySelector('.w-lautlesen').style.display = 'none'; } laufRichtung = null; ich.weg = null; k.querySelector('h2').focus({ preventScroll: true }); return k;
+  o = o || {}; fensterZu(true); var k = el('div.w-fenster' + (o.breit ? '.w-breit' : ''), { role: 'dialog', 'aria-modal': 'true', 'aria-label': titel }, [el('div.w-fensterkopf', {}, [el('h2', { tabindex: '-1' }, titel), el('button.w-lautlesen', { type: 'button', 'aria-label': 'Vorlesen', klick: function () { lautsprecher(fensterLesen); } }, bildEl('ton')), o.fest ? null : el('button.w-schliessen', { type: 'button', 'aria-label': 'Schließen', klick: function () { ton('tipp'); fensterZu(); } }, bildEl('zu'))]), el('div.w-fensterinhalt', {}, inhalt)]);
+  ui.fenster.appendChild(k); ui.fenster.classList.add('w-da'); fensterOffen = { neu: o.neu, zu: o.zu, fest: o.fest, leise: o.leise, e: k }; if (o.leise || !(stimme || fensterText(k).some(function (t) { return allesGesprochen('', t); }))) { k.querySelector('.w-lautlesen').style.display = 'none'; } laufRichtung = null; ich.weg = null; k.querySelector('h2').focus({ preventScroll: true }); return k;
 }
 function fensterZu(ersetzen) { var f = fensterOffen; if (!f) { return; } fensterOffen = null; leer(ui.fenster); ui.fenster.classList.remove('w-da'); schweig(); if (!ersetzen) { sperre = 0.15; bild.focus({ preventScroll: true }); if (f.zu) { f.zu(); } } }
 
@@ -166,9 +166,7 @@ function notizenMalen(inhalt) {
 function menueZeigen() {
   var l = el('div.w-menue');
   l.appendChild(knopf('Weiterspielen', function () { fensterZu(); }, 'haupt', 'pfeil'));
-  l.appendChild(knopf(laut ? 'Töne ausschalten' : 'Töne einschalten', function () { tonAn(!laut); merkeWunsch(); fensterZu(); melde(laut ? 'Töne sind an.' : 'Töne sind aus.', 'ton'); }, 'hell', 'ton'));
-  if (laut) { l.appendChild(knopf(musikWunsch ? 'Musik ausschalten' : 'Musik einschalten', function () { musikWunsch = !musikWunsch; merkeWunsch(); fensterZu(); melde(musikWunsch ? 'Die Musik spielt gleich wieder.' : 'Die Musik ist aus.', 'ton'); }, 'hell', 'ton')); }
-  if (kannVorlesen()) { l.appendChild(knopf(spiel.vorlesen ? 'Nicht mehr alles vorlesen' : 'Alles vorlesen', function () { spiel.vorlesen = !spiel.vorlesen; if (spiel.vorlesen) { tonGeraet(); } else { schweig(); } merkeWunsch(); fensterZu(); melde(spiel.vorlesen ? 'Ab jetzt wird alles vorgelesen.' : 'Vorlesen ist aus.', 'sprechblase'); }, 'hell', 'sprechblase')); }
+  l.appendChild(knopf('Ton und Vorlesen', tonZeigen, 'hell', 'ton'));
   l.appendChild(knopf('Speichern', function () { var ok = speichern(); fensterZu(); melde(ok ? 'Gespeichert, nur auf diesem Gerät.' : 'Speichern geht hier leider nicht.', 'buch'); }, 'hell', 'buch'));
   if (erwachsen() && MIT_KAMPF) { l.appendChild(knopf(D().friedlich ? 'Kämpfe einschalten' : 'Kämpfe ausschalten', function () { D().friedlich = D().friedlich ? 0 : 1; gegnerWeg(); fensterZu(); hudStand = {}; melde(D().friedlich ? 'Friedlich: Es kommen keine Gegner mehr.' : 'Achtung: Nachts und im Dunkeln kommen Gegner.', 'herz'); }, 'hell', 'herz')); }
   l.appendChild(knopf('Kamera drehen', function () { fensterZu(); kameraDrehen(1); }, 'hell', 'dreh'));
@@ -176,6 +174,21 @@ function menueZeigen() {
   l.appendChild(knopf('Ich stecke fest!', function () { fensterZu(); befreien(); }, 'hell', 'krebs'));
   l.appendChild(knopf('Zum Anfang', function () { speichern(); zumAnfang(); }, 'hell', 'floss'));
   fenster('Pause', [l], { leise: 1 });
+}
+/* Schalter für die Ohren und die Wahl, was von selbst vorgelesen wird */
+var VORLESEN = [[1, 'Alles', 'Gespräche, Ziele und Fenster'], [2, 'Nur Gespräche', 'Sobald jemand mit dir spricht'], [0, 'Nichts', 'Erst, wenn du auf den Lautsprecher tippst']];
+function tonZeigen() {
+  var inhalt = el('div');
+  function schalter(text, an, bild, tun) { return el('button.w-schalter' + (an ? '.w-an' : ''), { type: 'button', role: 'switch', 'aria-checked': String(!!an), klick: function () { tun(); ton('tipp'); merkeWunsch(); male(); } }, [bildEl(bild), el('span', {}, text), el('i', { 'aria-hidden': 'true' })]); }
+  function male() {
+    leer(inhalt); inhalt.appendChild(schalter('Töne', laut, 'ton', function () { tonAn(!laut); })); inhalt.appendChild(schalter('Musik', musikWunsch, 'note', function () { musikWunsch = !musikWunsch; if (musikWunsch) { tonGeraet(); } }));
+    if (kannVorlesen()) {
+      inhalt.appendChild(el('h3', {}, 'Was soll von selbst vorgelesen werden?'));
+      inhalt.appendChild(el('div.w-regeln', { role: 'radiogroup', 'aria-label': 'Was soll von selbst vorgelesen werden?' }, VORLESEN.map(function (v) { var an = +spiel.vorlesen === v[0]; return el('button.w-regel' + (an ? '.w-an' : ''), { type: 'button', role: 'radio', 'aria-checked': String(an), klick: function () { vorlesenAuf(v[0]); male(); } }, [el('b', {}, v[1]), el('span', {}, v[2])]); })));
+    }
+    inhalt.appendChild(el('div.w-reihe', {}, [knopf('Fertig', function () { fensterZu(); }, 'haupt')]));
+  }
+  male(); fenster('Ton und Vorlesen', [inhalt], { leise: 1 });
 }
 function befreien() {
   reitenAus(); D().tilda = null; if (tilda) { hinstellen(tilda, TILDAPLATZ[0], TILDAPLATZ[1]); }

@@ -19,7 +19,7 @@ const LISTEN = String.raw`(function(){var insel0=spiel.insel,m=window.__merk,id;
     for(id in l[0]){l[0][id].forEach(function(t){m(id,t,wo)});m(id,'Huch, so spät noch unterwegs?',wo)}for(id in l[1]){l[1][id].forEach(function(q){m(id,q[0],wo)})}l[2].forEach(function(t){m('zwick',t,wo)});
     (BITTEN[i]||[]).forEach(function(b){m(b[0],'Gern! Bringst du mir '+wieviel(b)+'? '+b[4],wo);m(b[0],'Dafür bekommst du '+anzahl(muenze(),b[3])+' von mir. Aber nur heute!',wo);m('','Hier, für dich: '+anzahl(b[1],b[2]),wo);m(b[0],'Vielen Dank! Genau das hat mir gefehlt.',wo)});
     INSELN[i]&&m('',reiseZiel(i).text,wo)});spiel.insel=insel0;
-  ['Tauschen','Einkaufen','Erzähl mir etwas!','Tschüss!','Kann ich dir helfen?','Geld wechseln','Zum Sparbuch','Oder:','Alles klar!','Darf ich auf dir reiten?'].forEach(function(t){m('',t,1)});m('zwick','Ich lese dir alles vor.',0);
+  ['Tauschen','Einkaufen','Erzähl mir etwas!','Tschüss!','Kann ich dir helfen?','Geld wechseln','Zum Sparbuch','Oder:','Alles klar!','Darf ich auf dir reiten?'].forEach(function(t){m('',t,1)});m('zwick','Ich lese dir alles vor.',0);m('zwick','Ich lese dir jedes Gespräch vor.',0);
   for(id=1;id<=40;id++){m('zwick','Für eine einzige Axt bist du rund '+tausend(id*50)+' Schritte gelaufen.',100)}for(id=3;id<=12;id++){m('zwick','Und du hast '+id+'-mal getauscht.',100)}
   for(id=5;id<=90;id++){m('yara','In '+zahlwort(gartenJahre())+' Jahren hast du '+id+' Körbe geerntet.',1600)}for(id=1;id<=18;id++){m('yara','Das macht '+anzahl('perle',id,2)+'!',1600)}
   nachStufe(SUCHE).forEach(function(q){for(var i=1;i<q.ziel;i++){m('quibu',i+' ist kleiner als '+q.ziel+'.',2300);if(q.robos){m('','Alle prüfen nach: '+i+' ist kleiner als '+q.ziel+'.',2300)}}});

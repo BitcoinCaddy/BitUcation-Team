@@ -67,6 +67,7 @@ var BILD = {
   werkbank: '<path d="M8 22h48v8H8z" fill="#D9A468"/><path d="M13 30v24M51 30v24M13 44h38" stroke="#8A5A3C" stroke-width="5"/><path d="M20 10l8 8M24 14L14 22" stroke="#8C979B" stroke-width="5" stroke-linecap="round"/><path d="M38 20l10-8" stroke="#ED7807" stroke-width="4" stroke-linecap="round"/>',
   pfeil: '<path d="M14 32h32M34 18l14 14-14 14" stroke="#12303A" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   menue: '<path d="M12 18h40M12 32h40M12 46h40" stroke="#12303A" stroke-width="7" stroke-linecap="round"/>',
+  note: '<path d="M24 48V17l28-7v30" stroke="#12303A" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 28l28-7" stroke="#12303A" stroke-width="5"/><ellipse cx="16.500" cy="49" rx="9" ry="7" fill="#12303A"/><ellipse cx="44.500" cy="41" rx="9" ry="7" fill="#12303A"/>',
   ton: '<path d="M10 24h10l14-12v40L20 40H10z" fill="#12303A"/><path d="M42 22c5 6 5 14 0 20M49 15c9 10 9 24 0 34" stroke="#12303A" stroke-width="4.500" fill="none" stroke-linecap="round"/>',
   dreh: '<path d="M50 32a18 18 0 1 1-6-13" fill="none" stroke="#12303A" stroke-width="6" stroke-linecap="round"/><path d="M47 8v14H33z" fill="#12303A"/>',
   zettel: '<path d="M12 8h32l8 8v40H12z" fill="#FFFBF3" stroke="#D8CFBB" stroke-width="3" stroke-linejoin="round"/><path d="M20 22h24M20 32h24M20 42h16" stroke="#8C979B" stroke-width="3" stroke-linecap="round"/>',
