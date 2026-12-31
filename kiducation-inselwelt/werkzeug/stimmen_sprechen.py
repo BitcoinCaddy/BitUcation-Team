@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
 """Spricht die Sätze aus werkzeug/saetze.json und packt sie als MP3 in den Ordner stimmen/. Die Liste schreibt stimmen_sammeln.js.
 
-    pip install sherpa-onnx numpy soxr soundfile          dazu das Programm ffmpeg
-    python3 werkzeug/stimmen_sprechen.py MODELLE LAGER [--teil 1/4]     sprechen und gegenhören
-    python3 werkzeug/stimmen_sprechen.py MODELLE LAGER --packen         MP3-Pakete schreiben
+    pip install qwen-tts sherpa-onnx numpy soxr soundfile            dazu das Programm ffmpeg
+    python3 werkzeug/stimmen_sprechen.py MODELLE LAGER               sprechen und gegenhören
+    python3 werkzeug/stimmen_sprechen.py MODELLE LAGER --packen      MP3-Pakete schreiben
 
-Gesprochen wird nur, was in stimmen/ und stimmen-ab15/ noch fehlt. Sind ein paar Sätze neu, dauert das eine Minute. Mit --alles-neu
-werden alle neu gesprochen, zum Beispiel nach einer Änderung an der Besetzung, das dauert eine gute Stunde. LAGER ist ein Ordner für
-die neuen Aufnahmen in voller Qualität. Was dort liegt, geht beim Packen vor. MODELLE enthält zwei entpackte Archive aus den Veröffentlichungen von github.com/k2-fsa/sherpa-onnx:
+Gesprochen wird nur, was in stimmen/ und stimmen-ab15/ noch fehlt. Ein paar neue Sätze dauern wenige Minuten, das meiste davon ist
+Laden. Mit --alles-neu werden alle neu gesprochen, das dauert mit vier Prozessorkernen gut zwei Stunden und braucht 12 GB
+Arbeitsspeicher. Mit --alles-neu --nur zwick nur diese eine Figur. LAGER ist ein Ordner für die neuen Aufnahmen in voller Qualität. Was dort liegt, geht beim Packen vor und wird
+nicht noch einmal gesprochen, man kann also jederzeit abbrechen und weitermachen. MODELLE enthält zwei Ordner:
 
-    tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2       spricht (Supertone, Lizenz OpenRAIL-M)
-    asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2         hört gegen (NVIDIA, Lizenz CC BY 4.0)
+    Qwen3-TTS-12Hz-1.7B-Base                      spricht. Alle Dateien von huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base (Alibaba, Lizenz Apache 2.0)
+    sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8    hört gegen. Aus den Veröffentlichungen von github.com/k2-fsa/sherpa-onnx, asr-models (NVIDIA, CC BY 4.0)
 
-Jeder Satz wird von der Spracherkennung gegengehört. Passt das Ergebnis nicht, wird er neu gesprochen, höchstens fünfmal, und der
-beste Versuch gewinnt. Die Lizenz erlaubt gewerbliche Nutzung, verlangt aber den Hinweis, dass die Stimmen vom Computer stammen.
-Der steht im Spiel unter „Für Erwachsene“ und in stimmen/LIZENZ.txt. Bitte beides stehen lassen.
+Jede Figur hat eine Sprechprobe von wenigen Sekunden in werkzeug/stimmproben/. Das Modell spricht alles Weitere mit genau dieser
+Stimme. Auch die Proben hat ein Computer gesprochen, das Schwestermodell Qwen3-TTS-12Hz-1.7B-VoiceDesign nach einer Beschreibung in
+Worten. Es steckt also keine echte Person dahinter. Eine neue Figur bekommt so ihre Stimme:
+
+    python3 werkzeug/stimmen_sprechen.py MODELLE LAGER --entwerfen "Eine alte, freundliche Möwe, ..." "Ein Satz, wie sie ihn sagen würde."
+
+Heraus kommen zwölf Entwürfe, der beste zuerst. Anhören, einen nach stimmproben/ legen und in proben.json eintragen.
+
+Jeder Satz wird von der Spracherkennung gegengehört und gemessen. Passt etwas nicht, wird er neu gesprochen und der beste Versuch
+gewinnt. Bitte den Hinweis stehen lassen, dass die Stimmen vom Computer stammen, im Spiel unter „Für Erwachsene“ und in LIZENZ.txt.
 
 Heraus kommen zwei Ordner: stimmen/ für beide Seiten und stimmen-ab15/ mit den Sätzen, die es nur in der Fassung ab 15 gibt."""
 import argparse
@@ -31,21 +39,12 @@ import soundfile
 import soxr
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROBEN = os.path.join(HIER, 'werkzeug', 'stimmproben')
 RATE = 24000
-# Besetzung: Stimme im Modell (0 bis 4 Frauen, 5 bis 9 Männer), Größe (über 1 klingt kleiner und jünger), Tempo, Klang.
-# Das Tempo ist so eingestellt, dass alle etwa 14 bis 15 Zeichen in der Sekunde sprechen. Schneller kommen Sechsjährige nicht mit.
-# Langsamer als LANGSAMSTENS darf das Modell nicht sprechen, sonst wiederholt es Wörter. Den Rest dehnt ffmpeg.
-LANGSAMSTENS = 0.76
-BESETZUNG = {
-    '': (4, 1.0, 0.79, ''),
-    'zwick': (1, 1.17, 0.81, ''), 'mila': (3, 1.12, 0.76, ''), 'ben': (5, 1.3, 0.87, ''), 'lin': (0, 1.17, 0.8, ''), 'noa': (2, 1.18, 0.87, ''),
-    'ada': (0, 0.98, 0.82, ''), 'wolle': (4, 0.89, 0.75, ''), 'rosa': (3, 0.94, 0.74, ''), 'taler': (2, 0.98, 0.87, ''), 'yara': (1, 0.92, 0.88, ''),
-    'tarik': (8, 0.98, 0.75, ''), 'jonte': (9, 0.99, 0.8, ''), 'klunker': (6, 1.0, 0.74, ''), 'sami': (5, 0.97, 0.78, ''), 'ota': (7, 0.96, 0.65, ''),
-    'tilda': (0, 0.78, 0.69, ''), 'plapper': (5, 1.5, 0.85, 'rau'), 'blip': (7, 1.2, 0.69, 'roboter'), 'quibu': (8, 1.4, 0.8, 'chor'),
-    'nebelkoenig': (6, 0.82, 0.72, 'hall'), 'sturmgeist': (2, 0.82, 0.8, 'hall'), 'oberlangfinger': (9, 1.12, 0.78, ''), 'nimmersatt': (6, 0.76, 0.75, 'rau'),
-}
-SCHNELLER_AB_15 = 1.1     # Sätze, die nur in der Fassung ab 15 vorkommen
-HOECHSTENS = 17.5         # Zeichen in der Sekunde. Kurze Sätze spricht das Modell gern hastig, die werden beim Packen gedehnt
+RUNDEN = 5                # so oft wird ein misslungener Satz neu versucht
+GUT = 0.12                # bis zu so vielen Strafpunkten gilt eine Aufnahme als gelungen, siehe bewerten()
+HOECHSTENS = 19.0         # Zeichen in der Sekunde, darüber wird es zu hastig. Echte Vorleser liegen meist zwischen 15 und 19
+SCHNELLER_AB_15 = 1.1     # Sätze, die es nur ab 15 gibt, dürfen etwas schneller sein
 
 # ---------- Zahlen und Abkürzungen ausschreiben ----------
 EINS = 'null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn'.split()
@@ -159,40 +158,23 @@ def pegel(y):
     return np.where(s > 0.7, np.sign(y) * (0.7 + 0.25 * np.tanh((s - 0.7) / 0.25)), y).astype(np.float32)
 
 
-# ---------- Sprechen und gegenhören ----------
-class Sprecher:
+# ---------- Gegenhören und messen ----------
+class Ohr:
     def __init__(self, modelle):
         import sherpa_onnx
-        self.so = sherpa_onnx
-        self.vorsatz = None
-        s = os.path.dirname(glob.glob(modelle + '/**/duration_predictor.int8.onnx', recursive=True)[0]) + '/'
         h = os.path.dirname(glob.glob(modelle + '/**/joiner.int8.onnx', recursive=True)[0]) + '/'
-        self.tts = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(num_threads=1, supertonic=sherpa_onnx.OfflineTtsSupertonicModelConfig(
-            duration_predictor=s + 'duration_predictor.int8.onnx', text_encoder=s + 'text_encoder.int8.onnx', vector_estimator=s + 'vector_estimator.int8.onnx', vocoder=s + 'vocoder.int8.onnx',
-            tts_json=s + 'tts.json', unicode_indexer=s + 'unicode_indexer.bin', voice_style=s + 'voice.bin'))))
-        self.ohr = sherpa_onnx.OfflineRecognizer.from_transducer(encoder=h + 'encoder.int8.onnx', decoder=h + 'decoder.int8.onnx', joiner=h + 'joiner.int8.onnx', tokens=h + 'tokens.txt', num_threads=1, model_type='nemo_transducer')
+        self.o = sherpa_onnx.OfflineRecognizer.from_transducer(encoder=h + 'encoder.int8.onnx', decoder=h + 'decoder.int8.onnx', joiner=h + 'joiner.int8.onnx', tokens=h + 'tokens.txt', num_threads=1, model_type='nemo_transducer')
+        self.vorsatz = soundfile.read(os.path.join(PROBEN, 'vorsatz.flac'), dtype='float32')[0]
 
-    def sprich(self, wer, text, schritte=8, flott=1.0):
-        sid, groesse, tempo, art = BESETZUNG.get(wer, BESETZUNG[''])
-        tempo *= flott
-        g = self.so.GenerationConfig()
-        g.sid, g.num_steps, g.speed, g.extra = sid, schritte, max(LANGSAMSTENS, tempo / groesse), {'lang': 'de'}
-        a = self.tts.generate(text, g)
-        y = np.array(a.samples, dtype=np.float64)
-        y = soxr.resample(y, a.sample_rate * groesse, RATE, quality='VHQ')   # schneller abgespielt klingt die Figur kleiner, das Tempo ist vorher ausgeglichen
-        return pegel(klang(dehnen(kuerzen(y), min(1.0, tempo / groesse / LANGSAMSTENS)), art, np.random.default_rng(7)))
-
-    def hoere(self, y, kurz=False):
-        """Einzelne Wörter hält die Spracherkennung gern für Englisch. Darum steht dann ein deutscher Satz davor"""
-        vor = []
-        if kurz:
-            if self.vorsatz is None:
-                self.vorsatz = self.sprich('taler', 'Das nächste deutsche Wort heißt:')
-            vor = [self.vorsatz, np.zeros(5000, np.float32)]
-        s = self.ohr.create_stream()
-        s.accept_waveform(16000, soxr.resample(np.concatenate([np.zeros(4000, np.float32)] + vor + [y, np.zeros(8000, np.float32)]), RATE, 16000).astype(np.float32))
-        self.ohr.decode_stream(s)
-        return re.sub(r'^.*?hei(?:ß|ss)t[:,.]?\s*', '', s.result.text.strip()) if kurz else s.result.text.strip()
+    def __call__(self, y, kurz=False):
+        """Was verstanden wurde und wie sicher. Einzelne Wörter hält die Erkennung gern für Englisch, darum steht dann „Das nächste deutsche Wort heißt:“ davor"""
+        vor = [self.vorsatz, np.zeros(5000, np.float32)] if kurz else []
+        s = self.o.create_stream()
+        s.accept_waveform(16000, soxr.resample(np.concatenate([np.zeros(4000, np.float32)] + vor + [y.astype(np.float32), np.zeros(8000, np.float32)]), RATE, 16000).astype(np.float32))
+        self.o.decode_stream(s)
+        r = s.result
+        sicher = float(np.exp(np.mean(r.ys_log_probs))) if r.ys_log_probs else 0.0
+        return (re.sub(r'^.*?hei(?:ß|ss)t[:,.]?\s*', '', r.text.strip()) if kurz else r.text.strip()), sicher
 
 
 HOERT = [('captain', 'käptn'), ('capt n', 'käptn'), ('capn', 'käptn'), ('%', ' prozent '), ('€', ' euro '), ('ß', 'ss'), ('ph', 'f'), ('c', 'k'), ('th', 't'), ('y', 'i'), ('ie', 'i'), ('ah', 'a'), ('oh', 'o'), ('eh', 'e'), ('ih', 'i'), ('uh', 'u'), ('äh', 'ä'), ('öh', 'ö'), ('üh', 'ü'), ('aa', 'a'), ('ee', 'e'), ('oo', 'o'), ('dt', 't'), ('tt', 't'), ('ll', 'l'), ('mm', 'm'), ('nn', 'n'), ('ss', 's'), ('ff', 'f'), ('pp', 'p'), ('rr', 'r'), ('kk', 'k'), ('ä', 'e'), ('v', 'f'), ('w', 'f'), ('z', 's'), ('d', 't'), ('b', 'p'), ('g', 'k'), ('h', '')]
@@ -225,10 +207,67 @@ def doppelt(t):
     return len(re.findall(r'\b(\w+)[,.!?]? \1\b', t.lower()))
 
 
-def aufnahme(lager, x):
-    """Dateiname im Lager. Ändert sich Text, Stimme oder Tempo, entsteht eine neue Aufnahme"""
-    m = json.dumps([sprechtext(x['t']), BESETZUNG.get(x['w'], BESETZUNG['']), x['s'] == 'e'], ensure_ascii=False)
-    return os.path.join(lager, x['k'] + '-' + hashlib.sha1(m.encode()).hexdigest()[:8] + '.flac')
+def tonhoehe(y):
+    """Mittlere Tonhöhe in Hertz, 0 ohne Stimme"""
+    z = soxr.resample(y, RATE, 16000).astype(np.float64)
+    if len(z) < 1600:
+        return 0.0
+    z = np.lib.stride_tricks.sliding_window_view(z, 640)[::160] * np.hanning(640)
+    k = np.fft.irfft(np.abs(np.fft.rfft(z, 2048)) ** 2)[:, :1024]
+    laut = np.sqrt(k[:, 0])
+    k = k / (k[:, :1] + 1e-9)
+    i = k[:, 36:267].argmax(axis=1) + 36
+    ok = (k[np.arange(len(i)), i] > 0.6) & (laut > laut.max() * 0.15)
+    return float(16000 / np.median(i[ok])) if ok.sum() > 8 else 0.0
+
+
+def laengste_pause(y):
+    n = RATE // 100
+    p = np.sqrt((y[:len(y) // n * n].reshape(-1, n) ** 2).mean(axis=1))
+    lauf = laengste = 0
+    for still in p < p.max() * 0.02:
+        lauf = lauf + 1 if still else 0
+        laengste = max(laengste, lauf)
+    return laengste / 100
+
+
+def bewerten(ohr, y, text, hoehe, ab_15=False, abgebrochen=False):
+    """Strafpunkte: 0 ist tadellos. Gezählt werden falsche Laute, verschluckte oder doppelte Wörter, Hast, lange Löcher und eine Stimme, die nicht mehr wie die Figur klingt"""
+    kurz = len(lautschrift(text)) < 14
+    g, sicher = ohr(y, kurz)
+    dauer = len(y) / RATE
+    tempo = len(text) / max(0.2, dauer - 0.15)
+    a = abstand(text, g)
+    p = max(0.0, a - 0.2) if kurz else a * 2
+    p += 0.3 * max(0, doppelt(g) - doppelt(text)) + (1.0 if abgebrochen else 0.0)
+    if not kurz:
+        p += max(0.0, 0.93 - sicher) * 2
+        p += 0.06 * max(0.0, tempo - HOECHSTENS * (SCHNELLER_AB_15 if ab_15 else 1.0)) + 0.05 * max(0.0, 9.5 - tempo)
+        p += max(0.0, laengste_pause(y) - 0.85) * 0.6
+    elif dauer > 1.0 + len(text) * 0.11:
+        p += 0.3                                    # ein einzelnes Wort darf nicht ausufern
+    h = tonhoehe(y)
+    if h and hoehe and not kurz:
+        p += 0.05 * max(0.0, abs(12 * np.log2(h / hoehe)) - 5)
+    return {'p': round(p, 3), 'a': round(a, 3), 'g': g, 'sicher': round(sicher, 3), 'd': round(dauer, 2), 'tempo': round(tempo, 1), 'hz': round(h)}
+
+
+# ---------- Sprechen ----------
+def lade_proben():
+    """Sprechproben der Figuren: Tondatei, was darin gesprochen wird, Klang, Beschreibung. Der Stand ändert sich mit der Datei"""
+    with open(os.path.join(PROBEN, 'proben.json'), encoding='utf-8') as f:
+        proben = json.load(f)
+    for name, p in proben.items():
+        p['datei'] = os.path.join(PROBEN, name + '.flac')
+        with open(p['datei'], 'rb') as f:
+            p['stand'] = hashlib.sha1(f.read()).hexdigest()[:8]
+    return proben
+
+
+def aufnahme(lager, x, proben):
+    """Dateiname im Lager. Ändert sich Text oder Stimme, entsteht eine neue Aufnahme"""
+    p = proben[x['w'] or 'erzaehlerin']
+    return os.path.join(lager, x['k'] + '-' + hashlib.sha1(json.dumps([sprechtext(x['t']), p['stand'], p.get('klang', '')], ensure_ascii=False).encode()).hexdigest()[:8] + '.flac')
 
 
 def vorhandene():
@@ -250,42 +289,113 @@ def vorhandene():
     return stuecke
 
 
-def sprechen(saetze, modelle, lager, teil, nummer, alles_neu=False):
+def starte(befehl, **k):
+    """Eigener Prozess, damit das große Modell danach den Speicher wieder freigibt. Ohne die Vorgaben für den Speicher geht die halbe Zeit fürs Anfordern drauf"""
+    return subprocess.Popen([sys.executable] + befehl, env=dict(os.environ, MALLOC_MMAP_MAX_='0', MALLOC_TRIM_THRESHOLD_='17179869184', MALLOC_TOP_PAD_='67108864'), **k)
+
+
+def modellordner(modelle, name):
+    return os.path.dirname(glob.glob(os.path.join(modelle, '**', name, 'config.json'), recursive=True)[0])
+
+
+def erzeugen(art, modell, auftrag, lager, zufall, kerne, extra=()):
+    """Alle Aufträge sprechen lassen, dann auf allen Kernen in Ton umrechnen und prüfen. Gibt die Bewertungen zurück"""
+    with open(os.path.join(lager, 'auftrag.json'), 'w', encoding='utf-8') as f:
+        json.dump(auftrag, f, ensure_ascii=False)
+    codes = os.path.join(lager, 'codes.pt')
+    if starte([os.path.join(HIER, 'werkzeug', 'stimmen_modell.py'), art, modell, os.path.join(lager, 'auftrag.json'), codes, str(zufall)]).wait():
+        sys.exit('Das Sprachmodell ist ausgestiegen')
+    for p in [starte([os.path.abspath(__file__), MODELLE, lager, '--pruefen', '%d/%d' % (i + 1, kerne), '--modell', modell]) for i in range(kerne)]:
+        if p.wait():
+            sys.exit('Beim Prüfen ging etwas schief')
+    ergebnis = []
+    for i in range(kerne):
+        with open(os.path.join(lager, 'geprueft-%d.jsonl' % (i + 1)), encoding='utf-8') as f:
+            ergebnis += [json.loads(z) for z in f]
+    return ergebnis
+
+
+def pruefen(modelle, lager, modell, teil, nummer):
+    """Ein Prozess von mehreren: Codes in Ton umrechnen, zuschneiden, gegenhören, ablegen"""
+    from stimmen_modell import Tonwerk, torch
+    daten = torch.load(os.path.join(lager, 'codes.pt'))
+    with open(os.path.join(lager, 'auftrag.json'), encoding='utf-8') as f:
+        auftrag = {a['k']: a for a in json.load(f)}
+    gruppen, lose = {}, []
+    for k in sorted(daten['codes']):
+        gruppen.setdefault(auftrag[k].get('probe'), []).append(k)
+    for probe, l in gruppen.items():
+        lose += [(probe, l[i:i + 16]) for i in range(0, len(l), 16)]
+    werk, ohr = Tonwerk(modell), Ohr(modelle)
+    with open(os.path.join(lager, 'geprueft-%d.jsonl' % teil), 'w', encoding='utf-8') as aus:
+        for probe, l in lose[teil - 1::nummer]:
+            for k, y in zip(l, werk([daten['codes'][k][0] for k in l], daten['proben'].get(probe))):
+                a = auftrag[k]
+                if len(y) < RATE // 10:
+                    continue
+                y = kuerzen(y.astype(np.float64))
+                m = bewerten(ohr, y, a['t'], a.get('hoehe', 0), a.get('ab15', False), daten['codes'][k][1])
+                soundfile.write(os.path.join(lager, 'versuch-' + k + '.flac'), pegel(klang(y, a.get('klang', ''), np.random.default_rng(7))), RATE, format='FLAC', subtype='PCM_16')
+                aus.write(json.dumps(dict(m, k=k, t=a['t']), ensure_ascii=False) + '\n')
+
+
+def sprechen(saetze, modelle, lager, kerne, alles_neu=False, nur='', portion=1500):
     os.makedirs(lager, exist_ok=True)
-    s = None
-    da = {} if alles_neu else vorhandene()
-    zeilen = open(os.path.join(lager, 'gehoert-%d.jsonl' % teil), 'a', encoding='utf-8')
-    for x in saetze[teil - 1::nummer]:
-        text = sprechtext(x['t'])
-        flott = SCHNELLER_AB_15 if x['s'] == 'e' else 1.0
-        ziel = aufnahme(lager, x)
-        if os.path.exists(ziel) or x['k'] in da:
-            continue
-        s = s or Sprecher(modelle)
-        bester = None
-        for v in range(5):
-            y = s.sprich(x['w'], text, 8 + 2 * v, flott)
-            kurz = len(lautschrift(text)) < 11
-            g = s.hoere(y, kurz)
-            tempo = len(text) / (len(y) / RATE)
-            a = abstand(text, g) + (0.5 if not kurz and not 4 < tempo < 24 else 0) + 0.3 * max(0, doppelt(g) - doppelt(text))
-            if bester is None or a < bester[0]:
-                bester = (a, y, g, v + 1)
-            if a <= (0.2 if kurz else 0.06):
-                break
-        soundfile.write(ziel + '.neu', bester[1], RATE, format='FLAC', subtype='PCM_16')
-        os.replace(ziel + '.neu', ziel)
-        zeilen.write(json.dumps({'k': x['k'], 'w': x['w'], 't': text, 'g': bester[2], 'a': round(bester[0], 3), 'v': bester[3], 'd': round(len(bester[1]) / RATE, 2)}, ensure_ascii=False) + '\n')
-        zeilen.flush()
+    proben, da, merkzettel = lade_proben(), {} if alles_neu else vorhandene(), os.path.join(lager, 'zweifel.json')
+    hoehe = {n: tonhoehe(soundfile.read(p['datei'], dtype='float64')[0]) for n, p in proben.items()}
+    zweifel = json.load(open(merkzettel, encoding='utf-8')) if os.path.exists(merkzettel) else {}      # was noch nicht gut genug ist: Schlüssel und Strafpunkte
+    offen = [x for x in saetze if (not nur or (x['w'] or 'erzaehlerin') in nur.split(',')) and x['k'] not in da and (x['k'] in zweifel or not os.path.exists(aufnahme(lager, x, proben)))]
+    print('%d Sätze zu sprechen' % len(offen), flush=True)
+    for runde in range(RUNDEN):
+        if not offen:
+            break
+        for ab in range(0, len(offen), portion):
+            teil = offen[ab:ab + portion]
+            auftrag = []
+            for x in teil:
+                p = proben[x['w'] or 'erzaehlerin']
+                for v in range(1 if runde == 0 else 3):
+                    auftrag.append({'k': '%s~%d%d' % (x['k'], runde, v), 't': sprechtext(x['t']), 'probe': p['datei'], 'probetext': p['text'], 'klang': p.get('klang', ''), 'hoehe': hoehe[x['w'] or 'erzaehlerin'], 'ab15': x['s'] == 'e'})
+            bester = {}
+            for m in erzeugen('klonen', modellordner(modelle, 'Qwen3-TTS-12Hz-1.7B-Base'), auftrag, lager, 1000 * runde + ab + 1, kerne):
+                k = m['k'].split('~')[0]
+                if k not in bester or m['p'] < bester[k]['p']:
+                    bester[k] = m
+            with open(os.path.join(lager, 'gehoert.jsonl'), 'a', encoding='utf-8') as f:
+                for x in teil:
+                    m = bester.get(x['k'])
+                    if m and m['p'] < zweifel.get(x['k'], 99):
+                        os.replace(os.path.join(lager, 'versuch-' + m['k'] + '.flac'), aufnahme(lager, x, proben))
+                        zweifel[x['k']] = m['p']
+                        f.write(json.dumps(dict(m, w=x['w'], runde=runde), ensure_ascii=False) + '\n')
+                    if zweifel.get(x['k'], 99) <= GUT:
+                        zweifel.pop(x['k'], None)
+            with open(merkzettel, 'w', encoding='utf-8') as f:
+                json.dump(zweifel, f)
+            for n in glob.glob(os.path.join(lager, 'versuch-*')):
+                os.remove(n)
+            print('Runde %d: %d von %d gesprochen, %d noch nicht gut genug' % (runde + 1, min(ab + portion, len(offen)), len(offen), len(zweifel)), flush=True)
+        offen = [x for x in offen if x['k'] in zweifel or not os.path.exists(aufnahme(lager, x, proben))]
+    for x in offen:
+        print('Bitte anhören: %s: %s (%s Strafpunkte)' % (x['w'] or 'Erzählerin', x['t'], zweifel.get(x['k'])))
+
+
+def entwerfen(modelle, lager, wie, text, kerne, anzahl=12):
+    """Neue Stimme nach einer Beschreibung. Die Entwürfe liegen danach im Lager, der beste zuerst"""
+    os.makedirs(lager, exist_ok=True)
+    l = erzeugen('entwerfen', modellordner(modelle, 'Qwen3-TTS-12Hz-1.7B-VoiceDesign'), [{'k': 'entwurf%02d' % i, 't': sprechtext(text), 'wie': wie} for i in range(anzahl)], lager, 1, kerne)
+    for i, m in enumerate(sorted(l, key=lambda m: (m['p'], abs(m['tempo'] - 15)))):
+        os.replace(os.path.join(lager, 'versuch-' + m['k'] + '.flac'), os.path.join(lager, 'entwurf-%02d.flac' % (i + 1)))
+        print('entwurf-%02d.flac  %.1f s, %.0f Hertz, %.1f Zeichen in der Sekunde, Strafpunkte %.2f' % (i + 1, m['d'], m['hz'], m['tempo'], m['p']))
 
 
 # ---------- Packen ----------
 LIZENZ = """Die Stimmen in diesem Ordner sind mit dem Computer erzeugt. Kein Mensch hat diese Sätze gesprochen.
 Sie gehören zum Spiel „Die Insel ohne Geld“ von KidUcation, einem Angebot von BitUcation (bitucation.com).
 
-Sprachmodell: Supertonic 3 von Supertone Inc., Lizenz BigScience Open RAIL-M (18. August 2022). Der Lizenzgeber erhebt keine Rechte
-an den erzeugten Aufnahmen. Die Lizenz verlangt, dass man offen sagt, dass sie vom Computer stammen. Bitte diesen Hinweis behalten.
-Hergestellt mit werkzeug/stimmen_sprechen.py.
+Sprachmodell: Qwen3-TTS (1.7B) vom Qwen-Team bei Alibaba Cloud, Lizenz Apache 2.0. Auch die Stimmen der Figuren sind erfunden, sie sind
+nach Beschreibungen in Worten entstanden und keiner echten Person nachgemacht. Bitte den Hinweis auf den Computer behalten, wo diese
+Aufnahmen zu hören sind. Hergestellt mit werkzeug/stimmen_sprechen.py.
 """
 
 
@@ -299,15 +409,15 @@ def packen(saetze, lager, ziel, guete='9', groesse=600000):
     Kapitel 91 bis 94 sind die Plaudereien der vier Welten, ab 95 steht, was überall vorkommen kann. Das kommt in kleinere Pakete"""
     from concurrent.futures import ThreadPoolExecutor
 
-    alt = vorhandene()
+    alt, proben = vorhandene(), lade_proben()
 
     def kodiert(x):
-        von = aufnahme(lager, x)
+        von = aufnahme(lager, x, proben)
         if not os.path.exists(von):
             return alt[x['k']]
         text = sprechtext(x['t'])
         hast = len(text) / max(0.2, soundfile.info(von).duration - 0.15) / (HOECHSTENS * (SCHNELLER_AB_15 if x['s'] == 'e' else 1.0))
-        dehnung = max(0.8, 1 / hast) if len(text) > 9 and hast > 1.03 else 1.0
+        dehnung = max(0.86, 1 / hast) if len(text) > 9 and hast > 1.03 else 1.0        # wer noch zu schnell ist, wird ein wenig gestreckt
         nach = von[:-5] + '-v%s-%d.mp3' % (guete, round(dehnung * 1000))
         if not os.path.exists(nach):
             # Der Kopf mit der Länge (Xing) muss sein, sonst raten manche Browser die Dauer falsch
@@ -316,9 +426,10 @@ def packen(saetze, lager, ziel, guete='9', groesse=600000):
         with open(nach, 'rb') as f:
             return f.read()
 
-    fehlen = [x['t'] for x in saetze if x['k'] not in alt and not os.path.exists(aufnahme(lager, x))]
+    fehlen = [x['t'] for x in saetze if x['k'] not in alt and not os.path.exists(aufnahme(lager, x, proben))]
     if fehlen:
         sys.exit('Es fehlen noch %d Aufnahmen, zum Beispiel: %s' % (len(fehlen), fehlen[0]))
+    print('%d neue Aufnahmen aus dem Lager, der Rest aus den jetzigen Paketen' % sum(os.path.exists(aufnahme(lager, x, proben)) for x in saetze))
     with ThreadPoolExecutor(4) as p:
         stuecke = dict(zip([x['k'] for x in saetze], p.map(kodiert, saetze)))
     for ordner, teil in (('stimmen', [x for x in saetze if gruppe(x) != 'e']), ('stimmen-ab15', [x for x in saetze if gruppe(x) == 'e'])):
@@ -354,14 +465,23 @@ if __name__ == '__main__':
     p.add_argument('modelle')
     p.add_argument('lager')
     p.add_argument('--saetze', default=os.path.join(HIER, 'werkzeug', 'saetze.json'))
-    p.add_argument('--teil', default='1/1')
+    p.add_argument('--kerne', type=int, default=os.cpu_count() or 4)
     p.add_argument('--packen', action='store_true')
     p.add_argument('--alles-neu', action='store_true')
+    p.add_argument('--nur', default='', help='nur diese Figuren, zum Beispiel zwick,mila')
+    p.add_argument('--entwerfen', nargs=2, metavar=('BESCHREIBUNG', 'PROBESATZ'))
+    p.add_argument('--pruefen', help=argparse.SUPPRESS)      # ruft das Programm selbst auf
+    p.add_argument('--modell', help=argparse.SUPPRESS)
     o = p.parse_args()
-    with open(o.saetze, encoding='utf-8') as f:
-        liste = json.load(f)
-    if o.packen:
-        packen(liste, o.lager, HIER)
+    MODELLE = o.modelle
+    if o.pruefen:
+        pruefen(o.modelle, o.lager, o.modell, *(int(q) for q in o.pruefen.split('/')))
+    elif o.entwerfen:
+        entwerfen(o.modelle, o.lager, o.entwerfen[0], o.entwerfen[1], o.kerne)
     else:
-        t, n = (int(q) for q in o.teil.split('/'))
-        sprechen(liste, o.modelle, o.lager, t, n, o.alles_neu)
+        with open(o.saetze, encoding='utf-8') as f:
+            liste = json.load(f)
+        if o.packen:
+            packen(liste, o.lager, HIER)
+        else:
+            sprechen(liste, o.modelle, o.lager, o.kerne, o.alles_neu, o.nur)
