@@ -21,21 +21,22 @@ function holen(name, art, danach) {
   var x = new XMLHttpRequest(); try { x.open('GET', name); x.responseType = art; } catch (e) { danach(null); return; }
   x.onload = function () { danach(x.status === 200 || (x.status === 0 && x.response) ? x.response : null); }; x.onerror = x.ontimeout = function () { danach(null); }; try { x.send(); } catch (f) { danach(null); }
 }
-/* Höchstens einen Tag alt, denn die Namen der Pakete ändern sich mit ihrem Inhalt. Fehlt eines, gibt es wohl gerade neue Stimmen: dann die Liste einmal frisch holen */
+/* Höchstens einen Tag alt, denn die Namen der Pakete ändern sich mit ihrem Inhalt. Fehlt eines, gibt es wohl gerade neue Stimmen: dann die Liste einmal frisch holen.
+   Ob ein Paket stimmt, sagt seine Länge. WordPress schickt für fehlende Dateien nämlich gern irgendeine Seite statt einer Fehlermeldung */
 function stimmenliste(frisch) {
   if ((stimmen.da && !frisch) || !/^http/.test(window.location.protocol)) { return; } var offen = STIMMENORT.length; if (!frisch) { stimmen.da = offen ? 1 : -1; }
   STIMMENORT.forEach(function (ort) {
     holen(ort + 'liste.json?t=' + (frisch ? Date.now() : Math.floor(Date.now() / 864e5)), 'text', function (t) {
       var l; try { l = JSON.parse(t); } catch (e) { l = null; } offen--;
-      if (l && l.pakete) { if (frisch) { frisch = 0; stimmen.wo = {}; stimmen.pakete = []; stimmen.daten = {}; stimmen.reihe = []; stimmen.warten = {}; stimmen.kapitel = ''; } l.pakete.forEach(function (p) { var i, ab = 0, n = stimmen.pakete.length; stimmen.pakete.push({ url: ort + p[0], art: p[1], kapitel: p[2] }); for (i = 3; i < p.length; i += 2) { stimmen.wo[p[i]] = [n, ab, p[i + 1]]; ab += p[i + 1]; } }); stimmen.da = 2; } else if (!offen && stimmen.da === 1) { stimmen.da = -1; }
+      if (l && l.pakete) { if (frisch) { frisch = 0; stimmen.wo = {}; stimmen.pakete = []; stimmen.daten = {}; stimmen.reihe = []; stimmen.warten = {}; stimmen.kapitel = ''; } l.pakete.forEach(function (p) { var i, ab = 0, n = stimmen.pakete.length; stimmen.pakete.push({ url: ort + p[0], art: p[1], kapitel: p[2] }); for (i = 3; i < p.length; i += 2) { stimmen.wo[p[i]] = [n, ab, p[i + 1]]; ab += p[i + 1]; } stimmen.pakete[n].laenge = ab; }); stimmen.da = 2; } else if (!offen && stimmen.da === 1) { stimmen.da = -1; }
     });
   });
 }
 /* Ein Paket laden. Die letzten zwölf bleiben im Speicher, das sind höchstens sieben Megabyte */
 function paketHolen(n, danach) {
-  var d = stimmen.daten[n], w = stimmen.warten; if (d) { stimmen.reihe.splice(stimmen.reihe.indexOf(n), 1); stimmen.reihe.push(n); if (danach) { danach(d); } return; }
+  var d = stimmen.daten[n], w = stimmen.warten, p = stimmen.pakete[n]; if (d) { stimmen.reihe.splice(stimmen.reihe.indexOf(n), 1); stimmen.reihe.push(n); if (danach) { danach(d); } return; }
   if (w[n]) { if (danach) { w[n].push(danach); } return; } w[n] = danach ? [danach] : [];
-  holen(stimmen.pakete[n].url, 'arraybuffer', function (a) { var l = w[n]; delete w[n]; if (!a && !stimmen.frisch) { stimmen.frisch = 1; stimmenliste(1); } if (a && w === stimmen.warten) { stimmen.daten[n] = a; stimmen.reihe.push(n); if (stimmen.reihe.length > 12) { delete stimmen.daten[stimmen.reihe.shift()]; } } l.forEach(function (f) { f(a); }); });
+  holen(p.url, 'arraybuffer', function (a) { var l = w[n]; delete w[n]; if (a && a.byteLength !== p.laenge) { a = null; } if (!a && !stimmen.frisch) { stimmen.frisch = 1; stimmenliste(1); } if (a && w === stimmen.warten) { stimmen.daten[n] = a; stimmen.reihe.push(n); if (stimmen.reihe.length > 12) { delete stimmen.daten[stimmen.reihe.shift()]; } } l.forEach(function (f) { f(a); }); });
 }
 /* Beim Vorlesen: zu Beginn eines Kapitels alles dafür holen, damit niemand auf eine Stimme warten muss. Danach die Plaudereien dieser Welt, die Kapitel 91 bis 94 */
 function kapitelHolen() {

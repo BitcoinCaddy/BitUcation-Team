@@ -38,6 +38,9 @@ Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 
 - **Natürlichere Stimmen:** Alle Sätze sind neu gesprochen, mit dem Sprachmodell Qwen3-TTS statt Supertonic. Jede Figur hat eine eigene, erfundene Stimme bekommen, die nach einer Beschreibung in Worten entstanden ist. Nichts wird mehr künstlich höher gedreht.
 - **Natürliche Pausen:** Zwischen zwei Sätzen liegen jetzt 0,65 Sekunden, vorher waren es nur 0,37. Echte Vorleser machen im Mittel 0,67. Auch an Kommas bleibt etwas mehr Luft.
+- **Zahlen richtig gesprochen:** Quibu sagt jetzt „Eins ist kleiner als zwölf“ und Zwick „tausendeinhundert Schritte“. Beides war vorher falsch.
+- **Neue Stimmen kommen sofort an:** Kennt ein Browser noch die Liste von gestern, holt sich das Spiel von selbst die neue.
+- **„Gespräche vorlesen“ vor dem Start** schaltet ab 10 Jahren wirklich nur die Gespräche ein. Bei 6 bis 9 liest das Spiel weiter alles vor.
 
 ## Neu in Version 4.3
 

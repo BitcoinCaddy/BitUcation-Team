@@ -690,7 +690,7 @@ async function groessen() {
 /* ---------- vorlesen ---------- */
 /* Ein kleiner Webserver: das Spiel und daneben die Stimmen, wie auf der echten Seite. ohne: diese Dateien fehlen. veraltet: Der Browser hat noch die Liste von gestern im Speicher */
 async function webserver(spiel, ohne, veraltet) {
-  const s = http.createServer((q, r) => { const n = decodeURIComponent(q.url.split('?')[0]).slice(1), d = n ? pfad.join(__dirname, n) : spiel; if (n && (!/^stimmen(-ab15)?\/[\w-]+\.(json|mp3)$/.test(n) || !fs.existsSync(d) || (ohne && ohne.test(n)))) { r.statusCode = 404; r.end(); return; } r.setHeader('Content-Type', n ? (/json$/.test(n) ? 'application/json' : 'audio/mpeg') : 'text/html; charset=utf-8'); r.end(veraltet && /json$/.test(n) && !/t=\d{9}/.test(q.url) ? fs.readFileSync(d, 'utf8').replace(/\.mp3/g, '-alt.mp3') : fs.readFileSync(d)); });
+  const s = http.createServer((q, r) => { const n = decodeURIComponent(q.url.split('?')[0]).slice(1); if (/-alt\.mp3$/.test(n)) { r.setHeader('Content-Type', 'text/html'); r.end('<!DOCTYPE html>So antwortet WordPress, wenn eine Datei fehlt'); return; } const d = n ? pfad.join(__dirname, n) : spiel; if (n && (!/^stimmen(-ab15)?\/[\w-]+\.(json|mp3)$/.test(n) || !fs.existsSync(d) || (ohne && ohne.test(n)))) { r.statusCode = 404; r.end(); return; } r.setHeader('Content-Type', n ? (/json$/.test(n) ? 'application/json' : 'audio/mpeg') : 'text/html; charset=utf-8'); r.end(veraltet && /json$/.test(n) && !/t=\d{9}/.test(q.url) ? fs.readFileSync(d, 'utf8').replace(/\.mp3/g, '-alt.mp3') : fs.readFileSync(d)); });
   await new Promise((r) => s.listen(0, '127.0.0.1', r)); s.adresse = 'http://127.0.0.1:' + s.address().port + '/'; return s;
 }
 async function vorlesen() {
