@@ -141,16 +141,20 @@ function szeneLaeuft() { return !!(szene && szene.an); }
 function schenke(l) { (l || []).forEach(function (g) { nimmAuf(g[0], g[1]); plus(g[0], g[1]); }); }
 /* true: Die Geschichte soll noch warten */
 function szeneTick() {
-  var k, w; if (szene && szene.nachspiel) { return true; } k = szeneOffen(); if (!k) { if (szene) { w = szene.danach; szene = null; gegnerWeg(); if (w) { naechster(); return true; } } return false; }
+  var k, w; if (szene && szene.nachspiel) { if (szene.nachspiel === 2) { szeneEnde(); } return true; } k = szeneOffen(); if (!k) { if (szene) { w = szene.danach && szene.key === szeneKey(); szene = null; gegnerWeg(); if (w) { naechster(); return true; } } return false; }
   if (!szene || szene.key !== szeneKey()) { if (k.wann === 'ende' || (k.wann && !k.wann())) { return false; } szeneLos(k); return true; }
   if (szene.an && !gegner.some(function (g) { return g.geschichte && !g.helfer; })) { szeneGewonnen(k); } return true;
 }
 function szeneLos(k, danach) { gegnerWeg(); szene = { key: szeneKey(), an: false, danach: danach, gesamt: 0, besiegt: 0 }; D().hp = maxLeben(); if (k.nacht) { spiel.uhr = 21.3; } ton('nein'); wackeln(0.15); rede(k.vor, function () { schenke(k.gibt); if (szene) { aufstellen(k); } }); }
 function aufstellen(k) { szene.an = true; szene.gesamt = szene.besiegt = 0; k.gegner.forEach(function (g) { var o = g[3]; szene.gesamt += g[1]; gegnerUm(g[0], o ? o[0] : ich.x, o ? o[1] : ich.z, g[1], g[2], { geschichte: 1, wacht: o ? 1 : 0 }, o ? undefined : ich.y); }); hudStand.ziel = null; }
 function szeneGewonnen(k) {
-  var w = szene, d = D(); szene.an = false; szene.nachspiel = 1; gegnerWeg(); (d.szenen || (d.szenen = {}))[w.key] = 1; d.nachsicht = Math.max(0, (d.nachsicht || 0) - 1); kampfStand.spawn = 30; hudStand.ziel = null; if (k.uhr) { spiel.uhr = k.uhr; }
-  warte(800, function () { ton('fest'); rede(k.nach, function () { schenke(k.lohn); szene = null; speichern(); if (w.danach) { naechster(); } }); });
+  var w = szene, d = D(); szene.an = false; szene.nachspiel = 1; gegnerWeg(); (d.szenen || (d.szenen = {}))[w.key] = 1; d.lohn = w.key; d.nachsicht = Math.max(0, (d.nachsicht || 0) - 1); kampfStand.spawn = 30; hudStand.ziel = null; if (k.uhr) { spiel.uhr = k.uhr; }
+  warte(800, function () { ton('fest'); w.nachspiel = 2; rede(k.nach, szeneEnde); });
 }
+/* Nach dem Schlussgespräch. Kommt ein anderes Gespräch dazwischen, ruft szeneTick das hier auf, so geht es immer genau einmal weiter */
+function szeneEnde() { var w = szene; if (!w) { return; } lohnGeben(); szene = null; speichern(); if (w.danach && w.key === szeneKey()) { naechster(); } }
+/* Die Belohnung gibt es genau einmal. Wer das Spiel im Gespräch nach dem Kampf verlässt, bekommt sie beim Weiterspielen */
+function lohnGeben() { var k = KAMPF[D().lohn]; D().lohn = 0; if (k) { schenke(k.lohn); } }
 function szeneZiel() {
   var k = KAMPF[szene.key], a = k.gegner[0][0], d = GEGNER[a], g = null, m = 99; gegner.forEach(function (q) { var w = abstand(q.x, q.z); if (q.geschichte && !q.helfer && w < m) { m = w; g = q; } });
   return { text: k.ziel, bild: 'g_' + a, stand: d.boss || d.doppelt ? null : [szene.besiegt, szene.gesamt], wo: g && (m > 4 || d.getarnt && !g.wach) ? [g.x, g.y, g.z, 1.5 + (GEGNER[g.art].gross || 1)] : null };

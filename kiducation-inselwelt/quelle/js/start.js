@@ -99,13 +99,13 @@ function wetterTick(dt) {
 /* ---------- Startbildschirm ---------- */
 function weltLicht() { leeren(sonnig); lichtOffen = null; lichtRechnen(0, W - 1, 0, T - 1); netzMerken(0, W - 1, 0, T - 1); netzeNachbauen(true); }
 function spielNeu(n) {
-  kamera.fahrt = null; gegnerWeg(); spiel.insel = n || 0;
+  kamera.fahrt = null; szene = null; gegnerWeg(); spiel.insel = n || 0;
   weltNeu(); tasche = {}; leiste = []; gewaehlt = null; truhen = INSEL().truhen(); andere = {}; wecker = []; teilchen = []; arbeit = null; vorhaben = null; flott = 0; geld.art = null; geld.kassen = {}; geld.stufe = 1; geld.verlauf = []; geld.glas = 0; geld.buch = 0; wetter.ziel = wetter.sturm = 0;
   spiel.tag = 1; spiel.uhr = 8.5; spiel.frei = false; spiel.kapitel = 0; spiel.schritt = 0; spiel.daten = {}; spiel.schritte = 0; spiel.wegschritte = 0; spiel.tausche = 0; spiel.kaeufe = 0; spiel.gesetzt = 0; spiel.wuchs = []; spiel.nachwuchs = []; spiel.gelernt = []; spiel.entdeckt = {}; spiel.uhrSteht = false; spiel.nachMitternacht = false;
   raketenflug = null; ich.unsichtbar = 0; fracht = suche = blitzlauf = netzSturm = fahrt = null; dinge3d = []; reitenAus(); hinstellen(ich, INSEL().start[0], INSEL().start[1]); ich.dreh = ich.zielDreh = 0; ich.hand = ''; schnitt.modus = 0; schnittStand = ''; taschenNeu = true;
 }
 function losSpielen(neu) {
-  if (spiel.vorlesen || musikWunsch) { tonGeraet(); } leseStand.ziel = ''; startAn = false; startSchritt = ''; spiel.an = true; document.getElementById('welt').classList.toggle('w-frei', !!spiel.frei); spiel.pause = false; document.getElementById('welt').classList.remove('w-amstart'); leer(ui.start); ui.start.style.display = 'none'; schutzSetzen(); raketeAufstellen(); leuteBauen(); if (!neu) { leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); } weltLicht(); kamera.zielDreh = 0; anzeigeNeu(); schnittPruefen(ich.x, ich.y, ich.z, true); bild.focus({ preventScroll: true }); geschichteLos(neu); if (neu) { speichern(); }
+  if (spiel.vorlesen || musikWunsch) { tonGeraet(); } leseStand.ziel = ''; startAn = false; startSchritt = ''; spiel.an = true; document.getElementById('welt').classList.toggle('w-frei', !!spiel.frei); spiel.pause = false; document.getElementById('welt').classList.remove('w-amstart'); leer(ui.start); ui.start.style.display = 'none'; schutzSetzen(); raketeAufstellen(); leuteBauen(); if (!neu) { leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); } weltLicht(); kamera.zielDreh = 0; anzeigeNeu(); schnittPruefen(ich.x, ich.y, ich.z, true); bild.focus({ preventScroll: true }); geschichteLos(neu); if (D().lohn) { lohnGeben(); } if (neu) { speichern(); }
 }
 function zumAnfang() { fensterZu(true); redeZu(); spiel.an = false; startAn = true; karteAn = false; schnitt.modus = 0; schnittStand = ''; spielNeu(); leuteBauen(); weltLicht(); startZeigen(); }
 function startZeigen() {

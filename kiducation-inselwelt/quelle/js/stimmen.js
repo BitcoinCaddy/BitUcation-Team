@@ -5,6 +5,8 @@
    hintereinander, die Gruppe sagt, für wen: a alle, k nur 6 bis 9, g ab 10, e nur ab 15. Die Sätze ab 15 liegen im Ordner stimmen-ab15/.
    Gebaut wird der Ordner mit werkzeug/stimmen_sammeln.js und werkzeug/stimmen_sprechen.py, siehe UEBERGABE.md. */
 var STIMMENORT = (document.documentElement.getAttribute('data-stimmen') || 'stimmen/' + (MIT_KAMPF ? ' stimmen-ab15/' : '')).split(' ').filter(function (o) { return o !== '-'; }), stimmen = { da: 0, wo: {}, pakete: [], daten: {}, reihe: [], warten: {}, kapitel: '' };
+/* Kommt an die Adresse der Liste, damit der Browser keine veraltete aus dem Speicher nimmt. Das WordPress-Plugin gibt eine Marke mit, die sich mit den Stimmen ändert. Sonst gilt der Tag */
+var STIMMENSTAND = document.documentElement.getAttribute('data-stand') || Math.floor(Date.now() / 864e5);
 /* liest: was gerade vorgelesen wird, { l: Rest der Teile, stopp: hält das laufende Stück an } */
 var liest = null, stimme = null, geraetKann = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
 
@@ -26,7 +28,7 @@ function holen(name, art, danach) {
 function stimmenliste(frisch) {
   if ((stimmen.da && !frisch) || !/^http/.test(window.location.protocol)) { return; } var offen = STIMMENORT.length; if (!frisch) { stimmen.da = offen ? 1 : -1; }
   STIMMENORT.forEach(function (ort) {
-    holen(ort + 'liste.json?t=' + (frisch ? Date.now() : Math.floor(Date.now() / 864e5)), 'text', function (t) {
+    holen(ort + 'liste.json?t=' + (frisch ? Date.now() : STIMMENSTAND), 'text', function (t) {
       var l; try { l = JSON.parse(t); } catch (e) { l = null; } offen--;
       if (l && l.pakete) { if (frisch) { frisch = 0; stimmen.wo = {}; stimmen.pakete = []; stimmen.daten = {}; stimmen.reihe = []; stimmen.warten = {}; stimmen.kapitel = ''; } l.pakete.forEach(function (p) { var i, ab = 0, n = stimmen.pakete.length; stimmen.pakete.push({ url: ort + p[0], art: p[1], kapitel: p[2] }); for (i = 3; i < p.length; i += 2) { stimmen.wo[p[i]] = [n, ab, p[i + 1]]; ab += p[i + 1]; } stimmen.pakete[n].laenge = ab; }); stimmen.da = 2; } else if (!offen && stimmen.da === 1) { stimmen.da = -1; }
     });

@@ -12,7 +12,9 @@ function uebersMeer(wo) { var o; if (spiel.insel !== 2 || !wo || ich.reitet || k
 /* Wo steht der Pfeil? Leute laufen herum, Orte sind fest */
 function zielOrt(wo) { var l; if (!wo) { return null; } if (typeof wo === 'string') { l = leuteFinden(wo); return l ? [l.px, l.py + (l.wer.gross ? 2.9 : 2.6), l.pz] : null; } return [wo[0] + 0.5, wo[1] + (wo[3] === undefined ? 2.4 : wo[3]), wo[2] + 0.5]; }
 function naechster() {
-  var k = szeneOffen(); if (k && k.wann === 'ende' && !szene) { szeneLos(k, true); return; }
+  /* Während eines Kampfes wartet die Geschichte, auch wenn man dabei mit jemandem redet. Sonst käme das nächste Gespräch dem Schlussgespräch in die Quere */
+  if (szene && szene.key === szeneKey()) { szene.danach = true; return; }
+  var k = szeneOffen(); if (k && k.wann === 'ende') { szeneLos(k, true); return; }
   spiel.schritt++; if (KAPITEL[spiel.kapitel] && spiel.schritt >= KAPITEL[spiel.kapitel].schritte.length) { spiel.kapitel++; spiel.schritt = 0; if (KAPITEL[spiel.kapitel]) { kapitelBanner(); } }
   losgehen(); hudStand.ziel = null;
 }

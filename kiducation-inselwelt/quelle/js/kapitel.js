@@ -123,7 +123,8 @@ var BETTSCHRITT = {
   bett: ['Bau dir ein Bett', 'bett', 'Stell dich an die Werkbank. Ein Bett braucht vier Bretter und drei Knäuel Wolle.']
 };
 /* Wo gibt es gerade etwas zu verdienen? Erst Äpfel pflücken, dann einen ganzen Schwung zu Ada bringen */
-function kasseHat(id) { return (geld.kassen[id] || 0) >= 2; }
+/* Reicht die Kasse für das Erste auf der Einkaufsliste, zum heutigen Preis? */
+function kasseHat(id) { return (geld.kassen[id] || 0) >= Math.max(2, preis(LADEN[id].kauft[0][2])); }
 function verdienstZiel() {
   var a = leuteFinden('ada'), o; if (kasseHat('ada')) { if (habe('apfel') >= (a && abstand(a.x, a.z) < 7 ? 3 : 9)) { return 'ada'; } o = apfelbaum(); if (o) { return o; } }
   if (kasseHat('wolle')) { return habe('blume') >= 5 ? 'wolle' : blumeNah(); } return bettOrt();

@@ -70,10 +70,11 @@ function bitu_insel_spiel() {
 		ob_end_clean();
 	}
 	$stimmen = bitu_insel_stimmen_orte();
-	$marke   = '"' . md5( BITU_INSEL_VERSION . filemtime( $datei ) . filesize( $datei ) . $stimmen ) . '"';
+	$stand   = bitu_insel_stimmen_marke();
+	$marke   = '"' . md5( BITU_INSEL_VERSION . filemtime( $datei ) . filesize( $datei ) . $stimmen . $stand ) . '"';
 	status_header( 200 );
 	header( 'Content-Type: text/html; charset=utf-8' );
-	header( 'Cache-Control: public, max-age=600' );
+	header( 'Cache-Control: no-cache' ); /* behalten ja, aber jedes Mal kurz nachfragen. Hat sich nichts geändert, kostet das nur ein paar Byte */
 	header( 'ETag: ' . $marke );
 	header( 'Vary: Accept-Encoding' );
 	header_remove( 'Pragma' );
@@ -83,7 +84,7 @@ function bitu_insel_spiel() {
 		status_header( 304 );
 		exit;
 	}
-	$text = str_replace( '<html lang="de">', '<html lang="de" data-stimmen="' . esc_attr( $stimmen ) . '">', file_get_contents( $datei ) );
+	$text = str_replace( '<html lang="de">', '<html lang="de" data-stimmen="' . esc_attr( $stimmen ) . '" data-stand="' . esc_attr( $stand ) . '">', file_get_contents( $datei ) );
 	/* Gepackt ist die Seite nur ein Drittel so groß. Ist das schon am Server eingestellt, macht der es */
 	$packt = isset( $_SERVER['HTTP_ACCEPT_ENCODING'] ) && false !== strpos( $_SERVER['HTTP_ACCEPT_ENCODING'], 'gzip' );
 	if ( $packt && function_exists( 'gzencode' ) && ! ini_get( 'zlib.output_compression' ) && ! headers_sent() ) {
@@ -132,6 +133,19 @@ function bitu_insel_stimmen_orte() {
 		}
 	}
 	return $orte ? implode( ' ', $orte ) : '-';
+}
+/* Ändert sich, sobald andere Stimmen auf dem Server liegen. Damit fragt das Spiel gleich nach der neuen Liste.
+   Viele Server lassen den Browser Dateien sonst wochenlang behalten, dann wären nach einem Update noch die alten Stimmen zu hören */
+function bitu_insel_stimmen_marke() {
+	list( $pfad ) = bitu_insel_lager();
+	$marke        = '';
+	foreach ( array( $pfad, WP_PLUGIN_DIR . '/bitucation-insel-stimmen/' ) as $wo ) {
+		foreach ( array( 'stimmen', 'stimmen-ab15' ) as $ordner ) {
+			$datei  = $wo . $ordner . '/liste.json';
+			$marke .= is_file( $datei ) ? filemtime( $datei ) . '-' . filesize( $datei ) . ' ' : '- ';
+		}
+	}
+	return substr( md5( $marke ), 0, 10 );
 }
 /* Was noch fehlt, die Inhaltslisten zuletzt: Erst wenn sie da sind, benutzt das Spiel den Ordner */
 function bitu_insel_stimmen_offen() {
