@@ -249,6 +249,16 @@ def snake(self, x):
     return s.add_(x)
 
 
+def kacheln(rechne, x, faktor, stueck, vor):
+    """Kleine Stücke nacheinander, damit alles in den schnellen Zwischenspeicher des Prozessors passt. Jeder Wert hängt nur von seiner Vergangenheit ab,
+    darum genügen „vor“ Werte Anlauf und das Ergebnis ist genau dasselbe"""
+    y = []
+    for a in range(0, x.shape[-1], stueck):
+        l = min(vor, a)
+        y.append(rechne(x[..., a - l:a + stueck])[..., l * faktor:])
+    return torch.cat(y, -1)
+
+
 class Tonwerk:
     """Macht aus Codes Ton, je Prozess auf einem Kern. Sätze derselben Stimme laufen hintereinander, das spart den Anlauf"""
 
@@ -259,15 +269,26 @@ class Tonwerk:
         torch.set_num_threads(kerne)
         self.d = Qwen3TTSTokenizer.from_pretrained(os.path.join(modell, 'speech_tokenizer')).model.decoder.to(torch.float32).eval()
 
+    def ton(self, codes):
+        d = self.d
+        x = d.pre_transformer(inputs_embeds=d.pre_conv(d.quantizer.decode(codes)).transpose(1, 2)).last_hidden_state.permute(0, 2, 1)
+        for stufe in d.upsample:
+            for b in stufe:
+                x = b(x)
+        x = d.decoder[1](d.decoder[0](x))
+        x = kacheln(d.decoder[2], x, 5, 200, 20)
+        x = kacheln(d.decoder[3], x, 4, 512, 25)
+        return kacheln(lambda s: d.decoder[6](d.decoder[5](d.decoder[4](s))), x, 3, 1024, 40).clamp(-1, 1)
+
     @torch.no_grad()
-    def __call__(self, liste, vor=None, stueck=200):
+    def __call__(self, liste, vor=None, stueck=600):
         """vor: Codes der Sprechprobe als Anlauf"""
         vor = vor[-25:].long() if vor is not None else torch.zeros(0, 16, dtype=torch.long)
         alles = torch.cat([vor] + [c.long() for c in liste]).clamp(min=0)
         y, a = [], 0
         while a < alles.shape[0]:
             e, l = min(a + stueck, alles.shape[0]), min(25, a)
-            y.append(self.d(alles[a - l:e].T[None])[0, 0, l * STUECK:])
+            y.append(self.ton(alles[a - l:e].T[None])[0, 0, l * STUECK:])
             a = e
         return [t.numpy() for t in torch.cat(y)[vor.shape[0] * STUECK:].split([c.shape[0] * STUECK for c in liste])]
 

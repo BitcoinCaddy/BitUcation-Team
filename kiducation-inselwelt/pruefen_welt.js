@@ -688,9 +688,9 @@ async function groessen() {
 }
 
 /* ---------- vorlesen ---------- */
-/* Ein kleiner Webserver: das Spiel und daneben die Stimmen, wie auf der echten Seite. ohne: diese Dateien fehlen */
-async function webserver(spiel, ohne) {
-  const s = http.createServer((q, r) => { const n = decodeURIComponent(q.url.split('?')[0]).slice(1), d = n ? pfad.join(__dirname, n) : spiel; if (n && (!/^stimmen(-ab15)?\/[\w-]+\.(json|mp3)$/.test(n) || !fs.existsSync(d) || (ohne && ohne.test(n)))) { r.statusCode = 404; r.end(); return; } r.setHeader('Content-Type', n ? (/json$/.test(n) ? 'application/json' : 'audio/mpeg') : 'text/html; charset=utf-8'); r.end(fs.readFileSync(d)); });
+/* Ein kleiner Webserver: das Spiel und daneben die Stimmen, wie auf der echten Seite. ohne: diese Dateien fehlen. veraltet: Der Browser hat noch die Liste von gestern im Speicher */
+async function webserver(spiel, ohne, veraltet) {
+  const s = http.createServer((q, r) => { const n = decodeURIComponent(q.url.split('?')[0]).slice(1), d = n ? pfad.join(__dirname, n) : spiel; if (n && (!/^stimmen(-ab15)?\/[\w-]+\.(json|mp3)$/.test(n) || !fs.existsSync(d) || (ohne && ohne.test(n)))) { r.statusCode = 404; r.end(); return; } r.setHeader('Content-Type', n ? (/json$/.test(n) ? 'application/json' : 'audio/mpeg') : 'text/html; charset=utf-8'); r.end(veraltet && /json$/.test(n) && !/t=\d{9}/.test(q.url) ? fs.readFileSync(d, 'utf8').replace(/\.mp3/g, '-alt.mp3') : fs.readFileSync(d)); });
   await new Promise((r) => s.listen(0, '127.0.0.1', r)); s.adresse = 'http://127.0.0.1:' + s.address().port + '/'; return s;
 }
 async function vorlesen() {
@@ -733,6 +733,10 @@ async function vorlesen() {
       const s = await webserver(PROBE), p = await seite(900, 640, { adresse: s.adresse, laeuft: 1 }); await bis(p, 'stimmen.da===2', 5); await p.click('text=Neues Abenteuer'); await p.click('.w-alter-e'); await p.click('.w-insel-0'); soll(/Gespräche vorlesen: aus/.test(await p.locator('.w-figurwahl').innerText()), 'Für Erwachsene ist Vorlesen von selbst an'); await p.click('text=Los geht'); await ev(p, 'redeZu()');
       soll(await bis(p, 'mu&&mu.satz&&mu.aus.gain.value>MUSIK_LAUT*0.8', 12), 'Die Musik fängt nicht an'); await ev(p, "vorlesen([['zwick','Dein Floß ist leider Kleinholz. Aber keine Sorge: Auf der Muschelinsel hilft man sich.']])"); await pause(p, 1500); soll(await ev(p, 'mu.aus.gain.value<MUSIK_LAUT*0.5'), 'Beim Lesen wird die Musik nicht leiser'); await ev(p, 'schweig()'); soll(await bis(p, 'mu.aus.gain.value>MUSIK_LAUT*0.8', 6), 'Nach dem Lesen bleibt die Musik leise');
       await ev(p, 'menueZeigen()'); await p.click('text=Ton und Vorlesen'); await p.click('.w-schalter:has-text("Musik")'); soll(await bis(p, 'mu.aus.gain.value<0.01', 5), 'Die Musik lässt sich nicht abschalten'); soll(await ev(p, "wunsch('lied',true)===false&&laut"), 'Der Wunsch ohne Musik wird nicht gemerkt'); await p.click('.w-schalter:has-text("Musik")'); await p.click('.w-schalter:has-text("Töne")'); soll(await ev(p, '!laut&&musikWunsch') && await bis(p, 'mu.aus.gain.value>MUSIK_LAUT*0.8', 12), 'Die Musik spielt nicht allein, ohne Töne'); await zu(p); s.close();
+    })(),
+    (async () => { /* Gerade kamen neue Stimmen auf den Server, der Browser kennt aber noch die alte Liste */
+      const s = await webserver(PROBE, null, true), p = await seite(900, 640, { adresse: s.adresse, laeuft: 1 }); await bis(p, 'stimmen.da===2', 5); await p.click('text=Neues Abenteuer'); await p.click('.w-alter-k'); await p.click('.w-insel-0'); await p.click('text=Los geht'); soll(await bis(p, '!/-alt/.test(stimmen.pakete[0].url)', 8), 'Eine veraltete Liste wird nicht erneuert');
+      await ev(p, 'schweig()'); await ev(p, spur); await ev(p, "vorlesen([['zwick','Ich bin Zwick.']])"); soll(await bis(p, '__spur.length>0', 5) && await ev(p, '/^Aufnahme/.test(__spur[0])'), 'Trotz frischer Liste spricht das Gerät'); await zu(p); s.close();
     })(),
     ...[[/liste/, 'ohne den Ordner', -1], [/mp3$/, 'ohne die Pakete', 2]].map(async ([ohne, name, stand]) => { /* Fehlt etwas, läuft das Spiel trotzdem */
       const s = await webserver(PROBE, ohne), p = await seite(900, 640, { adresse: s.adresse, laeuft: 1 }); soll(await bis(p, 'stimmen.da===' + stand, 5), name + ': falscher Stand ' + await ev(p, 'stimmen.da')); await p.click('text=Neues Abenteuer'); await p.click('.w-alter-k'); await p.click('.w-insel-0'); soll((await p.locator('.w-figurwahl >> text=/^Gespräche vorlesen/').count() === 1) === (stand === 2), name + ': Schalter zum Vorlesen passt nicht'); await p.click('text=Los geht');

@@ -21,13 +21,13 @@ function holen(name, art, danach) {
   var x = new XMLHttpRequest(); try { x.open('GET', name); x.responseType = art; } catch (e) { danach(null); return; }
   x.onload = function () { danach(x.status === 200 || (x.status === 0 && x.response) ? x.response : null); }; x.onerror = x.ontimeout = function () { danach(null); }; try { x.send(); } catch (f) { danach(null); }
 }
-/* Höchstens einen Tag alt, denn die Namen der Pakete ändern sich mit ihrem Inhalt */
-function stimmenliste() {
-  if (stimmen.da || !/^http/.test(window.location.protocol)) { return; } var offen = STIMMENORT.length; stimmen.da = offen ? 1 : -1;
+/* Höchstens einen Tag alt, denn die Namen der Pakete ändern sich mit ihrem Inhalt. Fehlt eines, gibt es wohl gerade neue Stimmen: dann die Liste einmal frisch holen */
+function stimmenliste(frisch) {
+  if ((stimmen.da && !frisch) || !/^http/.test(window.location.protocol)) { return; } var offen = STIMMENORT.length; if (!frisch) { stimmen.da = offen ? 1 : -1; }
   STIMMENORT.forEach(function (ort) {
-    holen(ort + 'liste.json?t=' + Math.floor(Date.now() / 864e5), 'text', function (t) {
+    holen(ort + 'liste.json?t=' + (frisch ? Date.now() : Math.floor(Date.now() / 864e5)), 'text', function (t) {
       var l; try { l = JSON.parse(t); } catch (e) { l = null; } offen--;
-      if (l && l.pakete) { l.pakete.forEach(function (p) { var i, ab = 0, n = stimmen.pakete.length; stimmen.pakete.push({ url: ort + p[0], art: p[1], kapitel: p[2] }); for (i = 3; i < p.length; i += 2) { stimmen.wo[p[i]] = [n, ab, p[i + 1]]; ab += p[i + 1]; } }); stimmen.da = 2; } else if (!offen && stimmen.da === 1) { stimmen.da = -1; }
+      if (l && l.pakete) { if (frisch) { frisch = 0; stimmen.wo = {}; stimmen.pakete = []; stimmen.daten = {}; stimmen.reihe = []; stimmen.warten = {}; stimmen.kapitel = ''; } l.pakete.forEach(function (p) { var i, ab = 0, n = stimmen.pakete.length; stimmen.pakete.push({ url: ort + p[0], art: p[1], kapitel: p[2] }); for (i = 3; i < p.length; i += 2) { stimmen.wo[p[i]] = [n, ab, p[i + 1]]; ab += p[i + 1]; } }); stimmen.da = 2; } else if (!offen && stimmen.da === 1) { stimmen.da = -1; }
     });
   });
 }
@@ -35,7 +35,7 @@ function stimmenliste() {
 function paketHolen(n, danach) {
   var d = stimmen.daten[n], w = stimmen.warten; if (d) { stimmen.reihe.splice(stimmen.reihe.indexOf(n), 1); stimmen.reihe.push(n); if (danach) { danach(d); } return; }
   if (w[n]) { if (danach) { w[n].push(danach); } return; } w[n] = danach ? [danach] : [];
-  holen(stimmen.pakete[n].url, 'arraybuffer', function (a) { var l = w[n]; delete w[n]; if (a) { stimmen.daten[n] = a; stimmen.reihe.push(n); if (stimmen.reihe.length > 12) { delete stimmen.daten[stimmen.reihe.shift()]; } } l.forEach(function (f) { f(a); }); });
+  holen(stimmen.pakete[n].url, 'arraybuffer', function (a) { var l = w[n]; delete w[n]; if (!a && !stimmen.frisch) { stimmen.frisch = 1; stimmenliste(1); } if (a && w === stimmen.warten) { stimmen.daten[n] = a; stimmen.reihe.push(n); if (stimmen.reihe.length > 12) { delete stimmen.daten[stimmen.reihe.shift()]; } } l.forEach(function (f) { f(a); }); });
 }
 /* Beim Vorlesen: zu Beginn eines Kapitels alles dafür holen, damit niemand auf eine Stimme warten muss. Danach die Plaudereien dieser Welt, die Kapitel 91 bis 94 */
 function kapitelHolen() {
@@ -69,10 +69,11 @@ function leserWeiter(leser) {
   paketHolen(e[0], function (a) { if (fertig || liest !== leser) { return; } fertig = true; if (a) { stueckLiest(leser, t, a.slice(e[1], e[1] + e[2])); } else { geraetLiest(leser, t); } });
   if (!fertig) { window.setTimeout(function () { if (!fertig && liest === leser) { fertig = true; geraetLiest(leser, t); } }, stimme ? 5000 : 20000); } /* ohne Ersatzstimme lohnt sich mehr Geduld */
 }
+/* Pause nach jedem Satz: Mit der Stille in der Aufnahme sind das 0,65 Sekunden, so lange wie bei echten Vorlesern. Nach einem Ausruf ist sie kürzer */
 function stueckLiest(leser, t, daten) {
   var p = ak.decodeAudioData(daten, function (b) {
     var s, g, npc; if (liest !== leser) { return; } s = ak.createBufferSource(); g = ak.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(ak.destination);
-    s.onended = function () { window.setTimeout(function () { leserWeiter(leser); }, leser.l.length ? 220 : 0); }; leser.stopp = function () { s.onended = null; g.gain.setTargetAtTime(0, ak.currentTime, 0.02); s.stop(ak.currentTime + 0.12); };
+    s.onended = function () { window.setTimeout(function () { leserWeiter(leser); }, !leser.l.length ? 0 : t[1].length < 14 ? 260 : 500); }; leser.stopp = function () { s.onended = null; g.gain.setTargetAtTime(0, ak.currentTime, 0.02); s.stop(ak.currentTime + 0.12); };
     s.start(); satzZeigen(t[1]); npc = redeOffen && redeOffen.npc; if (npc && npc.id === t[0]) { npc.redetBis = zeit + b.duration; }
   }, function () { if (liest === leser) { geraetLiest(leser, t); } }); if (p && p['catch']) { p['catch'](function () { }); }
 }

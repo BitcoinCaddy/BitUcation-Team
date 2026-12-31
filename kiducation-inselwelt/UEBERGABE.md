@@ -1,6 +1,6 @@
 # KidUcation Inselwelt: Übergabe
 
-„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 30.12.2026, Version 4.2. **Es ist noch nicht live.**
+„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 31.12.2026, Version 4.4. Die volle Fassung läuft unter **bitucation.com/insel/**, dort am 31.12. noch in Version 4.2 und ohne die gesprochenen Stimmen. Die Kinderfassung ist noch nicht live.
 
 Es ist eine Blockwelt zum Abbauen und Bauen, von schräg oben gesehen und Feld für Feld begehbar. Auf der **Muschelinsel** erlebt man, warum Menschen Geld erfunden haben. Auf der **Papageieninsel** geht es darum, wie man damit umgeht. Die **Schildkröteninsel** zeigt, wie Bank, Versicherung und Zentralbank funktionieren. In der **Sternenwelt** gibt es ein Geld ohne Chef, das Bitcoin ähnelt. Zwischen den Inseln fährt ein Boot, zu den Sternen fliegt eine Rakete.
 
@@ -33,6 +33,18 @@ Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 3. Zeig mir, wie du die Fassung ohne Kämpfe auf der Kinderseite einbauen würdest: Adresse, Knopf auf der Startseite, Absatz auf der Elternseite, Satz für den Datenschutz. Stell erst live, wenn ich Ja sage.
 4. Führ mich danach Schritt für Schritt durch das Installieren des WordPress-Plugins auf bitucation.com und das Einfügen der Kachel auf der Tools-Seite.
 ```
+
+## Neu in Version 4.4
+
+- **Natürlichere Stimmen:** Alle Sätze sind neu gesprochen, mit dem Sprachmodell Qwen3-TTS statt Supertonic. Jede Figur hat eine eigene, erfundene Stimme bekommen, die nach einer Beschreibung in Worten entstanden ist. Nichts wird mehr künstlich höher gedreht.
+- **Natürliche Pausen:** Zwischen zwei Sätzen liegen jetzt 0,65 Sekunden, vorher waren es nur 0,37. Echte Vorleser machen im Mittel 0,67. Auch an Kommas bleibt etwas mehr Luft.
+
+## Neu in Version 4.3
+
+- **Einstellen, was von selbst vorgelesen wird:** Im Menü gibt es den Punkt „Ton und Vorlesen“ mit Schaltern für Töne und Musik und drei Stufen: „Alles“, „Nur Gespräche“ und „Nichts“. Bei „Nichts“ liest das Spiel erst, wenn man auf den Lautsprecher tippt. Vor dem Start gibt es dafür einen Schalter „Gespräche vorlesen“.
+- **Der Lautsprecher hört beim zweiten Tippen auf.** Beim ersten Mal steht dabei, wo man das Vorlesen einstellt.
+- **Musik läuft auch ohne Töne.** Beides lässt sich einzeln ausschalten.
+- **Eigene Seite in WordPress:** links im Menü der Punkt „Insel-Spiel“ mit einer Palme. Dort stehen die Adresse des Spiels, der Knopf „Stimmen holen“ und der Shortcode für die Kachel. Der Hinweis auf der Plugin-Seite allein war zu leicht zu übersehen.
 
 ## Neu in Version 4.2
 
@@ -152,11 +164,11 @@ Im freien Spiel gibt es zwei Arten: „Alles ist da“ mit Blöcken ohne Ende un
 | `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.053 KB, komprimiert 334 KB) |
 | `fertig/bitucation/index.html` | volle Fassung für bitucation.com, ebenso groß |
 | `fertig/bitucation-insel.zip` | WordPress-Plugin mit der vollen Fassung und der Kachel |
-| `stimmen/` | gesprochene Sätze für alle, 42 MB in 128 Paketen, dazu `liste.json` und die Lizenz |
-| `stimmen-ab15/` | gesprochene Sätze, die es nur ab 15 gibt, 11 MB |
+| `stimmen/` | gesprochene Sätze für alle, 39 MB in 116 Paketen, dazu `liste.json` und die Lizenz |
+| `stimmen-ab15/` | gesprochene Sätze, die es nur ab 15 gibt, 10 MB |
 | `quelle/` | alle Quellen, nur hier etwas ändern |
 | `wordpress/` | Quellen des Plugins |
-| `werkzeug/` | sammelt alle Sätze des Spiels und lässt sie sprechen |
+| `werkzeug/` | sammelt alle Sätze des Spiels und lässt sie sprechen, in `stimmproben/` liegt die Stimme jeder Figur |
 | `webseite/kachel-tools-seite.html` | Kachel für bitucation.com/tools/, ein Schnipsel für ein Elementor-HTML-Widget. Das Bild steckt schon darin und liegt als `kachel-bild.webp` daneben |
 | `bauen_welt.py` | baut beide Fassungen und die Plugins, braucht nur Python 3 |
 | `pruefen_welt.js` | prüft alles, braucht Node und Playwright mit Chromium |
@@ -251,7 +263,7 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 - **Auf die Kinderseite kommt nur `fertig/kinderseite/`.** Der einzige Unterschied im Spiel ist der Schalter `MIT_KAMPF` in `grund.js`. Das Bauskript setzt ihn, von Hand ändert man dort nichts.
 - **Kein Chat, keine anderen Spieler, keine Käufe.**
 - **Musik nur selbst geschrieben.** Die Stimmung ist ruhiges Mittelalter wie in alten Rollenspielen. Melodien daraus zu übernehmen, wäre eine Urheberrechtsverletzung.
-- **Der Hinweis „Die Stimmen sind mit dem Computer erzeugt“ bleibt stehen**, im Spiel unter „Für Erwachsene“ und in `LIZENZ.txt`. Die Lizenz des Sprachmodells verlangt ihn.
+- **Der Hinweis „Die Stimmen sind mit dem Computer erzeugt“ bleibt stehen**, im Spiel unter „Für Erwachsene“ und in `LIZENZ.txt`.
 - **Nicht mit „Minecraft“ oder „Tibia“ werben.** Das sind geschützte Namen. „Blockwelt“ oder „Bauabenteuer“ sagt dasselbe.
 
 ## Live stellen
@@ -268,7 +280,7 @@ Erst die Kinderseite, dann bitucation.com. In der vollen Fassung steht nämlich,
 ### bitucation.com: volle Fassung
 
 1. **Plugin installieren:** In WordPress auf „Plugins → Installieren → Plugin hochladen“, `fertig/bitucation-insel.zip` auswählen, „Jetzt installieren“, dann „Aktivieren“. Das Spiel läuft danach unter `bitucation.com/insel/`. Eine Seite muss man dafür nicht anlegen.
-2. **Stimmen holen:** Auf der Plugin-Seite erscheint ein Hinweis mit dem Knopf „Stimmen holen“. Der Server lädt dann 53 MB aus dem öffentlichen Repository, prüft jede Datei und legt sie im Ordner `uploads/bitucation-insel` ab. Dort bleiben sie auch bei späteren Updates. **Der Branch auf GitHub darf nicht gelöscht werden**, solange er nicht in den Hauptzweig übernommen ist, sonst findet das Plugin die Stimmen nicht mehr. Klappt es nicht, installiert man stattdessen `bitucation-insel-stimmen.zip` als zweites Plugin. Das ZIP ist zu groß fürs Git, `python3 bauen_welt.py` schreibt es nach `fertig/`.
+2. **Stimmen holen:** Links im Menü von WordPress steht jetzt der Punkt **„Insel-Spiel“** mit einer Palme. Nach dem Aktivieren springt WordPress einmal von selbst dorthin. In der Karte „Die Stimmen zum Vorlesen“ auf „Stimmen holen“ drücken. Der Server lädt dann knapp 50 MB aus dem öffentlichen Repository, prüft jede Datei und legt sie im Ordner `uploads/bitucation-insel` ab. Dort bleiben sie auch bei späteren Updates. **Der Branch auf GitHub darf nicht gelöscht werden**, solange er nicht in den Hauptzweig übernommen ist, sonst findet das Plugin die Stimmen nicht mehr. Klappt es nicht, installiert man stattdessen `bitucation-insel-stimmen.zip` als zweites Plugin. Das ZIP ist zu groß fürs Git, `python3 bauen_welt.py` schreibt es nach `fertig/`.
 3. **Hinweise beachten:** Gibt es unter `/insel/` schon eine Seite oder einen Ordner, sagt das Plugin Bescheid. Eine andere Adresse geht mit einer Zeile in der `wp-config.php`, sie steht am Anfang der Plugin-Datei.
 4. **Kachel einfügen:** Die Seite „Tools“ in Elementor öffnen, zwischen Einleitung und Filterleiste das Widget „Shortcode“ ziehen und `[insel_kachel]` eintragen. Danach im Plugin WP Fastest Cache den Cache leeren, sonst sehen Besucher weiter die alte Seite. Erst einfügen, wenn das Spiel läuft. Ohne Shortcode geht es auch: den Inhalt von `webseite/kachel-tools-seite.html` in ein HTML-Widget kopieren.
 5. **Auch in der Liste darunter?** Die kleinen Kacheln dort entstehen offenbar von selbst aus den Unterseiten von „Tools“. Wer das Spiel auch dort sehen will, legt eine Unterseite an und fügt denselben Shortcode ein. Vorschlag: Titel „Die Insel ohne Geld“, Adresse `insel-ohne-geld`, Kategorie „Verstehen & Lernen“, Symbol 🏝️, Textauszug „Blockspiel ab 6: tauschen, bauen, forschen und dabei Geld verstehen.“ Ohne eigenen Auszug schneidet WordPress den ersten Text irgendwo ab.
@@ -278,7 +290,7 @@ Ohne Plugin geht es auch: `python3 bauen_welt.py --ordner bitucation insel` schr
 
 ### Datenschutz, für beide Seiten
 
-Ein Haus zu bauen, das beim Schließen verschwindet, wäre Quatsch. Deshalb legt das Spiel bis zu drei Spielstände im Browser des Geräts ab (Local Storage, Schlüssel `kiducation-inselwelt-1` bis `-3`, dazu `-ton`, `-musik` und `-lesen` für die Schalter). Übertragen wird nichts. Die Stimmen lädt das Spiel vom selben Server wie die Seite, fremde Adressen ruft es nie auf. Spielstände der einen Seite sieht die andere nicht. Entwurf für beide Datenschutzerklärungen, bitte prüfen lassen:
+Ein Haus zu bauen, das beim Schließen verschwindet, wäre Quatsch. Deshalb legt das Spiel bis zu drei Spielstände im Browser des Geräts ab (Local Storage, Schlüssel `kiducation-inselwelt-1` bis `-3`, dazu `-ton`, `-lied` und `-lesen` für die Einstellungen). Übertragen wird nichts. Die Stimmen lädt das Spiel vom selben Server wie die Seite, fremde Adressen ruft es nie auf. Spielstände der einen Seite sieht die andere nicht. Entwurf für beide Datenschutzerklärungen, bitte prüfen lassen:
 
 > Beim Spiel „Die Insel ohne Geld“ speichert dein Browser den Spielstand auf deinem Gerät (Local Storage), damit du später weiterspielen kannst. Diese Daten werden nicht an uns oder andere übertragen. Du kannst sie auf dem Startbildschirm des Spiels oder in den Browsereinstellungen löschen.
 
@@ -290,7 +302,7 @@ Immer in `quelle/` ändern, bauen, prüfen und dann **beide** Seiten aktualisier
 
 Ändert sich ein Text, passt seine Aufnahme nicht mehr. Das Spiel merkt das und nimmt für diesen Satz die Stimme des Geräts. `LAUT=1 node pruefen_welt.js vorlesen` zeigt, welche fehlen. So kommen sie dazu:
 
-1. **Einmal vorbereiten:** ein leerer Ordner `MODELLE`. Hinein kommen zwei Archive aus den Veröffentlichungen von github.com/k2-fsa/sherpa-onnx, beide entpackt: `sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` aus `tts-models` spricht, `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2` aus `asr-models` hört gegen. Dazu `pip install sherpa-onnx numpy soxr soundfile` und das Programm ffmpeg.
+1. **Einmal vorbereiten:** ein Ordner `MODELLE` mit zwei Unterordnern. `Qwen3-TTS-12Hz-1.7B-Base` spricht, das sind alle Dateien von https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base (4,5 GB). Den anderen gibt es bei den Veröffentlichungen von github.com/k2-fsa/sherpa-onnx unter `asr-models`: `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2` entpacken, er hört gegen. Dazu `pip install qwen-tts sherpa-onnx numpy soxr soundfile` und das Programm ffmpeg. In einer Claude-Umgebung mit begrenztem Netz müssen dafür huggingface.co, cas-bridge.xethub.hf.co und us.aws.cdn.hf.co erlaubt sein.
 2. **Sätze einsammeln**, dauert zwei bis drei Minuten:
 
 ```bash
@@ -303,7 +315,7 @@ node werkzeug/stimmen_sammeln.js /tmp/probe.html 6
 
    Neue Sätze kommen in `werkzeug/saetze.json` dazu, alte bleiben stehen.
 
-3. **Sprechen und packen.** Was schon in den Paketen steckt, wird übernommen. Zehn neue Sätze dauern keine Minute:
+3. **Sprechen und packen.** Was schon in den Paketen steckt, wird übernommen. Ein paar neue Sätze dauern wenige Minuten, das meiste davon ist Laden:
 
 ```bash
 python3 werkzeug/stimmen_sprechen.py MODELLE /tmp/lager
@@ -315,7 +327,17 @@ python3 werkzeug/stimmen_sprechen.py MODELLE /tmp/lager --packen
 
 4. **Einchecken und hochladen.** Dann in `wordpress/stimmen-quelle.txt` die Nummer dieses Commits eintragen, noch einmal bauen und auch das einchecken. Von dort holt das Plugin die Stimmen. Das Prüfprogramm meckert, wenn man das vergisst.
 
-Wer welche Stimme hat, wie hoch und wie schnell sie spricht, steht in `BESETZUNG` am Anfang von `stimmen_sprechen.py`. Nach einer Änderung dort braucht es `--alles-neu`. Alle Sätze neu dauern mit vier Prozessorkernen eine gute Stunde, mit `--teil 1/4` bis `--teil 4/4` laufen vier Programme nebeneinander.
+**Wer wie klingt**, bestimmt eine Sprechprobe von wenigen Sekunden je Figur in `werkzeug/stimmproben/`, dazu steht in `proben.json`, was darin gesprochen wird. Das Modell übernimmt Stimme und Laune der Probe. Gefällt eine Figur nicht, tauscht man nur ihre Probe aus und lässt sie mit `--alles-neu --nur zwick` neu sprechen. Alle Figuren neu dauern mit vier Prozessorkernen gut drei Stunden und brauchen 12 GB Arbeitsspeicher. Man kann jederzeit abbrechen und mit demselben Befehl weitermachen.
+
+**Reden alle zu schnell**, muss man nichts neu aufnehmen, solange das Lager noch da ist. In `stimmen_sprechen.py` stehen oben `EILIG` (ab welchem Tempo gebremst wird) und `PAUSE` (wie viel Luft am Komma bleibt), dann neu packen. Aber Vorsicht: Gedehnte Sprache klang in der Messung deutlich weniger menschlich. Längere Pausen sind der bessere Weg, die zwischen den Sätzen steht in `stueckLiest` in `stimmen.js`.
+
+**Eine neue Figur** bekommt ihre Stimme nach einer Beschreibung. Dafür braucht es zusätzlich das Modell `Qwen3-TTS-12Hz-1.7B-VoiceDesign`:
+
+```bash
+python3 werkzeug/stimmen_sprechen.py MODELLE /tmp/lager --entwerfen "Eine alte, freundliche Möwe mit rauer, warmer Stimme. Spricht ruhig und deutlich, akzentfreies Hochdeutsch." "Na, auch schon wach? Der Wind steht heute gut."
+```
+
+Heraus kommen zwölf Entwürfe, der beste zuerst. Deutsche, nüchterne Beschreibungen ergaben die besseren Stimmen, „wie im Zeichentrickfilm“ klang schnell verzerrt.
 
 Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in zwei Sätze teilen. „Du bist rund 150 Schritte gelaufen. Und du hast 4-mal getauscht.“ braucht ein paar Dutzend Aufnahmen, die genaue Zahl in einem einzigen Satz bräuchte Tausende. Solche Reihen stehen in `LISTEN` in `stimmen_sammeln.js`.
 
@@ -325,10 +347,10 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 - **Spieler ohne Vorwissen, simuliert:** tippen nur auf das, was zu sehen ist. Bei den letzten 150 zufälligen Durchläufen durch alle vier Welten und alle drei Altersstufen kam jeder ans Ende, auf Tablet und Handy, auch durch alle Kämpfe.
 - **Kämpfe:** jede der 25 Szenen einzeln, dazu Licht, Türen, Ohnmacht, Beutel, Heilen und der Schalter. Bei 6 bis 14 taucht nirgends ein Gegner oder eine Waffe auf.
 - **Kinderseite:** 67 Prüfungen an der Fassung ohne Kämpfe, dazu die ganze Geschichte in beiden Altersstufen. Zur Gegenprobe lag dort einmal die volle Fassung, das fiel sofort auf.
-- **Stimmen:** Jede Aufnahme hat eine Spracherkennung gegengehört. Was sie nicht verstand, wurde neu gesprochen. Am Ende blieben eine Handvoll von 5463 Sätzen mit einer echten Abweichung. Ein Messverfahren von Microsoft, das Sprachqualität wie menschliche Testhörer bewertet, kommt je nach Figur auf 3,5 bis 4,1 von 5 Punkten. Alle sprechen in einem Tempo, bei dem Kinder mitkommen.
+- **Stimmen:** Jede Aufnahme hat eine Spracherkennung gegengehört, 97 Prozent der Sätze verstand sie Laut für Laut. Was nicht passte, wurde bis zu fünfmal neu gesprochen. Übrig blieben 16 Sätze, bei denen nur die Erkennung stolpert, zum Beispiel schreibt sie „H.“ für „Ha!“. Dazu ein Vergleich mit 200 Ausschnitten aus echten deutschen Hörbüchern, gemessen an den Dateien, die das Spiel abspielt: Die Erzählerin kommt auf 90,4 von 100 Punkten, die alte kam auf 88,7. Am meisten gewonnen haben Rhythmus (79 auf 88) und feine Sprachmelodie (85 auf 91). Menschen untereinander kommen auf 98,5, es bleibt also eine Computerstimme.
 - **Vorlesen im Spiel:** Der Roboter spielt alle Kapitel in allen Altersstufen, zu über 99 Prozent der gelesenen Sätze gibt es eine Aufnahme. Was fehlt, sind Sätze mit seltenen Zufallszahlen. Geprüft ist auch, was ohne Stimmenordner oder mit halb fehlenden Dateien passiert.
 - **Musik:** jedes Stück als Tondatei gerechnet und gemessen. Die Saiten stimmen auf ein Hundertstel Halbton, nichts übersteuert, die Lautstärke liegt rund 20 Dezibel unter den Stimmen.
-- **Plugin:** in einem echten WordPress 6.5 hochgeladen, die Stimmen wirklich von GitHub geholt, aktiviert, durch eine neue Version ersetzt, abgeschaltet und gelöscht. Dazu alle Hinweise, eine tote Quelle, ein verfälschtes Archiv und ein Aufruf durch Fremde.
+- **Plugin:** in einem echten WordPress 7.2 mit Datenbank von 4.2 auf 4.4 aktualisiert und frisch installiert, davor in 6.5: hochgeladen, die Stimmen wirklich von GitHub geholt, aktiviert, durch eine neue Version ersetzt, abgeschaltet und gelöscht. Dazu alle Hinweise, eine tote Quelle, ein verfälschtes Archiv und ein Aufruf durch Fremde.
 - **Kachel:** in einer lokalen Kopie der echten Tools-Seite mit deren echten Stylesheets, auf vier Breiten von 320 bis 1280 Pixeln. Keines der 851 anderen Elemente der Seite verändert sich. Klick, Finger und Tastatur führen zum Spiel, der kleine Verweis zur Kinderseite. Das Prüfprogramm achtet darauf, dass der Schnipsel nichts von außen lädt.
 - **Freies Spiel** in beiden Arten mit echten Mausklicks: sammeln, fällen, verkaufen, bauen, helfen, segeln, angeln, Geld wechseln, säen, ernten, sparen, Drachen steigen lassen, auf Tilda übers Meer reiten, mit der Rakete fliegen, Achterbahn fahren, speichern und laden.
 - **Sackgassen:** 60 zufällige Durchläufe mit Affen in dieser Version, keiner blieb stecken.
@@ -343,7 +365,7 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 - **Ob sich die Kämpfe gut anfühlen.** Gewinnbar sind sie. Ob sie zu leicht, zu schwer oder eintönig sind, weiß niemand.
 - Echte Tablets, vor allem ältere. Die Rechenzeit ist gemessen, die Grafikkarte nicht.
 - **Wie Stimmen und Musik klingen.** Alles ist gemessen und von einer Spracherkennung gegengehört, aber kein Mensch hat es angehört. Ob Zwick niedlich oder nervig klingt und ob die Musik gefällt, kann nur jemand mit Ohren sagen.
-- Das Plugin in eurem echten WordPress mit Elementor, WP Fastest Cache und dem Sicherheits-Plugin. Geprüft ist es in einem frischen WordPress 6.5.
+- Das Plugin in eurem echten WordPress mit Elementor, WP Fastest Cache und dem Sicherheits-Plugin. Geprüft ist es in einem frischen WordPress 6.5 und 7.2.
 - Safari auf einem echten iPhone oder iPad. Geprüft ist nur dessen Technik WebKit unter Linux.
 - Die Spieldauer. „Eine halbe bis eine ganze Stunde je Welt“ ist geschätzt.
 
@@ -355,8 +377,8 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 - **Die Sternenwelt ist für 6 bis 9 anspruchsvoll.** Schlüssel, Gebühren und Zahlungskanäle sind stark vereinfacht. Trotzdem ist es das schwerste Thema im ganzen Spiel.
 - **Zahlen veralten.** In den Hintergrundtexten stehen Werte von 2022 bis 2024 mit Jahreszahl, dazu Angaben wie der Stromverbrauch von Bitcoin. Einmal im Jahr nachsehen, alles steht in `erwachsen.js` in `WISSEN`.
 - **Für Sechsjährige ist es viel Text.** Vorgelesen wird jetzt alles Wichtige und zwar von Anfang an. Es bleibt trotzdem viel, ob das reicht, zeigen nur Kinder.
-- **Die Stimmen sind groß.** 53 MB passen gut auf einen Webserver und ein paar neue Sätze ändern nur einzelne Pakete. Aber einmal alles neu aufzunehmen, bläht das Git um denselben Betrag auf.
-- **Lizenz der Stimmen vor dem Livegang einmal selbst lesen:** Das Sprachmodell Supertonic 3 steht unter OpenRAIL-M. Sie erlaubt nach allem, was darüber zu finden ist, auch gewerbliche Nutzung und verlangt den Hinweis auf die Computerstimmen. Den Originaltext konnte ich nicht öffnen, die Seite war hier gesperrt: https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE
+- **Die Stimmen sind groß.** Knapp 50 MB passen gut auf einen Webserver und ein paar neue Sätze ändern nur einzelne Pakete. Aber einmal alles neu aufzunehmen, bläht das Git um denselben Betrag auf.
+- **Lizenz der Stimmen:** Qwen3-TTS steht unter Apache 2.0, gewerbliche Nutzung ist erlaubt. Der Hinweis auf die Computerstimmen bleibt trotzdem stehen, das ist gegenüber Kindern und Eltern einfach fair. Auch die Stimmen bis Version 4.2 waren in Ordnung: In der Lizenz von Supertonic 3 steht wörtlich, dass der Anbieter keine Rechte an den erzeugten Aufnahmen erhebt.
 - **Computerstimmen für Kinder:** Sie klingen heute gut, sind aber keine Schauspieler. Wenn das Spiel ankommt, wären echte Sprecherinnen und Sprecher für die sechs wichtigsten Figuren die schönste Verbesserung.
 - **Versicherung und Zentralbank sind für die Jüngsten vereinfacht.** Bei 6 bis 9 heißt der Hebel im Münzturm: Perlen einsammeln oder verteilen. Eine echte Zentralbank steuert über Zinsen. Ab 10 steht das so im Spiel.
 - **Die Kapitel 16, 19 und 26 spielen vor allem in Fenstern**, weniger in der Blockwelt.
