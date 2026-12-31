@@ -117,7 +117,7 @@ var DING = {
   f_schein: { n: 'alter Geldschein', m: 'alte Geldscheine', der: 'der', kg: 0.1, bild: 'schein', fund: 1 },
   f_barren: { n: 'Goldbarren', m: 'Goldbarren', der: 'der', kg: 0.1, bild: 'barren', fund: 1 },
   f_karte: { n: 'Bezahlkarte', m: 'Bezahlkarten', der: 'die', kg: 0.1, bild: 'karte', fund: 1 },
-  f_goldweg: { n: 'alte Zeitung', m: 'alte Zeitungen', der: 'die', kg: 0.1, bild: 'goldweg', fund: 1 },
+  f_goldweg: { n: 'Zeitung von 1971', m: 'Zeitungen von 1971', der: 'die', kg: 0.1, bild: 'goldweg', fund: 1 },
   f_euro: { n: 'Euro-Münze', m: 'Euro-Münzen', der: 'die', kg: 0.1, bild: 'euro', fund: 1 },
   f_bitcoin: { n: 'Bitcoin-Zettel', m: 'Bitcoin-Zettel', der: 'der', kg: 0.1, bild: 'bitcoin', fund: 1 },
   f_handy: { n: 'Handy', m: 'Handys', der: 'das', kg: 0.1, bild: 'handy', fund: 1 }

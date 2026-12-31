@@ -6,9 +6,9 @@
 function kartenRunde(titel, wer, einleitung, karten, toepfe, danach) {
   var l = karten.filter(function (k) { return gross() || !k[4]; }), i = 0, inhalt = el('div'), sagt = einleitung, fertig = false, nein = [];
   function male() {
-    var k = l[i]; leer(inhalt); inhalt.appendChild(kopfzeile(wer, fertig ? 'strahlt' : nein.length ? 'denkt' : 'froh', sagt)); inhalt.appendChild(el('div.w-lernkarte.w-sortkarte', {}, [bildEl(k[1], '.w-riesig'), el('p', {}, k[0])]));
+    var k = l[i]; leer(inhalt); inhalt.appendChild(kopfzeile(wer, fertig ? 'strahlt' : nein.length ? 'denkt' : 'froh', sagt)); inhalt.appendChild(el('div.w-lernkarte.w-sortkarte', {}, [bildEl(k[1], '.w-riesig'), el('p', {}, ab15(k[0]))]));
     if (fertig) { inhalt.appendChild(knopf(i < l.length - 1 ? 'Nächste Karte' : 'Fertig!', function () { if (i === l.length - 1) { fensterZu(true); danach(); return; } i++; fertig = false; nein = []; sagt = 'Karte ' + (i + 1) + ' von ' + l.length + '. Was meinst du?'; male(); }, 'haupt')); return; }
-    inhalt.appendChild(el('div.w-antworten.w-wahl', {}, toepfe.map(function (t, n) { var b = knopf(t, function () { if (k[2].indexOf(n) >= 0) { ton('ja'); fertig = true; sagt = k[3]; } else { ton('nein'); nein.push(n); sagt = 'Hm, denk noch einmal nach!'; } male(); }, 'hell'); if (nein.indexOf(n) >= 0) { b.disabled = true; } return b; })));
+    inhalt.appendChild(el('div.w-antworten.w-wahl', {}, toepfe.map(function (t, n) { var b = knopf(t, function () { if (k[2].indexOf(n) >= 0) { ton('ja'); fertig = true; sagt = ab15(k[3]); } else { ton('nein'); nein.push(n); sagt = 'Hm, denk noch einmal nach!'; } male(); }, 'hell'); if (nein.indexOf(n) >= 0) { b.disabled = true; } return b; })));
   }
   male(); fenster(titel, [inhalt], { fest: 1 });
 }

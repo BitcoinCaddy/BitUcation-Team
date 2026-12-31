@@ -68,18 +68,22 @@ function gegnerNah(weit) { return !!naechsterGegner(weit); }
 function gegnerKommtRan() { return gegner.some(function (g) { var w; if (abstand(g.x, g.z) > 9 || (GEGNER[g.art].getarnt && !g.wach)) { return false; } w = wegSuchen(g.x, g.y, g.z, ich.x, ich.z, function (x, y, z) { return Math.max(Math.abs(x - ich.x), Math.abs(z - ich.z)) <= 1 && Math.abs(y - ich.y) < 2; }, 900); return !!w && w.da && !w.weg.some(function (p) { return BLOCK[hol(p[0], p[1], p[2])].tuer; }); }); }
 /* Ist es an dieser Stelle dunkel genug für Neblinge? */
 function finster(x, y, z) { var p = platz(x, y, z); return lampen[p] < 6 && (istNacht() || himmel[p] < 5); }
+/* In den Höhlen einer Insel warten jeden Tag nur drei bis fünf Gegner, höchstens zwei auf einmal. Wer besiegt ist, kommt erst am nächsten Tag wieder.
+   Gemerkt wird [Insel, Tag, wie viele noch da sind]. Die Kämpfe der Geschichte zählen nicht mit. Ist eine Höhle geräumt, gibt es dafür einmal am Tag Erfahrung, damit man für den Steinriesen stark genug wird */
+function hoehlenTag() { var d = D(), h = d.hoehle; if (!h || h[0] !== spiel.insel || h[1] !== spiel.tag) { h = d.hoehle = [spiel.insel, spiel.tag, Math.min(5, 3 + Math.floor(meineStufe() / 4))]; } return h; }
+function hoehleLeerer(g) { var h; if (!g.hoehle) { return; } h = hoehlenTag(); if (h[2] > 0 && !--h[2]) { warte(1200, function () { if (!schlaeft) { ton('fest'); zahlZeigen(ich.px, ich.py + 2.2, ich.pz, '+25 Erfahrung', 'w-xp'); melde('Geschafft! In der Höhle ist es jetzt ruhig. Neue Gegner kommen erst morgen wieder.', 'herz'); erfahrung(25); } }); } }
 function brutTick(dt) {
   var s = kampfStand, h = schnitt.modus === 2, n, i, a, r, x, z, y, art, w; s.spawn -= dt; if (s.spawn > 0) { return; } s.spawn = 2.6; if (!(istNacht() || h) || szene || D().abfahrt || (!spiel.frei && spiel.kapitel < 1)) { return; }
-  n = gegner.filter(function (g) { return !g.geschichte; }).length; if (n >= Math.min(2 + Math.floor(meineStufe() / 2), 6)) { return; }
+  n = gegner.filter(function (g) { return !g.geschichte; }).length; if (n >= (h ? Math.min(2, hoehlenTag()[2]) : Math.min(2 + Math.floor(meineStufe() / 2), 6))) { return; }
   for (i = 0; i < 14; i++) {
     a = Math.random() * 6.283; r = h ? 5 + Math.random() * 5 : 8 + Math.random() * 5; x = Math.round(ich.x + Math.cos(a) * r); z = Math.round(ich.z + Math.sin(a) * r); if (x < 3 || z < 3 || x > W - 4 || z > T - 4 || gehoert(x, z)) { continue; } y = platzHoehe(x, z, ich.y); if (y < 0 || !finster(x, y, z)) { continue; }
     if (!h && [B.gras, B.sand, B.erde, B.weg, B.moos, B.mond, B.mondfels, B.kristallboden, B.wackel].indexOf(hol(x, y - 1, z)) < 0) { continue; } if (h) { w = wegSuchen(ich.x, ich.y, ich.z, x, z, function (p, q, t) { return p === x && t === z && q === y; }, 300); if (!w || !w.da) { continue; } }
-    art = brutArt(h); gegnerSetzen(art, x, z, y); return;
+    art = brutArt(h); gegnerSetzen(art, x, z, y, { hoehle: h ? 1 : 0 }); if (h) { s.spawn = 12; } return;
   }
 }
 function brutArt(h) {
   var r = Math.random(); if (h && !spiel.insel) { return r < 0.55 ? 'steinling' : 'nebling'; } if (spiel.insel === 3) { return r < 0.6 ? 'stoerer' : r < 0.85 ? 'blase' : 'langfinger'; }
-  if (r < 0.18 && habe(muenze()) > 4) { return 'langfinger'; } if (r < 0.32) { return 'schimmel'; } if (spiel.insel === 1 && r < 0.42) { return 'doppler'; } if (spiel.insel === 2 && r < 0.44) { return 'blase'; } return 'nebling';
+  if (r < 0.18 && habe(muenze()) > 4) { return 'langfinger'; } if (r < 0.32) { return 'schimmel'; } if (spiel.insel === 1 && !h && r < 0.42) { return 'doppler'; /* nicht in Höhlen, dort sollen es ja nur ein paar bleiben */ } if (spiel.insel === 2 && r < 0.44) { return 'blase'; } return 'nebling';
 }
 
 /* ---------- Schlagen und schießen ---------- */
@@ -106,7 +110,7 @@ function trefferAuf(g, n) {
   if (!d.boss && !d.waechst && g.t >= 1 && Math.random() < 0.3) { g.holt = 0; g.pause = Math.max(g.pause, 0.4); dx = Math.sign(g.x - ich.x); dz = Math.sign(g.z - ich.z); c = nachbar(g.x, g.y, g.z, dx, dz); if (c > 0 && gegnerFrei(g, g.x + dx, g.z + dz)) { schritt(g, dx, dz, 7); g.zielDreh = Math.atan2(-dx, -dz); } }
 }
 function besiege(g) {
-  var d = GEGNER[g.art], i, c, m; i = gegner.indexOf(g); if (i < 0) { return; } gegner.splice(i, 1); ton('puff'); funken(g.px, g.py + 0.7, g.pz, '#8FA0D8', 16, 2.6); funken(g.px, g.py + 0.7, g.pz, '#FFFFFF', 6, 1.6); if (d.boss) { wackeln(0.4); konfetti(); }
+  var d = GEGNER[g.art], i, c, m; i = gegner.indexOf(g); if (i < 0) { return; } gegner.splice(i, 1); hoehleLeerer(g); ton('puff'); funken(g.px, g.py + 0.7, g.pz, '#8FA0D8', 16, 2.6); funken(g.px, g.py + 0.7, g.pz, '#FFFFFF', 6, 1.6); if (d.boss) { wackeln(0.4); konfetti(); }
   d.beute.forEach(function (b) { if (Math.random() < b[1]) { c = 1 + Math.floor(Math.random() * b[2]); if (DING[b[0]]) { nimmAuf(b[0], c); plus(b[0], c); } } }); if (g.beutel) { nimmAuf(g.beutel[0], g.beutel[1]); plus(g.beutel[0], g.beutel[1]); }
   m = D().codex || (D().codex = {}); if (!m[g.art]) { melde('Neu in deinen Notizen: ' + d.n, 'zettel'); } m[g.art] = (m[g.art] || 0) + 1; zahlZeigen(g.px, g.py + 1.7, g.pz, '+' + d.xp + ' Erfahrung', 'w-xp'); erfahrung(d.xp); D().besiegt = (D().besiegt || 0) + 1; if (szene && g.geschichte && !g.helfer) { szene.besiegt++; } passiert('besiegt', g.art, 1); if (angriff && angriff.ziel === g) { angriff.pause = 0.2; }
 }
@@ -115,7 +119,7 @@ function zahlZeigen(x, y, z, text, kl) { var e = el('div.w-zahl.' + kl, {}, text
 /* ---------- Das Kind wird getroffen ---------- */
 function verletzt(n, g) {
   var d = D(), s = kampfStand; if (s.schutz > 0 || schlaeft || !kaempft()) { return; } n = Math.max(1, Math.round(n * nachsicht() * (1 - ruestung() * 0.1))); leben(); d.hp -= n; s.schutz = 0.45; s.seit = 0; s.rot = 0.35; ton('aua'); wackeln(0.12); zahlZeigen(ich.px, ich.py + 2, ich.pz, '-' + n, 'w-aua'); if (navigator.vibrate && finger) { try { navigator.vibrate(40); } catch (e) { /* darf fehlen */ } }
-  if (d.hp > 0 && d.hp < maxLeben() * 0.35 && !s.gewarnt) { s.gewarnt = 1; melde(bestesEssen() ? 'Du hast nur noch wenig Leben. Tippe auf dein Leben, dann isst du etwas!' : 'Du hast nur noch wenig Leben. Lauf weg, dann erholst du dich!', 'herz'); } if (d.hp <= 0) { ohnmaechtig(g); }
+  if (d.hp > 0 && d.hp < maxLeben() * 0.35 && !s.gewarnt) { s.gewarnt = 1; melde(bestesEssen() ? 'Du hast nur noch wenig Leben. Tippe auf den Balken mit dem Herz, dann isst du etwas!' : 'Du hast nur noch wenig Leben. Lauf weg, dann erholst du dich!', 'herz'); } if (d.hp <= 0) { ohnmaechtig(g); }
 }
 /* Statt zu sterben, wird man ohnmächtig: draußen eine Nacht und etwas Kleingeld ärmer, in der Geschichte beginnt nur der Kampf von vorn */
 function ohnmaechtig() {
@@ -130,7 +134,8 @@ function ohnmaechtig() {
 function beutelLegen() { var v = D().verloren; if (v && v.insel === spiel.insel && !hol(v.ort[0], v.ort[1], v.ort[2])) { setze(v.ort[0], v.ort[1], v.ort[2], B.geldbeutel); } }
 function beutelHolen() { var v = D().verloren; if (!v) { return; } nimmAuf(v.art, v.zahl); plus(v.art, v.zahl); D().verloren = null; ton('fund'); melde('Da ist dein Beutel wieder! ' + anzahl(v.art, v.zahl) + ' sind noch drin.', v.art); }
 function bestesEssen() { var fehlt = maxLeben() - leben(), k, best = null, m = 99, a; for (k in HEILT) { if (habe(k)) { a = Math.abs(HEILT[k] - fehlt); if (a < m) { m = a; best = k; } } } return best; }
-function schnellEssen() { var k = bestesEssen(); if (leben() >= maxLeben()) { melde('Dir geht es prima. Du hast ' + leben() + ' von ' + maxLeben() + ' Leben.', 'herz'); return; } if (!k) { melde('Du hast nichts zu essen dabei. Äpfel, Brot und Suppe machen dich wieder fit.', 'herz'); ton('nein'); return; } aufessen(k); }
+function schnellEssen() { var k = bestesEssen(); if (leben() >= maxLeben()) { melde('Dir geht es prima. Du hast ' + leben() + ' von ' + maxLeben() + ' Leben.', 'herz'); return; } if (!k) { melde('Du hast nichts zu essen dabei. Äpfel, Brot und Suppe machen dich wieder fit.', 'herz'); ton('nein'); return; } D().kannEssen = 1; aufessen(k); }
+function lebensbalken(v, m) { return el('span.w-lebensbalken', {}, [el('i', { style: 'width:' + v / m * 100 + '%' }), el('b', {}, v + ' / ' + m)]); }
 
 /* ---------- Kampfszenen in der Geschichte ----------
    Welche es gibt, steht in erwachsen.js. Solange eine läuft, wartet die Geschichte. Wer verliert, versucht es gleich noch einmal */
@@ -141,11 +146,14 @@ function szeneLaeuft() { return !!(szene && szene.an); }
 function schenke(l) { (l || []).forEach(function (g) { nimmAuf(g[0], g[1]); plus(g[0], g[1]); }); }
 /* true: Die Geschichte soll noch warten */
 function szeneTick() {
-  var k, w; if (szene && szene.nachspiel) { if (szene.nachspiel === 2) { szeneEnde(); } return true; } k = szeneOffen(); if (!k) { if (szene) { w = szene.danach && szene.key === szeneKey(); szene = null; gegnerWeg(); if (w) { naechster(); return true; } } return false; }
+  var k, w; if (szene && szene.nachspiel) { if (szene.nachspiel === 2) { szeneEnde(); } return true; } k = szeneOffen();
+  /* endkampf merkt sich im Spielstand, dass der Schritt schon geschafft ist und nur noch der Kampf fehlt. Wer die Seite mitten darin schließt, kämpft danach noch einmal. War der Kampf schon gewonnen, geht es gleich weiter */
+  if (!szene && D().endkampf === szeneKey()) { if (k) { szeneLos(k, true); } else { naechster(); } return true; }
+  if (!k) { if (szene) { w = szene.danach && szene.key === szeneKey(); szene = null; gegnerWeg(); if (w) { naechster(); return true; } } return false; }
   if (!szene || szene.key !== szeneKey()) { if (k.wann === 'ende' || (k.wann && !k.wann())) { return false; } szeneLos(k); return true; }
   if (szene.an && !gegner.some(function (g) { return g.geschichte && !g.helfer; })) { szeneGewonnen(k); } return true;
 }
-function szeneLos(k, danach) { gegnerWeg(); szene = { key: szeneKey(), an: false, danach: danach, gesamt: 0, besiegt: 0 }; D().hp = maxLeben(); if (k.nacht) { spiel.uhr = 21.3; } ton('nein'); wackeln(0.15); rede(k.vor, function () { schenke(k.gibt); if (szene) { aufstellen(k); } }); }
+function szeneLos(k, danach) { gegnerWeg(); if (danach) { D().endkampf = szeneKey(); } szene = { key: szeneKey(), an: false, danach: danach, gesamt: 0, besiegt: 0 }; D().hp = maxLeben(); if (k.nacht) { spiel.uhr = 21.3; } ton('nein'); wackeln(0.15); rede(k.vor, function () { schenke(k.gibt); if (szene) { aufstellen(k); } }); }
 function aufstellen(k) { szene.an = true; szene.gesamt = szene.besiegt = 0; k.gegner.forEach(function (g) { var o = g[3]; szene.gesamt += g[1]; gegnerUm(g[0], o ? o[0] : ich.x, o ? o[1] : ich.z, g[1], g[2], { geschichte: 1, wacht: o ? 1 : 0 }, o ? undefined : ich.y); }); hudStand.ziel = null; }
 function szeneGewonnen(k) {
   var w = szene, d = D(); szene.an = false; szene.nachspiel = 1; gegnerWeg(); (d.szenen || (d.szenen = {}))[w.key] = 1; d.lohn = w.key; d.nachsicht = Math.max(0, (d.nachsicht || 0) - 1); kampfStand.spawn = 30; hudStand.ziel = null; if (k.uhr) { spiel.uhr = k.uhr; }
@@ -196,7 +204,7 @@ function gegnerTrifft(g, d) {
   if (d.frisst) { l = Object.keys(tasche).filter(function (q) { return DING[q].tage; }); if (l.length) { k = l[Math.floor(Math.random() * l.length)]; gibWeg(k, 1); melde('Der Schimmel hat dir etwas verdorben: ' + DING[k].n + '.', k); } }
 }
 /* Eine Blase platzt und trifft alle in der Nähe, je größer, desto schlimmer */
-function platze(g) { var r = 2.5, n = 7; gegner.splice(gegner.indexOf(g), 1); ton('faellt'); wackeln(0.3); funken(g.px, g.py + 0.8, g.pz, '#F2A9C8', 26, 4); zahlZeigen(g.px, g.py + 1.6, g.pz, 'Geplatzt!', 'w-aua'); if (Math.abs(g.px - ich.px) < r && Math.abs(g.pz - ich.pz) < r) { verletzt(n, g); } D().geplatzt = (D().geplatzt || 0) + 1; passiert('geplatzt', 'blase', 1); }
+function platze(g) { var r = 2.5, n = 7; gegner.splice(gegner.indexOf(g), 1); hoehleLeerer(g); ton('faellt'); wackeln(0.3); funken(g.px, g.py + 0.8, g.pz, '#F2A9C8', 26, 4); zahlZeigen(g.px, g.py + 1.6, g.pz, 'Geplatzt!', 'w-aua'); if (Math.abs(g.px - ich.px) < r && Math.abs(g.pz - ich.pz) < r) { verletzt(n, g); } D().geplatzt = (D().geplatzt || 0) + 1; passiert('geplatzt', 'blase', 1); }
 /* Blitze kündigen sich auf dem Boden an. Wer rechtzeitig wegläuft, bleibt heil */
 function blitzZielen(g) { var i, a = [[ich.x, ich.z]]; for (i = 0; i < 4; i++) { a.push([ich.x + Math.floor(Math.random() * 7) - 3, ich.z + Math.floor(Math.random() * 7) - 3]); } a.forEach(function (q) { var y = platzHoehe(q[0], q[1], ich.y); if (y > 0) { blitze.push({ x: q[0], y: y, z: q[1], t: 1.15, art: g.art }); } }); ton('tipp'); }
 function blitzTick(dt) { blitze = blitze.filter(function (b) { b.t -= dt; if (b.t > 0) { return true; } ton('donner'); wetter.blitz = Math.max(wetter.blitz, 0.35); funken(b.x + 0.5, b.y + 0.3, b.z + 0.5, '#FFE27A', 12, 3); if (Math.max(Math.abs(ich.px - b.x - 0.5), Math.abs(ich.pz - b.z - 0.5)) < 0.95) { verletzt(b.art === 'nimmersatt' ? 6 : 5, null); } return false; }); }
@@ -212,9 +220,11 @@ function beutelZiel() { var v = D().verloren; return v && v.insel === spiel.inse
 
 /* ---------- Anzeige ---------- */
 function lebenMalen() {
-  var an = kaempft() && !startAn, t, v, m, x, n; ui.leben.style.display = an ? '' : 'none'; if (!an) { return; } v = Math.max(0, leben()); m = maxLeben(); x = D().xp || 0; n = meineStufe(); t = [v, m, x, leiste.length || endlos() ? 1 : 0].join(); if (hudStand.leben === t) { return; } hudStand.leben = t;
-  leer(ui.leben); ui.leben.classList.toggle('w-tief', !(endlos() || leiste.some(function (id) { return habe(id); }))); ui.leben.classList.toggle('w-knapp', v < m * 0.35); ui.leben.setAttribute('aria-label', 'Leben ' + v + ' von ' + m + ', Stufe ' + n + '. Antippen isst etwas.');
-  ui.leben.appendChild(bildEl('herz')); ui.leben.appendChild(el('span.w-lebensbalken', {}, [el('i', { style: 'width:' + v / m * 100 + '%' }), el('b', {}, v + ' / ' + m)])); ui.leben.appendChild(el('span.w-stufe', {}, [el('b', {}, 'Stufe ' + n), el('i', {}, el('u', { style: 'width:' + klemme((x - 12.5 * n * (n - 1)) / (25 * n), 0, 1) * 100 + '%' }))]));
+  var an = kaempft() && !startAn, t, v, m, x, n, k; ui.leben.style.display = an ? '' : 'none'; if (!an) { return; } v = Math.max(0, leben()); m = maxLeben(); x = D().xp || 0; n = meineStufe(); k = v < m ? bestesEssen() : null; t = [v, m, x, leiste.length || endlos() ? 1 : 0, k, D().kannEssen].join(); if (hudStand.leben === t) { return; } hudStand.leben = t;
+  leer(ui.leben); ui.leben.classList.toggle('w-tief', !(endlos() || leiste.some(function (id) { return habe(id); }))); ui.leben.classList.toggle('w-knapp', v < m * 0.35); ui.leben.setAttribute('aria-label', 'Leben ' + v + ' von ' + m + ', Stufe ' + n + (k ? '. Antippen isst ' + anzahl(k, 1) + '.' : '.'));
+  /* Wer verletzt ist und etwas zu essen dabeihat, sieht das statt seiner Stufe. Bis man es einmal benutzt hat, wippt es */
+  ui.leben.classList.toggle('w-hungrig', !!k); ui.leben.classList.toggle('w-wippt', !!k && !D().kannEssen);
+  ui.leben.appendChild(bildEl('herz')); ui.leben.appendChild(lebensbalken(v, m)); ui.leben.appendChild(k ? el('span.w-happen', {}, [dingBild(k), el('b', {}, k === 'limo' ? 'Trinken' : 'Essen')]) : el('span.w-stufe', {}, [el('b', {}, 'Stufe ' + n), el('i', {}, el('u', { style: 'width:' + klemme((x - 12.5 * n * (n - 1)) / (25 * n), 0, 1) * 100 + '%' }))]));
 }
 /* Name und Leben über jedem Gegner, ein Ausrufezeichen, wenn er ausholt, eine gelbe Nadel am verlorenen Beutel */
 function gegnerTafeln() {

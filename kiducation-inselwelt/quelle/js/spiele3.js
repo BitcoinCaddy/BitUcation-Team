@@ -137,7 +137,7 @@ var LOHN = [
 function dreiWege(titel, frageText, liste, zeigen, fertigText, danach) { /* Drei Vorschläge ansehen, dann einen wählen. Es gibt keine richtige Antwort */
   var inhalt = el('div'), an = -1, da = {};
   function male() {
-    var alle = da[0] && da[1] && da[2]; leer(inhalt); inhalt.appendChild(el('p', {}, frageText));
+    var alle = da[0] && da[1] && da[2]; leer(inhalt); inhalt.appendChild(el('p', {}, ab15(frageText)));
     inhalt.appendChild(el('div.w-regeln', {}, liste.map(function (r, i) { return el('button.w-regel' + (an === i ? '.w-an' : ''), { type: 'button', 'aria-pressed': String(an === i), klick: function () { ton('tipp'); an = i; da[i] = 1; male(); } }, [el('b', {}, r[0]), el('span', {}, r[1]), da[i] ? el('i.w-haken', { html: icon('haken2') }) : null]); }))); if (an < 0) { return; }
     zeigen(liste[an]).forEach(function (e) { inhalt.appendChild(e); });
     inhalt.appendChild(knopf(alle ? fertigText : 'Schau dir erst alle drei an', function () { if (!alle) { ton('nein'); return; } ton('ja'); fensterZu(true); danach(an); }, alle ? 'haupt' : 'hell'));

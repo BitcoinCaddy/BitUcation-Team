@@ -13,9 +13,9 @@ function uebersMeer(wo) { var o; if (spiel.insel !== 2 || !wo || ich.reitet || k
 function zielOrt(wo) { var l; if (!wo) { return null; } if (typeof wo === 'string') { l = leuteFinden(wo); return l ? [l.px, l.py + (l.wer.gross ? 2.9 : 2.6), l.pz] : null; } return [wo[0] + 0.5, wo[1] + (wo[3] === undefined ? 2.4 : wo[3]), wo[2] + 0.5]; }
 function naechster() {
   /* Während eines Kampfes wartet die Geschichte, auch wenn man dabei mit jemandem redet. Sonst käme das nächste Gespräch dem Schlussgespräch in die Quere */
-  if (szene && szene.key === szeneKey()) { szene.danach = true; return; }
+  if (szene && szene.key === szeneKey()) { szene.danach = true; D().endkampf = szene.key; return; }
   var k = szeneOffen(); if (k && k.wann === 'ende') { szeneLos(k, true); return; }
-  spiel.schritt++; if (KAPITEL[spiel.kapitel] && spiel.schritt >= KAPITEL[spiel.kapitel].schritte.length) { spiel.kapitel++; spiel.schritt = 0; if (KAPITEL[spiel.kapitel]) { kapitelBanner(); } }
+  D().endkampf = 0; spiel.schritt++; if (KAPITEL[spiel.kapitel] && spiel.schritt >= KAPITEL[spiel.kapitel].schritte.length) { spiel.kapitel++; spiel.schritt = 0; if (KAPITEL[spiel.kapitel]) { kapitelBanner(); } }
   losgehen(); hudStand.ziel = null;
 }
 function springe(n) { spiel.schritt = n; losgehen(); hudStand.ziel = null; }
@@ -94,7 +94,7 @@ function flascheOeffnen() {
   f = offen[Math.floor(Math.random() * offen.length)]; i = FLASCHEN.indexOf(f); if (!D().flaschen) { D().flaschen = []; } D().flaschen.push(i);
   var l = mischen(f[2]), erst = true, box = el('div'), k = el('div.w-antworten.w-wahl');
   l.forEach(function (a) { k.appendChild(knopf(a, function (e) { if (a === f[2][0]) { ton('ja'); leer(box); box.appendChild(el('p.w-brief.w-gut', {}, f[3])); if (erst && geldDa()) { nimmAuf(muenze(), 1); plus(muenze(), 1); box.appendChild(el('p.w-leise', {}, 'In der Flasche steckt noch eine ' + DING[muenze()].n + ' für dich!')); } box.appendChild(knopf('Weiter', function () { fensterZu(); }, 'haupt')); box.lastChild.focus(); } else { ton('nein'); erst = false; e.currentTarget.disabled = true; e.currentTarget.classList.add('w-falsch'); } }, 'hell')); });
-  box.appendChild(el('p.w-brief', {}, f[1])); box.appendChild(k); fenster('Flaschenpost!', [box]);
+  box.appendChild(el('p.w-brief', {}, ab15(f[1]))); box.appendChild(k); fenster('Flaschenpost!', [box]);
 }
 
 /* ---------- Bauen nach Plan ----------
@@ -139,7 +139,7 @@ function hausDa() {
 function fundListe() { return gross() ? [['f_bitcoin', 0, -2], ['f_euro', 0, 2], ['f_goldweg', 1, -2], ['f_karte', 1, 2], ['f_barren', 2, -2], ['f_schein', 2, 2], ['f_gold', 3, 0], ['f_muschel', 4, 0]] : [['f_handy', 0, 2], ['f_karte', 1, -2], ['f_schein', 2, 2], ['f_gold', 3, 0], ['f_muschel', 4, -1]]; }
 function fundOrt(f) { var k = KAMMERN[f[1]]; return [k[0] + f[2], k[2], k[1] - k[4]]; }
 function fundeLegen() { fundListe().forEach(function (f) { var o = fundOrt(f); if (!(D().funde || []).some(function (g) { return g === f[0]; })) { setze(o[0], o[1], o[2], B.fund); } }); }
-function fundBergen(x, y, z) { var f = fundListe().filter(function (g) { var o = fundOrt(g); return o[0] === x && o[1] === y && o[2] === z; })[0]; if (!f) { return; } (D().funde || (D().funde = [])).push(f[0]); nimmAuf(f[0], 1); plus(f[0], 1); ton('fund'); fenster(DING[f[0]].n.charAt(0).toUpperCase() + DING[f[0]].n.slice(1) + '!', [el('div.w-lernkarte', {}, [dingBild(f[0], '.w-riesig'), el('p', {}, FUNDTEXT[f[0]])]), el('p.w-leise', {}, 'Gefunden in der ' + ['obersten', 'zweiten', 'dritten', 'vierten', 'untersten'][f[1]] + ' Kammer.'), knopf('Einstecken', function () { fensterZu(); }, 'haupt')]); passiert('birgt', f[0], 1); }
+function fundBergen(x, y, z) { var f = fundListe().filter(function (g) { var o = fundOrt(g); return o[0] === x && o[1] === y && o[2] === z; })[0]; if (!f) { return; } (D().funde || (D().funde = [])).push(f[0]); nimmAuf(f[0], 1); plus(f[0], 1); ton('fund'); fenster(DING[f[0]].n.charAt(0).toUpperCase() + DING[f[0]].n.slice(1) + '!', [el('div.w-lernkarte' + (FUNDTEXT[f[0]].length > 160 ? '.w-lang' : ''), {}, [dingBild(f[0], '.w-riesig'), el('div', {}, [el('p', {}, FUNDTEXT[f[0]]), erwachsen() && FUNDMEHR[f[0]] ? el('p.w-leise', {}, FUNDMEHR[f[0]]) : null])]), el('p.w-leise', {}, 'Gefunden in der ' + ['obersten', 'zweiten', 'dritten', 'vierten', 'untersten'][f[1]] + ' Kammer.'), knopf('Einstecken', function () { fensterZu(); }, 'haupt')]); passiert('birgt', f[0], 1); }
 function naechsterFund() { var l = fundListe().filter(function (f) { return (D().funde || []).indexOf(f[0]) < 0; }); if (!l.length) { return null; } if (schnitt.modus !== 2) { return [46, 12, 16]; } /* ein Stück im Eingang, damit das Kind wirklich hineingeht */
   var f = l[0][0], g = fundStand; if (g.wer === f && zeit >= g.t && zeit - g.t < 1 && (!g.stein || hol(g.ort[0], g.ort[1], g.ort[2]) === B.geroell)) { return g.ort; } l = fundOrt(l[0]);
   g = geroellVor(l); fundStand = { wer: f, t: zeit, stein: !!g, ort: g || [l[0], l[1], l[2], 1.6] }; return fundStand.ort;
@@ -158,15 +158,20 @@ function geroellVor(l) {
   return g || u || (hol(ich.x, ich.y - 1, ich.z) === B.geroell ? [ich.x, ich.y - 1, ich.z, 1.4] : null); /* erst, was im Weg steht, dann, worauf man steht: Die Gänge führen nach unten */
 }
 function museum() {
-  var s = jetzt(), alle = fundListe().map(function (f) { return f[0]; }).reverse(), n = alle.length, plaetze = [], inhalt = el('div'), spruch = 'Stell das älteste Geld nach links und das neueste nach rechts.', gut = false;
+  var s = jetzt(), kammer = {}, alle = fundListe().map(function (f) { kammer[f[0]] = f[1]; return f[0]; }).reverse(), n = alle.length, plaetze = [], sicher = [], fehler = 0, inhalt = el('div'), spruch = 'Sortiere das Geld nach dem Alter! Das älteste kommt auf Platz eins.', gut = false;
+  /* Kleine Hilfe: Nach dem ersten Fehler steht unter jedem Stück, wie tief es lag, danach auch, wie alt es ist */
+  function hilfe(f) { return !fehler ? null : el('small', {}, fehler > 1 ? FUNDZEIT[f] : ['oberste', 'zweite', 'dritte', 'vierte', 'unterste'][kammer[f]] + ' Kammer'); }
   if (D().museum) { museumZeigen(alle); return; } if (spiel.frei && alle.some(function (f) { return !habe(f); })) { melde('Hier kannst du altes Geld aus der Zeithöhle ausstellen. Du hast ' + (D().funde || []).length + ' von ' + n + ' Stücken gefunden.', 'gold'); return; } if (!spiel.frei && (!s || !s.museum)) { melde('Hier will Opa Jonte einmal altes Geld ausstellen.', 'gold'); return; } plaetze = alle.map(function () { return null; });
   function male() {
     leer(inhalt); inhalt.appendChild(el('div.w-tauschkopf', {}, [el('span.w-kopf.w-grosskopf', { html: gesicht('jonte', gut ? 'strahlt' : 'froh') }), el('div.w-spruch' + (gut ? '.w-gut' : ''), { role: 'status' }, spruch)]));
-    inhalt.appendChild(el('div.w-regale', {}, plaetze.map(function (p, i) { return el('button.w-sockel' + (p ? '.w-voll' : ''), { type: 'button', disabled: gut, 'aria-label': 'Platz ' + (i + 1) + (p ? ': ' + DING[p].n : ', leer'), klick: function () { if (p) { ton('tipp'); plaetze[i] = null; male(); } } }, [p ? dingBild(p, '.w-gross') : el('span.w-leerplatz', {}, String(i + 1)), gut ? el('small', {}, FUNDZEIT[p]) : i === 0 ? el('small', {}, 'am ältesten') : i === n - 1 ? el('small', {}, 'am neuesten') : el('small', {}, ' ')]); })));
+    inhalt.appendChild(el('div.w-regale', {}, plaetze.map(function (p, i) { return el('button.w-sockel' + (p ? '.w-voll' : '') + (sicher[i] ? '.w-sicher' : ''), { type: 'button', disabled: gut || !!sicher[i], 'aria-label': 'Platz ' + (i + 1) + (p ? ': ' + DING[p].n + (sicher[i] ? ', stimmt' : '') : ', leer'), klick: function () { if (p) { ton('tipp'); plaetze[i] = null; male(); } } }, [p ? el('i', { 'aria-hidden': 'true' }, sicher[i] ? '✓' : String(i + 1)) : null, p ? dingBild(p, '.w-gross') : el('span.w-leerplatz', {}, String(i + 1)), el('small', {}, sicher[i] ? FUNDZEIT[p] : i === 0 ? 'am ältesten' : i === n - 1 ? 'am neuesten' : ' ')]); })));
     if (gut) { inhalt.appendChild(knopf('Fertig ist das Museum!', function () { fensterZu(true); D().museum = 1; alle.forEach(function (f) { gibWeg(f, 1); }); if (spiel.frei) { speichern(); } else { naechster(); } }, 'haupt')); return; }
-    inhalt.appendChild(el('div.w-raster', {}, reihe.filter(function (f) { return plaetze.indexOf(f) < 0; }).map(function (f) { return el('button.w-ding', { type: 'button', klick: function () { var i = plaetze.indexOf(null); if (i >= 0) { ton('setz'); plaetze[i] = f; if (plaetze.indexOf(null) < 0) { pruefen(); } male(); } } }, [dingBild(f), el('span', {}, DING[f].n)]); })));
+    inhalt.appendChild(el('div.w-raster', {}, reihe.filter(function (f) { return plaetze.indexOf(f) < 0; }).map(function (f) { return el('button.w-ding', { type: 'button', klick: function () { var i = plaetze.indexOf(null); if (i >= 0) { ton('setz'); plaetze[i] = f; if (plaetze.indexOf(null) < 0) { pruefen(); } male(); } } }, [dingBild(f), el('span', {}, DING[f].n), hilfe(f)]); })));
   }
-  function pruefen() { var falsch = 0; plaetze.forEach(function (p, i) { if (p !== alle[i]) { plaetze[i] = null; falsch++; } }); if (!falsch) { gut = true; ton('fest'); spruch = 'Perfekt! So hat sich das Geld über die Jahrtausende verändert.'; } else { ton('nein'); spruch = falsch === n ? 'Oh, da ist alles durcheinander. Denk daran: Je tiefer es lag, desto älter ist es.' : 'Fast! ' + (n - falsch) + ' stehen richtig. Was lag tiefer in der Höhle? Das ist älter.'; } }
+  function pruefen() {
+    var da = 0; plaetze.forEach(function (p, i) { if (p === alle[i]) { sicher[i] = 1; da++; } else { plaetze[i] = null; } }); if (da === n) { gut = true; ton('fest'); spruch = 'Perfekt! So hat sich das Geld über die Jahrtausende verändert.'; return; }
+    fehler++; ton('nein'); spruch = (!da ? 'Oh, da ist alles durcheinander.' : da === 1 ? 'Eins steht schon richtig.' : zahlwort(da).charAt(0).toUpperCase() + zahlwort(da).slice(1) + ' stehen schon richtig.') + (fehler > 1 ? ' Unter jedem Stück siehst du jetzt, aus welcher Zeit es stammt.' : ' Unter jedem Stück siehst du jetzt, in welcher Kammer es lag. Je tiefer, desto älter!');
+  }
   var reihe = mischen(alle); male(); fenster('Opa Jontes Geldmuseum', [inhalt], { breit: 1 });
 }
 function museumZeigen(alle) { fenster('Opa Jontes Geldmuseum', [el('div.w-regale', {}, alle.map(function (f) { return el('div.w-sockel.w-voll', {}, [dingBild(f, '.w-gross'), el('small', {}, FUNDZEIT[f])]); })), knopf('Schön!', function () { fensterZu(); }, 'haupt')], { breit: 1 }); }
@@ -176,8 +181,8 @@ function fundeFunkeln() { var f, o, i; if (startAn || spiel.insel) { return; } i
 function stueckMalen(f, x, y, z) {
   tl.so = 1; tl.hi = 15; tl.la = 0; tl.sx = Math.floor(x); tl.sz = Math.floor(z); figurSetzen(x, y + 0.04 + Math.sin(zeit * 2 + x) * 0.03, z, Math.sin(zeit * 0.8 + x) * 0.5, 1.1);
   switch (f) {
-    case 'f_muschel': kiste(-3, 0, -2, 3, 4, 2, '#FFF1D6'); kiste(-0.7, 1, 1.8, 0.7, 3.5, 2.3, '#8A5A3C'); break; case 'f_gold': kiste(-3.5, 0, -0.8, 3.5, 7, 0.8, '#F2B705'); kiste(-2, 1.5, 0.7, 2, 5.5, 1.1, '#FFD766'); break; case 'f_schein': kiste(-5, 0, -0.3, 5, 6, 0.3, '#EADBB5'); kiste(-3, 1.5, 0.2, 3, 4.5, 0.5, '#4E8F3A'); break;
-    case 'f_barren': kiste(-5, 0, -2, 5, 3.5, 2, '#F2B705'); kiste(-4, 3.5, -1.3, 4, 4, 1.3, '#FFD766'); break; case 'f_karte': kiste(-5, 0, -0.4, 5, 6.5, 0.4, '#2C6FA8'); kiste(-5, 4, 0.3, 5, 5.3, 0.5, '#12303A'); kiste(-3.8, 1.2, 0.3, -1.6, 2.8, 0.6, '#FFC93C'); break; case 'f_goldweg': kiste(-5, 0, -0.4, 5, 7, 0.4, '#EDE6D6'); kiste(-4, 5, 0.3, 4, 6, 0.5, '#12303A'); kiste(-4, 1, 0.3, -0.5, 4, 0.5, '#8C979B'); kiste(0.5, 1, 0.3, 4, 4, 0.5, '#C7BDA6'); break;
+    case 'f_muschel': kiste(-3, 0, -2, 3, 4, 2, '#FFF1D6'); kiste(-0.7, 1, 1.8, 0.7, 3.5, 2.3, '#8A5A3C'); break; case 'f_gold': kiste(-3.5, 0, -0.8, 3.5, 7, 0.8, '#F2B705'); kiste(-2, 1.5, 0.7, 2, 5.5, 1.1, '#FFD766'); break; case 'f_schein': kiste(-3, 0, -0.3, 3, 9, 0.3, '#E6D3A3'); kiste(-2, 4.5, 0.2, -0.3, 7.5, 0.5, '#8A5A3C'); kiste(0.3, 4.5, 0.2, 2, 7.5, 0.5, '#8A5A3C'); kiste(-1, 1.2, 0.2, 1, 3.2, 0.5, '#C93E2B'); break;
+    case 'f_barren': kiste(-5, 0, -2, 5, 3.5, 2, '#F2B705'); kiste(-4, 3.5, -1.3, 4, 4, 1.3, '#FFD766'); break; case 'f_karte': kiste(-5, 0, -0.4, 5, 6.5, 0.4, '#2C6FA8'); kiste(-5, 4, 0.3, 5, 5.3, 0.5, '#12303A'); kiste(-3.8, 1.2, 0.3, -1.6, 2.8, 0.6, '#FFC93C'); break; case 'f_goldweg': kiste(-5, 0, -0.4, 5, 7, 0.4, '#EDE6D6'); kiste(-4, 5, 0.3, 4, 6, 0.5, '#12303A'); kiste(-4, 1, 0.3, -0.5, 4, 0.5, '#FFC93C'); kiste(0.5, 1, 0.3, 4, 4, 0.5, '#C7BDA6'); break;
     case 'f_euro': kiste(-3.5, 0, -0.8, 3.5, 7, 0.8, '#D9B44A'); kiste(-2.2, 1.3, 0.7, 2.2, 5.7, 1.1, '#C7D5DA'); break; case 'f_bitcoin': kiste(-4, 0, -0.3, 4, 7, 0.3, '#FFFBF3'); kiste(-2, 1.5, 0.2, 2, 5.5, 0.6, '#ED7807'); break; default: kiste(-2.5, 0, -0.5, 2.5, 8, 0.5, '#12303A'); kiste(-2, 1, 0.4, 2, 7.2, 0.7, '#5BB3D0'); break;
   }
 }

@@ -11,11 +11,11 @@ var KAMPF = {
   '3.3': { wann: function () { return habe('muschel') >= preis(12) - 2; }, ziel: 'Schnapp dir den Langfinger', gegner: [['langfinger', 1, 5]], lohn: [['holzschwert', 1]],
     vor: [['zwick', '', 'Achtung, hinter dir! Ein Langfinger! Der hat es auf deine Muscheln abgesehen.']],
     nach: [['zwick', '', 'Erwischt! Muscheln sind leicht zu tragen. Darum sind sie auch leicht zu klauen. Mit zehn dicken Steinen wäre er nicht weit gekommen.'], ['ben', 'froh', 'Dem bin ich auch schon hinterhergelaufen! Hier, mein altes Holzschwert. Das hilft mehr als ein Knüppel.']] },
-  '4.1': { wann: function () { return schnitt.modus === 2 && (D().funde || []).length >= 2; }, ziel: 'Besiege die Steinlinge', gegner: [['steinling', 2, 5]],
-    vor: [['zwick', '', 'Halt! Der Felsen da hat Augen!'], ['zwick', '', 'Steinlinge! Sie schlagen hart zu, sind aber langsam. Weich ihnen aus!']],
+  '4.1': { wann: function () { return schnitt.modus === 2 && (D().funde || []).length >= 2; }, ziel: 'Besiege die Steinlinge', gegner: [['steinling', 2, 5]], gibt: [['apfel', 3]],
+    vor: [['zwick', '', 'Halt! Der Felsen da hat Augen!'], ['zwick', '', 'Steinlinge! Sie schlagen hart zu, sind aber langsam. Weich ihnen aus!'], ['zwick', '', 'Nimm diese drei Äpfel mit! Essen gibt dir Leben zurück. Tippe dafür auf den Balken mit dem Herz.']],
     nach: [['zwick', '', 'Geschafft! Aus sechs Steinen und einem Stock kannst du dir an der Werkbank ein Steinschwert bauen. Es ist noch stärker als deins.']] },
   '4.2': { wann: function () { return schnitt.modus !== 2 && ich.y > 9; }, ziel: 'Besiege den Steinriesen', gegner: [['steinriese', 1, 3, [47, 25]]], gibt: [['brot', 2]], lohn: [['holzschild', 1]],
-    vor: [['jonte', 'staunt', 'Duck dich! Der Steinriese ist aufgewacht!'], ['jonte', 'denkt', 'Seit tausend Jahren schläft er auf dem alten Geld. Jetzt glaubt er, wir wollen es ihm klauen.'], ['jonte', 'zeigt', 'Nimm diese zwei Brote! Tippe auf dein Leben, dann isst du etwas und wirst wieder fit.']],
+    vor: [['jonte', 'staunt', 'Duck dich! Der Steinriese ist aufgewacht!'], ['jonte', 'denkt', 'Seit tausend Jahren schläft er auf dem alten Geld. Jetzt glaubt er, wir wollen es ihm klauen.'], ['jonte', 'zeigt', 'Nimm diese zwei Brote! Tippst du auf den Balken mit dem Herz, isst du eins und wirst wieder fit.']],
     nach: [['jonte', 'strahlt', 'Donnerwetter! So etwas habe ich zuletzt als Junge gesehen. Nimm meinen alten Schild!'], ['jonte', 'denkt', 'Stein und Gold halten ewig. Darum heben Menschen sie so gern auf. Und darum müssen sie so gut darauf aufpassen.']] },
   '5.1': { nacht: 1, ziel: 'Vertreib die Neblinge', gegner: [['nebling', 3, 6]], vor: [['zwick', '', 'Bei Sturm trauen sich die Neblinge bis ins Dorf! Los, die vertreiben wir!']], nach: [['zwick', '', 'Gut gemacht! Und jetzt schnell ins Warme.']] },
   '6.7': { wann: function () { return Math.abs(ich.x - 50) < 10 && Math.abs(ich.z - 41) < 9; }, nacht: 1, uhr: 10, ziel: 'Besiege den Nebelkönig', gegner: [['nebelkoenig', 1, 5, [50, 45]]], gibt: [['brot', 2]], lohn: [['wollweste', 1]],
@@ -98,7 +98,7 @@ var WISSEN = [
   { e: 'Ein gutes Passwort ist lang, einmalig und liegt in einem Passwortmanager. Noch besser schützt ein zweiter Schritt, etwa eine App oder ein Passkey. Echte Helfer fragen nie nach deinen Zugangsdaten.',
     mehr: 'Betrüger knacken selten die Technik. Sie knacken Menschen. Sie rufen als Bank an, schreiben als Paketdienst oder melden sich als dein Kind mit neuer Handynummer. Das Muster ist fast immer gleich: Druck, Angst, Eile. Auflegen und selbst unter der bekannten Nummer zurückrufen hilft gegen fast alles. Bei Bitcoin besteht der Schlüssel meist aus 12 oder 24 Wörtern. Wer sie kennt, kann alles ausgeben, und niemand bucht es zurück. Darum gehören diese Wörter nie in ein Foto, eine Cloud oder ein Formular. Wer sie verliert, kommt ebenfalls nie wieder an sein Geld.',
     f: ['Deine Bank ruft an: Dein Konto sei gehackt, du sollst schnell eine TAN durchgeben. Was machst du?', 'Auflegen und die bekannte Nummer der Bank selbst wählen', ['Die TAN durchgeben, es eilt ja', 'Nur die erste Hälfte der TAN verraten'], 'Eine Bank fragt niemals am Telefon nach einer TAN. Auch dann nicht, wenn auf dem Display ihre Nummer steht.'] },
-  { e: 'Zeitdruck, durchgestrichene Preise, Stars und Überraschungskisten sollen das Nachdenken verkürzen. Auch Erwachsene fallen darauf herein. Eine feste Wartezeit vor größeren Käufen wirkt besser als jeder gute Vorsatz.',
+  { e: 'Zeitdruck, durchgestrichene Preise, Stars und Überraschungskisten sollen das Nachdenken verkürzen. Darauf fallen fast alle einmal herein. Eine feste Wartezeit vor größeren Käufen wirkt besser als jeder gute Vorsatz.',
     mehr: 'Unser Gehirn vergleicht lieber, als zu rechnen. Hängt neben der Jacke für 200 Euro eine für 600, wirkt sie plötzlich günstig. Das heißt Ankereffekt. Countdown und „Nur noch 2 auf Lager“ nutzen unsere Angst, etwas zu verpassen. In Apps kommen Dark Patterns dazu: Abos, die man mit einem Klick abschließt und mit zwanzig kündigt. In der EU muss bei Rabatten der niedrigste Preis der letzten 30 Tage dabeistehen. Und bei Käufen im Internet hast du meistens 14 Tage Zeit, es dir anders zu überlegen.',
     f: ['Ein Pulli kostet 40 statt 80 Euro. Ohne den Rabatt hättest du ihn nie gekauft. Wie viel sparst du beim Kauf?', 'Gar nichts. Du gibst 40 Euro aus.', ['40 Euro', 'Die Hälfte'], 'Sparen kannst du nur bei etwas, das du sowieso gekauft hättest.'] },
   { e: 'Zahlt jeder nur freiwillig, fahren manche auf Kosten der anderen mit. Darum gibt es Steuern. Wie viel gerecht ist und wofür sie ausgegeben werden, entscheidet die Politik. Darüber darf man streiten.',
@@ -152,6 +152,27 @@ var WISSEN = [
 ];
 
 /* ---------- Mehr wissen und Meisterfragen ---------- */
+/* Was in den Fassungen für 6 bis 14 zu einem Kind gesagt wird, heißt ab 15 anders. Links steht der ganze Text aus der Geschichte, rechts der für Erwachsene.
+   Bei Rätseln zählen Frage, jede Antwort und die Erklärung einzeln. Das Prüfprogramm sucht nach übersehenen Stellen */
+var AB15 = {
+  'Nicht antworten und es einem Erwachsenen zeigen': 'Nicht antworten und die anderen warnen',
+  'Das Geheimwort schnell aufschreiben': 'Bei der Adresse auf dem Zettel nachfragen',
+  'Genau. Echte Helfer fragen niemals nach deinem Geheimwort.': 'Genau. Echte Helfer fragen niemals nach deinem Geheimwort. Und wer nachfragen will, sucht sich die echte Adresse selbst heraus.',
+  'Und wenn mir ein Geheimnis Bauchweh macht?': 'Und wenn mich jemand mit einem Geheimnis erpresst?',
+  'Dann erzählst du es einem Erwachsenen, dem du vertraust.': 'Nicht zahlen und dir Hilfe holen, zum Beispiel bei der Polizei',
+  'Dann behältst du es für dich.': 'Niemandem davon erzählen',
+  'Dann wartest du, bis es weggeht.': 'Schnell zahlen, dann ist Ruhe',
+  'Gut zu wissen! Schlechte Geheimnisse darf man immer weitersagen. Das ist kein Petzen.': 'Gut zu wissen! Wer einmal zahlt, soll meistens noch einmal zahlen. Und allein muss da niemand durch.',
+  'Wenn das Taschengeld schon weg ist': 'Wenn das Gehalt schon am Zehnten weg ist',
+  'Du brauchst dein Geld nächste Woche für die Klassenfahrt. Was machst du bis dahin damit?': 'Du brauchst dein Geld nächste Woche für die Miete. Was machst du bis dahin damit?',
+  'Eine gute Meinung! Es gibt hier kein Richtig oder Falsch. Auch Erwachsene streiten darüber.': 'Eine gute Meinung! Es gibt hier kein Richtig oder Falsch. Auch Fachleute streiten darüber.',
+  'Auch Erwachsene sind sich da nicht einig. Schau dir alle drei Vorschläge an.': 'Auch Fachleute sind sich da nicht einig. Schau dir alle drei Vorschläge an.',
+  'Kinder können bei großen Handelsplattformen selbst Bitcoin kaufen.': 'Geht eine Handelsplattform pleite, ersetzt dir die Einlagensicherung deine Bitcoin.',
+  'Dort muss man 18 Jahre alt sein. Wenn dich das Thema interessiert, rede zuerst mit deinen Eltern.': 'Die gilt nur für Geld auf dem Bankkonto. Bitcoin auf einer Plattform können bei einer Pleite weg sein.',
+  'Dein Taschengeld steigt um 5 Prozent. Die Preise steigen auch um 5 Prozent. Wie viel kannst du dir jetzt kaufen?': 'Dein Gehalt steigt um 5 Prozent. Die Preise steigen auch um 5 Prozent. Wie viel kannst du dir jetzt kaufen?',
+  'Guten Tag, Kind. Ist dir auch warm genug?': 'Guten Tag! Ist dir auch warm genug?'
+};
+function ab15(t) { return erwachsen() && AB15[t] || t; }
 function kartenText(i) { var l = LERNKARTEN[i]; return erwachsen() && WISSEN[i] ? WISSEN[i].e : gross() ? l.g : l.k; }
 function mehrZeigen(i, zu) { fensterZu(true); fenster('Mehr dazu: ' + LERNKARTEN[i].titel, [el('p.w-mehrtext', {}, WISSEN[i].mehr), knopf('Weiter', function () { fensterZu(); }, 'haupt')], { zu: zu }); }
 function meisterStand() { return Object.keys(D().meister || {}).length; }

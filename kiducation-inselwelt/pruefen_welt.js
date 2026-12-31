@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Prüfprogramm für die Inselwelt.
 
-     node pruefen_welt.js                      prüft alles, dauert gut fünf Minuten
+     node pruefen_welt.js                      prüft alles, dauert sechs bis sieben Minuten
      node pruefen_welt.js geschichte groessen  prüft nur die genannten Teile
 
    Teile:
@@ -9,6 +9,7 @@
      insel       Kommt man auf allen Inseln überall hin, ist die Höhle verschlossen, trennt der Fluss wirklich, hat jeder Platz zum Stehen?
      geschichte  Ein Roboter spielt alle 26 Kapitel in allen drei Altersstufen durch, in zufälliger Reihenfolge und mit falschen Antworten
      speichern   Wie geschichte, aber nach jedem Schritt wird gespeichert, neu geladen und von dort weitergespielt
+     abbruch     Das Handy schließt die Seite mittendrin, im Gespräch, im Kampf oder im Schlaf. Kommt man danach trotzdem bis zum Ende?
      affe        Ein Affe tippt, gräbt, baut, verkauft und wirft weg, wie er will. Danach muss die Geschichte noch zu schaffen sein
      kind        Ein Kind ohne Vorwissen tippt nur auf Nadel, Pfeil, Knopf und Fenster. Kommt es bis zum Ende jeder Insel?
      kampf       Fassung 15 bis 99: Lässt sich jede Kampfszene gewinnen, hält Licht die Gegner fern, was passiert nach einer Niederlage, bleiben die Jüngeren verschont?
@@ -21,6 +22,7 @@
      klicks      Tippt wie ein Kind auf alles, was zu sehen ist, sammelt und baut: Klappt es, oder sagt das Spiel wenigstens, warum nicht?
      bedienung   Echte Mausklicks, Tasten und Finger bei laufendem Spiel
      groessen    Alle Fenster auf fünf Bildschirmgrößen: Ragt etwas hinaus? Ist ein Knopf zu klein?
+     handy       Rucksack, Museum, Inselbuch und Lebensbalken: Sieht man auf dem Handy sofort, was man tun kann, und hilft das Spiel nach einem Fehler?
 
    Braucht python3 und Playwright mit Chromium. */
 'use strict';
@@ -55,8 +57,10 @@ const ROBOTER = String.raw`(function () {
   function raeumen(x, z) { var l = [], a, b, c; for (a = -1; a < 2; a++) { for (b = -1; b < 2; b++) { for (c = 0; c < 2; c++) { if ((a || b) && istFest(ich.x + a, ich.y + c, ich.z + b) && !hindernis(ich.x + a, ich.y + c, ich.z + b) && !info(ich.x + a, ich.y + c, ich.z + b).tun && !info(ich.x + a, ich.y + c, ich.z + b).ernte) { l.push([Math.abs(ich.x + a - x) + Math.abs(ich.z + b - z) + Math.random(), ich.x + a, ich.y + c, ich.z + b]); } } } } l.sort(function (p, q) { return p[0] - q[0]; }); if (l.length) { abbauen(l[0][1], l[0][2], l[0][3]); } }
   function graben(o) { if (schnitt.modus !== 2 && !(ich.x > 44 && ich.x < 48 && ich.z < 20 && ich.z > 13)) { geheNach(function (a, b, c) { return a === 46 && c === 17; }, 46, 17, null); return; } var w = wegSuchen(ich.x, ich.y, ich.z, o[0], o[2], function (a, b, c) { return Math.max(Math.abs(a - o[0]), Math.abs(c - o[2])) <= 1 && Math.abs(b - o[1]) < 2; }); if (w && w.da) { geheZu(o[0], o[1], o[2], 1, function () { abbauen(o[0], o[1], o[2]); }); } else { geroellSuchen(); } }
   function geroellSuchen() { var x, y, z, b = null, m = 1e9, d, w; for (y = 1; y < 16; y++) { for (z = 8; z < 34; z++) { for (x = 38; x < 74; x++) { if (hol(x, y, z) === B.geroell) { d = Math.abs(x - ich.x) + Math.abs(z - ich.z) + Math.abs(y - ich.y) * 2; if (d < m) { w = wegSuchen(ich.x, ich.y, ich.z, x, z, function (a, q, c) { return Math.max(Math.abs(a - x), Math.abs(c - z)) <= 1 && Math.abs(q - y) < 3; }, 900); if (w && w.da) { m = d; b = [x, y, z]; } } } } } } if (b) { geheZu(b[0], b[1], b[2], 1, function () { abbauen(b[0], b[1], b[2]); }); } else { if (!R.sagte) { R.sagte = 1; sag('kein Geröll erreichbar von ' + [ich.x, ich.y, ich.z]); } } }
+  /* Ab 15 soll niemand wie ein Kind angesprochen werden. Neue Stellen kommen in die Tabelle AB15 in erwachsen.js */
+  R.kindlich = {}; function horchen(t) { var m = erwachsen() && t.match(/einem Erwachsenen|Auch Erwachsene|Taschengeld|deinen? Eltern|Klassenfahrt|, Kind\b|Petzen|Bauchweh/); if (m) { R.kindlich[t.slice(Math.max(0, m.index - 60), m.index + 40)] = 1; } }
   R.takt = function () {
-    var a, z = zielJetzt(), k, s, o, i, w;
+    var a, z = zielJetzt(), k, s, o, i, w; if (redeOffen) { horchen(ui.rede.textContent); } if (fensterOffen) { horchen(ui.fenster.textContent); }
     s = spiel.kapitel + '.' + spiel.schritt + (z ? ' ' + z.text : ''); if (s !== R.letzter) { R.letzter = s; R.still = 0; sag(z ? z.text + (z.stand ? ' (' + z.stand.join('/') + ')' : '') : 'kein Ziel'); } R.still++;
     if (schlaeft || verkauf) { return; } if (angel) { if (angel.phase === 'biss') { angelZiehen(); } return; }
     if (redeOffen) {
@@ -67,7 +71,7 @@ const ROBOTER = String.raw`(function () {
     }
     if (fensterOffen) {
       w = fensterOffen.e; if (fenster3(w)) { return; } if (w.querySelector('.w-handel')) { a = [].slice.call(w.querySelectorAll('.w-raster .w-ding')); k = nachStufe(TAUSCH); klick(a[Math.floor(Math.random() * a.length)]); if (R.still % 6 === 5) { fensterZu(); } return; }
-      if (w.querySelector('.w-regale') && w.querySelector('.w-raster')) { o = fundListe().map(function (f) { return f[0]; }).reverse(); a = [].slice.call(w.querySelectorAll('.w-raster .w-ding')); i = [].slice.call(w.querySelectorAll('.w-sockel')).findIndex(function (q) { return !q.classList.contains('w-voll'); }); klick(a.filter(function (b) { return b.textContent === DING[o[i]].n; })[0]); return; }
+      if (w.querySelector('.w-regale') && w.querySelector('.w-raster')) { o = fundListe().map(function (f) { return f[0]; }).reverse(); a = [].slice.call(w.querySelectorAll('.w-raster .w-ding')); i = [].slice.call(w.querySelectorAll('.w-sockel')).findIndex(function (q) { return !q.classList.contains('w-voll'); }); klick(a.filter(function (b) { return b.querySelector('span:not(.w-bild)').textContent === DING[o[i]].n; })[0]); return; }
       if (w.querySelector('.w-buchzeile')) { a = [].slice.call(w.querySelectorAll('button.w-buchzeile')); klick(a[Math.floor(Math.random() * a.length)]); return; } if (w.querySelector('.w-buchknopf')) { a = [].slice.call(w.querySelectorAll('.w-buchknopf')); klick(a[Math.floor(Math.random() * a.length)]); return; }
       if (w.querySelector('.w-ware')) { fensterZu(); return; }
       if (w.querySelector('.w-scheibe')) { a = [].slice.call(w.querySelectorAll('.w-geheimtext b')).map(function (b) { return b.textContent; }).join(''); if (a === nachStufe(GEHEIMTEXT[geheim().ort]).replace(/ /g, '')) { klick(w.querySelector('.w-haupt')); } else { klick(w.querySelectorAll('.w-scheibe button')[1]); } return; }
@@ -150,7 +154,7 @@ const ROBOTER = String.raw`(function () {
   R.kampf = kampfTakt;
   R.spiele = function (sek) { var n = Math.round(sek * 30), i; for (i = 0; i < n; i++) { simuliere(1 / 30); if (R.stop && R.stop()) { break; } if (i % 5 === 0) { R.takt(); lichtNachholen(); } } return R.log.splice(0); };
 })();`;
-const ANTWORTEN = "window.__robot.wahl = function (t, a) { var i = a.map(function (b) { return b.textContent; }); return /Bens Plan/.test(t) && i.indexOf('Nach Bens Plan') >= 0 ? i.indexOf('Nach Bens Plan') : i.indexOf('Zeig mir doch Bens Plan') >= 0 ? i.indexOf('Zeig mir doch Bens Plan') : i.indexOf('Weiter nach Bens Plan') >= 0 ? 0 : /Willst du ablegen/.test(t) ? i.indexOf('Leinen los!') : /trotzdem schlafen/.test(t) ? i.indexOf(window.__robot.muede ? 'Ja, gute Nacht!' : 'Nein, noch nicht') : -1; }";
+const ANTWORTEN = "window.__robot.wahl = function (t, a) { var i = a.map(function (b) { return b.textContent; }); return /Bens Plan/.test(t) && i.indexOf('Nach Bens Plan') >= 0 ? i.indexOf('Nach Bens Plan') : i.indexOf('Zeig mir doch Bens Plan') >= 0 ? i.indexOf('Zeig mir doch Bens Plan') : i.indexOf('Weiter nach Bens Plan') >= 0 ? 0 : /Willst du ablegen/.test(t) ? i.indexOf('Leinen los!') : /trotzdem schlafen/.test(t) ? i.indexOf(window.__robot.muede || /[Ss]chlaf|Bett/.test((zielJetzt() || {}).text) ? 'Ja, gute Nacht!' : 'Nein, noch nicht') : -1; }";
 const AB = +(process.env.AB || 0), KARTEN = [26, 19, 13, 6][AB];
 async function durchspielen(stufe, reihe, laden, kinder) {
   const p = await seite(900, 640, { datei: kinder ? KINDERPROBE : PROBE }), wer = ({ k: '6 bis 9', g: '10 bis 14', e: '15 bis 99' })[stufe] + (laden ? ' mit Laden' : '') + (kinder ? ' auf der Kinderseite' : ''), anfang = Date.now(); let alt = '', gleich = 0, schritte = 0, geladen = 0, letzter = '';
@@ -170,6 +174,7 @@ async function durchspielen(stufe, reihe, laden, kinder) {
     if (fehler.length > 8) { break; }
   }
   const da = await ev(p, 'JSON.stringify([!!D().urkunde4,spiel.gelernt.length,(zeit/60).toFixed(0),spiel.tag,spiel.tausche,LERNKARTEN.map(function(l,i){return spiel.gelernt.indexOf(i)<0?l.titel:""}).filter(String).slice(-3).join(", ")])').then(JSON.parse), soll = KARTEN; if (!da[0] || da[1] !== soll) { melde(wer + ': Ende nicht erreicht, ' + da[1] + ' von ' + soll + ' Lernkarten, es fehlt ' + da[5]); }
+  Object.keys(await p.evaluate(() => window.__robot.kindlich)).forEach((t) => melde(wer + ': Hier wird ein Erwachsener wie ein Kind angesprochen: ' + t));
   const nie = await ev(p, 'KAPITEL.map(function(c,k){return k<' + [0, 7, 13, 20][AB] + '?"":c.schritte.map(function(s,i){return __ge[k+"."+i]?"":(k+1)+"."+i}).filter(String).join(" ")}).filter(String).join(" ")'); if (da[0] && nie) { melde(wer + ': Übersprungene Schritte: ' + nie); }
   console.log(`geschichte ${wer}: ${KARTEN} Kapitel in ${da[2]} Spielminuten, ${da[3]} Tage, ${da[4]}-mal getauscht${laden ? ', ' + geladen + '-mal gespeichert und geladen' : ''} (${Math.round((Date.now() - anfang) / 1000)} s)`); await zu(p);
 }
@@ -178,6 +183,34 @@ const nur = (l) => l.filter((s) => !process.env.STUFE || process.env.STUFE.index
 async function geschichte() { await Promise.all(nur(['k', 'g', 'e']).map((s) => durchspielen(s, (s === 'k' ? [] : mische(['palmblatt', 'apfel', 'brocken'])).concat('muschel')))); }
 async function speichern() { await Promise.all([fremdeInsel()].concat(nur(['k', 'g', 'e']).map((s) => durchspielen(s, mische(['palmblatt', 'apfel', 'brocken']).slice(0, s === 'k' ? 3 : 1).concat('muschel'), true)))); }
 /* Mitten in der Geschichte zu Besuch auf einer anderen Insel, speichern und laden: Zeigt das Ziel den Weg zurück? */
+/* Auf dem Handy speichert das Spiel, sobald man die App wechselt, also auch mitten im Gespräch, im Fenster oder im Kampf. Danach wirft der Browser die Seite oft weg.
+   Bei jedem Schritt der Geschichte schließt sie sich einmal im letzten Augenblick, also vor dem Antippen, mit dem es weitergeht. Dazu kommen zufällige Abbrüche.
+   ANTEIL: so viele davon je Sekunde, wenn gerade etwas offen ist. Höchstens drei je Schritt, sonst käme man bei langen Schritten nie ans Ende */
+async function abbruch() { await Promise.all([festsitzer()].concat(nur(['k', 'g', 'e']).flatMap((s) => [0, 1, 2, 3].filter((i) => !process.env.AB || i === AB).flatMap((i) => Array.from({ length: +process.env.N || 1 }, () => abbruchSpiel(s, i)))))); }
+/* Spielstände aus Version 4.3, die an einer dieser drei Stellen feststeckten: Beim Laden muss es weitergehen */
+async function festsitzer() {
+  const p = await seite(700, 500), zu2 = 'while(redeOffen){redeOffen.antworten[0][1]()}fensterZu(true);', t = 'for(var i=0;i<90;i++){simuliere(1/30)}';
+  for (const s of ['k', 'g', 'e']) {
+    for (const [name, insel, kap, schritt, vor, danach, soll] of [
+      ['Schatz', 1, 8, 2, "geheim();D().schatzDa=1;nimmAuf('feder',3);nimmAuf('brueckenplan',1)", t, "spiel.schritt===3||!!szene"],
+      ['Boot', 0, 6, 4, 'D().segelWeg=1', "jetzt().spricht.tarik();" + zu2 + t + t, "!!D().boot"],
+      ['Bank', 2, 15, 2, 'D().kredite=nachStufe(KREDIT).map(function(){return 1})', t, "/Das war es für heute/.test(ui.rede.textContent)"]]) {
+      const gut = await ev(p, `(function(){spiel.stufe='${s}';startInsel=${insel};spielNeu(0);spiel.stufe='${s}';if(${insel}){aufInsel(${insel})}platzNr=1;losSpielen(true);${zu2}D().friedlich=0;D().szenen={};spiel.kapitel=${kap};spiel.schritt=${schritt};${vor};speichern();zumAnfang();laden2(staende()[0]);losSpielen(false);${danach};return ${soll}})()`); if (!gut) { melde(`Abbruch: Ein alter Spielstand, der an ${name} feststeckt (${s}), geht nicht weiter`); }
+    }
+  } await zu(p);
+}
+async function abbruchSpiel(stufe, ab) {
+  const p = await seite(900, 640), wer = `Abbruch ${{ k: '6 bis 9', g: '10 bis 14', e: '15 bis 99' }[stufe]}, Welt ${ab + 1}`, reihe = JSON.stringify(mische(['palmblatt', 'apfel', 'brocken']).concat('muschel')), ende = '!!D().' + ['urkunde', 'urkunde2', 'urkunde3', 'urkunde4'][ab], anteil = (+process.env.ANTEIL || 0.12) / 30, je = {}, letzte = {}; let alt = '', gleich = 0, zahl = 0; const wo = [];
+  const bereit = async () => { await ev(p, ROBOTER); await ev(p, ANTWORTEN); await ev(p, `(function () { __robot.probe = ${reihe}; window.__zu = 0; var letzte = ${JSON.stringify(letzte)}, weiter = naechster; naechster = function () { var k = szeneKey() + (szene || D().endkampf === szeneKey() ? ' nach dem Kampf' : ''); if (!letzte[k] && !startAn && window.__vorher) { letzte[k] = 1; window.__zu = k; spiel.an = false; window.localStorage.setItem(SPEICHER + '-' + platzNr, window.__vorher); return; } weiter(); }; var takt = __robot.takt; __robot.takt = function () { var a = spiel.an; if (!startAn && !window.__zu) { spiel.an = false; window.__vorher = JSON.stringify(paeckchen()); spiel.an = a; } takt(); }; __robot.stop = function () { if (window.__zu) { return true; } if (${JSON.stringify(je)}[spiel.kapitel + '.' + spiel.schritt] > 2) { return false; } var o = redeOffen || fensterOffen || szene || schlaeft || arbeit || verkauf || angel || fracht || suche || blitzlauf || netzSturm || fahrt; return window.__zu = !startAn && Math.random() < (o ? ${anteil} : ${anteil / 12}) ? 1 : 0; }; })()`); };
+  await neuesSpiel(p, stufe, 0, ab); await bereit();
+  for (let i = 0; i < 1500; i++) {
+    await p.evaluate(() => window.__robot.spiele(6)); if (await ev(p, ende)) { break; }
+    const s = await ev(p, 'spiel.kapitel+"."+spiel.schritt+"|"+JSON.stringify(zielJetzt()&&zielJetzt().stand)+"|"+spiel.tag+"|"+Object.keys(tasche).map(function(k){return k+habe(k)}).join()'); if (s === alt) { gleich++; } else { gleich = 0; alt = s; }
+    if (gleich > 45) { melde(`${wer} hängt bei Kapitel ${+s.split('.')[0] + 1}, Schritt ${s.split('|')[0].split('.')[1]}, zuletzt geschlossen: ${wo.slice(-3).join(' / ')} ` + await ev(p, "JSON.stringify({ziel:(zielJetzt()||{}).text,ich:[ich.x,ich.y,ich.z],rede:ui.rede.textContent.slice(0,90),fenster:ui.fenster.textContent.slice(0,90),szene:szene&&[szene.key,szene.an,szene.nachspiel||0],endkampf:D().endkampf||0,schlaeft:schlaeft,steht:spielSteht()})")); break; }
+    if (await p.evaluate(() => window.__zu)) { zahl++; const kurz = await ev(p, "spiel.kapitel+'.'+spiel.schritt"), ganz = await p.evaluate(() => window.__zu); if (ganz === 1) { je[kurz] = (je[kurz] || 0) + 1; } else { letzte[ganz] = 1; } wo.push(await ev(p, `spiel.kapitel+1+'.'+spiel.schritt+' '+(window.__zu!==1?'im letzten Augenblick':redeOffen?'im Gespräch „'+ui.rede.textContent.slice(0,40)+'“':fensterOffen?'im Fenster „'+ui.fenster.textContent.slice(0,30)+'“':szene?'im Kampf':schlaeft?'im Schlaf':verkauf?'beim Verkaufen':'mitten im Tun')`)); await p.reload(); await p.click('text=/^Weiterspielen/'); await bereit(); }
+  }
+  if (!(await ev(p, ende)) && gleich <= 45) { melde(wer + ' kommt nicht ans Ende: ' + alt.slice(0, 80)); } console.log(`abbruch: ${wer}, ${zahl}-mal mittendrin geschlossen, ${await ev(p, ende) ? 'trotzdem geschafft' : 'hängt'}`); await zu(p);
+}
 async function fremdeInsel() {
   const p = await seite(800, 600); let n = 0; for (const [kap, daheim] of [[2, 0], [8, 1], [15, 2], [19, 2], [22, 3]]) { for (const ort of [0, 1, 2, 3]) { if (ort === daheim) { continue; } n++;
     await ev(p, `startInsel=${daheim};spielNeu(0);spiel.stufe='g';if(${daheim}){aufInsel(${daheim})}spiel.kapitel=${kap};spiel.schritt=0;D().rakete=${kap > 19 ? 1 : 0};D().boot=1;platzNr=1;startAn=false;losSpielen(false);redeZu();fensterZu(true);inselWechseln(${ort});speichern();zumAnfang()`); await p.click('text=/^Weiterspielen/');
@@ -205,6 +238,15 @@ async function kampf() {
       const ohn = await ev(p, `__e(0, 2); geld.art = 'muschel'; nimmAuf('muschel', 100 - habe('muschel')); hinstellen(ich, 40, 48); truhen[1] = { muschel: 50 }; D().hp = 1; verletzt(9, null); __t(6); JSON.stringify([habe('muschel'), D().verloren && D().verloren.zahl, hol(40, ich.y, 48), D().hp > 5, spiel.tag, truhen[1].muschel, spielSteht()])`).then(JSON.parse); soll(ohn[0] === 70 && ohn[1] === 30 && ohn[3] && ohn[4] === 2 && ohn[5] === 50 && !ohn[6], 'Ohnmacht: ' + ohn);
       soll(await ev(p, `(function () { var v = D().verloren.ort; hinstellen(ich, v[0] + 2, v[2]); __t(1); if (hol(v[0], v[1], v[2]) !== B.geldbeutel) { return 'kein Beutel'; } geheZu(v[0], v[1], v[2], 1, function () { aufheben(v[0], v[1], v[2]); }); __t(3); return habe('muschel') + ' ' + !!D().verloren; })()`) === '100 false', 'Der verlorene Beutel lässt sich nicht holen');
       soll(await ev(p, `__e(0, 2); D().hp = 5; nimmAuf('brot', 1); schnellEssen(); D().hp`) === 12, 'Essen heilt nicht richtig');
+      await zu(p);
+    })(),
+    /* In der Höhle warten jeden Tag nur ein paar Gegner, höchstens zwei zugleich. Sind sie besiegt, ist Ruhe bis zum nächsten Tag. Die Geschichte bringt ihre eigenen mit */
+    (async () => {
+      const p = await seite(700, 500), tag = "(function(sek){var weg=0,most=0,q;for(q=0;q<sek*2;q++){__t(0.5);D().hp=20;most=Math.max(most,gegner.length);if(q%8===7&&gegner[0]){weg++;besiege(gegner[0])}}return [weg,most]})"; await ev(p, spielE);
+      const r = await ev(p, `__e(0, 2); spiel.uhr = 12; spiel.uhrSteht = true; for (var i = 0; i < W * H * T; i++) { if (hol(i % W, Math.floor(i / W / T), Math.floor(i / W) % T) === B.geroell) { setze(i % W, Math.floor(i / W / T), Math.floor(i / W) % T, 0); } } lichtNachholen(); hinstellen(ich, 55, 14, 9); schnittPruefen(55, 9, 14, true); var xp = D().xp || 0, a = ${tag}(120), satz = /erst morgen wieder/.test(ui.meldungen.textContent) || a[0] === 3, b = ${tag}(60), zahl = gegner.length, mehr = (D().xp || 0) - xp; neuerTag(); var c = ${tag}(120); JSON.stringify([schnitt.modus, a, b, zahl, c, mehr])`).then(JSON.parse);
+      soll(r[0] === 2, 'Die Prüfung steht gar nicht in der Höhle'); soll(r[1][0] === 3 && r[1][1] > 0 && r[1][1] <= 2, 'In der Höhle kamen am ersten Tag nicht drei Gegner, höchstens zwei zugleich, sondern ' + r[1]); soll(r[2][0] === 0 && r[3] === 0, 'Nach dem letzten Gegner des Tages kommen noch welche: ' + r[2]); soll(r[4][0] >= 3 && r[4][0] <= 5, 'Am nächsten Tag kommen nicht wieder drei bis fünf, sondern ' + r[4]); soll(r[5] >= 25 + 15, 'Für die geräumte Höhle gibt es keine Erfahrung: ' + r[5]);
+      /* Auch in der geräumten Höhle wachen die Steinlinge der Geschichte auf */
+      soll(await ev(p, `(function () { __e(0, 0); spiel.kapitel = 3; spiel.schritt = 1; D().szenen = {}; D().funde = ['f_bitcoin', 'f_euro']; hinstellen(ich, 46, 16, 12); schnittPruefen(46, 12, 16, true); hoehlenTag()[2] = 0; __t(1); while (redeOffen) { redeOffen.antworten[0][1](); } __t(0.2); return gegner.filter(function (g) { return g.art === 'steinling' && g.geschichte; }).length + ' ' + habe('apfel'); })()`) === '2 3', 'In der geräumten Höhle fehlt der Kampf der Geschichte oder das Essen dazu');
       await zu(p);
     })(),
     /* Jede Szene: aufstellen, gewinnen, danach geht die Geschichte weiter. Und nach drei Niederlagen ist es leichter */
@@ -300,7 +342,8 @@ const KIND = `(function () {
     if (redeOffen || w || schlaeft || werkstatt || verkauf || angel) { window.__robot.takt(); dreh(0.3); return 'Fenster'; }
     if (arbeit || ich.t < 1 || (ich.weg && ich.weg.length)) { dreh(0.4); return ''; }
     kameraTick(1); kameraRechnen(); lochTick(1); schilderTick(0.01); v = vorneWas();
-    /* Im Kampf tippt es auf den nächsten Gegner, statt spazieren zu gehen */
+    /* Im Kampf tippt es auf den nächsten Gegner, statt spazieren zu gehen. Wird das Leben knapp und steht „Essen“ daneben, isst es meistens etwas */
+    if (kaempft() && leben() < maxLeben() * 0.45) { lebenMalen(); if (ui.leben.classList.contains('w-hungrig') && Math.random() < 0.7) { ui.leben.click(); dreh(0.3); return 'Knopf Essen'; } }
     if (szeneLaeuft() && gegnerNah(6) && Math.random() < 0.6) { o = naechsterGegner(6); s = aufSchirm(o.px, o.py + 0.6, o.pz); tippen(s[0] + (Math.random() - 0.5) * 24, s[1] + (Math.random() - 0.5) * 24); dreh(0.8); return 'Gegner'; }
     if (v && (v.text !== 'Bauen' || gewaehlt) && Math.random() < (v.text === 'Reden' ? 0.3 : 0.55)) { vorneTun(); dreh(0.5); return 'Knopf ' + v.text; }
     o = z && z.wo ? zielOrt(z.wo) : null;
@@ -324,6 +367,8 @@ async function kind() { /* einzeln: NUR=k4 node pruefen_welt.js kind */
 
 /* ---------- daten ---------- */
 async function daten() {
+  /* Jede Zeile der Tabelle AB15 muss es in der Geschichte wirklich geben, sonst wirkt sie nicht */
+  const quellen = fs.readdirSync(pfad.join(__dirname, 'quelle/js')).filter((n) => n !== 'erwachsen.js').map((n) => fs.readFileSync(pfad.join(__dirname, 'quelle/js', n), 'utf8')).join('\n');
   const p = await seite(800, 600), r = await ev(p, `(function () {
     var m = [], k, i, n = 0, alles;
     function bild(d, wo) { var x = DING[d]; if (x && x.block && !x.bild) { if (B[x.block] === undefined) { m.push('Block fehlt: ' + x.block); } return; } if (!BILD[x && x.bild ? x.bild : d]) { m.push('Bild fehlt: ' + d + ' (' + wo + ')'); } }
@@ -376,6 +421,7 @@ async function daten() {
   if (/<(!doctype|html|head|body|link|script|iframe)\b/i.test(kachel)) { melde('Kachel: Das ist kein reiner Schnipsel mehr'); } if (/(src\s*=\s*["']?|url\(\s*["']?|@import)\s*(https?:)?\/\//i.test(kachel)) { melde('Kachel: lädt etwas von einer fremden Adresse'); }
   stil.replace(/@keyframes [\w-]+ \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '').replace(/@media [^{]*\{/g, '').split('}').forEach((s) => { const w = s.split('{')[0].trim(); if (w) { w.split(',').forEach((t) => { if (t.trim().indexOf('#bitu-insel-wrap') !== 0) { melde('Kachel: Regel gilt für die ganze Seite: ' + t.trim()); } }); } });
   (kachel.match(/<a [^>]*target="_blank"[^>]*>/g) || []).forEach((a) => { if (!/rel="noopener noreferrer"/.test(a)) { melde('Kachel: rel fehlt bei ' + a); } }); if (!/href="\/insel\/"/.test(kachel) || !/href="https:\/\/kids\.bitucation\.com\/"/.test(kachel)) { melde('Kachel: Ein Verweis fehlt'); }
+  const ab15 = await ev(p, 'Object.keys(AB15)'); ab15.filter((t) => quellen.indexOf("'" + t + "'") < 0).forEach((t) => melde('AB15: Diesen Satz gibt es in der Geschichte nicht mehr: ' + t));
   console.log(`daten: ${r[1]} Dinge, ${r[5]} Blöcke, ${r[2]} Rezepte, ${r[3]} Rätsel in Flaschen, ${r[4]} Schritte`); await zu(p);
 }
 
@@ -762,8 +808,35 @@ async function vorlesen() {
   console.log(`vorlesen: ${n} Prüfungen, ${Object.keys(wo).length} Aufnahmen, zu ${(quote * 100).toFixed(1)} Prozent der gelesenen Sätze gibt es eine${l.length ? '. Es fehlen ' + l.length + ', zum Beispiel ' + l.slice(0, process.env.LAUT ? 99 : 4).join(' / ') : ''}`);
 }
 
+/* ---------- handy ---------- */
+async function handy() {
+  let n = 0; const soll = (gut, t) => { n++; if (!gut) { melde('Handy: ' + t); } }, los = (s) => `(function () { spiel.stufe = '${s}'; startInsel = 0; spielNeu(0); spiel.stufe = '${s}'; platzNr = 1; losSpielen(true); redeZu(); fensterZu(true); D().friedlich = 0; gegnerWeg(); tasche = {}; return 1; })()`;
+  await Promise.all([[320, 568], [390, 844], [740, 360], [1000, 700]].map(async ([b, h]) => {
+    const p = await seite(b, h), wo = b + 'x' + h + ': ', titel = () => p.locator('.w-fensterkopf h2').innerText(), ganz = async (l) => { const r = await l.boundingBox(); return !!r && r.x >= 0 && r.y >= 0 && r.x + r.width <= b && r.y + r.height <= h; };
+    /* Rucksack: Wer etwas zu essen antippt, wird sofort gefragt. Danach geht es an dieselbe Stelle zurück */
+    await ev(p, los('e')); await ev(p, "['bretter','stein','holz','kohle','blume','stock','palmblatt','muschel','glitzer','ziegel','wolleweiss','laterne','hacke','axt','schaufel','holzschwert','kiesel','seestern'].forEach(function(d){nimmAuf(d,2)});nimmAuf('brot',2);nimmAuf('suppe',1);D().hp=5;rucksackZeigen('rucksack')");
+    await p.locator('[data-ding=brot]').scrollIntoViewIfNeeded(); const vorher = await p.evaluate(() => document.querySelector('.w-fensterinhalt').scrollTop); await p.click('[data-ding=brot]'); soll(await titel() === 'Brot essen?', wo + 'Nach dem Tippen auf Brot kommt keine Frage, sondern ' + await titel()); soll(await ganz(p.locator('.w-knopf:has-text("Aufessen")')) && await ganz(p.locator('.w-knopf:has-text("Aufheben")')), wo + 'Den Knopf zum Essen sieht man erst nach dem Wischen');
+    await p.click('text=Aufessen'); soll(await ev(p, 'D().hp') === 12 && /7 Leben zurück/.test(await p.locator('.w-einding').innerText()), wo + 'Brot heilt nicht im Fenster'); await p.click('text=Aufessen'); soll(await titel() === 'Dein Rucksack' && await ev(p, "D().hp===19&&!habe('brot')"), wo + 'Nach dem letzten Brot geht es nicht zurück in den Rucksack');
+    await p.locator('[data-ding=suppe]').scrollIntoViewIfNeeded(); await p.click('[data-ding=suppe]'); await ev(p, 'D().hp=maxLeben();taschenNeu=true;fensterOffen.neu()'); soll(await p.locator('.w-knopf.w-haupt').innerText() === 'Aufheben', wo + 'Wer gesund ist, soll das Essen lieber aufheben'); await p.keyboard.press('Escape'); soll(await titel() === 'Dein Rucksack' && Math.abs(await p.evaluate(() => document.querySelector('.w-fensterinhalt').scrollTop) - vorher) < 130, wo + 'Escape führt nicht an dieselbe Stelle im Rucksack zurück');
+    await p.locator('[data-ding=bretter]').scrollIntoViewIfNeeded(); await p.click('[data-ding=bretter]'); await p.click('text=Zum Bauen nehmen'); soll(await ev(p, "gewaehlt==='bretter'&&!fensterOffen"), wo + 'Bretter lassen sich nicht zum Bauen nehmen'); await ev(p, "rucksackZeigen('rucksack')"); await p.locator('[data-ding=kiesel]').scrollIntoViewIfNeeded(); await p.click('[data-ding=kiesel]'); await p.click('text=Eins weglegen'); await p.click('text=Eins weglegen'); soll(await ev(p, "!habe('kiesel')") && await titel() === 'Dein Rucksack', wo + 'Weglegen klappt nicht'); await ev(p, 'fensterZu(true);waehle(null)');
+    /* Lebensbalken: Wer verletzt ist und etwas dabeihat, sieht den Knopf zum Essen, und nichts liegt darüber */
+    await ev(p, "D().hp=9;nimmAuf('apfel',1);leiste=[];nimmAuf('stein',1);gegnerSetzen('steinling',ich.x+2,ich.z,null,{geschichte:1,pause:99});simuliere(0.03);hudStand={};zeige(0.03)"); const leben = p.locator('.w-leben'); soll(/Essen/.test(await leben.innerText()) && await ganz(leben), wo + 'Am Lebensbalken fehlt der Knopf zum Essen');
+    const r = await p.evaluate(() => ['.w-leben', '.w-tun'].map((q) => { const e = document.querySelector(q).getBoundingClientRect(); return [e.left, e.top, e.right, e.bottom]; })); soll(r[1][2] > 0 && (r[0][2] <= r[1][0] || r[0][3] <= r[1][1] || r[1][3] <= r[0][1]), wo + 'Lebensbalken und Knopf liegen übereinander: ' + JSON.stringify(r));
+    await leben.click(); await ev(p, 'hudStand={};zeige(0.03)'); soll(await ev(p, 'D().hp') > 9 && await ev(p, 'D().kannEssen') === 1, wo + 'Antippen isst nichts: ' + await ev(p, 'D().hp')); await ev(p, "gegnerWeg();gibWeg('apfel',9);gibWeg('suppe',9);hudStand={};zeige(0.03)"); soll(/Stufe/.test(await leben.innerText()), wo + 'Ohne Essen steht am Lebensbalken nicht die Stufe');
+    /* Inselbuch: beide Listen nebeneinander, sonst muss man beim Vergleichen wischen */
+    for (const s of ['k', 'g']) { await ev(p, los(s)); await ev(p, 'spiel.kapitel=5;spiel.schritt=4;buchZeigen()'); const l = await p.evaluate(() => [...document.querySelectorAll('.w-inselbuch')].map((e) => { const q = e.getBoundingClientRect(), z = [...e.querySelectorAll('.w-buchzeile')].map((f) => Math.round(f.getBoundingClientRect().top)); return [q.left, q.right, z.join()]; })), t = await p.locator('.w-fenster').innerText(); soll(l.length === 2 && l[0][1] <= l[1][0] && l[0][2] === l[1][2], wo + 'Zettel und Buch stehen nicht nebeneinander: ' + JSON.stringify(l)); soll(!/links|rechts/i.test(t) && (s === 'k' ? /auf die Zeile, die nicht stimmt!/ : /auf die zwei Zeilen, die nicht stimmen!/).test(t), wo + 'Der Text zum Inselbuch passt nicht'); }
+    /* Museum: Wer falsch sortiert, erfährt erst die Kammer, dann die Zeit. Was stimmt, bleibt stehen */
+    for (const s of ['k', 'g', 'e']) {
+      await ev(p, los(s)); await ev(p, 'fundListe().forEach(function(f){nimmAuf(f[0],1)});spiel.kapitel=3;spiel.schritt=2;museum()'); const zahl = await ev(p, 'fundListe().length'), lege = async (plan) => { for (const f of plan) { await ev(p, `[].slice.call(ui.fenster.querySelectorAll('.w-ding')).filter(function(e){return e.querySelector('span:not(.w-bild)').textContent===DING['${f}'].n})[0].click()`); } }, alle = await ev(p, 'fundListe().map(function(f){return f[0]}).reverse()'), text = () => p.locator('.w-fenster').innerText();
+      soll(!/Kammer|links|rechts/.test(await text()), wo + s + ': Die Hilfe steht schon vor dem ersten Fehler da'); await lege([alle[0]].concat(alle.slice(2), alle[1])); let t = await text(); soll(/Eins steht schon richtig/.test(t) && (t.match(/ Kammer(?! es)/g) || []).length === zahl - 1, wo + s + ': Nach dem ersten Fehler fehlt die Hilfe mit der Kammer: ' + t.replace(/\s+/g, ' ').slice(0, 300)); soll(await p.locator('.w-sicher').count() === 1 && await p.locator('.w-sicher').isDisabled(), wo + s + ': Was stimmt, bleibt nicht stehen');
+      await lege(alle.slice(1).reverse()); t = await text(); soll(/aus welcher Zeit es stammt/.test(t) && /vor etwa 2\.600 Jahren/.test(t) && !/unterste Kammer/.test(t), wo + s + ': Nach dem zweiten Fehler fehlt die Zeit'); await lege(await ev(p, "(function(){var a=fundListe().map(function(f){return f[0]}).reverse(),l=[].slice.call(ui.fenster.querySelectorAll('.w-sockel'));return a.filter(function(f,i){return !l[i].classList.contains('w-voll')})})()")); soll(/Perfekt!/.test(await text()), wo + s + ': Richtig sortiert zählt nicht'); await p.click('text=Fertig ist das Museum!'); soll(await ev(p, 'D().museum===1'), wo + s + ': Das Museum wird nicht fertig');
+    } await zu(p);
+  }));
+  console.log(`handy: ${n} Prüfungen auf vier Bildschirmgrößen`);
+}
+
 (async () => {
-  const teile = { daten, insel, geschichte, speichern, affe, kind, kampf, kinderseite, vorlesen, hausbau, frei, perlen, sterne, klicks, bedienung, groessen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
+  const teile = { daten, insel, geschichte, speichern, abbruch, affe, kind, kampf, kinderseite, vorlesen, hausbau, frei, perlen, sterne, klicks, bedienung, groessen, handy }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
   execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', KINDERPROBE, 'kinderseite']); browser = await chromium.launch();
   const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { platzFrei(); melde(t + ' abgebrochen: ' + String(e.message).split('\n').slice(0, 4).join(' ').slice(0, 300) + ' ' + ((String(e.stack).match(/pruefen_welt\.js:\d+/) || [''])[0])); } };

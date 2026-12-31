@@ -98,13 +98,13 @@ function rede(zeilen, danach) {
 function frage(wer, laune, text, antworten) { redeMalen(wer, laune, text, antworten.map(function (a) { return [a[0], function () { redeZu(); a[1](); }, a[2]]; }), true); }
 /* Rätsel im Gespräch: falsche Antworten geben einen Hinweis, die richtige geht weiter */
 function raetsel(wer, text, richtig, falsch, lob, danach) {
-  var l = mischen([richtig].concat(falsch));
+  var l = mischen([richtig].concat(falsch)); text = ab15(text);
   function stell(t, laune) { redeMalen(wer, laune, t, l.map(function (a) { return [a, function () { if (a === richtig) { ton('ja'); redeZu(); rede([[wer, 'strahlt', lob]], danach); } else { ton('nein'); l.splice(l.indexOf(a), 1); stell('Hm, das glaube ich nicht. ' + text, 'denkt'); } }]; }), true); }
   stell(text, 'denkt');
 }
 function hatGesicht(wer) { return !!LEUTE[wer] || !!GEGNER[wer] || ['zwick', 'plapper', 'tilda'].indexOf(wer) >= 0; }
 function redeMalen(wer, laune, text, antworten, wahl) {
-  var n = leuteName(wer), r = el('div.w-antworten' + (wahl && antworten.length > 1 ? '.w-wahl' : '')), npc = leuteFinden(wer), b, teile = redeTeile(wer, text, antworten, wahl); if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; }
+  text = ab15(text); antworten = antworten.map(function (a) { return [ab15(a[0]), a[1], a[2]]; }); var n = leuteName(wer), r = el('div.w-antworten' + (wahl && antworten.length > 1 ? '.w-wahl' : '')), npc = leuteFinden(wer), b, teile = redeTeile(wer, text, antworten, wahl); if (redeOffen && redeOffen.npc) { redeOffen.npc.redet = false; }
   leer(ui.rede); antworten.forEach(function (a) { b = knopf(a[0], a[1], wahl ? 'hell' : 'haupt'); if (a[2]) { b.insertBefore(dingBild(a[2]), b.firstChild); } r.appendChild(b); });
   ui.rede.appendChild(el('div.w-redekasten', {}, [el('div.w-gesicht', { html: hatGesicht(wer) ? gesicht(wer, laune) : '' }), el('div.w-redetext', {}, [n ? el('b.w-name', {}, n) : null, el('p', {}, satzSpannen(text)), r]), kannVorlesen() ? el('button.w-lesen', { type: 'button', 'aria-label': 'Vorlesen', klick: function () { lautsprecher(function () { vorlesen(teile); }); } }, bildEl('ton')) : null]));
   if (!hatGesicht(wer)) { ui.rede.querySelector('.w-gesicht').style.display = 'none'; }
@@ -121,23 +121,44 @@ function fenster(titel, inhalt, o) {
 function fensterZu(ersetzen) { var f = fensterOffen; if (!f) { return; } fensterOffen = null; leer(ui.fenster); ui.fenster.classList.remove('w-da'); schweig(); if (!ersetzen) { sperre = 0.15; bild.focus({ preventScroll: true }); if (f.zu) { f.zu(); } } }
 
 /* Rucksack, Werkstatt und Notizen */
-function rucksackZeigen(reiter) {
-  var inhalt = el('div'), reihe = el('div.w-reiter', { role: 'tablist' }), detail = null;
+function rucksackZeigen(reiter, wieder) {
+  var inhalt = el('div'), reihe = el('div.w-reiter', { role: 'tablist' }), k;
   function male() {
     leer(inhalt); leer(reihe); [['rucksack', 'Rucksack', 'rucksack'], ['werkstatt', 'Werkstatt', 'hammer'], ['notizen', 'Notizen', 'zettel'], ['album', 'Album', 'buch']].forEach(function (r) { reihe.appendChild(el('button.w-reiterknopf' + (r[0] === reiter ? '.w-an' : ''), { type: 'button', role: 'tab', 'aria-selected': String(r[0] === reiter), klick: function () { ton('tipp'); reiter = r[0]; male(); } }, [bildEl(r[2]), el('span', {}, r[1])])); });
     if (reiter === 'rucksack') { tascheMalen(); } else if (reiter === 'werkstatt') { werkstattMalen(inhalt, male); } else if (reiter === 'album') { albumMalen(inhalt); } else { notizenMalen(inhalt); }
   }
   function tascheMalen() {
-    var g = Math.round(gewicht()), k = Object.keys(tasche), anteil = Math.min(100, g / (TRAGEN * 2) * 100), d;
+    var g = Math.round(gewicht()), k = Object.keys(tasche), anteil = Math.min(100, g / (TRAGEN * 2) * 100);
     if (g) { inhalt.appendChild(el('div.w-last' + (g > TRAGEN ? '.w-schwer' : ''), {}, [el('div.w-lastbalken', {}, el('i', { style: 'width:' + anteil + '%' })), el('span', {}, g + ' Kilo. ' + (g > TRAGEN * 2 ? 'Viel zu schwer! Du kannst kaum laufen.' : g > TRAGEN ? 'Uff, ganz schön schwer. Du läufst langsam.' : 'Das trägst du leicht.'))])); }
     if (!k.length) { inhalt.appendChild(el('p.w-leise', {}, 'Dein Rucksack ist leer.')); return; }
-    inhalt.appendChild(el('div.w-raster', {}, k.map(function (id) { return el('button.w-ding' + (detail === id ? '.w-an' : ''), { type: 'button', 'aria-label': anzahl(id, habe(id)), klick: function () { ton('tipp'); detail = detail === id ? null : id; male(); } }, [dingBild(id), el('b', {}, String(habe(id))), el('span', {}, habe(id) === 1 ? DING[id].n : DING[id].m)]); })));
-    if (detail && habe(detail)) { d = DING[detail]; inhalt.appendChild(el('div.w-detail', {}, [el('p', {}, dingText(detail)), el('div.w-reihe', {}, [d.block ? knopf('Zum Bauen nehmen', function () { waehle(detail); fensterZu(); }, 'haupt') : null, ESSEN[detail] ? knopf('Aufessen', function () { aufessen(detail); if (!habe(detail)) { detail = null; } male(); }, 'haupt') : null, detail === 'drachen' ? knopf(D().fliegt ? 'Drachen einholen' : 'Steigen lassen', function () { if (D().fliegt) { drachenAus(); } else { drachenAn(); } fensterZu(); }, 'haupt') : null, d.fund || d.werkzeug || d.fest || /^(bauplan|segel|wunschglas|bett|buch)$/.test(detail) ? null : knopf('Eins weglegen', function () { gibWeg(detail, 1); }, 'hell')])])); }
+    inhalt.appendChild(el('div.w-raster', {}, k.map(function (id) { return el('button.w-ding', { type: 'button', 'data-ding': id, 'aria-label': anzahl(id, habe(id)), klick: function () { ton('tipp'); dingZeigen(id, fensterOffen.e.querySelector('.w-fensterinhalt').scrollTop); } }, [dingBild(id), el('b', {}, String(habe(id))), el('span', {}, habe(id) === 1 ? DING[id].n : DING[id].m)]); })));
   }
   male(); fenster('Dein Rucksack', [reihe, inhalt], { breit: 1, neu: male, leise: 1 });
+  /* Zurück aus dem Fenster zu einem Ding: gleiche Stelle, gleiches Ding */
+  if (wieder) { fensterOffen.e.querySelector('.w-fensterinhalt').scrollTop = wieder[1]; k = inhalt.querySelector('[data-ding="' + wieder[0] + '"]'); if (k) { k.focus({ preventScroll: true }); } }
+}
+/* Ein Ding aus dem Rucksack in einem eigenen kleinen Fenster. Unter dem Raster hat man die Knöpfe auf dem Handy übersehen. Danach geht es zurück in den Rucksack */
+function dingZeigen(id, stelle) {
+  var d = DING[id], inhalt = el('div'), isst = !!ESSEN[id], spruch = '', name = d.n.charAt(0).toUpperCase() + d.n.slice(1);
+  function ganzZu() { fensterOffen.zu = null; fensterZu(); }
+  function zurueck() { fensterZu(); }
+  function essen() { var h = kaempft() ? leben() : 0, n; aufessen(id); if (!habe(id)) { zurueck(); return; } n = kaempft() ? leben() - h : 0; spruch = !kaempft() ? 'Mmh, lecker! Jetzt läufst du ein bisschen schneller.' : n ? 'Das tat gut! ' + n + ' Leben zurück.' : 'Mmh, lecker!'; male(); }
+  function male() {
+    var v, m = maxLeben(), satt; leer(inhalt); if (!habe(id)) { inhalt.appendChild(knopf('Zurück', zurueck, 'haupt')); return; } v = kaempft() ? leben() : 0; satt = kaempft() && v >= m;
+    inhalt.appendChild(el('div.w-lernkarte.w-einding', {}, [dingBild(id, '.w-riesig'), el('div', {}, [el('p', { role: 'status' }, (spruch ? spruch + ' ' : '') + dingSatz(id)), el('p.w-leise', {}, 'Du hast ' + anzahl(id, habe(id)) + '.'), isst && kaempft() ? el('div.w-wiefit', {}, [bildEl('herz'), lebensbalken(v, m)]) : null])]));
+    inhalt.appendChild(el('div.w-reihe', {}, [
+      isst ? knopf(id === 'limo' ? 'Austrinken' : 'Aufessen', essen, satt ? 'hell' : 'haupt') : null,
+      d.block ? knopf('Zum Bauen nehmen', function () { waehle(id); ganzZu(); }, 'haupt') : null,
+      id === 'drachen' ? knopf(D().fliegt ? 'Drachen einholen' : 'Steigen lassen', function () { if (D().fliegt) { drachenAus(); } else { drachenAn(); } ganzZu(); }, 'haupt') : null,
+      knopf(isst ? 'Aufheben' : 'Zurück', zurueck, satt && isst ? 'haupt' : 'hell'),
+      d.fund || d.werkzeug || d.fest || /^(bauplan|segel|wunschglas|bett|buch)$/.test(id) ? null : knopf('Eins weglegen', function () { gibWeg(id, 1); spruch = ''; if (habe(id)) { male(); } else { zurueck(); } }, 'hell')
+    ]));
+  }
+  male(); fenster(isst ? name + (id === 'limo' ? ' trinken?' : ' essen?') : name, [inhalt], { leise: 1, neu: male, zu: function () { rucksackZeigen('rucksack', [id, stelle]); } });
 }
 function aufessen(id) { var h; if (!gibWeg(id, 1)) { return; } flott = Math.max(flott, ESSEN[id]); ton('ja'); passiert('isst', id, 1); if (kaempft() && (h = heile(HEILT[id] || 2))) { zahlZeigen(ich.px, ich.py + 2, ich.pz, '+' + h, 'w-heil'); melde('Das tat gut! ' + h + ' Leben zurück.', id); return; } melde('Mmh, lecker! Jetzt läufst du ein bisschen schneller.', id); }
-function dingText(id) { var d = DING[id], t; t = d.waffe ? (id === 'schleuder' ? 'Schießt mit Kieselsteinen auf Gegner, die noch weg sind. Du benutzt sie von selbst.' : 'Schaden ' + WAFFEN.filter(function (w) { return w[0] === id; })[0][1] + '. Du kämpfst immer mit der stärksten Waffe, die du hast.') : d.schutz ? 'Jeder Treffer tut dir ' + RUESTUNG[id] * 10 + ' Prozent weniger weh, solange du ' + (d.der === 'die' ? 'sie' : 'ihn') + ' dabeihast.' : id === 'drachen' ? 'Bei gutem Wind steigt er bis über die Bäume.' : d.saat ? 'Pflanz ihn in ein Beet. In zwei Tagen ist er reif.' : ESSEN[id] ? 'Das kannst du essen. ' + (kaempft() ? 'Bringt ' + (HEILT[id] || 2) + ' Leben zurück. ' : '') + (d.tage ? 'Hält nur ' + (d.tage === 1 ? 'einen Tag' : zahlwort(d.tage) + ' Tage') + '.' : 'Hält lange.') : d.tage ? 'Hält nur ' + d.tage + ' Tage, dann verdirbt ' + (d.der === 'die' ? 'sie' : d.der === 'das' ? 'es' : 'er') + '.' : d.werkzeug ? 'Dein Werkzeug. Du benutzt es von selbst.' : d.kg > 4 ? 'Geht nie kaputt, ist aber furchtbar schwer.' : d.block ? 'Damit kannst du bauen.' : 'Hält lange.'; return (d.n.charAt(0).toUpperCase() + d.n.slice(1)) + '. ' + t; }
+/* Was kann man mit dem Ding anfangen? */
+function dingSatz(id) { var d = DING[id]; return d.waffe ? (id === 'schleuder' ? 'Schießt mit Kieselsteinen auf Gegner, die noch weg sind. Du benutzt sie von selbst.' : 'Schaden ' + WAFFEN.filter(function (w) { return w[0] === id; })[0][1] + '. Du kämpfst immer mit der stärksten Waffe, die du hast.') : d.schutz ? 'Jeder Treffer tut dir ' + RUESTUNG[id] * 10 + ' Prozent weniger weh, solange du ' + (d.der === 'die' ? 'sie' : 'ihn') + ' dabeihast.' : id === 'drachen' ? 'Bei gutem Wind steigt er bis über die Bäume.' : d.saat ? 'Pflanz ihn in ein Beet. In zwei Tagen ist er reif.' : ESSEN[id] ? (kaempft() ? 'Bringt dir ' + (HEILT[id] || 2) + ' Leben zurück. ' : 'Danach läufst du eine Weile schneller. ') + (d.tage ? 'Hält nur ' + (d.tage === 1 ? 'einen Tag' : zahlwort(d.tage) + ' Tage') + '.' : 'Hält lange.') : d.tage ? 'Hält nur ' + d.tage + ' Tage, dann verdirbt ' + (d.der === 'die' ? 'sie' : d.der === 'das' ? 'es' : 'er') + '.' : d.werkzeug ? 'Dein Werkzeug. Du benutzt es von selbst.' : d.kg > 4 ? 'Geht nie kaputt, ist aber furchtbar schwer.' : d.block ? 'Damit kannst du bauen.' : 'Hält lange.'; }
 function werkstattMalen(inhalt, neu) {
   var nah = werkbankNah(); inhalt.appendChild(el('p.w-leise', {}, nah || endlos() ? 'Hier an der Werkbank kannst du alles bauen.' : 'Bretter und eine Werkbank gehen überall. Für alles andere musst du neben einer Werkbank stehen.'));
   inhalt.appendChild(el('div.w-rezepte', {}, REZEPT.concat(extraRezepte()).map(function (r) {

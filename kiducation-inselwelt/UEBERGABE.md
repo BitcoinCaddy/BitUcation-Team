@@ -36,11 +36,21 @@ Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 
 ## Neu in Version 4.4
 
+Die ersten sechs Punkte sind Rückmeldungen aus dem ersten echten Spielen auf einem Handy.
+
+- **Das Geldmuseum ist verständlich:** Der alte Geldschein ist jetzt ein Schein aus dem alten China, vorher stand darauf ein Eurozeichen. Aus der „alten Zeitung“ mit einem durchgestrichenen Goldbarren wurde die „Zeitung von 1971“. Beim Finden wird erklärt, was damals mit Dollar und Gold passiert ist und warum das ins Museum gehört.
+- **Hilfe beim Sortieren:** Was stimmt, bleibt mit einem Häkchen stehen. Nach dem ersten Fehler steht unter jedem Stück, in welcher Kammer es lag, nach dem zweiten auch, aus welcher Zeit es stammt.
+- **In der Höhle warten jeden Tag nur noch drei bis fünf Gegner,** höchstens zwei auf einmal. Sind sie besiegt, ist Ruhe bis zum nächsten Tag und es gibt 25 Punkte Erfahrung. Die Endgegner gehören zur Geschichte und kommen unabhängig davon.
+- **Essen übersieht man nicht mehr:** Wer verletzt ist und etwas dabeihat, sieht am Lebensbalken einen Knopf „Essen“. Er wippt, bis man ihn einmal benutzt hat. Vor den ersten schweren Gegnern gibt Zwick drei Äpfel mit und erklärt das Essen. Im Rucksack öffnet jedes Ding ein eigenes kleines Fenster, bei Essen mit der Frage „Brot essen?“. Vorher standen die Knöpfe unter dem Raster, auf dem Handy also außerhalb des Bildes.
+- **Inselbuch:** Der Zettel und Klunkers Buch stehen auch auf dem Handy nebeneinander, vorher musste man beim Vergleichen wischen. Der Text spricht nicht mehr von links und rechts.
+- **Ab 15 wird niemand mehr wie ein Kind angesprochen:** Bei Lins Zettel hieß die richtige Antwort „es einem Erwachsenen zeigen“. An 16 Stellen steht für Erwachsene jetzt etwas anderes, zum Beispiel Miete statt Klassenfahrt, Gehalt statt Taschengeld und Erpressung statt Bauchweh-Geheimnis. Alles steht in einer Tabelle `AB15` in `erwachsen.js`, für 6 bis 14 bleibt der alte Text. Das Prüfprogramm meldet übersehene Stellen.
+- **Der Pfeil führt beim Geldverdienen nie mehr zu einer leeren Kasse.** Nach dem Muschelregen zeigte er manchmal auf Ada, obwohl sie den gestiegenen Preis nicht mehr zahlen konnte.
 - **Natürlichere Stimmen:** Alle Sätze sind neu gesprochen, mit dem Sprachmodell Qwen3-TTS statt Supertonic. Jede Figur hat eine eigene, erfundene Stimme bekommen, die nach einer Beschreibung in Worten entstanden ist. Nichts wird mehr künstlich höher gedreht.
 - **Natürliche Pausen:** Zwischen zwei Sätzen liegen jetzt 0,65 Sekunden, vorher waren es nur 0,37. Echte Vorleser machen im Mittel 0,67. Auch an Kommas bleibt etwas mehr Luft.
 - **Zahlen richtig gesprochen:** Quibu sagt jetzt „Eins ist kleiner als zwölf“ und Zwick „tausendeinhundert Schritte“. Beides war vorher falsch.
 - **Neue Stimmen kommen sofort an:** Der Server von bitucation.com lässt Browser Tondateien 28 Tage behalten. Das Plugin gibt deshalb eine Marke mit, die sich mit den Stimmen ändert. Und fehlt trotzdem einmal ein Paket, holt sich das Spiel die Liste von selbst frisch.
 - **Ab 15 bleibt niemand mehr nach einem Kampf stecken:** Wer mitten im Kampf mit jemandem redete oder direkt danach zum Anfang ging, konnte hängen bleiben, bis man die Seite neu lud. Jetzt wartet die Geschichte auf das Ende des Kampfes. Auch die Belohnung geht nicht mehr verloren. Der Fehler steckte seit Version 4.0 darin und fiel erst bei Hunderten von Testläufen auf.
+- **Mittendrin die App wechseln ist kein Risiko mehr:** Auf dem Handy wirft der Browser die Seite oft weg, sobald man etwas anderes öffnet. Wer das im falschen Augenblick tat, konnte an drei Stellen nie mehr weiterspielen: beim Bau des Bootes (Kapitel 7), nach dem Ausgraben von Lins Schatz (9) und nach dem letzten Kunden in der Bank (16). Das galt für alle Altersstufen und ist behoben. Alte Spielstände, die dort feststecken, gehen beim nächsten Laden weiter. Ein neuer Prüfteil schließt die Seite bei jedem Schritt der Geschichte und dazu an zufälligen Stellen.
 - **„Gespräche vorlesen“ vor dem Start** schaltet ab 10 Jahren wirklich nur die Gespräche ein. Bei 6 bis 9 liest das Spiel weiter alles vor.
 
 ## Neu in Version 4.3
@@ -155,6 +165,8 @@ Spielstände aus Version 1.0 bis 3.0 laufen weiter. Geprüft mit zwölf Ständen
 
 Dazu kommen unter anderem Langfinger (stehlen), Schimmelschleim (verdirbt Vorräte), Doppler (verdoppeln sich wie Schulden), Blasen (platzen), Truhenbeißer (zu schön, um wahr zu sein), Papierlinge (jeder neue ist schwächer) und Störer (greifen das Netz an).
 
+**Wie schwer sind die Endgegner?** Gemessen mit simulierten Spielern: Die Stufe beim Steinriesen (2,8) und beim Nebelkönig (3,9) ist mit der neuen Höhlenregel dieselbe wie vorher. Wer isst und ab und zu ausweicht, schafft den Steinriesen fast immer beim ersten Mal, den Nebelkönig in gut der Hälfte der Fälle und die drei späteren fast immer. Wer nie isst, verliert dort ein- bis zweimal. Nach jeder Niederlage werden die Gegner etwas schwächer, deshalb kommt am Ende jeder durch. Der Nebelkönig ist damit der schwerste.
+
 Der Grundgedanke: Eigenschaften von Geld sind hier Spielregeln. Äpfel verderben im Rucksack über Nacht. Dicke Steine machen das Kind langsam, alles andere wiegt nichts. Die Preise in den Läden hängen wirklich daran, wie viele Muscheln es auf der Insel gibt. Am Saftstand hat jeder Gast eine eigene Grenze, was ihm ein Becher wert ist. Solange die Brücke kaputt ist, muss man wirklich den Umweg durch die Furt laufen. Wer nur Melonen pflanzt, steht nach dem Hitzesommer wirklich mit leeren Händen da. Und wer zu wenige Kabel verlegt, dessen Netz fällt im Sonnensturm wirklich auseinander.
 
 Man kann die Geschichte in jeder Welt beginnen: Neues Abenteuer, Alter, Insel. Daneben gibt es überall Rätsel und Witze als Flaschenpost, versteckte Truhen, jeden Tag drei Leute mit einer Bitte und Stellen zum Angeln.
@@ -165,10 +177,10 @@ Im freien Spiel gibt es zwei Arten: „Alles ist da“ mit Blöcken ohne Ende un
 
 | Pfad | Inhalt |
 |---|---|
-| `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.053 KB, komprimiert 334 KB) |
+| `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.070 KB, komprimiert 338 KB) |
 | `fertig/bitucation/index.html` | volle Fassung für bitucation.com, ebenso groß |
 | `fertig/bitucation-insel.zip` | WordPress-Plugin mit der vollen Fassung und der Kachel |
-| `stimmen/` | gesprochene Sätze für alle, 39 MB in 116 Paketen, dazu `liste.json` und die Lizenz |
+| `stimmen/` | gesprochene Sätze für alle, 39 MB in 117 Paketen, dazu `liste.json` und die Lizenz |
 | `stimmen-ab15/` | gesprochene Sätze, die es nur ab 15 gibt, 10 MB |
 | `quelle/` | alle Quellen, nur hier etwas ändern |
 | `wordpress/` | Quellen des Plugins |
@@ -191,12 +203,14 @@ Einen Ordner, der genau so auf den Webserver kann, schreibt dieser Befehl:
 python3 bauen_welt.py --ordner kinderseite ZIELORDNER
 ```
 
-Das Prüfprogramm baut das Spiel neu und braucht gut fünf Minuten. Die wichtigsten Teile:
+Das Prüfprogramm baut das Spiel neu und braucht sechs bis sieben Minuten. Die wichtigsten Teile:
 
 - **Roboter:** spielt alle 26 Kapitel in allen drei Altersstufen durch, einmal auch mit Speichern und Laden nach jedem Schritt.
 - **Kampf:** gewinnt jede Kampfszene, prüft Licht, Türen, Ohnmacht und den Schalter. Und er stellt sicher, dass bei 6 bis 14 nirgends ein Gegner oder eine Waffe auftaucht.
 - **Affen:** tippen, graben, verkaufen und werfen weg, wie sie wollen. Danach muss die Geschichte trotzdem noch zu schaffen sein.
 - **Kind:** kennt keine Lösungen und tippt nur auf das, was zu sehen ist. Bleibt es hängen, fehlt an dieser Stelle ein Hinweis. Dieser Teil hat die meisten echten Schwächen gefunden.
+- **Abbruch:** schließt die Seite mittendrin, wie es ein Handy tut, und lädt sie neu. Bei jedem Schritt der Geschichte einmal im letzten Augenblick, dazu an zufälligen Stellen. Danach muss man trotzdem bis zum Ende kommen.
+- **Handy:** öffnet Rucksack, Museum, Inselbuch und den Lebensbalken auf vier Bildschirmgrößen und schaut, ob man sofort sieht, was man tun kann.
 - **Kinderseite:** öffnet beide fertigen Dateien und stellt sicher, dass auf der Kinderseite nirgends ein Kampf vorkommt.
 - **Vorlesen:** prüft jede Tondatei, spielt alles durch und zählt, zu welchen Sätzen eine Aufnahme fehlt. Dazu das Spiel ohne Stimmenordner und die Musik.
 - **Klicks:** tippt in allen vier Welten wahllos herum. Bleibt ein einziger Tipp ohne Wirkung und ohne Erklärung, ist das ein Fehler.
@@ -209,6 +223,7 @@ Einzelne Teile gehen auch, zum Beispiel `node pruefen_welt.js daten geschichte`.
 | `AB=1`, `AB=2` oder `AB=3` | beginnt die Geschichte auf einer späteren Insel, das spart Zeit |
 | `STUFE=e` | nur eine Fassung: k (6 bis 9), g (10 bis 14) oder e (15 bis 99) |
 | `NUR=e4` | bei `affe` und `kind` nur einen Durchlauf: Fassung und Welt 1 bis 4 |
+| `ANTEIL=0.5 N=3` | bei `abbruch` öfter schließen und jeden Durchlauf dreimal |
 | `SAAT=123456 NUR=k3` | wiederholt einen einzelnen Affen genau so, wie er war |
 | `BILDER=ordner` | legt Bilder aller Fenster auf allen Bildschirmgrößen in diesen Ordner, er muss schon da sein |
 
@@ -358,14 +373,15 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 - **Kachel:** in einer lokalen Kopie der echten Tools-Seite mit deren echten Stylesheets, auf vier Breiten von 320 bis 1280 Pixeln. Keines der 851 anderen Elemente der Seite verändert sich. Klick, Finger und Tastatur führen zum Spiel, der kleine Verweis zur Kinderseite. Das Prüfprogramm achtet darauf, dass der Schnipsel nichts von außen lädt.
 - **Freies Spiel** in beiden Arten mit echten Mausklicks: sammeln, fällen, verkaufen, bauen, helfen, segeln, angeln, Geld wechseln, säen, ernten, sparen, Drachen steigen lassen, auf Tilda übers Meer reiten, mit der Rakete fliegen, Achterbahn fahren, speichern und laden.
 - **Sackgassen:** 60 zufällige Durchläufe mit Affen in dieser Version, keiner blieb stecken.
+- **Seite mittendrin geschlossen:** in allen Welten und Altersstufen, bei jedem Schritt einmal im letzten Augenblick und dazu an zufälligen Stellen, rund 55-mal je Durchlauf. Man kommt immer ans Ende.
 - **Speichern und Laden** nach jedem Schritt der Geschichte in allen drei Altersstufen, dazu das Laden auf fremden Inseln. Außerdem prüft das Programm, dass nie ein Schritt übersprungen wird.
-- **Bedienung** mit Maus, Tastatur und Finger, 90 Ansichten auf fünf Bildschirmgrößen von 320 bis 1280 Pixeln.
+- **Bedienung** mit Maus, Tastatur und Finger, 90 Ansichten auf fünf Bildschirmgrößen von 320 bis 1280 Pixeln. Dazu ein eigener Teil fürs Handy: Sieht man die Knöpfe in Rucksack, Museum, Inselbuch und am Lebensbalken sofort?
 - **Zahlen und Fakten** in den Hintergrundtexten: die heiklen einzeln nachgeschlagen, zum Beispiel Falschgeld (EZB), Strommix (Universität Cambridge), Gebührenrekord vom April 2024, verlorene Bitcoin und Bruttoinlandsprodukt.
 - **Rechenzeit:** Mit sechsfach gebremstem Prozessor braucht ein Bild im Schnitt zwei bis fünf Millisekunden, der Wechsel der Welt gut eine Drittelsekunde. Läuft es trotzdem ruckelig, macht das Spiel das Bild von selbst etwas gröber.
 
 ## Nicht geprüft
 
-- **Kein echtes Kind hat es bisher gespielt** und auch kaum ein Erwachsener. Die Simulation zeigt, ob man weiterkommt. Sie merkt nicht, ob etwas Spaß macht, zu viel Text hat oder langweilig wird.
+- **Kein echtes Kind hat es bisher gespielt.** Ein Erwachsener hat die erste Insel in Version 4.3 auf dem Handy gespielt, daraus stammen die ersten Punkte von Version 4.4. Die Simulation zeigt, ob man weiterkommt. Sie merkt nicht, ob etwas Spaß macht, zu viel Text hat oder langweilig wird.
 - **Ob sich die Kämpfe gut anfühlen.** Gewinnbar sind sie. Ob sie zu leicht, zu schwer oder eintönig sind, weiß niemand.
 - Echte Tablets, vor allem ältere. Die Rechenzeit ist gemessen, die Grafikkarte nicht.
 - **Wie Stimmen und Musik klingen.** Alles ist gemessen und von einer Spracherkennung gegengehört, aber kein Mensch hat es angehört. Ob Zwick niedlich oder nervig klingt und ob die Musik gefällt, kann nur jemand mit Ohren sagen.

@@ -38,11 +38,13 @@ function schlafen(danach) {
   reitenAus(); schlaeft = true; ton('schlaf'); leer(ui.schwarz); ui.schwarz.appendChild(el('div', {}, [bildEl('mond', '.w-gross'), el('p', {}, 'Gute Nacht!')])); ui.schwarz.classList.add('w-da'); ich.weg = null; laufRichtung = null;
   var szene = jetzt() && jetzt().nacht; if (szene) { warte(1700, function () { leer(ui.schwarz); ui.schwarz.appendChild(szene()); }); }
   warte(szene ? 5200 : 1500, function () {
-    spiel.uhr = 7; spiel.nachMitternacht = false; spiel.daten.muede = 0; if (!szene) { gegnerWeg(); } neuerTag(); leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); if (danach) { danach(); }
+    spiel.uhr = 7; spiel.nachMitternacht = false; spiel.daten.muede = 0; if (!szene) { gegnerWeg(); } D().wachtAuf = 1; neuerTag(); leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); if (danach) { danach(); }
     leer(ui.schwarz); ui.schwarz.appendChild(el('div', {}, [bildEl('sonne', '.w-gross'), el('p', {}, 'Tag ' + spiel.tag)])); lichtNachholen(); netzeNachbauen(true);
-    warte(1300, function () { schlaeft = false; ui.schwarz.classList.remove('w-da'); passiert('wacht_auf', spiel.tag, 1); speichern(); });
+    warte(1300, function () { schlaeft = false; ui.schwarz.classList.remove('w-da'); aufwachen(); speichern(); });
   });
 }
+/* Wer die Seite genau in diesem Augenblick schließt, wacht beim Weiterspielen auf. Sonst käme die Nacht der Geschichte zweimal */
+function aufwachen() { D().wachtAuf = 0; passiert('wacht_auf', spiel.tag, 1); }
 function truheZeigen(x, y, z) {
   if (gehoert(x, z) && !endlos()) { melde('Diese Truhe gehört dir nicht.', 'kiste'); return; } var k = platz(x, y, z), t = truhen[k] || (truhen[k] = {}), inhalt = el('div');
   function male() {
