@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Prüfprogramm für die Inselwelt.
 
-     node pruefen_welt.js                      prüft alles, dauert sechs bis sieben Minuten
+     node pruefen_welt.js                      prüft alles, dauert neun bis zehn Minuten
      node pruefen_welt.js geschichte groessen  prüft nur die genannten Teile
 
    Teile:

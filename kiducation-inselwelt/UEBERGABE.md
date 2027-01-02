@@ -42,12 +42,12 @@ Rückmeldungen vom 31.12.2026 und 1.1.2027, dazu vier neue Nebenaufgaben.
 - **Vollbild:** steht im Menü und als Wahl vor dem Start, die Wahl wird gemerkt. Der Punkt erscheint nur dort, wo der Browser Vollbild für Webseiten anbietet. Safari auf dem iPhone tut das nach meinem Wissen nicht. Dort hilft „Zum Home-Bildschirm“, dann läuft das Spiel ohne Adressleiste.
 - **Möbel lassen sich drehen:** Truhe, Ofen, Bett, Bank, Schild, Vogelscheuche, Schüssel und die Stoffblöcke. Was man hinstellt, schaut zu einem her. Danach heißt der große Knopf 14 Sekunden lang „Drehen“. Steht man später davor, gibt es den Knopf wieder. Möbel ohne eigene Aufgabe, zum Beispiel die Bank, dreht auch ein Tipp mit leerer Hand. Beim Bett bleibt das Kopfende stehen und das Fußende wandert reihum an die nächste freie Stelle. Ist kein Platz, sagt das Spiel warum. Was in der Geschichte jemand anderem gehört, dreht man nicht.
 - **Warnung vor der Nacht:** Um 19 Uhr läutet es, die Uhr oben wird orange und eine Meldung sagt „Die Sonne geht unter. Bald ist es Nacht.“ Ab 15 mit eingeschalteten Kämpfen kommt der Hinweis auf Gegner und Licht dazu. In den ersten zwei Kapiteln bleibt es still, dort erklärt die Geschichte die Nacht selbst.
-- **Nachts etwas weniger Gegner, nur 15 bis 99:** Draußen sind höchstens zwei bis vier auf einmal unterwegs, vorher zwei bis sechs. Zwischen zwei neuen liegen mindestens fünfeinhalb Sekunden. Eine Grenze für die ganze Nacht gibt es bewusst nicht. NACHTZAHLEN
+- **Nachts etwas weniger Gegner, nur 15 bis 99:** Draußen sind höchstens zwei bis vier auf einmal unterwegs, vorher zwei bis sechs. Nach jedem neuen Gegner ist je nach Stufe 3,7 bis 7 Sekunden Ruhe, vorher waren es immer 2,6. Gemessen: Wer jeden Gegner nach acht Sekunden besiegt, trifft auf Stufe 1 in einer Nacht 26 statt 36, auf Stufe 3 sind es 36 statt 53 und ab Stufe 6 sind es 49 statt 70. Das ist auf jeder Stufe rund ein Drittel weniger. Eine Grenze für die ganze Nacht gibt es bewusst nicht. Auf die Stärke bei den Endgegnern hat das keinen Einfluss, in der Geschichte schläft man nachts.
 - **Die kaputte Brücke entdeckt man selbst (Kapitel 9):** Noa und Zwick verraten sie nicht mehr vorher. Der Pfeil führt erst zur Brücke. Dort bemerkt Zwick das Loch und zeigt zur Furt am Wasserfall. Wer schon am anderen Ufer steht, wird nicht zurückgeschickt. Gemerkt wird das in `D().kaputt`.
 - **In der Sammelkasse kommt jeder zu Wort (Kapitel 11):** Statt eines Balkens, der von selbst läuft, sagt jetzt einer nach dem anderen, warum er so viel gibt. Ada gibt sechs Muscheln, weil über die Brücke ihre Kunden kommen. Noa gibt die Hälfte von allem, was sie hat. Ben hat selbst nur fünf. Klunker gibt nichts. Weiter geht es jeweils auf Knopfdruck, so bleibt Zeit zum Lesen und Zuhören. Die Sätze stehen in `KASSENWORT` in `spiele2.js`.
 - **Vier Nebenaufgaben,** je Welt eine. Sie stehen in `neben.js`, gehören nicht zu den 26 Kapiteln und zählen nicht für die Urkunde. Mehr dazu weiter unten bei den Kapiteln.
 - **Zwei neue Prüfteile:** `neben` spielt alle Nebenaufgaben in allen Altersstufen auf zwei Handygrößen, mit Fehlern, Lohn, Notizen und Laden. `drehen` prüft Knopf, zwei Finger, Vollbild, Dämmerung, Möbel und Betten. `handy` schaut zusätzlich auf Brücke und Sammelkasse.
-- **STIMMENZAHL neue Sätze sind gesprochen.** Die Gespräche der Nebenaufgaben liegen bei den Plaudereien ihrer Welt, so sind sie in der Geschichte und im freien Spiel sofort da.
+- **353 neue Sätze sind gesprochen.** Die Gespräche der Nebenaufgaben liegen bei den Plaudereien ihrer Welt, so sind sie in der Geschichte und im freien Spiel sofort da.
 
 ## Neu in Version 4.4
 
@@ -207,10 +207,10 @@ Im freien Spiel gibt es zwei Arten: „Alles ist da“ mit Blöcken ohne Ende un
 
 | Pfad | Inhalt |
 |---|---|
-| `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.070 KB, komprimiert 338 KB) |
+| `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.117 KB, komprimiert 354 KB) |
 | `fertig/bitucation/index.html` | volle Fassung für bitucation.com, ebenso groß |
 | `fertig/bitucation-insel.zip` | WordPress-Plugin mit der vollen Fassung und der Kachel |
-| `stimmen/` | gesprochene Sätze für alle, 39 MB in 117 Paketen, dazu `liste.json` und die Lizenz |
+| `stimmen/` | gesprochene Sätze für alle, 42 MB in 132 Paketen, dazu `liste.json` und die Lizenz |
 | `stimmen-ab15/` | gesprochene Sätze, die es nur ab 15 gibt, 10 MB |
 | `quelle/` | alle Quellen, nur hier etwas ändern |
 | `wordpress/` | Quellen des Plugins |
@@ -233,7 +233,7 @@ Einen Ordner, der genau so auf den Webserver kann, schreibt dieser Befehl:
 python3 bauen_welt.py --ordner kinderseite ZIELORDNER
 ```
 
-Das Prüfprogramm baut das Spiel neu und braucht sechs bis sieben Minuten. Die wichtigsten Teile:
+Das Prüfprogramm baut das Spiel neu und braucht neun bis zehn Minuten. Die wichtigsten Teile:
 
 - **Roboter:** spielt alle 26 Kapitel in allen drei Altersstufen durch, einmal auch mit Speichern und Laden nach jedem Schritt.
 - **Kampf:** gewinnt jede Kampfszene, prüft Licht, Türen, Ohnmacht und den Schalter. Und er stellt sicher, dass bei 6 bis 14 nirgends ein Gegner oder eine Waffe auftaucht.
@@ -334,7 +334,7 @@ Erst die Kinderseite, dann bitucation.com. In der vollen Fassung steht nämlich,
 ### bitucation.com: volle Fassung
 
 1. **Plugin installieren:** In WordPress auf „Plugins → Installieren → Plugin hochladen“, `fertig/bitucation-insel.zip` auswählen, „Jetzt installieren“, dann „Aktivieren“. Das Spiel läuft danach unter `bitucation.com/insel/`. Eine Seite muss man dafür nicht anlegen.
-2. **Stimmen holen:** Links im Menü von WordPress steht jetzt der Punkt **„Insel-Spiel“** mit einer Palme. Nach dem Aktivieren springt WordPress einmal von selbst dorthin. In der Karte „Die Stimmen zum Vorlesen“ auf „Stimmen holen“ drücken. Der Server lädt dann knapp 50 MB aus dem öffentlichen Repository, prüft jede Datei und legt sie im Ordner `uploads/bitucation-insel` ab. Dort bleiben sie auch bei späteren Updates. **Der Branch auf GitHub darf nicht gelöscht werden**, solange er nicht in den Hauptzweig übernommen ist, sonst findet das Plugin die Stimmen nicht mehr. Klappt es nicht, installiert man stattdessen `bitucation-insel-stimmen.zip` als zweites Plugin. Das ZIP ist zu groß fürs Git, `python3 bauen_welt.py` schreibt es nach `fertig/`.
+2. **Stimmen holen:** Links im Menü von WordPress steht jetzt der Punkt **„Insel-Spiel“** mit einer Palme. Nach dem Aktivieren springt WordPress einmal von selbst dorthin. In der Karte „Die Stimmen zum Vorlesen“ auf „Stimmen holen“ drücken. Der Server lädt dann gut 50 MB aus dem öffentlichen Repository, prüft jede Datei und legt sie im Ordner `uploads/bitucation-insel` ab. Dort bleiben sie auch bei späteren Updates. **Der Branch auf GitHub darf nicht gelöscht werden**, solange er nicht in den Hauptzweig übernommen ist, sonst findet das Plugin die Stimmen nicht mehr. Klappt es nicht, installiert man stattdessen `bitucation-insel-stimmen.zip` als zweites Plugin. Das ZIP ist zu groß fürs Git, `python3 bauen_welt.py` schreibt es nach `fertig/`.
 3. **Hinweise beachten:** Gibt es unter `/insel/` schon eine Seite oder einen Ordner, sagt das Plugin Bescheid. Eine andere Adresse geht mit einer Zeile in der `wp-config.php`, sie steht am Anfang der Plugin-Datei.
 4. **Kachel einfügen:** Die Seite „Tools“ in Elementor öffnen, zwischen Einleitung und Filterleiste das Widget „Shortcode“ ziehen und `[insel_kachel]` eintragen. Danach im Plugin WP Fastest Cache den Cache leeren, sonst sehen Besucher weiter die alte Seite. Erst einfügen, wenn das Spiel läuft. Ohne Shortcode geht es auch: den Inhalt von `webseite/kachel-tools-seite.html` in ein HTML-Widget kopieren.
 5. **Auch in der Liste darunter?** Die kleinen Kacheln dort entstehen offenbar von selbst aus den Unterseiten von „Tools“. Wer das Spiel auch dort sehen will, legt eine Unterseite an und fügt denselben Shortcode ein. Vorschlag: Titel „Die Insel ohne Geld“, Adresse `insel-ohne-geld`, Kategorie „Verstehen & Lernen“, Symbol 🏝️, Textauszug „Blockspiel ab 6: tauschen, bauen, forschen und dabei Geld verstehen.“ Ohne eigenen Auszug schneidet WordPress den ersten Text irgendwo ab.
@@ -398,6 +398,7 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 ## Geprüft
 
 - **Chromium, Firefox 162 und WebKit 2.52** (die Technik von Safari): In Chromium alle 26 Kapitel in allen drei Altersstufen, in den beiden anderen die ganze Sternenwelt. Stimmen und Musik laufen in allen dreien.
+- **Version 4.5:** der ganze Prüflauf mit allen Teilen, dazu 348 Prüfungen an den Nebenaufgaben (jede in drei Altersstufen auf zwei Handygrößen, erst falsch, dann richtig), 89 am Drehen von Ansicht und Möbeln und 248 im Teil fürs Handy. Die Nachtgegner sind vorher und nachher gezählt, die Stärke bei Steinriese und Nebelkönig ist gleich geblieben. Alle 353 neuen Sätze hat die Spracherkennung verstanden.
 - **Spieler ohne Vorwissen, simuliert:** tippen nur auf das, was zu sehen ist. Bei den letzten 240 zufälligen Durchläufen kam jeder ans Ende, davon 200 ab 15 Jahren mit allen Kämpfen in allen vier Welten.
 - **Kämpfe:** jede der 25 Szenen einzeln, dazu Licht, Türen, Ohnmacht, Beutel, Heilen und der Schalter. Bei 6 bis 14 taucht nirgends ein Gegner oder eine Waffe auf.
 - **Kinderseite:** 67 Prüfungen an der Fassung ohne Kämpfe, dazu die ganze Geschichte in beiden Altersstufen. Zur Gegenprobe lag dort einmal die volle Fassung, das fiel sofort auf.
@@ -422,17 +423,22 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 - **Wie Stimmen und Musik klingen.** Alles ist gemessen und von einer Spracherkennung gegengehört, aber kein Mensch hat es angehört. Ob Zwick niedlich oder nervig klingt und ob die Musik gefällt, kann nur jemand mit Ohren sagen.
 - Das Plugin in eurem echten WordPress mit Elementor, WP Fastest Cache und dem Sicherheits-Plugin. Geprüft ist es in einem frischen WordPress 6.5 und 7.2.
 - Safari auf einem echten iPhone oder iPad. Geprüft ist nur dessen Technik WebKit unter Linux.
+- **Drehen mit zwei Fingern und Vollbild auf echten Geräten.** Beides ist mit nachgestellten Fingern in Chromium geprüft. Wie es sich anfühlt und ob ein echter Daumen den Drehknopf gut trifft, zeigt nur ein Handy.
+- **Ob die Nebenaufgaben Spaß machen.** Sie sind lösbar und erklären sich, mehr weiß niemand. Die Münzwaage ist mit drei Münzen für 6 bis 9 eher zu leicht, mit neun Münzen für manche Zehnjährige eher knifflig.
 - Die Spieldauer. „Eine halbe bis eine ganze Stunde je Welt“ ist geschätzt.
 
 ## Offen und kritisch
 
 - **Kämpfe und Kinder:** Auf der Kinderseite gibt es keine, das ist mit der eigenen Fassung gelöst. Auf bitucation.com kann aber auch ein Kind auf „15 bis 99“ tippen, eine echte Alterskontrolle gibt es nicht. Deshalb sind die Kämpfe harmlos gezeichnet und deshalb verweist die Auskunft für Erwachsene auf die Kinderseite.
-- **Es ist jetzt wirklich groß genug.** 26 Kapitel, vier Welten, drei Altersstufen, über ein Megabyte. Bevor noch etwas dazukommt, sollten Menschen spielen. Sonst wächst etwas weiter, von dem niemand weiß, ob es ankommt.
+- **Es ist jetzt wirklich groß genug.** 26 Kapitel, vier Nebenaufgaben, vier Welten, drei Altersstufen, über ein Megabyte. Bevor noch etwas dazukommt, sollten Menschen spielen. Sonst wächst etwas weiter, von dem niemand weiß, ob es ankommt.
+- **Die Nebenaufgaben folgen zwei Büchern mit klarer Meinung.** „Der Bitcoin-Standard“ und „Der Fiat-Standard“ argumentieren einseitig: hartes Geld gut, staatliches Geld schlecht. Das Spiel übernimmt die Gleichnisse und nennt die Einwände, ab 15 im Knopf „Mehr wissen“. Wer weitere Aufgaben daraus baut, sollte das beibehalten. Sonst wird aus dem Lernspiel Werbung.
+- **„Nicht zu verbieten“ im Geldvergleich ist als Maßstab gemeint, nicht als Tatsache.** Staaten können Bitcoin verbieten und haben es getan, China zum Beispiel 2021. Abschalten können sie es nicht. Unangreifbar wäre „Schwer zu verbieten“.
+- **Spielstände liegen nur im Browser.** Safari löscht die gespeicherten Daten einer Webseite, wenn man sie an sieben Tagen, an denen man Safari benutzt hat, nicht mehr angetippt hat. Ausgenommen sind Seiten, die auf dem Home-Bildschirm liegen. Wer nur alle zwei Wochen spielt, kann seinen Spielstand also verlieren. Eine Sicherung als Datei wäre der nächste sinnvolle Schritt, sie ist noch nicht gebaut.
 - **Erwachsene spielen eine Kindergeschichte mit Zusatz.** Die Gespräche sind dieselben wie bei 10 bis 14. Mehr Tiefe steckt in den Hintergrundtexten, den Meisterfragen und den Kämpfen. Ob das jemandem mit 35 gefällt oder albern vorkommt, ist offen.
 - **Die Sternenwelt ist für 6 bis 9 anspruchsvoll.** Schlüssel, Gebühren und Zahlungskanäle sind stark vereinfacht. Trotzdem ist es das schwerste Thema im ganzen Spiel.
 - **Zahlen veralten.** In den Hintergrundtexten stehen Werte von 2022 bis 2024 mit Jahreszahl, dazu Angaben wie der Stromverbrauch von Bitcoin. Einmal im Jahr nachsehen, alles steht in `erwachsen.js` in `WISSEN`.
 - **Für Sechsjährige ist es viel Text.** Vorgelesen wird jetzt alles Wichtige und zwar von Anfang an. Es bleibt trotzdem viel, ob das reicht, zeigen nur Kinder.
-- **Die Stimmen sind groß.** Knapp 50 MB passen gut auf einen Webserver und ein paar neue Sätze ändern nur einzelne Pakete. Aber einmal alles neu aufzunehmen, bläht das Git um denselben Betrag auf.
+- **Die Stimmen sind groß.** Gut 50 MB passen auf einen Webserver und ein paar neue Sätze ändern nur einzelne Pakete. Die 353 Sätze von Version 4.5 haben aber 49 Pakete verändert, das Git ist dadurch um 17 MB gewachsen. Aber einmal alles neu aufzunehmen, bläht das Git um denselben Betrag auf.
 - **Lizenz der Stimmen:** Qwen3-TTS steht unter Apache 2.0, gewerbliche Nutzung ist erlaubt. Der Hinweis auf die Computerstimmen bleibt trotzdem stehen, das ist gegenüber Kindern und Eltern einfach fair. Auch die Stimmen bis Version 4.2 waren in Ordnung: In der Lizenz von Supertonic 3 steht wörtlich, dass der Anbieter keine Rechte an den erzeugten Aufnahmen erhebt.
 - **Computerstimmen für Kinder:** Sie klingen heute gut, sind aber keine Schauspieler. Wenn das Spiel ankommt, wären echte Sprecherinnen und Sprecher für die sechs wichtigsten Figuren die schönste Verbesserung.
 - **Versicherung und Zentralbank sind für die Jüngsten vereinfacht.** Bei 6 bis 9 heißt der Hebel im Münzturm: Perlen einsammeln oder verteilen. Eine echte Zentralbank steuert über Zinsen. Ab 10 steht das so im Spiel.
