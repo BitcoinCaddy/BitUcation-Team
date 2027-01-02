@@ -1,6 +1,6 @@
 # KidUcation Inselwelt: Übergabe
 
-„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 02.01.2027, Version 4.7. Die volle Fassung läuft unter **bitucation.com/insel/**, dort am Abend des 1.1.2027 in Version 4.4. Die Kinderfassung ist noch nicht live.
+„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 02.01.2027, Version 4.8. Die volle Fassung läuft unter **bitucation.com/insel/**, dort am Abend des 1.1.2027 in Version 4.4. Die Kinderfassung ist noch nicht live.
 
 Es ist eine Blockwelt zum Abbauen und Bauen, von schräg oben gesehen und Feld für Feld begehbar. Auf der **Muschelinsel** erlebt man, warum Menschen Geld erfunden haben. Auf der **Papageieninsel** geht es darum, wie man damit umgeht. Die **Schildkröteninsel** zeigt, wie Bank, Versicherung und Zentralbank funktionieren. In der **Sternenwelt** gibt es ein Geld ohne Chef, das Bitcoin ähnelt. Zwischen den Inseln fährt ein Boot, zu den Sternen fliegt eine Rakete.
 
@@ -33,6 +33,23 @@ Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 3. Zeig mir, wie du die Fassung ohne Kämpfe auf der Kinderseite einbauen würdest: Adresse, Knopf auf der Startseite, Absatz auf der Elternseite, Satz für den Datenschutz. Stell erst live, wenn ich Ja sage.
 4. Führ mich danach Schritt für Schritt durch das Installieren des WordPress-Plugins auf bitucation.com und das Einfügen der Kachel auf der Tools-Seite.
 ```
+
+## Neu in Version 4.8
+
+Vier Wünsche nach dem Spielen auf dem Handy am 02.01.2027, einer davon mit Video.
+
+- **Unter Bäumen wird es nicht mehr schwarz.** Auf der Muschelinsel wurde unter einem Baum bei Bens Werkstatt der ganze Bildschirm dunkel, nur drei mal drei Felder blieben hell. Zwei Dinge kamen zusammen: Beim Bau der Insel waren drei Findlinge auf einer Baumkrone gelandet. Und ein einzelner Stein über dem Kopf galt schon als Höhlendecke. Jetzt landen Findlinge nicht mehr auf Kronen (`insel.js`). Höhle ist nur noch, wo harter Fels oder Erz oder mindestens zwei Blöcke aus der Natur über dem Kopf liegen (`hoehleUeber` in `zeichner.js`). Dieselbe Regel behebt einen zweiten Fall: Unter dem Türsturz aus Stein an Lins Zelt auf der Schildkröteninsel wurde es auch schwarz. Die echten Höhlen sind, wie sie waren.
+- **Weggelegtes bleibt einen Tag liegen.** „Eins weglegen“ im Rucksack hat das Stück bisher gelöscht. Jetzt liegt es als Bündel neben der Figur am Boden, weitere Stücke kommen ins selbe Bündel. Man hebt es mit „Nehmen“ oder durch Antippen wieder auf. Im Vorbeilaufen bleibt es liegen, anders als Muscheln oder Stöcke. Nach 24 Spielstunden ist es weg und das Spiel sagt es. Die Stunden laufen beim Schlafen und auf einer anderen Insel weiter.
+- **Was dabei mitbedacht ist:** Essen wird am Boden nicht frischer, das Bündel merkt sich, von welchem Tag es ist. Wo nach Plan gebaut wird und auf Beeten landet kein Bündel. Liegt doch eins im Weg, kommt der Inhalt beim Bauen nach Plan und beim Weggraben des Bodens zurück in den Rucksack. Ist ringsum kein Platz, bleibt das Stück im Rucksack und das Fenster sagt warum.
+- **Technik dazu:** Das Bündel ist ein neuer Block ganz hinten in `bloecke.js`. Sein Inhalt steht wie bei einer Truhe in `truhen`. Wann es verschwindet, steht in `spiel.liegt` als `[x, y, z, Stunde]`, bei Essen dahinter der Tag, zum Beispiel `{ apfel: 3 }`. Die Liste gehört zur Insel und reist nicht mit. Alte Spielstände haben sie nicht, das ist erlaubt. `spielzeit()` in `dinge.js` zählt die Stunden ab sechs Uhr morgens, denn die Tageszahl springt erst dann oder beim Aufwachen weiter.
+- **Der Schlafplatz ist gekennzeichnet.** Auf der Karte sitzt ein kleines Bett über „Deine Hütte“, in der Sternenwelt über dem neuen Namen „Deine Kapsel“. Dasselbe Bett sitzt draußen auf dem Dach. Es zeigt jedes Bett, in dem das Kind schlafen darf, also auch ein selbst aufgestelltes auf der Muschelinsel. Steht dort kein Name auf der Karte, steht „Dein Bett“ dabei.
+- **Knopf „Zum Bett“:** Ist die Karte offen, liegt er groß unten in der Mitte und heißt „Zum Bett laufen“. Draußen erscheint er von der Dämmerung um 19 Uhr bis zum Morgen über dem Knopf zum Drehen. Ein Druck, und die Figur läuft hin. Am Bett wartet wie immer „Schlafen“, von selbst legt sie sich nicht hin. Die ersten beiden Male erklärt eine Meldung den neuen Knopf. Wer schon am Bett steht, sieht ihn nicht. Alles dazu steht in `orte.js` unter „Der Schlafplatz“.
+- **Ruhigere Nächte, nur 15 bis 99.** Draußen sind höchstens zwei Gegner auf einmal unterwegs, ab Stufe 4 drei. Vorher waren es zwei bis vier. Nach jedem neuen Gegner ist 15 Sekunden Ruhe, ab Stufe 2 sind es 12 und ab Stufe 4 noch 9,5. Vorher waren es 7, 5 und 3,7. Gemessen: Wer jeden Gegner nach acht Sekunden besiegt, trifft in einer Nacht auf Stufe 1 noch 12 statt 26, auf Stufe 3 sind es 15 statt 36 und ab Stufe 6 sind es 19 statt 49. Eine Grenze für die ganze Nacht gibt es weiter nicht. Höhlen und die Kämpfe der Geschichte sind unverändert.
+- **Die Endgegner sind gleich schwer geblieben.** Simulierte Spieler kommen beim Steinriesen mit Stufe 2,8 an und beim Nebelkönig mit 4,0, wie vorher. In der Sternenwelt treffen sie nachts 11 statt 28 Gegner und stehen vor dem Nimmersatt mit Stufe 8,1 statt 8,9. Öfter verloren haben sie dort nicht.
+- **Ein alter Fehler beim Laden ist behoben.** Eine Sicherung darf Felder leer lassen. Beim Laden wurde das Leere aber als Wert übernommen. Dann griff zum Beispiel die Flut in Kapitel 5 in Kassen, die es nicht gab, und die Reise auf eine Insel, von der nur die Welt gespeichert war, brach ab. Echte Spielstände haben solche Felder nicht. Gefunden hat es der Prüfteil mit den zufällig verfälschten Dateien, weil der Spielstand jetzt ein Feld mehr hat und der Zufall deshalb andere Stellen traf. Der Fehler steckte seit 4.6 darin. Jetzt gilt: Leer heißt „wie in einem neuen Spiel“ (`geldHeil` und `laden2` in `speichern.js`).
+- **Prüfprogramm:** zwei neue Teile. `weglegen` (79 Prüfungen) legt mit echten Tipps weg, läuft darüber, hebt auf, lässt einen ganzen Tag mit laufender Uhr vergehen, schläft, speichert, lädt, wechselt die Insel, baut nach Plan und gräbt. `nacht` (210 Prüfungen) prüft Karte, Knopf und den Weg zum Bett auf fünf Bildschirmgrößen, läuft von 103 Orten der drei Welten los, zählt die Gegner einer Nacht und sucht auf allen vier Welten nach Steinen auf Baumkronen und nach falschen Höhlen. Im Teil `sicherung` gibt es einen Spielstand mit lauter leeren Feldern.
+- **Gegenproben:** 18 Stellen der Quellen waren einzeln verfälscht, 17 davon meldet das Prüfprogramm. Die achtzehnte ist ein Sicherheitsnetz, das auf den vier Welten nie gebraucht wird: Reicht die Wegsuche nicht bis zum Bett, sucht die Figur vom nächsten Punkt aus weiter.
+- **Satzliste vollständiger:** Sieben neue Sätze sind gesprochen. Dazu zwei alte Lücken: Bei „Du hast 8 von 9 Schildern richtig durchschaut“ und bei den zwölf geheimen Wörtern standen nur die Fassungen in der Liste, die ein Roboter zufällig getroffen hatte. Jetzt trägt der Sammler alle ein. Zwei Aufnahmen fehlten ganz. Vier lagen nur im Ordner ab 15 und fehlten damit auf der Kinderseite.
 
 ## Neu in Version 4.7
 
@@ -244,10 +261,10 @@ Im freien Spiel gibt es zwei Arten: „Alles ist da“ mit Blöcken ohne Ende un
 
 | Pfad | Inhalt |
 |---|---|
-| `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.145 KB, komprimiert 361 KB) |
+| `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.159 KB, komprimiert 365 KB) |
 | `fertig/bitucation/index.html` | volle Fassung für bitucation.com, ebenso groß |
 | `fertig/bitucation-insel.zip` | WordPress-Plugin mit der vollen Fassung und der Kachel |
-| `stimmen/` | gesprochene Sätze für alle, 42 MB in 132 Paketen, dazu `liste.json` und die Lizenz |
+| `stimmen/` | gesprochene Sätze für alle, 42 MB in 133 Paketen, dazu `liste.json` und die Lizenz |
 | `stimmen-ab15/` | gesprochene Sätze, die es nur ab 15 gibt, 10 MB |
 | `quelle/` | alle Quellen, nur hier etwas ändern |
 | `wordpress/` | Quellen des Plugins |
@@ -289,6 +306,8 @@ Das Prüfprogramm baut das Spiel neu und braucht neun bis zehn Minuten. Die wich
 - **Neben:** spielt die vier Nebenaufgaben in allen Altersstufen auf zwei Handygrößen: erst falsch, dann richtig, mit Lohn, Notizen und Laden. Die Fischwette mit echten Fingertipps und mit den Ergebnissen, die der Löser vorhersagt. Am Ende muss auch der Roboter aus den anderen Teilen hindurchkommen.
 - **Drehen:** Drehknopf, zwei Finger, Vollbild, Warnung zur Dämmerung, Möbel und Betten drehen, alte Spielstände ohne Drehung.
 - **Sicherung:** lädt einen Spielstand als Datei herunter, löscht ihn, lädt ihn wieder und spielt weiter. Dazu volle Plätze, beide Fassungen, kaputte und bösartige Dateien. In allen anderen Teilen prüft ein Haken bei jedem Speichern mit, ob die Sicherung den echten Spielstand annehmen würde.
+- **Weglegen:** legt Stücke aus dem Rucksack weg und prüft, was mit dem Bündel passiert: aufheben, darüberlaufen, ein Tag mit laufender Uhr, Schlafen, Speichern, andere Insel, Bauen nach Plan, Graben, Beet, kein Platz.
+- **Nacht:** Schlafplatz auf Karte und Dach, Knopf „Zum Bett“ auf fünf Bildschirmgrößen, der Weg dorthin von überall, die Zahl der Gegner einer Nacht und die Regel für Höhlen.
 - **Vorschau:** baut die Vorschau für Claude und stellt die Plattform nach: Sie speichert, fehlt, lehnt ab oder antwortet spät. Dazu Kopf, Stimmen und das Herunterladen ohne Plattform.
 - **Kinderseite:** öffnet beide fertigen Dateien und stellt sicher, dass auf der Kinderseite nirgends ein Kampf vorkommt.
 - **Vorlesen:** prüft jede Tondatei, spielt alles durch und zählt, zu welchen Sätzen eine Aufnahme fehlt. Dazu das Spiel ohne Stimmenordner und die Musik.
@@ -331,7 +350,7 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 | Aufbau der Sternenwelt: Planeten, Röhren, Achterbahn | `insel4.js` |
 | Aufgaben des Tages, Titel | `aufgaben.js` |
 | Tauschen, Läden, Preise, Geldmenge | `handel.js` |
-| Dinge, Rucksack, Rezepte, Sammelalbum | `dinge.js` |
+| Dinge, Rucksack, Rezepte, Sammelalbum, Weglegen und Bündel | `dinge.js` |
 | Rätsel und Witze der Flaschenpost | `flaschenpost.js` |
 | Blöcke und ihre Oberflächen | `bloecke.js` |
 | Figuren und Tiere | `figuren.js`, für die Sternenwelt `figuren4.js`, Verhalten in `leute.js`, dort auch Tilda und das Reiten |
@@ -339,7 +358,7 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 | Laufen und Wegfindung | `laufen.js` |
 | Maus, Finger, Tasten | `eingabe.js` |
 | Rucksack, Gespräche, Menü, Meldungen | `oberflaeche.js` |
-| Bett, Truhe, Glocke, Tafel | `orte.js` |
+| Bett, Truhe, Glocke, Tafel, Schlafplatz und Knopf „Zum Bett“ | `orte.js` |
 | Töne und Geräusche | `ton.js` |
 | Musik: die Stücke als Noten, Instrumente, Ablauf | `musik.js` |
 | Vorlesen: Aufnahmen laden, Ersatzstimme, was in Fenstern gelesen wird | `stimmen.js` |
@@ -361,6 +380,9 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 - **Nebenaufgaben gehören in `neben.js`, nie in die Kapitel.** Eine neue hängt man an die Liste `NEBEN` an: Welt, Person, ab welchem Kapitel, ein Satz zum Merken je Altersstufe und eine Funktion, die sie startet. Ihre Fenster brauchen einen Knopf, den der Roboter findet (`.w-haupt` oder `.w-antworten button`), sonst bleiben die Prüfläufe darin hängen.
 - **Jede Animation im Stil bekommt einen eigenen Namen.** Eine zweite `@keyframes` mit demselben Namen ersetzt die erste, ohne dass es jemand merkt. Das Prüfprogramm achtet darauf.
 - **Die Zahlen der Fischwette** ändert man nur zusammen mit `werkzeug/fischwette_rechnen.py`. Es sagt, ob die Wette danach noch taugt.
+- **Ein Bündel ist ein Block mit Inhalt.** Wer irgendwo einen Block setzt, wo ein Kind etwas weggelegt haben kann, ruft vorher `buendelNehmen` auf, so wie das Bauen nach Plan es tut. Sonst ist der Inhalt weg. Alles Neue, das Blöcke mit `nimm` einsammelt, muss das Bündel auslassen.
+- **Neue Felder im Spielstand müssen fehlen dürfen** und beim Laden gilt: Leer heißt „wie in einem neuen Spiel“. Jedes neue Feld bekommt eine Prüfung in `standFehler` und, wenn es zur Insel gehört, einen Platz in `inselWechseln`.
+- **Die Zahl der Nachtgegner** ändert man nur zusammen mit den Grenzen im Prüfteil `nacht`. Sie stehen in `brutTick` in `kampf.js`.
 - **Drehbare Möbel** bekommen in `bloecke.js` ganz hinten das Kennzeichen `dreht`. Die Richtung steht nicht in der Blocknummer, sondern daneben in `drehung`. So bleiben alte Spielstände gültig.
 - **Bei 6 bis 14 keine Kämpfe, keine Waffen, keine Gegner.** Das Prüfprogramm achtet darauf.
 - **Ab 15 nur harmlose Kämpfe:** Comicfiguren, kein Blut, niemand stirbt. Besiegte Gegner zerfallen zu Funken. Menschen und Tiere der Inseln kann man nicht angreifen.
@@ -448,6 +470,7 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 ## Geprüft
 
 - **Chromium, Firefox 162 und WebKit 2.52** (die Technik von Safari): In Chromium alle 26 Kapitel in allen drei Altersstufen, in den beiden anderen die ganze Sternenwelt. Stimmen und Musik laufen in allen dreien.
+- **Version 4.8:** der ganze Prüflauf mit allen Teilen, dabei 79 Prüfungen am Weglegen und 210 an Schlafplatz, Nachtgegnern und Höhlenregel. Von 103 Orten der drei späteren Welten kommt die Figur mit „Zum Bett“ am Bett an, der längste Weg dauert 17 Sekunden. Der Knopf liegt auf fünf Bildschirmgrößen von 320 bis 1100 Pixeln im Bild und über keinem anderen Knopf, auch mit Lebensbalken. Die Nachtgegner sind vorher und nachher gezählt, die Stärke der Endgegner ist neu gemessen. Zur Gegenprobe waren 18 Stellen der Quellen einzeln verfälscht, 17 fielen auf. Das Plugin ist in WordPress 7.2 von der Live-Version 4.4 auf 4.8 aktualisiert.
 - **Version 4.7:** der ganze Prüflauf mit allen Teilen, dabei 464 Prüfungen an den Nebenaufgaben. Die Fischwette ist in allen drei Altersstufen auf zwei Handygrößen mit echten Fingertipps gespielt: jeder Zug, Hunger, gesperrtes Bauen, „zu spät“, nur mit den Händen (0 Fische), nur bis zur Angel (22 und 27) und der beste Weg (148). Die Ergebnisse stimmen mit dem Löser überein. Kein Fenster der Fischwette braucht auf 320, 360, 375, 390 und 412 Pixeln Breite das Wischen und die Bucht verrutscht beim Tippen nicht. Alle 46 neuen Sätze hat die Spracherkennung verstanden. Das Plugin ist in WordPress 7.2 von 4.4 auf 4.7 aktualisiert, also vom Stand, der am 1.1.2027 live war: Es meldet neue Stimmen (21 MB), holt sie in wenigen Sekunden und zeigt danach „Alle da, 52 MB“. Das Projekt-ZIP baut in einem leeren Ordner dieselben Dateien, und das Prüfprogramm läuft dort auch ohne die Stimmen.
 - **Version 4.6:** der ganze Prüflauf mit allen Teilen, dabei 175 Prüfungen an der Sicherung mit echten Dateien in beiden Fassungen: herunterladen, löschen, laden, weiterspielen, volle Plätze, 25 kaputte und bösartige Dateien. Dazu über 2.000 zufällig verfälschte Dateien: Keine bringt die Prüfung zum Absturz, keine schmuggelt etwas in die Seite, keine hält das Spiel an. In allen Teilen zusammen hat die Prüfung jeden echten Spielstand angenommen. Die Vorschau für Claude ist mit 30 Prüfungen und nachgestellter Plattform geprüft.
 - **Version 4.5:** der ganze Prüflauf mit allen Teilen, dazu 348 Prüfungen an den Nebenaufgaben (jede in drei Altersstufen auf zwei Handygrößen, erst falsch, dann richtig), 89 am Drehen von Ansicht und Möbeln und 248 im Teil fürs Handy. Die Nachtgegner sind vorher und nachher gezählt, die Stärke bei Steinriese und Nebelkönig ist gleich geblieben. Alle 353 neuen Sätze hat die Spracherkennung verstanden. Das Plugin ist in WordPress 7.2 von 4.4 auf 4.5 aktualisiert: Es meldet neue Stimmen, holt nur die 17 MB geänderten Pakete und ein wiederkehrender Besucher bekommt sie sofort.
@@ -479,6 +502,9 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 - **Das Herunterladen der Sicherung auf echten Handys.** Geprüft ist es in Chromium mit echten Dateien. Nicht geprüft sind Safari auf dem iPhone, das Spiel vom Home-Bildschirm aus und Browser, die in anderen Apps stecken. Dort kann das Herunterladen anders aussehen oder fehlen.
 - **Das Sichern in der Vorschau bei Claude.** Dort speichert nicht das Spiel, sondern die Plattform. Geprüft ist das nur mit nachgestellter Plattform, nicht in der echten App. Laut Anleitung der Plattform können manche Android-Apps von Claude keine Dateien ablegen. Dann sagt das Spiel, dass es nicht geht.
 - **Drehen mit zwei Fingern und Vollbild auf echten Geräten.** Beides ist mit nachgestellten Fingern in Chromium geprüft. Wie es sich anfühlt und ob ein echter Daumen den Drehknopf gut trifft, zeigt nur ein Handy.
+- **Ob die Nächte jetzt passen.** Gezählt ist, wie viele Gegner kommen. Ob dazwischen wirklich genug Zeit für die Aufgaben bleibt oder ob es jetzt zu ruhig ist, zeigt nur das Spielen.
+- **Der Knopf „Zum Bett“ unter einem echten Daumen** und ob man das kleine Bett auf dem Dach überhaupt bemerkt. Auf dem Handy ist der Ausschnitt schmal, das Bett auf dem Dach ist dort oft nicht im Bild oder liegt hinter den Meldungen. Verlässlich sind Karte und Knopf.
+- **Ob ein Kind das Bündel versteht:** dass es liegen bleibt, dass man es antippen muss und dass es nach einem Tag weg ist.
 - **Ob die neue Fischwette Spaß macht.** Sie ist durchgerechnet und mit nachgestellten Fingern gespielt, mehr nicht. Ob ein Kind versteht, warum es am ersten Tag hungern soll, und ob gut zwanzig Tipps zu viel sind, zeigt nur ein Kind.
 - **Ob die Nebenaufgaben Spaß machen.** Sie sind lösbar und erklären sich, mehr weiß niemand. Die Münzwaage ist mit drei Münzen für 6 bis 9 eher zu leicht, mit neun Münzen für manche Zehnjährige eher knifflig.
 - Die Spieldauer. „Eine halbe bis eine ganze Stunde je Welt“ ist geschätzt.
@@ -487,6 +513,9 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 
 - **Kämpfe und Kinder:** Auf der Kinderseite gibt es keine, das ist mit der eigenen Fassung gelöst. Auf bitucation.com kann aber auch ein Kind auf „15 bis 99“ tippen, eine echte Alterskontrolle gibt es nicht. Deshalb sind die Kämpfe harmlos gezeichnet und deshalb verweist die Auskunft für Erwachsene auf die Kinderseite.
 - **Es ist jetzt wirklich groß genug.** 26 Kapitel, vier Nebenaufgaben, vier Welten, drei Altersstufen, über ein Megabyte. Bevor noch etwas dazukommt, sollten Menschen spielen. Sonst wächst etwas weiter, von dem niemand weiß, ob es ankommt.
+- **Die Nächte sind deutlich ruhiger, nicht nur etwas.** Gewünscht war „etwas weniger“, damit Zeit für die Aufgaben bleibt. Mit einem Gegner alle sieben Sekunden blieb keine. Deshalb kommen jetzt weniger als halb so viele. Wem das zu ruhig ist: die drei Zahlen hinter `s.spawn` in `brutTick` verkleinern, zum Beispiel auf 11, 9 und 7.
+- **Nach einem Tag ist das Bündel wirklich weg.** Vorher war ein weggelegtes Stück sofort weg, jetzt hat man einen Tag Zeit. Wer etwas weglegt, das die Geschichte noch braucht, und es liegen lässt, muss es neu besorgen. Was die Geschichte unbedingt braucht, ließ sich schon vorher nicht weglegen.
+- **„Zum Bett“ gibt es draußen nur von der Dämmerung bis zum Morgen.** Am Tag geht es über die Karte, das sind zwei Tipps. Ein Knopf, der immer da ist, wäre einfacher zu finden, nähme auf dem Handy aber dauernd Platz weg.
 - **Die Fischwette ist länger geworden.** Vorher waren es fünf bis sieben Tipps, jetzt 18 bis 21 Züge und dazu jeden Abend „Schlafen gehen“. Dafür tut man selbst etwas. Wem das zu lang ist: `tage` in `FISCH` kürzen und mit `werkzeug/fischwette_rechnen.py` nachrechnen.
 - **Die Werkzeugleiter hat nur einen Weg.** Man baut immer das nächste Werkzeug, überspringen geht nicht. Die einzige echte Entscheidung ist, wann man baut und wann man fischt. Netz oder Boot zuerst wäre spannender, müsste aber neu ausgerechnet werden.
 - **Gefischt wird in einem Fenster, nicht in der Welt.** In der Blockwelt selbst einen Speer schnitzen und im flachen Wasser Fische jagen wäre die größere Fassung. Das wäre Arbeit wie für ein eigenes Kapitel.
