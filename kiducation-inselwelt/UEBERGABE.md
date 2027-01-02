@@ -1,6 +1,6 @@
 # KidUcation Inselwelt: Übergabe
 
-„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 01.01.2027, Version 4.5. Die volle Fassung läuft unter **bitucation.com/insel/**, dort am Abend des 1.1.2027 in Version 4.4. Die Kinderfassung ist noch nicht live.
+„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 02.01.2027, Version 4.6. Die volle Fassung läuft unter **bitucation.com/insel/**, dort am Abend des 1.1.2027 in Version 4.4. Die Kinderfassung ist noch nicht live.
 
 Es ist eine Blockwelt zum Abbauen und Bauen, von schräg oben gesehen und Feld für Feld begehbar. Auf der **Muschelinsel** erlebt man, warum Menschen Geld erfunden haben. Auf der **Papageieninsel** geht es darum, wie man damit umgeht. Die **Schildkröteninsel** zeigt, wie Bank, Versicherung und Zentralbank funktionieren. In der **Sternenwelt** gibt es ein Geld ohne Chef, das Bitcoin ähnelt. Zwischen den Inseln fährt ein Boot, zu den Sternen fliegt eine Rakete.
 
@@ -33,6 +33,26 @@ Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 3. Zeig mir, wie du die Fassung ohne Kämpfe auf der Kinderseite einbauen würdest: Adresse, Knopf auf der Startseite, Absatz auf der Elternseite, Satz für den Datenschutz. Stell erst live, wenn ich Ja sage.
 4. Führ mich danach Schritt für Schritt durch das Installieren des WordPress-Plugins auf bitucation.com und das Einfügen der Kachel auf der Tools-Seite.
 ```
+
+## Neu in Version 4.6
+
+- **Spielstand als Datei sichern und wieder laden.** Am Start steht unter den Knöpfen „Spielstand sichern oder laden“. Das Fenster zeigt die Plätze dieses Geräts, jeder hat einen Knopf „Sichern“, darunter steht „Sicherung laden“. Im Spiel bietet „Speichern“ im Menü danach „Als Datei sichern“ an. Heraus kommt eine kleine Textdatei, zum Beispiel `insel-ohne-geld-tag-12-kapitel-5.txt`, meist ein paar Kilobyte groß. Sie lässt sich auf demselben oder einem anderen Gerät wieder laden, auch in der anderen Fassung. Ins Netz geht dabei nichts.
+- **Warum:** Spielstände liegen nur im Browser. Safari löscht sie, wenn man die Seite an sieben Tagen mit Safari-Nutzung nicht angetippt hat, und wer den Browser aufräumt, verliert sie auch. Mit der Datei hat man sie in der Hand.
+- **Jede Datei wird vor dem Laden streng geprüft,** denn sie kann von irgendwoher stammen und das Spiel läuft auf der Hauptdomain: Form, Zahlenbereiche, Welt, Rucksack, Truhen, Aussehen und Fassung. In Texten sind nur harmlose Zeichen erlaubt, spitze Klammern und Anführungszeichen nicht. Danach wird die Datei zur Probe geladen. Erst dann kommt sie auf einen Platz. Sind alle drei belegt, fragt das Spiel, welcher weichen soll.
+- **Die Kinderseite nimmt keinen Spielstand der Fassung ab 15 an.** Umgekehrt läuft ein Stand der Kinderseite überall.
+- **„Speichern“ im Menü** zeigt jetzt ein kleines Fenster „Gespeichert“ statt nur einer Meldung. Die beiden Sätze dazu werden jetzt auch vorgelesen, vorher gab es für sie keine Aufnahme.
+- **Prüfprogramm:** neuer Teil `sicherung` mit echten Dateien in beiden Fassungen, mit 25 kaputten und bösartigen Dateien und 400 zufällig verfälschten. Dazu ein Haken in allen Teilen: Bei jedem Speichern geht der echte Spielstand durch dieselbe Prüfung. So fällt sofort auf, wenn eine spätere Änderung etwas speichert, das die Prüfung ablehnen würde. Genau das ist beim Bauen passiert, die Liste der nachwachsenden Pflanzen war zu streng beurteilt.
+- **24 neue Sätze sind gesprochen.**
+
+### So sieht eine Sicherung aus
+
+```text
+{"hinweis":"Spielstand von …","was":"insel-ohne-geld","v":1,"fassung":"bitucation","wann":1798861234567,"stand":{…}}
+```
+
+`stand` ist genau das, was im Browser unter `kiducation-inselwelt-1` bis `-3` liegt. `v` ist die Nummer des Speicherformats aus `speichern.js`. Alles dazu steht am Ende von `speichern.js`: `sicherungText` schreibt, `sicherungLesen` prüft, `sicherungProbe` lädt zur Probe, `sicherungAblegen` legt ab. Die Fenster stehen in `start.js` (`sicherungZeigen`) und `oberflaeche.js` (`gespeichertZeigen`).
+
+**Wer später etwas Neues im Spielstand speichert,** muss nichts weiter tun, solange es Zahlen, Ja oder Nein, Listen, einfache Objekte und Texte aus Buchstaben, Ziffern und den Zeichen in `SICHER_TEXT` sind. Passt etwas nicht, meldet das Prüfprogramm bei jedem Speichern „Sicherung lehnt einen echten Spielstand ab“ und nennt die Stelle. Dann die Prüfung in `standFehler` anpassen. `SICHER_TEXT` nie um spitze Klammern, Anführungszeichen oder das Und-Zeichen erweitern.
 
 ## Neu in Version 4.5
 
@@ -244,6 +264,7 @@ Das Prüfprogramm baut das Spiel neu und braucht neun bis zehn Minuten. Die wich
 - **Handy:** öffnet Rucksack, Museum, Inselbuch, Lebensbalken, die kaputte Brücke und die Sammelkasse auf vier Bildschirmgrößen und schaut, ob man sofort sieht, was man tun kann.
 - **Neben:** spielt die vier Nebenaufgaben in allen Altersstufen auf zwei Handygrößen: erst falsch, dann richtig, mit Lohn, Notizen und Laden. Am Ende muss auch der Roboter aus den anderen Teilen hindurchkommen.
 - **Drehen:** Drehknopf, zwei Finger, Vollbild, Warnung zur Dämmerung, Möbel und Betten drehen, alte Spielstände ohne Drehung.
+- **Sicherung:** lädt einen Spielstand als Datei herunter, löscht ihn, lädt ihn wieder und spielt weiter. Dazu volle Plätze, beide Fassungen, kaputte und bösartige Dateien. In allen anderen Teilen prüft ein Haken bei jedem Speichern mit, ob die Sicherung den echten Spielstand annehmen würde.
 - **Kinderseite:** öffnet beide fertigen Dateien und stellt sicher, dass auf der Kinderseite nirgends ein Kampf vorkommt.
 - **Vorlesen:** prüft jede Tondatei, spielt alles durch und zählt, zu welchen Sätzen eine Aufnahme fehlt. Dazu das Spiel ohne Stimmenordner und die Musik.
 - **Klicks:** tippt in allen vier Welten wahllos herum. Bleibt ein einziger Tipp ohne Wirkung und ohne Erklärung, ist das ein Fehler.
@@ -298,7 +319,7 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 | Musik: die Stücke als Noten, Instrumente, Ablauf | `musik.js` |
 | Vorlesen: Aufnahmen laden, Ersatzstimme, was in Fenstern gelesen wird | `stimmen.js` |
 | Licht, Netze, Zeichnen mit WebGL | `welt.js`, `netz.js`, `zeichner.js` |
-| Spielstände | `speichern.js` |
+| Spielstände und die Sicherung als Datei | `speichern.js` |
 | Kamera, Karte, Startbildschirm, Hauptschleife | `start.js` |
 | Zeichnungen und Gesichter aus der ersten Kinderwelt | `bilder.js`, für die dritte Insel `bilder3.js`, für Gegner und Sternenwelt `bilder4.js` |
 
@@ -425,6 +446,7 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 - **Wie Stimmen und Musik klingen.** Alles ist gemessen und von einer Spracherkennung gegengehört, aber kein Mensch hat es angehört. Ob Zwick niedlich oder nervig klingt und ob die Musik gefällt, kann nur jemand mit Ohren sagen.
 - Das Plugin in eurem echten WordPress mit Elementor, WP Fastest Cache und dem Sicherheits-Plugin. Geprüft ist es in einem frischen WordPress 6.5 und 7.2.
 - Safari auf einem echten iPhone oder iPad. Geprüft ist nur dessen Technik WebKit unter Linux.
+- **Das Herunterladen der Sicherung auf echten Handys.** Geprüft ist es in Chromium mit echten Dateien. Nicht geprüft sind Safari auf dem iPhone, das Spiel vom Home-Bildschirm aus und Browser, die in anderen Apps stecken. Dort kann das Herunterladen anders aussehen oder fehlen. In der privaten Vorschau bei Claude kann der Rahmen um die Seite das Herunterladen sperren.
 - **Drehen mit zwei Fingern und Vollbild auf echten Geräten.** Beides ist mit nachgestellten Fingern in Chromium geprüft. Wie es sich anfühlt und ob ein echter Daumen den Drehknopf gut trifft, zeigt nur ein Handy.
 - **Ob die Nebenaufgaben Spaß machen.** Sie sind lösbar und erklären sich, mehr weiß niemand. Die Münzwaage ist mit drei Münzen für 6 bis 9 eher zu leicht, mit neun Münzen für manche Zehnjährige eher knifflig.
 - Die Spieldauer. „Eine halbe bis eine ganze Stunde je Welt“ ist geschätzt.
@@ -435,7 +457,8 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 - **Es ist jetzt wirklich groß genug.** 26 Kapitel, vier Nebenaufgaben, vier Welten, drei Altersstufen, über ein Megabyte. Bevor noch etwas dazukommt, sollten Menschen spielen. Sonst wächst etwas weiter, von dem niemand weiß, ob es ankommt.
 - **Die Nebenaufgaben folgen zwei Büchern mit klarer Meinung.** „Der Bitcoin-Standard“ und „Der Fiat-Standard“ argumentieren einseitig: hartes Geld gut, staatliches Geld schlecht. Das Spiel übernimmt die Gleichnisse und nennt die Einwände, ab 15 im Knopf „Mehr wissen“. Wer weitere Aufgaben daraus baut, sollte das beibehalten. Sonst wird aus dem Lernspiel Werbung.
 - **„Nicht zu verbieten“ im Geldvergleich ist als Maßstab gemeint, nicht als Tatsache.** Staaten können Bitcoin verbieten und haben es getan, China zum Beispiel 2021. Abschalten können sie es nicht. Unangreifbar wäre „Schwer zu verbieten“.
-- **Spielstände liegen nur im Browser.** Safari löscht die gespeicherten Daten einer Webseite, wenn man sie an sieben Tagen, an denen man Safari benutzt hat, nicht mehr angetippt hat. Ausgenommen sind Seiten, die auf dem Home-Bildschirm liegen. Wer nur alle zwei Wochen spielt, kann seinen Spielstand also verlieren. Eine Sicherung als Datei wäre der nächste sinnvolle Schritt, sie ist noch nicht gebaut.
+- **Spielstände liegen nur im Browser.** Safari löscht die gespeicherten Daten einer Webseite, wenn man sie an sieben Tagen, an denen man Safari benutzt hat, nicht mehr angetippt hat. Ausgenommen sind Seiten, die auf dem Home-Bildschirm liegen. Wer nur alle zwei Wochen spielt, kann seinen Spielstand also verlieren. Seit 4.6 gibt es dafür die Sicherung als Datei. Von selbst sichert das Spiel aber nichts, daran muss jemand denken. Ein Hinweis im Spiel, der ab und zu daran erinnert, wäre ein möglicher nächster Schritt.
+- **Eine absichtlich verfälschte Sicherung kann den einen Spielstand unbrauchbar machen.** In die Seite schmuggeln kann sie nichts und zum Stillstand bringt sie das Spiel nicht, das ist mit über 2.000 verfälschten Dateien geprüft. Aber wer in der Datei zum Beispiel das Funknetz aus Kapitel 21 zerschießt, bekommt in diesem Spielstand Fehler. Dann hilft nur, ihn am Start zu löschen. Echten Dateien passiert das nicht.
 - **Erwachsene spielen eine Kindergeschichte mit Zusatz.** Die Gespräche sind dieselben wie bei 10 bis 14. Mehr Tiefe steckt in den Hintergrundtexten, den Meisterfragen und den Kämpfen. Ob das jemandem mit 35 gefällt oder albern vorkommt, ist offen.
 - **Die Sternenwelt ist für 6 bis 9 anspruchsvoll.** Schlüssel, Gebühren und Zahlungskanäle sind stark vereinfacht. Trotzdem ist es das schwerste Thema im ganzen Spiel.
 - **Zahlen veralten.** In den Hintergrundtexten stehen Werte von 2022 bis 2024 mit Jahreszahl, dazu Angaben wie der Stromverbrauch von Bitcoin. Einmal im Jahr nachsehen, alles steht in `erwachsen.js` in `WISSEN`.

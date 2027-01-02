@@ -17,20 +17,22 @@ var NEBEN = [
   { id: 'vergleich', insel: 3, wer: 'blip', ab: 25, titel: 'Der große Geldvergleich', frage: 'Was vergleichst du da?', bild: 'lupe', ruf: 'Blip hat noch eine Aufgabe für dich: den großen Geldvergleich.', lohn: 5, los: geldVergleich,
     merke: ['Kein Geld kann alles', 'Mit dem Euro kannst du überall bezahlen. Gold und Bitcoin sind selten. Bei Bitcoin passt du ganz allein auf dein Geld auf. Jedes Geld hat Stärken und Schwächen.', 'Der Euro ist zum Bezahlen am bequemsten, verliert aber langsam an Wert. Gold ist knapp und haltbar, aber unpraktisch. Bitcoin ist knapp und gehört mit dem eigenen Schlüssel nur dir, schwankt aber stark. Welches Geld passt, hängt davon ab, was du damit vorhast.'] }
 ];
-function nebenStand(id) { return (D().neben || {})[id] || 0; }
+/* Die beiden Merkzettel im Spielstand. Steht dort nach einer verfälschten Sicherung etwas anderes als ein Objekt, fängt der Zettel neu an */
+function nebenZettel(name) { var d = D(); if (!istObjekt(d[name])) { d[name] = {}; } return d[name]; }
+function nebenStand(id) { return nebenZettel('neben')[id] === 2 ? 2 : nebenZettel('neben')[id] ? 1 : 0; }
 function nebenDa(q) { return q.insel === spiel.insel && geldDa() && (spiel.frei || spiel.kapitel >= q.ab); }
 function nebenVon(id) { return NEBEN.filter(function (q) { return q.wer === id && nebenDa(q) && nebenStand(q.id) < 2; })[0] || null; }
 /* Eine Antwort mehr im Gespräch, wie bei den Bitten */
-function nebenAntwort(id) { var q = nebenVon(id); return q ? [q.frage, function () { var erst = !nebenStand(q.id); (D().neben || (D().neben = {}))[q.id] = 1; q.los(erst); }, q.bild] : null; }
+function nebenAntwort(id) { var q = nebenVon(id); return q ? [q.frage, function () { var erst = !nebenStand(q.id); nebenZettel('neben')[q.id] = 1; q.los(erst); }, q.bild] : null; }
 /* Sobald es eine neue Nebenaufgabe gibt, sagt das Spiel einmal Bescheid */
 var nebenZeit = 0;
 function nebenTick(dt) {
-  var d = D(), q; nebenZeit += dt; if (nebenZeit < 3 || spielSteht() || szene || schlaeft) { return; } nebenZeit = 0;
-  q = NEBEN.filter(function (n) { return nebenDa(n) && !nebenStand(n.id) && !(d.nebenRuf || {})[n.id]; })[0]; if (q) { (d.nebenRuf || (d.nebenRuf = {}))[q.id] = 1; melde(q.ruf, q.bild); }
+  var q; nebenZeit += dt; if (nebenZeit < 3 || spielSteht() || szene || schlaeft) { return; } nebenZeit = 0;
+  q = NEBEN.filter(function (n) { return nebenDa(n) && !nebenStand(n.id) && !nebenZettel('nebenRuf')[n.id]; })[0]; if (q) { nebenZettel('nebenRuf')[q.id] = 1; melde(q.ruf, q.bild); }
 }
 function nebenLohn(q) { var m = muenze(); nimmAuf(m, q.lohn); plus(m, q.lohn); geld.basis += q.lohn; /* soll die Preise nicht hochtreiben */ }
 function nebenGeschafft(id) {
-  var q = NEBEN.filter(function (n) { return n.id === id; })[0], w = erwachsen() && q.mehr; (D().neben || (D().neben = {}))[id] = 2; nebenLohn(q); ton('fest'); konfetti(); leute.forEach(function (m) { if (abstand(m.x, m.z) < 9) { m.jubel = 2.5; } }); speichern();
+  var q = NEBEN.filter(function (n) { return n.id === id; })[0], w = erwachsen() && q.mehr; nebenZettel('neben')[id] = 2; nebenLohn(q); ton('fest'); konfetti(); leute.forEach(function (m) { if (abstand(m.x, m.z) < 9) { m.jubel = 2.5; } }); speichern();
   function zu() { fensterZu(); }
   fenster(q.merke[0], [el('div.w-lernkarte', {}, [dingBild(q.bild, '.w-riesig'), el('p', {}, q.merke[gross() ? 2 : 1])]), el('p.w-leise', {}, 'Nebenaufgabe geschafft!'), w ? el('div.w-reihe', {}, [knopf('Weiter', zu, 'haupt'), knopf('Mehr wissen', function () { nebenMehr(q); }, 'hell', 'lupe')]) : knopf('Weiter', zu, 'haupt')]);
 }

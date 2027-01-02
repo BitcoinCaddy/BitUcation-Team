@@ -25,6 +25,7 @@
      handy       Rucksack, Museum, Inselbuch, Lebensbalken, kaputte Brücke und Sammelkasse: Sieht man auf dem Handy sofort, was man tun kann, und hilft das Spiel nach einem Fehler?
      neben       Die vier Nebenaufgaben: Fischwette, Münzwaage, Fest auf Pump und Geldvergleich in allen Altersstufen, mit Fehlern, Lohn, Notizen und Laden
      drehen      Ansicht drehen mit Knopf und zwei Fingern, Vollbild, Warnung zur Dämmerung, Möbel und Betten drehen
+     sicherung   Spielstand als Datei: herunterladen, löschen, wieder laden, volle Plätze, beide Fassungen. Dazu kaputte, böse und hundertfach verfälschte Dateien
 
    Braucht python3 und Playwright mit Chromium. */
 'use strict';
@@ -34,6 +35,17 @@ const ORDNER = fs.mkdtempSync(pfad.join(os.tmpdir(), 'inselwelt-')), PROBE = pfa
 const fehler = [], melde = (t) => { if (fehler.indexOf(t) < 0) { fehler.push(t); console.log('  FEHLER ' + t); } };
 let browser;
 
+/* Bei jedem Speichern in jedem Prüfteil wird der echte Spielstand durch die Prüfung der Sicherung geschickt. Lehnt sie ihn ab, ließe sich eine echte Sicherung später nicht laden.
+   Der Haken hängt sich ein, sobald die Probe window.__welt setzt, also auch nach jedem Neuladen der Seite */
+const SICHERHAKEN = String.raw`(function () {
+  function wo(o, pfad) { var k, i, r; if (typeof o === 'string') { return SICHER_TEXT.test(o) ? '' : pfad + ' = ' + o.slice(0, 60); } if (typeof o === 'number') { return isFinite(o) ? '' : pfad + ' ist keine Zahl'; } if (Array.isArray(o)) { for (i = 0; i < o.length; i++) { r = wo(o[i], pfad + '[' + i + ']'); if (r) { return r; } } return ''; }
+    if (o && typeof o === 'object') { for (k in o) { if (!SICHER_NAME.test(k)) { return pfad + ' hat den Namen ' + k; } r = wo(o[k], pfad + '.' + k); if (r) { return r; } } } return ''; }
+  var alt = speichern; speichern = function () {
+    var ok = alt.apply(null, arguments), a = spiel.an, p = spiel.pause, q, s;
+    try { spiel.an = false; spiel.pause = false; s = JSON.parse(JSON.stringify(paeckchen())); spiel.an = a; spiel.pause = p; q = sicherungLesen(sicherungText(s)); /* Die Kinderseite lehnt Stände ab 15 mit Absicht ab. Dort zwingt nur eine Gegenprobe des Prüfprogramms diese Stufe herbei */ if (q.fehler && !(q.fehler === 'ab15' && !MIT_KAMPF)) { console.error('Sicherung lehnt einen echten Spielstand ab (' + q.fehler + ') in Kapitel ' + (spiel.kapitel + 1) + ', Schritt ' + spiel.schritt + ': ' + (wo(s, 'stand') || ['tasche ' + taschenGueltig(s.tasche), 'geld ' + geldGueltig(s.geld), 'truhen ' + truhenGueltig(s.truhen), 'welt ' + weltGueltig(s.welt), 'andere ' + andereGueltig(s.andere), 'wuchs ' + wuchsGueltig(s.spiel.wuchs) + '/' + wuchsGueltig(s.spiel.nachwuchs), 'entdeckt ' + Object.keys(s.spiel.entdeckt || {}).filter(function (k) { return !DING[k]; }).join('+'), 'leiste ' + s.leiste.filter(function (d) { return !DING[d]; }).join('+'), 'gelernt ' + JSON.stringify(s.spiel.gelernt), 'aussehen ' + JSON.stringify(s.aussehen), 'ich ' + s.ich, 'spiel ' + [s.spiel.tag, s.spiel.kapitel, s.spiel.schritt, s.spiel.insel, s.spiel.uhr, s.spiel.stufe, s.spiel.frei].join('/')].join(', '))); } }
+    catch (e) { spiel.an = a; spiel.pause = p; console.error('Sicherung wirft beim Prüfen eines echten Spielstands: ' + e.message); } return ok;
+  };
+})()`;
 /* still: ohne eigene Schleife, die Zeit läuft nur, wenn das Prüfprogramm sie weiterdreht */
 /* So viele Seiten dürfen zugleich offen sein. Mehr macht alles langsamer und lässt Klicks ins Leere laufen */
 const PLAETZE = Math.max(3, os.cpus().length + 1), schlange = []; let offen = 0;
@@ -42,7 +54,9 @@ async function seite(breite, hoehe, o) {
   if (offen >= PLAETZE) { await new Promise((r) => schlange.push(r)); } offen++; o = o || {}; const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: !!o.finger, reducedMotion: o.ruhig ? 'reduce' : 'no-preference' }), p = await c.newPage(); p.setDefaultTimeout(8000);
   if (o.saat) { await p.addInitScript((s) => { Math.random = () => { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }, o.saat); } /* gleicher Zufall, damit sich ein Fehler wiederholen lässt */
   p.on('pageerror', (e) => melde('Skriptfehler: ' + String(e.stack || e).slice(0, 400))); p.on('console', (m) => { if (m.type() === 'error' && !(o.adresse && /404/.test(m.text()))) { melde('Konsole: ' + m.text().slice(0, 300)); } }); p.on('request', (r) => { if (!/^(file|data|about|blob):/.test(r.url()) && !(o.adresse && r.url().indexOf(o.adresse) === 0)) { melde('Externe Anfrage: ' + r.url()); } });
-  if (!o.laeuft) { await p.addInitScript(() => { window.__stumm = true; }); } await p.goto(o.adresse || 'file://' + (o.datei || PROBE)); return p;
+  if (!o.laeuft) { await p.addInitScript(() => { window.__stumm = true; }); }
+  await p.addInitScript((haken) => { let w; Object.defineProperty(window, '__welt', { configurable: true, get() { return w; }, set(v) { w = v; try { v.ev(haken); } catch (e) { console.error('Prüfhaken der Sicherung: ' + e.message); } } }); }, SICHERHAKEN);
+  await p.goto(o.adresse || 'file://' + (o.datei || PROBE)); return p;
 }
 const pause = (p, ms) => p.waitForTimeout(ms), ev = (p, t) => p.evaluate((t) => window.__welt.ev(t), t), zu = async (p) => { await p.context().close(); platzFrei(); };
 /* frei: 1 alle Blöcke sind da, 2 selbst sammeln. ab: 1 heißt, die Geschichte beginnt auf der Papageieninsel */
@@ -946,8 +960,65 @@ async function drehen() {
   console.log(`drehen: ${n} Prüfungen auf vier Bildschirmgrößen`);
 }
 
+/* ---------- sicherung: Spielstand als Datei herunterladen und wieder laden ---------- */
+async function sicherung() {
+  let n = 0; const soll = (gut, t) => { n++; if (!gut) { melde('Sicherung: ' + t); } }, zu2 = 'while(redeOffen){redeOffen.antworten[0][1]()}fensterZu(true);1';
+  const stand = "JSON.stringify([spiel.tag,spiel.kapitel,spiel.schritt,spiel.stufe,habe('bretter'),habe('apfel'),hol(43,12,52),drehung[platz(43,12,52)],ich.x,ich.z,D().neben,aussehen.haut])", datei = (text) => ({ name: 'sicherung.txt', mimeType: 'text/plain', buffer: Buffer.from(text, 'utf8') });
+  await Promise.all([[390, 844, 'g', PROBE], [320, 568, 'e', PROBE], [1100, 760, 'k', PROBE], [390, 844, 'g', KINDERPROBE]].map(async ([b, h, s, probe]) => {
+    const kinder = probe === KINDERPROBE, p = await seite(b, h, { finger: b < 1000, datei: probe }), wo = (kinder ? 'Kinderseite ' : '') + b + 'x' + h + ' ' + s + ': ', titel = () => p.locator('.w-fensterkopf h2').innerText(), text = () => p.locator('.w-fenster').innerText(), plaetze = () => ev(p, 'staende().length');
+    const ganz = async (l) => { const r = await l.boundingBox(); return !!r && r.x >= -0.5 && r.y >= -0.5 && r.x + r.width <= b + 0.5 && r.y + r.height <= h + 0.5; }, holen = async (klick) => { const [d] = await Promise.all([p.waitForEvent('download'), klick()]); return [d.suggestedFilename(), fs.readFileSync(await d.path(), 'utf8')]; };
+    const fertig = () => p.waitForFunction(() => /Geladen!|Kein Platz mehr/.test((document.querySelector('.w-fensterkopf h2') || {}).textContent || '') || !!document.querySelector('.w-bescheid'), null, { timeout: 8000 }), lade = async (inhalt) => { await ev(p, "if(document.querySelector('.w-bescheid')){sicherungZeigen()}1"); /* sonst gälte die Absage vom letzten Mal schon als Antwort */ const [w] = await Promise.all([p.waitForEvent('filechooser'), p.click('.w-fenster >> text=Sicherung laden')]); await w.setFiles(datei(inhalt)); await fertig(); };
+    /* Ein Spielstand mit allem, was eine Sicherung behalten muss: Tag, Kapitel, Rucksack, eine gedrehte Truhe, eine Nebenaufgabe */
+    await neuesSpiel(p, s); await ev(p, zu2); await ev(p, "D().friedlich=1;gegnerWeg();spiel.kapitel=4;spiel.schritt=1;spiel.tag=12;nimmAuf('truhe',2);nimmAuf('bretter',7);nimmAuf('apfel',3);hinstellen(ich,41,52,12);setze(43,12,52,B.truhe);dreheAuf(43,12,52,3);D().neben={fisch:2};ui.meldungen.innerHTML='';1"); const vorher = await ev(p, stand);
+    /* Im Spiel: Speichern bietet die Datei an */
+    await ev(p, 'menueZeigen();1'); await p.click('.w-menue >> text=Speichern'); soll(await titel() === 'Gespeichert' && await ganz(p.locator('.w-fenster .w-knopf:has-text("Weiterspielen")')) && await ganz(p.locator('.w-fenster .w-knopf:has-text("Als Datei sichern")')), wo + 'Nach dem Speichern fehlt das Fenster mit „Als Datei sichern“ oder ein Knopf liegt draußen');
+    const [name1, inhalt1] = await holen(() => p.click('text=Als Datei sichern')), o1 = JSON.parse(inhalt1); soll(name1 === 'insel-ohne-geld-tag-12-kapitel-5.txt' && o1.was === 'insel-ohne-geld' && o1.v === 1 && o1.fassung === (kinder ? 'kinderseite' : 'bitucation') && o1.stand.spiel.tag === 12 && !('nr' in o1.stand) && /Spielstand von/.test(o1.hinweis), wo + 'Die Datei aus dem Spiel stimmt nicht: ' + name1 + ' ' + inhalt1.slice(0, 120)); soll(/heruntergeladen/.test(await ev(p, 'ui.meldungen.textContent')) && !(await ev(p, '!!fensterOffen')), wo + 'Nach dem Sichern im Spiel fehlt die Meldung');
+    /* Am Start: Liste der Plätze, Sichern, genau derselbe Inhalt wie im Browser */
+    await ev(p, 'speichern();zumAnfang();1'); soll(await ganz(p.locator('text=Spielstand sichern oder laden')), wo + 'Der Verweis zur Sicherung ist am Start nicht zu sehen'); await p.click('text=Spielstand sichern oder laden'); soll(await titel() === 'Spielstände' && /Tag 12, Kapitel 5/.test(await text()) && await ganz(p.locator('.w-sicherzeile .w-knopf')) && await ganz(p.locator('.w-fenster .w-knopf:has-text("Sicherung laden")')), wo + 'Das Fenster „Spielstände“ stimmt nicht');
+    const [, inhalt2] = await holen(() => p.click('.w-sicherzeile .w-knopf')), gut = JSON.parse(inhalt2); soll(JSON.stringify(gut.stand) === await p.evaluate(() => window.localStorage.getItem('kiducation-inselwelt-1')) && await p.locator('.w-bescheid.w-gut').count() === 1 && /heruntergeladen/.test(await text()), wo + 'Die Datei vom Start ist nicht genau der gespeicherte Stand');
+    /* Löschen, laden, weiterspielen: alles ist wieder da */
+    await ev(p, 'loeschen(1);sicherungZeigen();1'); soll(/noch keinen Spielstand/.test(await text()) && await plaetze() === 0, wo + 'Ohne Spielstand fehlt der Hinweis'); await lade(inhalt2); soll(await titel() === 'Geladen!' && /Tag 12, Kapitel 5/.test(await text()) && await plaetze() === 1 && await ganz(p.locator('.w-fenster .w-haupt')), wo + 'Nach dem Laden fehlt „Geladen!“: ' + (await text()).replace(/\s+/g, ' ').slice(0, 120));
+    await p.click('text=Gleich weiterspielen'); await pause(p, 200); soll(await ev(p, stand) === vorher && await ev(p, 'spiel.an&&!startAn'), wo + 'Nach dem Laden ist der Stand anders: ' + vorher + ' / ' + await ev(p, stand));
+    /* Drei Plätze voll: Das Spiel fragt, welcher weichen soll. „Lieber keinen“ ändert nichts */
+    await ev(p, 'redeZu();fensterZu(true);speichern();zumAnfang();sicherungZeigen();1'); for (let i = 0; i < 2; i++) { await lade(inhalt2); await p.click('.w-fenster >> text=Später'); await ev(p, 'sicherungZeigen();1'); } soll(await plaetze() === 3 && await p.locator('.w-sicherzeile').count() === 3, wo + 'Es entstehen keine drei Plätze');
+    const zeiten = () => ev(p, 'staende().map(function(a){return a.nr+":"+a.wann}).sort().join()'), z0 = await zeiten(); await lade(inhalt2); soll(await titel() === 'Kein Platz mehr' && await p.locator('.w-fenster .w-knopf:has-text("ersetzen")').count() === 3 && await ganz(p.locator('.w-fenster .w-knopf:has-text("Lieber keinen")')), wo + 'Bei vollen Plätzen fehlt die Frage'); await p.click('text=Lieber keinen'); soll(await titel() === 'Spielstände' && await zeiten() === z0, wo + '„Lieber keinen“ hat etwas verändert');
+    await pause(p, 5); await lade(inhalt2); await p.locator('.w-fenster .w-knopf:has-text("ersetzen")').first().click(); soll(await titel() === 'Geladen!' && await plaetze() === 3 && await zeiten() !== z0, wo + 'Ersetzen klappt nicht'); await p.click('.w-fenster >> text=Später');
+    /* Kaputte und böse Dateien: freundliche Absage, nichts wird gespeichert, nichts gelangt in die Seite */
+    const mit = (f) => { const o = JSON.parse(inhalt2); f(o); return JSON.stringify(o); }, z1 = await zeiten();
+    const schlecht = [['kein Spielstand', 'Mein Einkaufszettel: Brot, Milch', /keine Sicherung/], ['fremdes JSON', '{"a":1}', /keine Sicherung/], ['leere Datei', '', /keine Sicherung/], ['zu groß', 'x'.repeat(6000001), /keine Sicherung/],
+      ['andere Fassung', mit((o) => { o.v = 2; o.stand.v = 2; }), /passt nicht/], ['Farbe mit Skript', mit((o) => { o.stand.aussehen.haut = '"><img src=x onerror="window.__xss=1">'; }), /beschädigt/], ['Text mit Skript', mit((o) => { o.stand.spiel.daten.teamtipp = '<img src=x onerror=window.__xss=1>'; }), /beschädigt/], ['Name mit Skript', mit((o) => { o.stand.spiel.daten['<b>'] = 1; }), /beschädigt/],
+      ['__proto__', inhalt2.replace('"daten":{', '"daten":{"__proto__":{"vergiftet":1},'), /beschädigt/], ['constructor', inhalt2.replace('"daten":{', '"daten":{"constructor":{"prototype":{"vergiftet":1}},'), /beschädigt/], ['fremdes Ding', mit((o) => { o.stand.tasche.zauberstab = [[1, 0]]; }), /beschädigt/], ['fremder Block', mit((o) => { o.stand.welt = 'a.zz'; }), /beschädigt/],
+      ['außerhalb der Welt', mit((o) => { o.stand.welt = 'zzzzzz.1'; }), /beschädigt/], ['Welt mit Unsinn', mit((o) => { o.stand.welt = '12.3;drop'; }), /beschädigt/], ['Kapitel 999', mit((o) => { o.stand.spiel.kapitel = 999; }), /beschädigt/], ['Kind außerhalb', mit((o) => { o.stand.ich = [5000, 12, 3]; }), /beschädigt/], ['Rucksack als Liste', mit((o) => { o.stand.tasche = [1, 2]; }), /beschädigt/],
+      ['ohne Aussehen', mit((o) => { delete o.stand.aussehen; }), /beschädigt/], ['fremde Frisur', mit((o) => { o.stand.aussehen.art = 'glatze'; }), /beschädigt/], ['fremdes Geld', mit((o) => { o.stand.geld.art = 'dollar'; }), /beschädigt/], ['fremde Insel', mit((o) => { o.stand.andere = { 7: { welt: '' } }; }), /beschädigt/], ['unendlich', inhalt2.replace('"tag":12', '"tag":1e999'), /beschädigt/],
+      ['tief verschachtelt', mit((o) => { let q = o.stand.spiel.daten; for (let i = 0; i < 40; i++) { q = q.x = {}; } }), /beschädigt/], ['Stand fehlt', mit((o) => { o.stand = 5; }), /keine Sicherung/], ['Altersstufe', mit((o) => { o.stand.spiel.stufe = 'x'; }), /beschädigt/]];
+    for (const [name, inhalt, muster] of schlecht) { await ev(p, 'fensterZu(true);1'); await p.evaluate((t) => window.__welt.ev('sicherungAnnehmen')(t), inhalt); const t = await p.locator('.w-bescheid.w-schlecht').count() ? await p.locator('.w-bescheid.w-schlecht').innerText() : 'keine Absage, Fenster: ' + (await p.locator('.w-fensterkopf h2').count() ? await titel() : 'keins'); soll(muster.test(t) && await zeiten() === z1, wo + 'Datei „' + name + '“: ' + t); }
+    soll(await p.evaluate(() => window.__xss === undefined && ({}).vergiftet === undefined), wo + 'Eine böse Datei hat etwas in die Seite geschmuggelt'); await ev(p, 'fensterZu(true);sicherungZeigen();1'); await lade('Mein Einkaufszettel: Brot, Milch'); soll(/keine Sicherung/.test(await p.locator('.w-bescheid').innerText()), wo + 'Unsinn über den Dateidialog wird nicht abgelehnt'); await lade(schlecht[5][1]); soll(/beschädigt/.test(await p.locator('.w-bescheid').innerText()) && await p.evaluate(() => window.__xss === undefined), wo + 'Die Datei mit Skript kommt über den Dateidialog durch');
+    /* Fassungen: Die Kinderseite nimmt keinen Stand ab 15 an. Ein Stand der Kinderseite läuft überall */
+    const fremd = mit((o) => { o.fassung = kinder ? 'bitucation' : 'kinderseite'; o.stand.spiel.stufe = 'g'; }), ab15 = mit((o) => { o.fassung = 'bitucation'; o.stand.spiel.stufe = 'e'; }); await ev(p, 'loeschen(3);fensterZu(true);sicherungZeigen();1'); await lade(fremd); soll(await titel() === 'Geladen!' && await plaetze() === 3, wo + 'Ein Stand der anderen Fassung lässt sich nicht laden'); await p.click('.w-fenster >> text=Später');
+    await ev(p, 'loeschen(3);sicherungZeigen();1'); await lade(ab15); if (kinder) { soll(/ab 15 Jahren/.test(await p.locator('.w-bescheid').innerText()) && await plaetze() === 2, wo + 'Die Kinderseite nimmt einen Spielstand ab 15 an'); } else { soll(await titel() === 'Geladen!' && await plaetze() === 3, wo + 'Ein Stand ab 15 lässt sich in der vollen Fassung nicht laden'); }
+    /* Verfälschte Dateien in Masse: Die Prüfung darf nie selbst abstürzen. Was sie annimmt, muss sich laden und ein paar Sekunden spielen lassen */
+    if (b === 1100) {
+      const r = await p.evaluate((t) => window.__welt.ev(`(function (text) {
+        var x = 12345, zufall = function () { x = x * 16807 % 2147483647; return (x - 1) / 2147483646; }, erg = { ab: 0, an: 0, probe: 0, wurf: [], spiel: [] }, i, j, o, q, l, k, art, a, s;
+        function pfade(o, l) { var k; if (o && typeof o === 'object') { for (k in o) { l.push([o, k]); pfade(o[k], l); } } return l; }
+        for (i = 0; i < 400; i++) {
+          o = JSON.parse(text);
+          for (j = 0; j < 1 + Math.floor(zufall() * 3); j++) { l = pfade(o.stand, []); q = l[Math.floor(zufall() * l.length)]; k = q[1]; q = q[0]; art = Math.floor(zufall() * 10);
+            if (art === 0) { delete q[k]; } else if (art === 1) { q[k] = -Math.floor(zufall() * 1e6); } else if (art === 2) { q[k] = 'zauber' + Math.floor(zufall() * 99); } else if (art === 3) { q[k] = null; } else if (art === 4) { q[k] = []; } else if (art === 5) { q[k] = {}; } else if (art === 6) { q[k] = zufall() < 0.5; } else if (art === 7) { q[k] = 1e9; } else if (art === 8) { q[k] = 0.5; } else if (typeof q[k] === 'string' && q[k].length > 3) { a = Math.floor(zufall() * q[k].length); q[k] = q[k].slice(0, a) + 'z9' + q[k].slice(a + 1); } else { q[k] = [[1, 2], 'x']; } }
+          try { s = sicherungLesen(JSON.stringify(o)); } catch (e) { erg.wurf.push('lesen: ' + e.message); continue; } if (s.fehler) { erg.ab++; continue; } erg.an++;
+          try { if (!sicherungProbe(s.stand)) { erg.probe++; continue; } } catch (e) { erg.wurf.push('probe: ' + e.message); continue; }
+          try { sicherungAblegen(s.stand, 3); a = staende().filter(function (v) { return v.nr === 3; })[0]; laden2(a); losSpielen(false); for (j = 0; j < 90; j++) { simuliere(1 / 30); if (j % 10 === 0) { zeige(1 / 30); } } } catch (e) { if (erg.spiel.length < 6) { erg.spiel.push(String(e.message).slice(0, 90)); } else { erg.spiel.push(''); } }
+          redeZu(); fensterZu(true); zumAnfang(); loeschen(3);
+        } return JSON.stringify(erg); })`)(t), inhalt2).then(JSON.parse);
+      soll(r.wurf.length === 0, wo + 'Die Prüfung stürzt bei verfälschten Dateien selbst ab: ' + r.wurf.slice(0, 3).join(' | ')); soll(r.ab > 150 && r.an > 20, wo + 'Von 400 verfälschten Dateien abgelehnt ' + r.ab + ', angenommen ' + r.an); soll(r.spiel.length === 0, wo + 'Angenommene verfälschte Dateien bringen das Spiel zum Absturz, ' + r.spiel.length + '-mal: ' + r.spiel.filter(Boolean).join(' | '));
+      console.log(`sicherung: von 400 verfälschten Dateien ${r.ab} abgelehnt, ${r.probe} bei der Probe aussortiert, ${r.an - r.probe} geladen und gespielt, ${r.spiel.length} Abstürze`);
+    } await zu(p);
+  }));
+  console.log(`sicherung: ${n} Prüfungen mit echten Dateien in beiden Fassungen`);
+}
+
 (async () => {
-  const teile = { daten, insel, geschichte, speichern, abbruch, affe, kind, kampf, kinderseite, vorlesen, hausbau, frei, perlen, sterne, klicks, bedienung, groessen, handy, neben, drehen }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
+  const teile = { daten, insel, geschichte, speichern, abbruch, affe, kind, kampf, kinderseite, vorlesen, hausbau, frei, perlen, sterne, klicks, bedienung, groessen, handy, neben, drehen, sicherung }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
   execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', KINDERPROBE, 'kinderseite']); browser = await chromium.launch();
   const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { platzFrei(); melde(t + ' abgebrochen: ' + String(e.message).split('\n').slice(0, 4).join(' ').slice(0, 300) + ' ' + ((String(e.stack).match(/pruefen_welt\.js:\d+/) || [''])[0])); } };

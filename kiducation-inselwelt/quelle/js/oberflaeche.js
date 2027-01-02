@@ -190,13 +190,17 @@ function menueZeigen() {
   var l = el('div.w-menue');
   l.appendChild(knopf('Weiterspielen', function () { fensterZu(); }, 'haupt', 'pfeil'));
   l.appendChild(knopf('Ton und Vorlesen', tonZeigen, 'hell', 'ton'));
-  l.appendChild(knopf('Speichern', function () { var ok = speichern(); fensterZu(); melde(ok ? 'Gespeichert, nur auf diesem Gerät.' : 'Speichern geht hier leider nicht.', 'buch'); }, 'hell', 'buch'));
+  l.appendChild(knopf('Speichern', function () { if (speichern()) { gespeichertZeigen(); } else { fensterZu(); melde('Speichern geht hier leider nicht.', 'buch'); } }, 'hell', 'buch'));
   if (erwachsen() && MIT_KAMPF) { l.appendChild(knopf(D().friedlich ? 'Kämpfe einschalten' : 'Kämpfe ausschalten', function () { D().friedlich = D().friedlich ? 0 : 1; gegnerWeg(); fensterZu(); hudStand = {}; melde(D().friedlich ? 'Friedlich: Es kommen keine Gegner mehr.' : 'Achtung: Nachts und im Dunkeln kommen Gegner.', 'herz'); }, 'hell', 'herz')); }
   if (vollbildKann()) { l.appendChild(knopf(vollbildAn() ? 'Vollbild beenden' : 'Vollbild', function () { var an = !vollbildAn(); merken('voll', an ? 1 : 0); fensterZu(); vollbild(an); }, 'hell', 'vollbild')); }
   l.appendChild(knopf('So wird gespielt', hilfeZeigen, 'hell', 'fragekiste'));
   l.appendChild(knopf('Ich stecke fest!', function () { fensterZu(); befreien(); }, 'hell', 'krebs'));
   l.appendChild(knopf('Zum Anfang', function () { speichern(); zumAnfang(); }, 'hell', 'floss'));
   fenster('Pause', [l], { leise: 1 });
+}
+/* Nach dem Speichern: Wer mag, nimmt den Spielstand gleich als Datei mit */
+function gespeichertZeigen() {
+  fenster('Gespeichert', [el('p', {}, 'Gespeichert, nur auf diesem Gerät.'), el('p', {}, 'Als Datei kannst du den Spielstand aufheben oder auf ein anderes Gerät mitnehmen.'), el('div.w-reihe', {}, [knopf('Weiterspielen', function () { fensterZu(); }, 'haupt', 'pfeil'), knopf('Als Datei sichern', function () { var a = staende().filter(function (q) { return q.nr === platzNr; })[0], ok = !!a && sicherungGeben(a); fensterZu(); melde(ok ? 'Die Datei wird jetzt heruntergeladen. Du findest sie bei deinen Downloads.' : 'Das Sichern geht in diesem Browser leider nicht.', 'dateiab'); }, 'hell', 'dateiab')])]);
 }
 /* Schalter für die Ohren und die Wahl, was von selbst vorgelesen wird */
 var VORLESEN = [[1, 'Alles', 'Gespräche, Ziele und Fenster'], [2, 'Nur Gespräche', 'Sobald jemand mit dir spricht'], [0, 'Nichts', 'Erst, wenn du auf den Lautsprecher tippst']];
