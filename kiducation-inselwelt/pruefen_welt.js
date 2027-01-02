@@ -391,6 +391,8 @@ async function daten() {
   /* Jede Animation im Stil darf es nur einmal geben. Eine zweite mit demselben Namen ersetzt die erste stillschweigend, und plötzlich hüpfen alle Fenster anders */
   const bewegt = (fs.readFileSync(pfad.join(__dirname, 'quelle/stil.css'), 'utf8').match(/@keyframes [\w-]+/g) || []).map((k) => k.slice(11)), doppelt = bewegt.filter((k, i) => bewegt.indexOf(k) !== i);
   if (doppelt.length) { melde('Daten: Im Stil gibt es eine Animation doppelt: ' + doppelt.join(', ')); }
+  /* Die Zahlen der Fischwette: Der Löser rechnet alle Wege durch und sagt, ob die Wette noch taugt */
+  try { execFileSync('python3', [pfad.join(__dirname, 'werkzeug', 'fischwette_rechnen.py'), '--pruefen'], { stdio: 'pipe' }); } catch (e) { melde('Daten: ' + String(e.stdout || e.message).trim().replace(/\s+/g, ' ').slice(0, 300)); }
   /* Jede Zeile der Tabelle AB15 muss es in der Geschichte wirklich geben, sonst wirkt sie nicht */
   const quellen = fs.readdirSync(pfad.join(__dirname, 'quelle/js')).filter((n) => n !== 'erwachsen.js').map((n) => fs.readFileSync(pfad.join(__dirname, 'quelle/js', n), 'utf8')).join('\n');
   const p = await seite(800, 600), r = await ev(p, `(function () {

@@ -5,6 +5,8 @@
      node werkzeug/stimmen_sammeln.js /tmp/probe.html [Durchläufe] [--frisch]
 
    Was schon in der Liste steht, bleibt darin, denn Sätze mit seltenen Zahlen kommen nicht in jedem Durchlauf vor. Mit --frisch fängt sie neu an.
+   Ein bekannter Satz behält auch sein Paket, selbst wenn der Roboter ihn diesmal an einer früheren Stelle findet. Sonst müsste das Plugin
+   nach jeder kleinen Änderung viele Pakete neu holen. Sätze, die das Spiel nicht mehr braucht, nimmt man von Hand aus der Liste.
    Danach spricht werkzeug/stimmen_sprechen.py die Sätze, die es noch nicht gibt. Braucht Playwright mit Chromium. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), os = require('os');
 const frisch = process.argv.indexOf('--frisch') > 0, [probe, laeufe] = process.argv.slice(2).filter((a) => a !== '--frisch'), ziel = path.join(__dirname, 'saetze.json'), HIER = path.join(__dirname, '..'), PLAETZE = Math.max(2, os.cpus().length);
@@ -68,16 +70,24 @@ async function spielen(browser, stufe, insel, saat) {
   const s = JSON.parse(await ev('JSON.stringify(__satz)')); await seite.close(); if (!ende || fehler.length) { console.log('ACHTUNG', stufe, insel, saat, ende ? '' : 'nicht fertig geworden', fehler[0] || ''); } return [stufe, s];
 }
 (async () => {
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), auftraege = [], alle = {}; if (!frisch && fs.existsSync(ziel)) { JSON.parse(fs.readFileSync(ziel, 'utf8')).forEach((x) => { alle[x.k] = x; }); } const vorher = Object.keys(alle).length, bekannt = new Set(Object.keys(alle)); for (let s = 1; s <= +(laeufe || 6); s++) { for (const st of 'kge') { for (let i = 0; i < 4; i++) { auftraege.push([st, i, s]); } } }
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), auftraege = [], alle = {}, gruppe = (x) => x.s === 'e' ? 'e' : x.s.indexOf('k') >= 0 && x.s.indexOf('g') >= 0 ? 'a' : x.s.indexOf('k') >= 0 ? 'k' : 'g' /* wie in stimmen_sprechen.py */, war = {}; if (!frisch && fs.existsSync(ziel)) { JSON.parse(fs.readFileSync(ziel, 'utf8')).forEach((x) => { alle[x.k] = x; war[x.k] = [x.n, gruppe(x)]; }); } const vorher = Object.keys(alle).length, bekannt = new Set(Object.keys(alle)); for (let s = 1; s <= +(laeufe || 6); s++) { for (const st of 'kge') { for (let i = 0; i < 4; i++) { auftraege.push([st, i, s]); } } }
   await Promise.all(Array.from({ length: PLAETZE }, async () => { while (auftraege.length) { const [st, s] = await spielen(browser, ...auftraege.shift()); for (const k in s) { const a = alle[k] || (alle[k] = { k, w: s[k][0], t: s[k][1], s: '', n: s[k][2] }); if (a.w !== s[k][0] || a.t !== s[k][1]) { throw new Error('Zwei Sätze mit demselben Schlüssel: ' + a.t + ' / ' + s[k][1]); } if (a.s.indexOf(st) < 0) { a.s += st; } a.n = Math.min(a.n, s[k][2]); } } }));
   const seite = await browser.newPage(); await seite.goto('file://' + path.resolve(probe)); zeilen(await seite.evaluate(() => window.__welt.ev("Object.keys(LEUTE).concat(Object.keys(GEGNER),['zwick','plapper','tilda'])"))); const rest = await seite.evaluate((l) => l.map(([w, t, st]) => window.__welt.ev('saetze(' + JSON.stringify(t) + ')').map((s) => [window.__welt.ev('schluessel(' + JSON.stringify(w) + ',' + JSON.stringify(s) + ')'), w, s, st || 'kge'])).flat(), feste);
   for (const [k, w, t, s] of rest) { if (!alle[k] && /[a-zäöüß]{2}/i.test(t)) { alle[k] = { k, w, t, s, n: 9600 }; } }
   /* Die Gespräche der Nebenaufgaben gehören zu den Plaudereien ihrer Welt (9000 bis 9300), egal in welchem Kapitel der Roboter sie zufällig gefunden hat */
   const nebenDatei = dateien.find((d) => d[0] === 'neben.js')[1], nebenTeile = nebenDatei.split('/* ---------- ').slice(2), nebenZeilen = nebenDatei.split(/\n(?=  \{ id: ')/).map((z) => [z.split('\n];')[0], (z.match(/^  \{ id: '\w+', insel: (\d)/) || [])[1]]).filter((z) => z[1]), ueberall = ['Nebenaufgabe geschafft!', 'Nebenaufgaben', 'Die Sonne geht unter.', 'Bald ist es Nacht.', 'Bald ist es Nacht, dann kommen Gegner!', 'Such dir Licht oder geh in dein Haus.'];
   const steht = (q, t) => { for (let i = q.indexOf(t); i >= 0; i = q.indexOf(t, i + 1)) { const ganz = /[.!?…“]$/.test(t); if ((q[i - 1] === "'" || (ganz && /[.!?…:] $/.test(q.slice(i - 2, i)))) && (q[i + t.length] === "'" || (ganz && q[i + t.length] === ' '))) { return true; } } return false; }; /* als ganzer Satz oder ganzer Text, nicht als Stück davon */
-  Object.values(alle).forEach((x) => { if (x.n >= 9400 || !bekannt.has(x.k)) { const i = nebenTeile.findIndex((t) => steht(t, x.t)), z = nebenZeilen.filter((q) => steht(q[0], x.t))[0]; if (ueberall.indexOf(x.t) >= 0) { x.n = 9400; } else if (i >= 0) { x.n = 9000 + i * 100; } else if (z) { x.n = 9000 + z[1] * 100; } } });
+  const nebenOrt = (x) => { const i = nebenTeile.findIndex((t) => steht(t, x.t)), z = nebenZeilen.filter((q) => steht(q[0], x.t))[0]; return ueberall.indexOf(x.t) >= 0 ? 9400 : i >= 0 ? 9000 + i * 100 : z ? 9000 + z[1] * 100 : -1; };
+  /* Von der Meldung über verdorbenes Essen gibt es unzählige Fassungen, je nachdem, was im Rucksack lag. Die bekannten bleiben, neue kommen nicht dazu.
+     Sonst brächte jeder Durchlauf ein paar zufällige neue Sätze und das Plugin müsste ihretwegen Pakete neu holen */
+  Object.values(alle).forEach((x) => { if (/^Über Nacht verdorben: /.test(x.t) && !bekannt.has(x.k)) { delete alle[x.k]; } });
   /* Was vom Kämpfen handelt, kommt nie in den Ordner der Kinderseite */
   Object.values(alle).forEach((x) => { x.s = ['k', 'g', 'e'].filter((q) => x.s.indexOf(q) >= 0).join(''); if ((KAMPFWORT.test(x.t) || /roten Ausrufezeichen|gibt dir Leben/.test(x.t)) && x.s !== 'e') { if (x.n < 9600) { console.log('ACHTUNG, kommt bei 6 bis 14 vor: ' + x.t); } x.s = 'e'; } });
+  /* Was bei 6 bis 9 und ab 15 vorkommt, gibt es auch bei 10 bis 14, der Roboter hat es dort nur nicht gefunden. Ohne diese Zeile läge der Satz
+     im Paket für die Jüngsten und fehlte allen ab 10 */
+  Object.values(alle).forEach((x) => { if (x.s === 'ke') { x.s = 'kge'; } });
+  /* Bekannte Sätze bleiben in ihrem Paket, solange sie zur selben Gruppe gehören. Alles andere aus den Nebenaufgaben kommt zu den Plaudereien seiner Welt */
+  Object.values(alle).forEach((x) => { const w = war[x.k], o = nebenOrt(x); if (w && w[1] === gruppe(x)) { x.n = w[0]; } else if (o >= 0) { x.n = o; } });
   await browser.close(); const l = Object.values(alle).sort((a, b) => a.n - b.n || (a.t < b.t ? -1 : 1)); fs.writeFileSync(ziel, '[\n' + l.map((x) => JSON.stringify(x)).join(',\n') + '\n]\n'); const summe = (f) => { const q = l.filter(f); return q.length + ' Sätze, ' + q.reduce((s, x) => s + x.t.length, 0) + ' Zeichen'; };
   console.log('Neu in der Liste:', l.length - vorher); console.log('Alles:', summe(() => true)); console.log('für 6 bis 14:', summe((x) => /[kg]/.test(x.s))); console.log('nur ab 15:', summe((x) => x.s === 'e'));
 })();

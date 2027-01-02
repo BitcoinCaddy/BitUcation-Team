@@ -1,6 +1,6 @@
 # KidUcation Inselwelt: Übergabe
 
-„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 02.01.2027, Version 4.6. Die volle Fassung läuft unter **bitucation.com/insel/**, dort am Abend des 1.1.2027 in Version 4.4. Die Kinderfassung ist noch nicht live.
+„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 02.01.2027, Version 4.7. Die volle Fassung läuft unter **bitucation.com/insel/**, dort am Abend des 1.1.2027 in Version 4.4. Die Kinderfassung ist noch nicht live.
 
 Es ist eine Blockwelt zum Abbauen und Bauen, von schräg oben gesehen und Feld für Feld begehbar. Auf der **Muschelinsel** erlebt man, warum Menschen Geld erfunden haben. Auf der **Papageieninsel** geht es darum, wie man damit umgeht. Die **Schildkröteninsel** zeigt, wie Bank, Versicherung und Zentralbank funktionieren. In der **Sternenwelt** gibt es ein Geld ohne Chef, das Bitcoin ähnelt. Zwischen den Inseln fährt ein Boot, zu den Sternen fliegt eine Rakete.
 
@@ -33,6 +33,19 @@ Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 3. Zeig mir, wie du die Fassung ohne Kämpfe auf der Kinderseite einbauen würdest: Adresse, Knopf auf der Startseite, Absatz auf der Elternseite, Satz für den Datenschutz. Stell erst live, wenn ich Ja sage.
 4. Führ mich danach Schritt für Schritt durch das Installieren des WordPress-Plugins auf bitucation.com und das Einfügen der Kachel auf der Tools-Seite.
 ```
+
+## Neu in Version 4.7
+
+- **Die Fischwette ist jetzt zum Selberfischen.** Vorher wählte man je Tag einen Knopf aus einer Liste. Jetzt tippt man in eine Bucht mit Fischen. Ein Tag hat sechs Stunden und jedes Tippen kostet zwei: fischen oder am nächsten Werkzeug bauen. Mit den Händen entwischt der Fisch zweimal, erst der dritte Griff sitzt. Das ist ein Fisch am Tag, und den isst man abends auf.
+- **Mehr Werkzeug, Stufe für Stufe:** Hände, Speer, Angel, große Angel, Netz und Boot. Bei 6 bis 9 sind es Speer, Angel und Netz. Jedes Werkzeug braucht zwei Züge und fängt doppelt so viel wie das davor: 1, 2, 4, 8 und 16 Fische je Wurf. Mit dem Boot schwimmen mehr Fische in der Bucht.
+- **Hunger:** Abends isst man einen Fisch. Wer hungrig aufwacht, muss erst fischen, bevor er weiterbauen darf. So braucht größeres Werkzeug von selbst einen Vorrat.
+- **Kurz vor Schluss** fängt man kein Werkzeug mehr an, das gar nicht mehr zum Einsatz käme. Das Spiel sagt es und der Zug geht nicht verloren.
+- **Ziele:** 12 Fische in sechs Tagen bei 6 bis 9, 50 in sieben Tagen bei 10 bis 14 und 90 in sieben Tagen ab 15. Mit den Händen bleibt der Korb leer. Wer am ersten Tag nur ausprobiert und dann baut, gewinnt trotzdem. Das Beste sind 40 und 148 Fische.
+- **Neu: `werkzeug/fischwette_rechnen.py`** rechnet alle Wege durch und prüft fünf Bedingungen, die oben in der Datei stehen. Das Prüfprogramm ruft es im Teil `daten` auf. Wer Tage, Ziel oder Werkzeuge ändert, sieht so sofort, ob die Wette noch taugt.
+- **Das Fenster springt nicht.** Spruch und Knopf halten immer gleich viel Platz frei, damit die Bucht beim Tippen nicht unter dem Finger wegrutscht. Das Prüfprogramm misst es nach.
+- **Prüfprogramm:** Der Teil `neben` spielt die Fischwette mit echten Fingertipps: nur mit den Händen, nur bis zur Angel (22 und 27 Fische) und den besten Weg (148). Neu im Teil `daten`: Keine Animation im Stil darf doppelt heißen. Genau das war beim Bauen passiert, die neue Animation für die Zahl über dem Wasser hätte das Aufgehen aller Fenster ersetzt. Gefunden hat es die Messung, ob die Bucht verrutscht.
+- **Sammler der Sätze** (`werkzeug/stimmen_sammeln.js`): Bekannte Sätze bleiben jetzt von selbst in ihrem Paket. Was bei 6 bis 9 und ab 15 vorkommt, gilt jetzt auch für 10 bis 14. Vorher konnte so ein Satz allen ab 10 fehlen, das betraf zwei Sätze.
+- **46 neue Sätze sind gesprochen,** 25 Sätze der alten Fischwette sind aus der Liste genommen.
 
 ## Neu in Version 4.6
 
@@ -196,12 +209,14 @@ Neu in Version 4.5. Die Ideen stammen aus zwei Büchern von Saifedean Ammous, �
 
 | Wo und bei wem | Das Kind … | Darum geht es |
 |---|---|---|
-| Muschelinsel, Tarik, sobald es Muscheln als Geld gibt: **Die Fischwette** | plant fünf Tage (ab 10 sieben): Mit der Hand gibt es einen Fisch am Tag, und den isst man abends auf. Wer einen Tag hungert, hat danach eine Angel und fängt drei. Ab 10 wird aus zwei gesparten Fischen ein Netz für zehn | Werkzeug entsteht, wenn jemand heute verzichtet. Das heißt Kapital. Ab 15 dazu der Einwand: Sparen kann nur, wer mehr hat, als er zum Leben braucht |
+| Muschelinsel, Tarik, sobald es Muscheln als Geld gibt: **Die Fischwette** | tippt in eine Bucht und fängt Fische, sechs Tage lang (ab 10 sieben). Jeder Zug kostet zwei von sechs Stunden: fischen oder am nächsten Werkzeug bauen. Mit den Händen gibt es einen Fisch am Tag, und den isst man abends auf. Speer, Angel, große Angel, Netz und Boot fangen jeweils doppelt so viel. Wer hungrig aufwacht, muss erst fischen | Werkzeug entsteht, wenn jemand heute verzichtet. Das heißt Kapital. Größeres Werkzeug braucht Vorrat und Zeit, in der es sich noch lohnt. Ab 15 dazu der Einwand: Sparen kann nur, wer mehr hat, als er zum Leben braucht |
 | Papageieninsel, Lin, ab Kapitel 10: **Die leichten Münzen** | findet mit einer Waage die Münze, der Silber fehlt: drei Münzen und einmal wiegen, ab 10 neun Münzen und zweimal wiegen. Raten geht immer | Münzen beschneiden, Rillen am Rand, verdünntes Geld im alten Rom, schlechtes Geld verdrängt gutes |
 | Schildkröteninsel, Frau Taler, ab Kapitel 17: **Das Fest auf Pump** | sortiert Wünsche des Inselrats: leihen für Leuchtturm, Schule und Deich ja, für Feuerwerk, Eis und Zinsen nein. Danach drei Wege, die Schulden zu bezahlen | Staatsschulden: Wofür ist das Geld und wer zahlt es zurück? Beim Bezahlen gibt es keine richtige Antwort |
 | Sternenwelt, Blip, ab Kapitel 26: **Der große Geldvergleich** | ordnet sechs (ab 10 zehn) Aussagen Gold, Euro oder Bitcoin zu, sieht eine Tabelle mit sechs Maßstäben und wählt, was ihm am wichtigsten ist | Kein Geld hat überall drei Punkte. Welches passt, hängt davon ab, was man damit vorhat |
 
 Im freien Spiel gibt es jede Nebenaufgabe sofort. Das Spiel sagt einmal Bescheid, an der Person steht ein Ausrufezeichen und im Gespräch gibt es eine Antwort mehr. Als Lohn gibt es vier bis fünf Münzen der jeweiligen Welt, bei der Fischwette dazu eine Angel. Alles steht danach in den Notizen. Gemerkt wird in `D().neben`: 1 angefangen, 2 geschafft.
+
+**Die Zahlen der Fischwette sind durchgerechnet.** `python3 werkzeug/fischwette_rechnen.py` zeigt für jede Altersstufe den besten Weg und was typische Spielweisen bringen. Fünf Dinge müssen gelten: Hände allein verlieren, der erste Tag darf verschenkt sein, das erste Werkzeug allein reicht nicht, wer nur abends baut, verliert, und wer baut, sobald es geht, gewinnt. Die Werkzeugleiter ist fest, man kann nichts überspringen. Die Liste der Werkzeuge stammt aus einer Zusammenfassung des Kapitels über Zeitpräferenz im Buch „Der Bitcoin-Standard“. Das Buch selbst lag beim Bauen nicht vor.
 
 **Die Tabelle im Geldvergleich ist eine Wertung,** keine Messung. Gold 9, Euro 14 und Bitcoin 12 Punkte, jedes gewinnt in mindestens einer Zeile und verliert in mindestens einer. Wer eine Zeile ändert, sollte das im Blick behalten, das Prüfprogramm achtet darauf. Die Zeile „Nicht zu verbieten“ hieß zuerst „Nicht zu sperren“. Mit dem neuen Maßstab hat Gold dort zwei statt drei Punkte, denn privater Goldbesitz war zum Beispiel in den USA von 1933 bis 1974 verboten.
 
@@ -236,7 +251,7 @@ Im freien Spiel gibt es zwei Arten: „Alles ist da“ mit Blöcken ohne Ende un
 | `stimmen-ab15/` | gesprochene Sätze, die es nur ab 15 gibt, 10 MB |
 | `quelle/` | alle Quellen, nur hier etwas ändern |
 | `wordpress/` | Quellen des Plugins |
-| `werkzeug/` | sammelt alle Sätze des Spiels und lässt sie sprechen, in `stimmproben/` liegt die Stimme jeder Figur. `vorschau.py` macht die Vorschau für Claude |
+| `werkzeug/` | sammelt alle Sätze des Spiels und lässt sie sprechen, in `stimmproben/` liegt die Stimme jeder Figur. `vorschau.py` macht die Vorschau für Claude, `fischwette_rechnen.py` rechnet die Fischwette durch |
 | `webseite/kachel-tools-seite.html` | Kachel für bitucation.com/tools/, ein Schnipsel für ein Elementor-HTML-Widget. Das Bild steckt schon darin und liegt als `kachel-bild.webp` daneben |
 | `bauen_welt.py` | baut beide Fassungen und die Plugins, braucht nur Python 3 |
 | `pruefen_welt.js` | prüft alles, braucht Node und Playwright mit Chromium |
@@ -271,7 +286,7 @@ Das Prüfprogramm baut das Spiel neu und braucht neun bis zehn Minuten. Die wich
 - **Kind:** kennt keine Lösungen und tippt nur auf das, was zu sehen ist. Bleibt es hängen, fehlt an dieser Stelle ein Hinweis. Dieser Teil hat die meisten echten Schwächen gefunden.
 - **Abbruch:** schließt die Seite mittendrin, wie es ein Handy tut, und lädt sie neu. Bei jedem Schritt der Geschichte einmal im letzten Augenblick, dazu an zufälligen Stellen. Danach muss man trotzdem bis zum Ende kommen.
 - **Handy:** öffnet Rucksack, Museum, Inselbuch, Lebensbalken, die kaputte Brücke und die Sammelkasse auf vier Bildschirmgrößen und schaut, ob man sofort sieht, was man tun kann.
-- **Neben:** spielt die vier Nebenaufgaben in allen Altersstufen auf zwei Handygrößen: erst falsch, dann richtig, mit Lohn, Notizen und Laden. Am Ende muss auch der Roboter aus den anderen Teilen hindurchkommen.
+- **Neben:** spielt die vier Nebenaufgaben in allen Altersstufen auf zwei Handygrößen: erst falsch, dann richtig, mit Lohn, Notizen und Laden. Die Fischwette mit echten Fingertipps und mit den Ergebnissen, die der Löser vorhersagt. Am Ende muss auch der Roboter aus den anderen Teilen hindurchkommen.
 - **Drehen:** Drehknopf, zwei Finger, Vollbild, Warnung zur Dämmerung, Möbel und Betten drehen, alte Spielstände ohne Drehung.
 - **Sicherung:** lädt einen Spielstand als Datei herunter, löscht ihn, lädt ihn wieder und spielt weiter. Dazu volle Plätze, beide Fassungen, kaputte und bösartige Dateien. In allen anderen Teilen prüft ein Haken bei jedem Speichern mit, ob die Sicherung den echten Spielstand annehmen würde.
 - **Vorschau:** baut die Vorschau für Claude und stellt die Plattform nach: Sie speichert, fehlt, lehnt ab oder antwortet spät. Dazu Kopf, Stimmen und das Herunterladen ohne Plattform.
@@ -344,6 +359,8 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 - **Haltung** wie bisher: Vorteile und Nachteile nennen, niemanden überreden. Auf den drei Inseln kommt Bitcoin in der Geschichte erst ab 10 vor: als Fundstück, auf Lernkarten und im Vergleich mit Bankkonto und Zentralbank. In der Sternenwelt heißt das Geld Sternengeld und ist ausgedacht. Dort steht Bitcoin auch bei 6 bis 9 auf einigen Karten, vor allem als Warnung: starke Schwankungen, verlorene Schlüssel, Stromverbrauch, leere Versprechen.
 - **An sechs Stellen gibt es absichtlich keine richtige Antwort:** beim Rat in Kapitel 11, beim Lohn in Kapitel 15, bei der Frage, wer am Hebel sitzen soll, in Kapitel 19 und bei der eigenen Meinung in Kapitel 26. Dazu in den Nebenaufgaben: Wer bezahlt die Schulden und was ist dir bei Geld am wichtigsten? Das Spiel zeigt nur die Folgen. Das sollte so bleiben.
 - **Nebenaufgaben gehören in `neben.js`, nie in die Kapitel.** Eine neue hängt man an die Liste `NEBEN` an: Welt, Person, ab welchem Kapitel, ein Satz zum Merken je Altersstufe und eine Funktion, die sie startet. Ihre Fenster brauchen einen Knopf, den der Roboter findet (`.w-haupt` oder `.w-antworten button`), sonst bleiben die Prüfläufe darin hängen.
+- **Jede Animation im Stil bekommt einen eigenen Namen.** Eine zweite `@keyframes` mit demselben Namen ersetzt die erste, ohne dass es jemand merkt. Das Prüfprogramm achtet darauf.
+- **Die Zahlen der Fischwette** ändert man nur zusammen mit `werkzeug/fischwette_rechnen.py`. Es sagt, ob die Wette danach noch taugt.
 - **Drehbare Möbel** bekommen in `bloecke.js` ganz hinten das Kennzeichen `dreht`. Die Richtung steht nicht in der Blocknummer, sondern daneben in `drehung`. So bleiben alte Spielstände gültig.
 - **Bei 6 bis 14 keine Kämpfe, keine Waffen, keine Gegner.** Das Prüfprogramm achtet darauf.
 - **Ab 15 nur harmlose Kämpfe:** Comicfiguren, kein Blut, niemand stirbt. Besiegte Gegner zerfallen zu Funken. Menschen und Tiere der Inseln kann man nicht angreifen.
@@ -390,7 +407,7 @@ Immer in `quelle/` ändern, bauen, prüfen und dann **beide** Seiten aktualisier
 Ändert sich ein Text, passt seine Aufnahme nicht mehr. Das Spiel merkt das und nimmt für diesen Satz die Stimme des Geräts. `LAUT=1 node pruefen_welt.js vorlesen` zeigt, welche fehlen. So kommen sie dazu:
 
 1. **Einmal vorbereiten:** ein Ordner `MODELLE` mit zwei Unterordnern. `Qwen3-TTS-12Hz-1.7B-Base` spricht, das sind alle Dateien von https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base (4,5 GB). Den anderen gibt es bei den Veröffentlichungen von github.com/k2-fsa/sherpa-onnx unter `asr-models`: `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2` entpacken, er hört gegen. Dazu `pip install qwen-tts sherpa-onnx numpy soxr soundfile` und das Programm ffmpeg. In einer Claude-Umgebung mit begrenztem Netz müssen dafür huggingface.co, cas-bridge.xethub.hf.co und us.aws.cdn.hf.co erlaubt sein.
-2. **Sätze einsammeln**, dauert zwei bis drei Minuten:
+2. **Sätze einsammeln**, dauert ein bis zwei Minuten:
 
 ```bash
 python3 bauen_welt.py --probe /tmp/probe.html
@@ -400,7 +417,7 @@ python3 bauen_welt.py --probe /tmp/probe.html
 node werkzeug/stimmen_sammeln.js /tmp/probe.html 6
 ```
 
-   Neue Sätze kommen in `werkzeug/saetze.json` dazu, alte bleiben stehen.
+   Neue Sätze kommen in `werkzeug/saetze.json` dazu, alte bleiben stehen und behalten ihr Paket. Danach lohnt ein Blick auf `git diff werkzeug/saetze.json`: Jeder Satz trägt in `s` die Altersstufen, in denen der Roboter ihn gefunden hat (k, g, e). Ein neues Gespräch, das er nur in einer Altersstufe gefunden hat, fehlt den anderen. Dann noch einmal sammeln oder `s` von Hand ergänzen. Sätze, die das Spiel nicht mehr braucht, nimmt man von Hand aus der Liste.
 
 3. **Sprechen und packen.** Was schon in den Paketen steckt, wird übernommen. Ein paar neue Sätze dauern wenige Minuten, das meiste davon ist Laden:
 
@@ -461,6 +478,7 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 - **Das Herunterladen der Sicherung auf echten Handys.** Geprüft ist es in Chromium mit echten Dateien. Nicht geprüft sind Safari auf dem iPhone, das Spiel vom Home-Bildschirm aus und Browser, die in anderen Apps stecken. Dort kann das Herunterladen anders aussehen oder fehlen.
 - **Das Sichern in der Vorschau bei Claude.** Dort speichert nicht das Spiel, sondern die Plattform. Geprüft ist das nur mit nachgestellter Plattform, nicht in der echten App. Laut Anleitung der Plattform können manche Android-Apps von Claude keine Dateien ablegen. Dann sagt das Spiel, dass es nicht geht.
 - **Drehen mit zwei Fingern und Vollbild auf echten Geräten.** Beides ist mit nachgestellten Fingern in Chromium geprüft. Wie es sich anfühlt und ob ein echter Daumen den Drehknopf gut trifft, zeigt nur ein Handy.
+- **Ob die neue Fischwette Spaß macht.** Sie ist durchgerechnet und mit nachgestellten Fingern gespielt, mehr nicht. Ob ein Kind versteht, warum es am ersten Tag hungern soll, und ob gut zwanzig Tipps zu viel sind, zeigt nur ein Kind.
 - **Ob die Nebenaufgaben Spaß machen.** Sie sind lösbar und erklären sich, mehr weiß niemand. Die Münzwaage ist mit drei Münzen für 6 bis 9 eher zu leicht, mit neun Münzen für manche Zehnjährige eher knifflig.
 - Die Spieldauer. „Eine halbe bis eine ganze Stunde je Welt“ ist geschätzt.
 
@@ -468,6 +486,9 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 
 - **Kämpfe und Kinder:** Auf der Kinderseite gibt es keine, das ist mit der eigenen Fassung gelöst. Auf bitucation.com kann aber auch ein Kind auf „15 bis 99“ tippen, eine echte Alterskontrolle gibt es nicht. Deshalb sind die Kämpfe harmlos gezeichnet und deshalb verweist die Auskunft für Erwachsene auf die Kinderseite.
 - **Es ist jetzt wirklich groß genug.** 26 Kapitel, vier Nebenaufgaben, vier Welten, drei Altersstufen, über ein Megabyte. Bevor noch etwas dazukommt, sollten Menschen spielen. Sonst wächst etwas weiter, von dem niemand weiß, ob es ankommt.
+- **Die Fischwette ist länger geworden.** Vorher waren es fünf bis sieben Tipps, jetzt 18 bis 21 Züge und dazu jeden Abend „Schlafen gehen“. Dafür tut man selbst etwas. Wem das zu lang ist: `tage` in `FISCH` kürzen und mit `werkzeug/fischwette_rechnen.py` nachrechnen.
+- **Die Werkzeugleiter hat nur einen Weg.** Man baut immer das nächste Werkzeug, überspringen geht nicht. Die einzige echte Entscheidung ist, wann man baut und wann man fischt. Netz oder Boot zuerst wäre spannender, müsste aber neu ausgerechnet werden.
+- **Gefischt wird in einem Fenster, nicht in der Welt.** In der Blockwelt selbst einen Speer schnitzen und im flachen Wasser Fische jagen wäre die größere Fassung. Das wäre Arbeit wie für ein eigenes Kapitel.
 - **Die Nebenaufgaben folgen zwei Büchern mit klarer Meinung.** „Der Bitcoin-Standard“ und „Der Fiat-Standard“ argumentieren einseitig: hartes Geld gut, staatliches Geld schlecht. Das Spiel übernimmt die Gleichnisse und nennt die Einwände, ab 15 im Knopf „Mehr wissen“. Wer weitere Aufgaben daraus baut, sollte das beibehalten. Sonst wird aus dem Lernspiel Werbung.
 - **„Nicht zu verbieten“ im Geldvergleich ist als Maßstab gemeint, nicht als Tatsache.** Staaten können Bitcoin verbieten und haben es getan, China zum Beispiel 2021. Abschalten können sie es nicht. Unangreifbar wäre „Schwer zu verbieten“.
 - **Spielstände liegen nur im Browser.** Safari löscht die gespeicherten Daten einer Webseite, wenn man sie an sieben Tagen, an denen man Safari benutzt hat, nicht mehr angetippt hat. Ausgenommen sind Seiten, die auf dem Home-Bildschirm liegen. Wer nur alle zwei Wochen spielt, kann seinen Spielstand also verlieren. Seit 4.6 gibt es dafür die Sicherung als Datei. Von selbst sichert das Spiel aber nichts, daran muss jemand denken. Ein Hinweis im Spiel, der ab und zu daran erinnert, wäre ein möglicher nächster Schritt.

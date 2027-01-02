@@ -59,7 +59,7 @@ var FISCHPLATZ = [[14, 20], [32, 14], [50, 22], [68, 15], [86, 21], [23, 44], [4
 var FISCHWORT = {
   los: 'Tippe ins Wasser und fang Fische! Abends isst du einen davon.', weg1: 'Entwischt! Mit den Händen ist das gar nicht so leicht.', weg2: 'Wieder weg! Beim dritten Griff klappt es.', hand: 'Ein Fisch! Dafür stehe ich auch den ganzen Tag im Wasser.',
   bau: 'Gut so! Solange du baust, fängst du aber nichts.', speer: 'Der Speer ist fertig! Damit triffst du bei jedem Wurf.', angel: 'Die Angel ist fertig! Sie fängt doppelt so viel wie der Speer.', grossangel: 'Die große Angel ist fertig! Sie hat gleich mehrere Haken.', netz: 'Das Netz ist fertig! Jetzt holst du ganze Schwärme heraus.', boot: 'Das Boot ist fertig! Weit draußen sind die Schwärme am größten.',
-  morgen: 'Guten Morgen! Du bist satt. Fischen oder bauen?', wieklunker: 'Ein Fisch gefangen, ein Fisch gegessen. Genau wie ich!', hungrig: 'Dein Magen knurrt. Fang erst einen Fisch, dann kannst du bauen!', wieder: 'Das reicht für heute Abend. Jetzt kannst du weiterbauen.', spaet: 'Dafür reicht die Zeit nicht mehr. Fisch lieber!',
+  morgen: 'Guten Morgen! Du bist satt. Fischen oder bauen?', wieklunker: 'Ein Fisch gefangen, ein Fisch gegessen. Genau wie ich!', hungrig: 'Dein Magen knurrt. Fang zuerst einen Fisch!', rat: 'So bleibt dein Korb leer. Bau dir einen Speer!', wieder: 'Das reicht für heute Abend. Jetzt kannst du weiterbauen.', spaet: 'Dafür reicht die Zeit nicht mehr. Fisch lieber!',
   sieg: 'Was? So viele Fische? Und ich stand jeden Tag im kalten Wasser!', knappHand: 'Mit den Händen bleibt nie etwas übrig. Bau dir zuerst einen Speer!', knappWenig: 'Das reicht noch nicht. Jedes Werkzeug fängt doppelt so viel. Bau weiter!', knapp: 'Das reicht noch nicht. Versuch es noch einmal und bau dein Werkzeug früher!'
 };
 function fischwette(erst) {
@@ -100,7 +100,7 @@ function fischSpiel() {
   function nacht() {
     var satt = korb > 0; aufraeumen(); if (satt) { korb--; } hungrig = !satt;
     if (tag >= R.tage - 1) { ende = korb >= R.ziel ? 1 : 2; if (ende === 1) { ton('fest'); sag('klunker', 'staunt', FISCHWORT.sieg); } else { sag('tarik', 'denkt', !stufe ? FISCHWORT.knappHand : R.zeug[stufe + 1] ? FISCHWORT.knappWenig : FISCHWORT.knapp); } male(); return; }
-    tag++; zug = 0; abend = false; if (hungrig) { sag('tarik', 'denkt', FISCHWORT.hungrig); } else if (!stufe && !korb) { sag('klunker', 'frech', FISCHWORT.wieklunker); } else { sag('tarik', 'froh', FISCHWORT.morgen); } male();
+    tag++; zug = 0; abend = false; if (hungrig) { sag('tarik', 'denkt', FISCHWORT.hungrig); } else if (!stufe && !korb) { if (tag > 1 && !bau) { sag('tarik', 'zeigt', FISCHWORT.rat); } else { sag('klunker', 'frech', FISCHWORT.wieklunker); } } else { sag('tarik', 'froh', FISCHWORT.morgen); } male();
   }
   function male() {
     var zeug = R.zeug, naechst = zeug[stufe + 1], dunkel = abend || ende, kinder = [], sonnen = [], unten, b, i;
