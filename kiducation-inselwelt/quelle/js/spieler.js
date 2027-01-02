@@ -142,7 +142,7 @@ function blockWeg(x, y, z, d) {
   if (d.id === 'tuer') { if (hol(x, y + 1, z) === B.tueroben) { setze(x, y + 1, z, 0); } tuerenSuchen(); } if (d.id === 'tueroben') { if (hol(x, y - 1, z) === B.tuer) { setze(x, y - 1, z, 0); } tuerenSuchen(); }
   if (d.id === 'truhe') { truheLeeren(x, y, z); }
   /* Was darauf stand und nicht schweben kann */
-  var o = info(x, y + 1, z); if (o.kreuz !== undefined || o.nimm) { setze(x, y + 1, z, 0); if (o.nimm && DING[o.nimm[0]]) { nimmAuf(o.nimm[0], o.nimm[1]); merkeWuchs(x, y + 1, z, o); } }
+  var o = info(x, y + 1, z); if (o.id === 'buendel') { buendelNehmen(x, y + 1, z); } else if (o.kreuz !== undefined || o.nimm) { setze(x, y + 1, z, 0); if (o.nimm && DING[o.nimm[0]]) { nimmAuf(o.nimm[0], o.nimm[1]); merkeWuchs(x, y + 1, z, o); } }
 }
 function blockFarbe(d) { var t = d.s !== undefined ? d.s : d.kaesten ? d.kaesten[0][6] : d.kreuz, f = t === undefined ? '#D9A468' : MALER[t](5, 9) || MALER[t](7, 9) || '#6DB458'; return typeof f === 'string' ? f : '#888888'; }
 /* Blumen, Steine und Stöcke stehen beim Bauen nicht im Weg: Das Kind steckt sie ein und setzt den Block an ihre Stelle */

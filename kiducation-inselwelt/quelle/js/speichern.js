@@ -11,9 +11,12 @@ function speichern() {
 function staende() { var l = lager(), i, s, a = []; if (!l) { return a; } for (i = 1; i < 4; i++) { try { s = JSON.parse(l.getItem(SPEICHER + '-' + i)); if (s && s.v === VERSION) { s.nr = i; a.push(s); } } catch (e) { /* kaputter Stand: überspringen */ } } return a.sort(function (x, y) { return y.wann - x.wann; }); }
 function loeschen(nr) { var l = lager(); if (l) { l.removeItem(SPEICHER + '-' + nr); } }
 function freierPlatz() { var s = staende(), i; for (i = 1; i < 4; i++) { if (!s.some(function (a) { return a.nr === i; })) { return i; } } return 0; }
+/* Ein Spielstand darf Felder weglassen oder leer lassen, alte Stände und Sicherungen tun das. Leer heißt dann: so wie in einem neuen Spiel.
+   Würde das Leere übernommen, griffe später etwas hinein, zum Beispiel die Flut in Kapitel 5 in Kassen, die es nicht gibt */
+function geldHeil(g) { g = g || {}; if (!g.kassen) { g.kassen = {}; } if (!g.verlauf) { g.verlauf = []; } if (typeof g.stufe !== 'number') { g.stufe = 1; } if (typeof g.glas !== 'number') { g.glas = 0; } if (typeof g.buch !== 'number') { g.buch = 0; } if (g.art === undefined) { g.art = null; } return g; }
 function laden2(s) {
-  var k; spielNeu(s.spiel.insel); platzNr = s.nr; for (k in s.spiel) { spiel[k] = s.spiel[k]; } for (k in s.aussehen) { aussehen[k] = s.aussehen[k]; } if (!s.aussehen.rolli) { delete aussehen.rolli; }
-  tasche = s.tasche; leiste = s.leiste; if (!s.spiel.entdeckt) { spiel.entdeckt = {}; for (k in tasche) { spiel.entdeckt[k] = 1; } } for (k in s.geld) { geld[k] = s.geld[k]; } truhen = s.truhen || {}; andere = s.andere || {};
+  var k; spielNeu(s.spiel.insel); platzNr = s.nr; for (k in s.spiel) { if (s.spiel[k] !== null) { spiel[k] = s.spiel[k]; } } for (k in s.aussehen) { aussehen[k] = s.aussehen[k]; } if (!s.aussehen.rolli) { delete aussehen.rolli; }
+  tasche = s.tasche; leiste = s.leiste; if (!s.spiel.entdeckt) { spiel.entdeckt = {}; for (k in tasche) { spiel.entdeckt[k] = 1; } } for (k in s.geld) { if (s.geld[k] !== null) { geld[k] = s.geld[k]; } } geldHeil(geld); truhen = s.truhen || {}; andere = s.andere || {};
   weltAuspacken(s.welt); bettenStand = null;
   hinstellen(ich, s.ich[0], s.ich[2], s.ich[1]); ich.reitet = D().reitet ? 1 : 0; taschenNeu = true; spiel.vorlesen = leseWunsch(spiel.vorlesen);
 }

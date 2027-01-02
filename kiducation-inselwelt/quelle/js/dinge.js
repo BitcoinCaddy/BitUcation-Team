@@ -160,12 +160,12 @@ var taschenNeu = true;
    Essen wird am Boden nicht frischer: Dahinter steht dann noch, von welchem Tag es ist, zum Beispiel { apfel: 3 } */
 function spielzeit() { return spiel.tag * 24 + (spiel.uhr + 18) % 24; }
 /* Wohin damit? Liegt schon ein Bündel neben einem, kommt es dort dazu. Sonst auf den nächsten freien Fleck am Boden, am liebsten direkt vor die Füße.
-   Wo gerade nach Plan gebaut wird, bleibt frei, sonst stünde das Bündel dem Haus im Weg */
+   Wo gerade nach Plan gebaut wird, bleibt frei, sonst stünde das Bündel dem Haus im Weg. Auf ein Beet kommt auch keins, dort zählt alles, was liegt, als Ernte */
 function buendelPlatz() {
   var v = vorne(), reihe = [[v[0], v[1]], [0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]], plan = planAn() ? planOffen() : [], i, j, x, y, z;
   function bauplatz(a, b, c) { return plan.some(function (p) { return p[0] === a && p[1] === b && p[2] === c; }); }
   for (j = 0; j < 3; j++) { for (i = 0; i < reihe.length; i++) { x = ich.x + reihe[i][0]; z = ich.z + reihe[i][1]; y = ich.y + [0, 1, -1][j]; if (hol(x, y, z) === B.buendel) { return [x, y, z]; } } }
-  for (j = 0; j < 3; j++) { for (i = 0; i < reihe.length; i++) { x = ich.x + reihe[i][0]; z = ich.z + reihe[i][1]; y = ich.y + [0, 1, -1][j]; if (x > 1 && z > 1 && x < W - 2 && z < T - 2 && drin(x, y, z) && hol(x, y, z) === 0 && istFest(x, y - 1, z) && !info(x, y - 1, z).wasser && !bauplatz(x, y, z)) { return [x, y, z]; } } }
+  for (j = 0; j < 3; j++) { for (i = 0; i < reihe.length; i++) { x = ich.x + reihe[i][0]; z = ich.z + reihe[i][1]; y = ich.y + [0, 1, -1][j]; if (x > 1 && z > 1 && x < W - 2 && z < T - 2 && drin(x, y, z) && hol(x, y, z) === 0 && istFest(x, y - 1, z) && !info(x, y - 1, z).wasser && hol(x, y - 1, z) !== B.acker && !bauplatz(x, y, z)) { return [x, y, z]; } } }
   return null;
 }
 function weglegen(id, n) {
