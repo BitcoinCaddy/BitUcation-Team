@@ -62,6 +62,8 @@ function weltGueltig(s) {
   for (i = 0; i < l.length; i++) { t = l[i].split('.'); if (t.length < 2 || t.length > 3 || !/^[0-9a-z]{1,6}$/.test(t[0]) || !/^[0-9a-z]{1,3}$/.test(t[1]) || (t.length === 3 && !/^[0-3]$/.test(t[2]))) { return false; } p += parseInt(t[0], 36); n = parseInt(t[1], 36); if (p >= LAGE * H || (n && !BLOCK[n])) { return false; } } return true;
 }
 function dingeGueltig(o) { var k; if (!istObjekt(o)) { return false; } for (k in o) { if (!DING[k] || typeof o[k] !== 'number' || o[k] < 0) { return false; } } return true; }
+/* Was am Boden liegt: Ort und die Stunde, zu der es verschwindet */
+function liegtGueltig(o) { return fehlt(o) || (Array.isArray(o) && o.length < 500 && o.every(function (q) { return Array.isArray(q) && q.length === 4 && istGanz(q[0], 0, W - 1) && istGanz(q[1], 0, H - 1) && istGanz(q[2], 0, T - 1) && typeof q[3] === 'number' && q[3] >= 0 && q[3] < 1e9; })); }
 function truhenGueltig(o) { var k; if (fehlt(o)) { return true; } if (!istObjekt(o)) { return false; } for (k in o) { if (!/^\d{1,7}$/.test(k) || !dingeGueltig(o[k])) { return false; } } return true; }
 function taschenGueltig(o) { var k, i, l; if (!istObjekt(o)) { return false; } for (k in o) { l = o[k]; if (!DING[k] || !Array.isArray(l)) { return false; } for (i = 0; i < l.length; i++) { if (!Array.isArray(l[i]) || typeof l[i][0] !== 'number' || l[i][0] < 0 || typeof l[i][1] !== 'number') { return false; } } } return true; }
 function zahlenListen(o) { return fehlt(o) || (Array.isArray(o) && o.every(function (q) { return Array.isArray(q) && q.every(function (n) { return typeof n === 'number'; }); })); }
@@ -73,7 +75,7 @@ function geldGueltig(g) {
 }
 function andereGueltig(o) {
   var k, a; if (fehlt(o)) { return true; } if (!istObjekt(o)) { return false; }
-  for (k in o) { a = o[k]; if (!INSELN[+k] || !/^\d$/.test(k) || !istObjekt(a) || !weltGueltig(a.welt) || !truhenGueltig(a.truhen) || (!fehlt(a.geld) && !geldGueltig(a.geld)) || !wuchsGueltig(a.wuchs) || !wuchsGueltig(a.nachwuchs) || (!fehlt(a.tag) && typeof a.tag !== 'number')) { return false; } } return true;
+  for (k in o) { a = o[k]; if (!INSELN[+k] || !/^\d$/.test(k) || !istObjekt(a) || !weltGueltig(a.welt) || !truhenGueltig(a.truhen) || (!fehlt(a.geld) && !geldGueltig(a.geld)) || !wuchsGueltig(a.wuchs) || !wuchsGueltig(a.nachwuchs) || !liegtGueltig(a.liegt) || (!fehlt(a.tag) && typeof a.tag !== 'number')) { return false; } } return true;
 }
 /* Stimmt die Form eines Spielstands? Gibt '' zurück oder den Namen des Fehlers */
 function standFehler(s) {
@@ -81,7 +83,7 @@ function standFehler(s) {
   if (!istObjekt(s) || s.v !== VERSION || typeof s.wann !== 'number' || !sicherSauber(s, 0, { n: 0 }) || !istObjekt(p) || !istObjekt(a)) { return 'kaputt'; }
   if (!istGanz(p.tag, 1, 1e7) || !istGanz(p.kapitel, 0, KAPITEL.length) || !istGanz(p.schritt, 0, 60) || !istGanz(p.insel, 0, INSELN.length - 1) || typeof p.uhr !== 'number' || p.uhr < 0 || p.uhr > 24.5 || ['k', 'g', 'e'].indexOf(p.stufe) < 0 || !istObjekt(p.daten)) { return 'kaputt'; }
   if (p.stufe === 'e' && !MIT_KAMPF) { return 'ab15'; }
-  if ((!fehlt(p.frei) && typeof p.frei !== 'boolean' && !istGanz(p.frei, 0, 2)) || (!fehlt(p.gelernt) && !(Array.isArray(p.gelernt) && p.gelernt.every(function (n) { return istGanz(n, 0, LERNKARTEN.length - 1); }))) || !wuchsGueltig(p.wuchs) || !wuchsGueltig(p.nachwuchs) || (!fehlt(p.entdeckt) && !istObjekt(p.entdeckt))) { return 'kaputt'; }
+  if ((!fehlt(p.frei) && typeof p.frei !== 'boolean' && !istGanz(p.frei, 0, 2)) || (!fehlt(p.gelernt) && !(Array.isArray(p.gelernt) && p.gelernt.every(function (n) { return istGanz(n, 0, LERNKARTEN.length - 1); }))) || !wuchsGueltig(p.wuchs) || !wuchsGueltig(p.nachwuchs) || !liegtGueltig(p.liegt) || (!fehlt(p.entdeckt) && !istObjekt(p.entdeckt))) { return 'kaputt'; }
   for (k in p.entdeckt || {}) { if (!DING[k]) { return 'kaputt'; } }
   if (!Array.isArray(s.ich) || s.ich.length !== 3 || !istGanz(s.ich[0], 0, W - 1) || !istGanz(s.ich[1], 0, H - 1) || !istGanz(s.ich[2], 0, T - 1)) { return 'kaputt'; }
   if (['haut', 'haar', 'kleid', 'rand', 'hose', 'kappe'].some(function (q) { return !FARBWERT.test(a[q]); }) || !ARTNAME[a.art] || (!fehlt(a.rolli) && typeof a.rolli !== 'boolean' && !istGanz(a.rolli, 0, 1))) { return 'kaputt'; }

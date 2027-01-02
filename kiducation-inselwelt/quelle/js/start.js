@@ -90,7 +90,7 @@ function beweglichesMalen() {
 var letzteZeit = 0;
 function simuliere(dt) {
   zeit += dt; weckerTick(dt); wetterTick(dt); funkenTick(dt);
-  if (!startAn) { if (!spielSteht()) { uhrTick(dt); druckTick(dt); geldTick(dt); } if (!spiel.pause) { spielerTick(dt); leuteTick(dt); kampfTick(dt); if (!schlaeft) { geschichteTick(dt); } spieleTick(dt); nebenTick(dt); } schnittPruefen(ich.vx !== ich.x && ich.t < 0.5 ? ich.vx : ich.x, ich.t < 0.5 ? ich.vy : ich.y, ich.vz !== ich.z && ich.t < 0.5 ? ich.vz : ich.z); } else { bewege(ich, dt); leuteTick(dt); }
+  if (!startAn) { if (!spielSteht()) { uhrTick(dt); druckTick(dt); geldTick(dt); } if (!spiel.pause) { spielerTick(dt); leuteTick(dt); kampfTick(dt); if (!schlaeft) { geschichteTick(dt); } spieleTick(dt); nebenTick(dt); liegtTick(dt); } schnittPruefen(ich.vx !== ich.x && ich.t < 0.5 ? ich.vx : ich.x, ich.t < 0.5 ? ich.vy : ich.y, ich.vz !== ich.z && ich.t < 0.5 ? ich.vz : ich.z); } else { bewege(ich, dt); leuteTick(dt); }
   if (karteAn && schnitt.modus) { schnitt.modus = 0; schnittStand = ''; }
 }
 function zeige(dt) { lichtTick(); lichtNachholen(); netzeNachbauen(false); kameraTick(dt); groesse(); kameraRechnen(); lochTick(dt); beweglichesMalen(); zeichne(); schilderTick(dt); kampfSchilder(dt); if (!startAn) { hudTick(); blickTick(dt); } }
@@ -108,7 +108,7 @@ function weltLicht() { leeren(sonnig); lichtOffen = null; lichtRechnen(0, W - 1,
 function spielNeu(n) {
   kamera.fahrt = null; szene = null; gegnerWeg(); spiel.insel = n || 0;
   weltNeu(); tasche = {}; leiste = []; gewaehlt = null; truhen = INSEL().truhen(); andere = {}; wecker = []; teilchen = []; arbeit = null; vorhaben = null; flott = 0; geld.art = null; geld.kassen = {}; geld.stufe = 1; geld.verlauf = []; geld.glas = 0; geld.buch = 0; wetter.ziel = wetter.sturm = 0;
-  spiel.tag = 1; spiel.uhr = 8.5; spiel.frei = false; spiel.kapitel = 0; spiel.schritt = 0; spiel.daten = {}; spiel.schritte = 0; spiel.wegschritte = 0; spiel.tausche = 0; spiel.kaeufe = 0; spiel.gesetzt = 0; spiel.wuchs = []; spiel.nachwuchs = []; spiel.gelernt = []; spiel.entdeckt = {}; spiel.uhrSteht = false; spiel.nachMitternacht = false;
+  spiel.tag = 1; spiel.uhr = 8.5; spiel.frei = false; spiel.kapitel = 0; spiel.schritt = 0; spiel.daten = {}; spiel.schritte = 0; spiel.wegschritte = 0; spiel.tausche = 0; spiel.kaeufe = 0; spiel.gesetzt = 0; spiel.wuchs = []; spiel.nachwuchs = []; spiel.liegt = []; spiel.gelernt = []; spiel.entdeckt = {}; spiel.uhrSteht = false; spiel.nachMitternacht = false;
   raketenflug = null; ich.unsichtbar = 0; fracht = suche = blitzlauf = netzSturm = fahrt = null; dinge3d = []; reitenAus(); hinstellen(ich, INSEL().start[0], INSEL().start[1]); ich.dreh = ich.zielDreh = 0; ich.hand = ''; schnitt.modus = 0; schnittStand = ''; taschenNeu = true;
 }
 function losSpielen(neu) {

@@ -322,3 +322,5 @@ modell('hundehuette', 'Krümels Hütte', [[1, 0, 2, 15, 9, 15, 'bretter'], [0, 9
 modell('bodenluke', 'Landeplatz', [[0, 0, 0, 16, 1, 16, 'metall'], [2, 1, 2, 14, 1.300, 14, 'leuchte']], { licht: 9, schnell: 1 });
 /* Diese Möbel haben eine Vorderseite und lassen sich drehen. Wie herum sie stehen, merkt sich die Welt in drehung */
 ['truhe', 'ofen', 'bettkopf', 'bettfuss', 'schild', 'bank', 'vogelscheuche', 'schuessel', 'stoffweiss', 'stoffrot', 'stoffsee', 'stoffgelb', 'stofflila'].forEach(function (id) { BLOCK[B[id]].dreht = 1; });
+/* Was man aus dem Rucksack weglegt, liegt als Bündel am Boden. Was darin steckt, steht wie bei einer Truhe in truhen. Seit Version 4.8, deshalb ganz hinten */
+modell('buendel', 'Bündel', [[4, 0, 4, 12, 5.500, 12, '', '#C9A06B'], [5, 5.500, 5, 11, 7.500, 11, '', '#B98D5A'], [6.500, 7.500, 6.500, 9.500, 10, 9.500, '', '#A8703F'], [4.800, 6.500, 4.800, 11.200, 7.400, 11.200, '', '#D9412F']], { nimm: ['buendel', 1] });

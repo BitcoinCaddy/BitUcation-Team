@@ -156,15 +156,26 @@ function zeichne() {
 
 /* ---------- Dach und Berg aufschneiden ---------- */
 function dachUeber(x, y, z) { for (var i = y + 2; i < H; i++) { var d = info(x, i, z); if (d.dicht && !d.blatt && !d.baum) { return d; } } return null; }
+/* Eine Höhle ist nur, wo der Berg dick über einem liegt: harter Fels und Erz oder mindestens zwei Blöcke aus der Natur über dem Kopf.
+   Ein einzelner Stein ist keine Höhle, auch nicht der Sturz über einer Tür oder ein Findling auf einer Baumkrone. Sonst wird dort alles schwarz */
+function hoehleUeber(x, y, z) {
+  var i, d, erster = null, n = 0;
+  for (i = y + 2; i < H; i++) {
+    d = info(x, i, z); if (!d.dicht || d.blatt || d.baum) { continue; }
+    if (!erster) { erster = d; if (d.id === 'tief' || d.id === 'kohle' || d.id === 'glitzer' || d.id === 'geroell') { return true; } if (!d.ton) { return false; } }
+    if (d.ton && ++n > 1) { return true; }
+  }
+  return false;
+}
 /* Unter einem Dachvorsprung bleibt das Haus zu: Drinnen ist nur, wer in mindestens drei Richtungen vor einer Wand steht */
 function schnittDach(x, y, z) {
-  var d = dachUeber(x, y, z), i, k, a, b, n = 0; if (!d || d.ton || d.id === 'tief') { return d; }
+  var d = dachUeber(x, y, z), i, k, a, b, n = 0; if (!d || hoehleUeber(x, y, z)) { return d; }
   for (i = 0; i < 4; i++) { for (k = 1; k < 12; k++) { a = x + [1, -1, 0, 0][i] * k; b = z + [0, 0, 1, -1][i] * k; if (istFest(a, y, b) && istFest(a, y + 1, b) || info(a, y, b).tuer) { n++; break; } if (!dachUeber(a, y, b)) { break; } } }
   return n > 2 ? d : null;
 }
 var schnittStand = '';
 function schnittPruefen(px, py, pz, sofort) {
-  var d = schnittDach(px, py, pz), modus = d ? (d.ton || d.id === 'tief' || d.id === 'kohle' || d.id === 'glitzer' || d.id === 'geroell' ? 2 : 1) : 0, stand = modus ? modus + '/' + px + '/' + py + '/' + pz : '', liste, gesehen, i, j, x, y, z, a, b, c, m = schnitt.maske, grenze;
+  var d = schnittDach(px, py, pz), modus = d ? (hoehleUeber(px, py, pz) ? 2 : 1) : 0, stand = modus ? modus + '/' + px + '/' + py + '/' + pz : '', liste, gesehen, i, j, x, y, z, a, b, c, m = schnitt.maske, grenze;
   if (stand === schnittStand && !sofort) { return; } schnittStand = stand;
   if (!modus) { if (schnitt.modus) { schnitt.modus = 0; schnitt.hoehe = 99; } return; }
   for (i = 0; i < m.length; i++) { m[i] = 0; }

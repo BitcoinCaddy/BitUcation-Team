@@ -152,7 +152,7 @@ function dingZeigen(id, stelle) {
       d.block ? knopf('Zum Bauen nehmen', function () { waehle(id); ganzZu(); }, 'haupt') : null,
       id === 'drachen' ? knopf(D().fliegt ? 'Drachen einholen' : 'Steigen lassen', function () { if (D().fliegt) { drachenAus(); } else { drachenAn(); } ganzZu(); }, 'haupt') : null,
       knopf(isst ? 'Aufheben' : 'Zurück', zurueck, satt && isst ? 'haupt' : 'hell'),
-      d.fund || d.werkzeug || d.fest || /^(bauplan|segel|wunschglas|bett|buch)$/.test(id) ? null : knopf('Eins weglegen', function () { gibWeg(id, 1); spruch = ''; if (habe(id)) { male(); } else { zurueck(); } }, 'hell')
+      d.fund || d.werkzeug || d.fest || /^(bauplan|segel|wunschglas|bett|buch)$/.test(id) ? null : knopf('Eins weglegen', function () { if (!weglegen(id, 1)) { spruch = 'Hier ist kein Platz zum Weglegen.'; male(); return; } spruch = 'Das liegt jetzt neben dir am Boden.'; if (habe(id)) { male(); } else { zurueck(); } }, 'hell')
     ]));
   }
   male(); fenster(isst ? name + (id === 'limo' ? ' trinken?' : ' essen?') : name, [inhalt], { leise: 1, neu: male, zu: function () { rucksackZeigen('rucksack', [id, stelle]); } });
