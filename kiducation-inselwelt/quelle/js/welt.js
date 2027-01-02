@@ -1,6 +1,7 @@
 /* ---------- Die Welt als großer Kasten voller Blöcke ---------- */
 var LAGE = W * T;                          /* so viele Blöcke hat eine Schicht */
 var welt = new Uint8Array(LAGE * H);       /* welcher Block */
+var drehung = new Uint8Array(LAGE * H);    /* wie herum ein Möbelstück steht: 0 bis 3 Vierteldrehungen. 0 heißt, die Vorderseite zeigt nach Süden */
 var himmel = new Uint8Array(LAGE * H);     /* Himmelslicht 0 bis 15 */
 var lampen = new Uint8Array(LAGE * H);     /* Lampenlicht 0 bis 15 */
 var sonnig = new Uint8Array(LAGE * H);     /* Merkzettel: 0 unbekannt, 1 Schatten, 2 Sonne */
@@ -78,7 +79,7 @@ function setze(x, y, z, nr) {
   var p, alt;
   if (!drin(x, y, z)) { return; }
   p = platz(x, y, z); alt = welt[p]; if (alt === nr) { return; }
-  welt[p] = nr; if (!weltFertig) { return; }
+  welt[p] = nr; drehung[p] = 0; if (!weltFertig) { return; }
   geaendert[p] = nr;
   if (BLOCK[alt].dicht !== BLOCK[nr].dicht || BLOCK[alt].licht || BLOCK[nr].licht) { lichtMerken(x, z, BLOCK[alt].licht || BLOCK[nr].licht ? 14 : 9); }
   netzMerken(x - 1, x + 1, z - 1, z + 1);

@@ -21,6 +21,11 @@ var SEITEN = [
   { n: [-1, 0, 0], a: [0, 0, 1], b: [0, 1, 0], hell: 0.82, sonne: 0.66 },
   { n: [0, 0, -1], a: [-1, 0, 0], b: [0, 1, 0], hell: 0.7, sonne: 0 }
 ];
+/* Gedrehte Möbel: An welcher Seite liegt die Vorderseite, und wie sehen die Kästen nach n Vierteldrehungen aus? */
+var VORN = [1, 2, 4, 3];
+function gedrehteKaesten(d, r) {
+  if (!d.gedreht) { d.gedreht = []; } if (!d.gedreht[r]) { d.gedreht[r] = d.kaesten.map(function (k) { var a = k.slice(), i, x0, x1; for (i = 0; i < r; i++) { x0 = a[0]; x1 = a[3]; a[0] = a[2]; a[3] = a[5]; a[2] = 16 - x1; a[5] = 16 - x0; } return a; }); } return d.gedreht[r];
+}
 var AO = [0.5, 0.7, 0.86, 1], EK = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 var U1 = 65535 / ATLAS;
 function uvVon(t, x, y) { return [(texU(t) + x) * U1, (texV(t) + y) * U1]; }
@@ -130,11 +135,11 @@ function feldBauen(fx, fz) {
           for (s = 0; s < 5; s++) {
             S = SEITEN[s].n; n = [x + S[0], y + S[1], z + S[2]];
             if (istDicht(n[0], n[1], n[2]) || (!drin(n[0], n[1], n[2]) && y < MEER)) { continue; }
-            flaeche(x, y, z, s, s === 0 ? d.o : s === 1 && d.v !== undefined ? d.v : d.s);
+            flaeche(x, y, z, s, s === 0 ? d.o : d.v !== undefined && s === VORN[drehung[p]] ? d.v : d.s);
           }
         } else if (d.kreuz !== undefined) { kreuzNetz(x, y, z, d);
         } else {
-          l = d.zaun ? zaunKaesten(x, y, z) : d.kaesten || []; s = inSonne(x, y, z) || (y < H - 1 && !d.hell && inSonne(x, y + 1, z));
+          l = d.zaun ? zaunKaesten(x, y, z) : drehung[p] && d.kaesten ? gedrehteKaesten(d, drehung[p]) : d.kaesten || []; s = inSonne(x, y, z) || (y < H - 1 && !d.hell && inSonne(x, y + 1, z));
           for (i = 0; i < l.length; i++) { kastenNetz(landNetz, x, y, z, l[i], s ? 1 : 0, d.hell ? 15 : lampen[p], himmel[p]); }
         }
       }

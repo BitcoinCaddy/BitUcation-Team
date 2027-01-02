@@ -154,23 +154,24 @@ var REGEL = [
   ['Wer hinüberläuft, zahlt', 'Jedes Mal kostet 1 Muschel.', 'Wer die Brücke oft benutzt, zahlt viel. Noa und Ben müssen jeden Tag zur Schule. Am Ende haben beide nichts mehr.', 'So etwas heißt Maut oder Gebühr. In manchen Ländern gibt es das auf Autobahnen.']
 ];
 function zahltNach(r, regel) { return regel === 0 ? 5 : regel === 1 ? r[4] : r[5]; }
+/* Warum gibt jemand so viel? Ein Satz für jeden, in der Reihenfolge von RAT */
+var KASSENWORT = ['Sechs Muscheln von mir! Über die Brücke kommen meine Kunden.', 'Ich gebe vier. Den Rest brauche ich für mein Boot.', 'Fünf! Das ist die Hälfte von allem, was ich habe. Aber ich muss jeden Tag hinüber.', 'Drei Muscheln. Ich gehe selten hinüber. Aber eine Brücke ist für alle gut.', 'Zwei. Ich habe ja selbst nur fünf.', 'Ich gebe nichts. Aber ruft mich, wenn die Brücke fertig ist!'];
 function kasseZeigen() {
-  var inhalt = el('div'), n = 0, phase = 0, text = 'Rosa braucht 30 Muscheln. Wer gibt freiwillig etwas dazu?', k;
+  var inhalt = el('div'), n = 0, phase = 0, wer = 'rosa', laune = 'froh', text = 'Wir brauchen 30 Muscheln für Holz und Seile. Wer gibt freiwillig etwas dazu?', dazu = '';
   function summe() { return RAT.reduce(function (s, r, i) { return s + (i < n ? r[phase ? 3 : 2] : 0); }, 0); }
   function male() {
-    leer(inhalt); inhalt.appendChild(el('p', { role: 'status' }, text));
-    inhalt.appendChild(el('div.w-ratsliste', {}, RAT.map(function (r, i) { return el('div.w-ratszeile' + (i < n ? '' : '.w-wartet'), {}, [el('span.w-kopf', { html: gesicht(r[0], i < n && r[0] === 'klunker' ? 'frech' : phase && i < n && r[3] < r[2] ? 'traurig' : 'froh') }), el('span', {}, LEUTE[r[0]].name), el('b' + (phase && r[3] < r[2] ? '.w-weniger' : ''), {}, i < n ? String(r[phase ? 3 : 2]) : '')]); })));
+    leer(inhalt); inhalt.appendChild(kopfzeile(wer, laune, text)); if (dazu) { inhalt.appendChild(el('p.w-dazu', { role: 'status' }, dazu)); }
+    inhalt.appendChild(el('div.w-ratsliste.w-kassenliste', {}, RAT.map(function (r, i) { return el('div.w-ratszeile' + (i < n ? '' : '.w-wartet'), {}, [el('span.w-kopf', { html: gesicht(r[0], i < n && r[0] === 'klunker' ? 'frech' : phase && i < n && r[3] < r[2] ? 'traurig' : 'froh') }), el('span', {}, LEUTE[r[0]].name), el('b' + (phase && r[3] < r[2] ? '.w-weniger' : ''), {}, i < n ? String(r[phase ? 3 : 2]) : '')]); })));
     inhalt.appendChild(el('div.w-topf', {}, [bildEl('muschel'), el('div.w-balken', {}, el('i', { style: 'width:' + summe() / 30 * 100 + '%' })), el('b', {}, summe() + ' von 30')]));
-    inhalt.appendChild(knopf(phase ? 'Wir brauchen eine Regel!' : 'Weiter', weiter, 'haupt'));
+    inhalt.appendChild(knopf(phase ? 'Wir brauchen eine Regel!' : n < RAT.length ? (n ? 'Und ' + LEUTE[RAT[n][0]].name + '?' : 'Weiter') : 'Weiter', weiter, 'haupt'));
   }
-  function einer() { if (n === RAT.length) { return; } n++; ton(RAT[n - 1][2] ? 'muschel' : 'nein'); if (n === RAT.length) { text = 'Klunker sagt: „Ich gebe nichts. Aber ruft mich, wenn die Brücke fertig ist!“'; } }
-  /* Die Muscheln kommen von selbst nacheinander, weiter geht es erst auf Knopfdruck */
-  function vonSelbst() { if (!fensterOffen || fensterOffen.e !== k || n === RAT.length) { return; } einer(); male(); warte(650, vonSelbst); }
+  /* Einer nach dem anderen kommt zu Wort. Weiter geht es erst auf Knopfdruck, so bleibt Zeit zum Lesen und Zuhören */
   function weiter() {
-    if (n < RAT.length) { while (n < RAT.length) { einer(); } male(); return; } if (phase) { fensterZu(true); naechster(); return; }
-    phase = 1; ton('nein'); text = 'Ben sagt: „Wenn Klunker nichts gibt, gebe ich auch nichts!“ Und schon wollen die anderen auch weniger geben.'; male();
+    if (phase) { fensterZu(true); naechster(); return; }
+    if (n < RAT.length) { wer = RAT[n][0]; laune = wer === 'klunker' ? 'frech' : wer === 'ben' ? 'denkt' : 'froh'; text = KASSENWORT[n]; n++; ton(RAT[n - 1][2] ? 'muschel' : 'nein'); male(); return; }
+    phase = 1; ton('nein'); wer = 'ben'; laune = 'traurig'; text = 'Wenn Klunker nichts gibt, gebe ich auch nichts!'; dazu = 'Und schon wollen die anderen auch weniger geben.'; male();
   }
-  male(); k = fenster('Die Sammelkasse', [inhalt], { fest: 1 }); warte(1100, vonSelbst);
+  male(); fenster('Die Sammelkasse', [inhalt], { fest: 1 });
 }
 function regelZeigen() {
   var inhalt = el('div'), an = -1, da = {};

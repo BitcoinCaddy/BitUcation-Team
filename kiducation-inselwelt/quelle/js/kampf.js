@@ -74,11 +74,12 @@ function hoehlenTag() { var d = D(), h = d.hoehle; if (!h || h[0] !== spiel.inse
 function hoehleLeerer(g) { var h; if (!g.hoehle) { return; } h = hoehlenTag(); if (h[2] > 0 && !--h[2]) { warte(1200, function () { if (!schlaeft) { ton('fest'); zahlZeigen(ich.px, ich.py + 2.2, ich.pz, '+25 Erfahrung', 'w-xp'); melde('Geschafft! In der Höhle ist es jetzt ruhig. Neue Gegner kommen erst morgen wieder.', 'herz'); erfahrung(25); } }); } }
 function brutTick(dt) {
   var s = kampfStand, h = schnitt.modus === 2, n, i, a, r, x, z, y, art, w; s.spawn -= dt; if (s.spawn > 0) { return; } s.spawn = 2.6; if (!(istNacht() || h) || szene || D().abfahrt || (!spiel.frei && spiel.kapitel < 1)) { return; }
-  n = gegner.filter(function (g) { return !g.geschichte; }).length; if (n >= (h ? Math.min(2, hoehlenTag()[2]) : Math.min(2 + Math.floor(meineStufe() / 2), 6))) { return; }
+  /* Nachts draußen: höchstens zwei bis vier auf einmal, und der nächste lässt sich etwas Zeit. Eine Grenze für die ganze Nacht gibt es nicht */
+  n = gegner.filter(function (g) { return !g.geschichte; }).length; if (n >= (h ? Math.min(2, hoehlenTag()[2]) : Math.min(2 + Math.floor(meineStufe() / 3), 4))) { return; }
   for (i = 0; i < 14; i++) {
     a = Math.random() * 6.283; r = h ? 5 + Math.random() * 5 : 8 + Math.random() * 5; x = Math.round(ich.x + Math.cos(a) * r); z = Math.round(ich.z + Math.sin(a) * r); if (x < 3 || z < 3 || x > W - 4 || z > T - 4 || gehoert(x, z)) { continue; } y = platzHoehe(x, z, ich.y); if (y < 0 || !finster(x, y, z)) { continue; }
     if (!h && [B.gras, B.sand, B.erde, B.weg, B.moos, B.mond, B.mondfels, B.kristallboden, B.wackel].indexOf(hol(x, y - 1, z)) < 0) { continue; } if (h) { w = wegSuchen(ich.x, ich.y, ich.z, x, z, function (p, q, t) { return p === x && t === z && q === y; }, 300); if (!w || !w.da) { continue; } }
-    art = brutArt(h); gegnerSetzen(art, x, z, y, { hoehle: h ? 1 : 0 }); if (h) { s.spawn = 12; } return;
+    art = brutArt(h); gegnerSetzen(art, x, z, y, { hoehle: h ? 1 : 0 }); s.spawn = h ? 12 : 5.5; return;
   }
 }
 function brutArt(h) {
@@ -220,7 +221,7 @@ function beutelZiel() { var v = D().verloren; return v && v.insel === spiel.inse
 
 /* ---------- Anzeige ---------- */
 function lebenMalen() {
-  var an = kaempft() && !startAn, t, v, m, x, n, k; ui.leben.style.display = an ? '' : 'none'; if (!an) { return; } v = Math.max(0, leben()); m = maxLeben(); x = D().xp || 0; n = meineStufe(); k = v < m ? bestesEssen() : null; t = [v, m, x, leiste.length || endlos() ? 1 : 0, k, D().kannEssen].join(); if (hudStand.leben === t) { return; } hudStand.leben = t;
+  var an = kaempft() && !startAn, t, v, m, x, n, k; ui.leben.style.display = an ? '' : 'none'; if (hudStand.mitLeben !== an) { hudStand.mitLeben = an; document.getElementById('welt').classList.toggle('w-mitleben', an); } if (!an) { return; } v = Math.max(0, leben()); m = maxLeben(); x = D().xp || 0; n = meineStufe(); k = v < m ? bestesEssen() : null; t = [v, m, x, leiste.length || endlos() ? 1 : 0, k, D().kannEssen].join(); if (hudStand.leben === t) { return; } hudStand.leben = t;
   leer(ui.leben); ui.leben.classList.toggle('w-tief', !(endlos() || leiste.some(function (id) { return habe(id); }))); ui.leben.classList.toggle('w-knapp', v < m * 0.35); ui.leben.setAttribute('aria-label', 'Leben ' + v + ' von ' + m + ', Stufe ' + n + (k ? '. Antippen isst ' + anzahl(k, 1) + '.' : '.'));
   /* Wer verletzt ist und etwas zu essen dabeihat, sieht das statt seiner Stufe. Bis man es einmal benutzt hat, wippt es */
   ui.leben.classList.toggle('w-hungrig', !!k); ui.leben.classList.toggle('w-wippt', !!k && !D().kannEssen);

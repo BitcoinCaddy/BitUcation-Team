@@ -1,6 +1,6 @@
 # KidUcation Inselwelt: Übergabe
 
-„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 31.12.2026, Version 4.4. Die volle Fassung läuft unter **bitucation.com/insel/**, dort am Abend des 31.12. in Version 4.3 mit den vorigen Stimmen. Die Kinderfassung ist noch nicht live.
+„Die Insel ohne Geld“ ist ein eigenes Spiel neben der bisherigen Kinderwelt. Stand: 01.01.2027, Version 4.5. Die volle Fassung läuft unter **bitucation.com/insel/**, dort am Abend des 1.1.2027 in Version 4.4. Die Kinderfassung ist noch nicht live.
 
 Es ist eine Blockwelt zum Abbauen und Bauen, von schräg oben gesehen und Feld für Feld begehbar. Auf der **Muschelinsel** erlebt man, warum Menschen Geld erfunden haben. Auf der **Papageieninsel** geht es darum, wie man damit umgeht. Die **Schildkröteninsel** zeigt, wie Bank, Versicherung und Zentralbank funktionieren. In der **Sternenwelt** gibt es ein Geld ohne Chef, das Bitcoin ähnelt. Zwischen den Inseln fährt ein Boot, zu den Sternen fliegt eine Rakete.
 
@@ -18,7 +18,7 @@ Das Spiel selbst ist eine einzige HTML-Datei. In `stimmen/` und `stimmen-ab15/` 
 ## Zum Einfügen in den anderen Claude-Account
 
 ```text
-Ich habe in einem anderen Claude-Account ein neues KidUcation-Spiel gebaut: „Die Insel ohne Geld“, eine Blockwelt zum Bauen und Entdecken mit drei Inseln, einer Weltraumwelt und 26 Kapiteln. Es gibt drei Altersstufen: 6 bis 9, 10 bis 14 und 15 bis 99. Nur in der letzten wird gekämpft.
+Ich habe in einem anderen Claude-Account ein neues KidUcation-Spiel gebaut: „Die Insel ohne Geld“, eine Blockwelt zum Bauen und Entdecken mit drei Inseln, einer Weltraumwelt, 26 Kapiteln und vier Nebenaufgaben. Es gibt drei Altersstufen: 6 bis 9, 10 bis 14 und 15 bis 99. Nur in der letzten wird gekämpft.
 
 Auf unsere Kinderseite kommt nur die Fassung ohne Kämpfe: fertig/kinderseite/index.html und daneben der Ordner stimmen. Die volle Fassung aus fertig/bitucation und der Ordner stimmen-ab15 gehören auf bitucation.com und nie auf die Kinderseite.
 
@@ -33,6 +33,21 @@ Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 3. Zeig mir, wie du die Fassung ohne Kämpfe auf der Kinderseite einbauen würdest: Adresse, Knopf auf der Startseite, Absatz auf der Elternseite, Satz für den Datenschutz. Stell erst live, wenn ich Ja sage.
 4. Führ mich danach Schritt für Schritt durch das Installieren des WordPress-Plugins auf bitucation.com und das Einfügen der Kachel auf der Tools-Seite.
 ```
+
+## Neu in Version 4.5
+
+Rückmeldungen vom 31.12.2026 und 1.1.2027, dazu vier neue Nebenaufgaben.
+
+- **Ansicht drehen geht mit einem Knopf:** Unten am Rand sitzt ein runder Knopf mit Würfel und Pfeil, er dreht die Ansicht um ein Viertel. Auf dem Handy reicht auch eine Drehung mit zwei Fingern. Am Computer bleibt die Taste Q. Der Menüpunkt „Kamera drehen“ ist dafür weg.
+- **Vollbild:** steht im Menü und als Wahl vor dem Start, die Wahl wird gemerkt. Der Punkt erscheint nur dort, wo der Browser Vollbild für Webseiten anbietet. Safari auf dem iPhone tut das nach meinem Wissen nicht. Dort hilft „Zum Home-Bildschirm“, dann läuft das Spiel ohne Adressleiste.
+- **Möbel lassen sich drehen:** Truhe, Ofen, Bett, Bank, Schild, Vogelscheuche, Schüssel und die Stoffblöcke. Was man hinstellt, schaut zu einem her. Danach heißt der große Knopf 14 Sekunden lang „Drehen“. Steht man später davor, gibt es den Knopf wieder. Möbel ohne eigene Aufgabe, zum Beispiel die Bank, dreht auch ein Tipp mit leerer Hand. Beim Bett bleibt das Kopfende stehen und das Fußende wandert reihum an die nächste freie Stelle. Ist kein Platz, sagt das Spiel warum. Was in der Geschichte jemand anderem gehört, dreht man nicht.
+- **Warnung vor der Nacht:** Um 19 Uhr läutet es, die Uhr oben wird orange und eine Meldung sagt „Die Sonne geht unter. Bald ist es Nacht.“ Ab 15 mit eingeschalteten Kämpfen kommt der Hinweis auf Gegner und Licht dazu. In den ersten zwei Kapiteln bleibt es still, dort erklärt die Geschichte die Nacht selbst.
+- **Nachts etwas weniger Gegner, nur 15 bis 99:** Draußen sind höchstens zwei bis vier auf einmal unterwegs, vorher zwei bis sechs. Zwischen zwei neuen liegen mindestens fünfeinhalb Sekunden. Eine Grenze für die ganze Nacht gibt es bewusst nicht. NACHTZAHLEN
+- **Die kaputte Brücke entdeckt man selbst (Kapitel 9):** Noa und Zwick verraten sie nicht mehr vorher. Der Pfeil führt erst zur Brücke. Dort bemerkt Zwick das Loch und zeigt zur Furt am Wasserfall. Wer schon am anderen Ufer steht, wird nicht zurückgeschickt. Gemerkt wird das in `D().kaputt`.
+- **In der Sammelkasse kommt jeder zu Wort (Kapitel 11):** Statt eines Balkens, der von selbst läuft, sagt jetzt einer nach dem anderen, warum er so viel gibt. Ada gibt sechs Muscheln, weil über die Brücke ihre Kunden kommen. Noa gibt die Hälfte von allem, was sie hat. Ben hat selbst nur fünf. Klunker gibt nichts. Weiter geht es jeweils auf Knopfdruck, so bleibt Zeit zum Lesen und Zuhören. Die Sätze stehen in `KASSENWORT` in `spiele2.js`.
+- **Vier Nebenaufgaben,** je Welt eine. Sie stehen in `neben.js`, gehören nicht zu den 26 Kapiteln und zählen nicht für die Urkunde. Mehr dazu weiter unten bei den Kapiteln.
+- **Zwei neue Prüfteile:** `neben` spielt alle Nebenaufgaben in allen Altersstufen auf zwei Handygrößen, mit Fehlern, Lohn, Notizen und Laden. `drehen` prüft Knopf, zwei Finger, Vollbild, Dämmerung, Möbel und Betten. `handy` schaut zusätzlich auf Brücke und Sammelkasse.
+- **STIMMENZAHL neue Sätze sind gesprochen.** Die Gespräche der Nebenaufgaben liegen bei den Plaudereien ihrer Welt, so sind sie in der Geschichte und im freien Spiel sofort da.
 
 ## Neu in Version 4.4
 
@@ -153,6 +168,21 @@ Spielstände aus Version 1.0 bis 3.0 laufen weiter. Geprüft mit zwölf Ständen
 | 25 Schnell wie der Blitz | trägt Blitze durch Röhren, in die nur eine bestimmte Menge passt | Lightning: Zahlungskanäle und ihre Grenzen |
 | 26 Die Preis-Achterbahn | fährt den Preis als Achterbahn ab, berät drei Leute und sortiert Gerüchte | Schwankung, Risiko, leere Versprechen |
 
+### Nebenaufgaben
+
+Neu in Version 4.5. Die Ideen stammen aus zwei Büchern von Saifedean Ammous, „Der Bitcoin-Standard“ und „Der Fiat-Standard“. Beide haben eine klare Meinung: hartes Geld gut, staatliches Geld schlecht. Das Spiel übernimmt die Gleichnisse, nicht das Urteil. Ab 15 gibt es zu drei Aufgaben einen Knopf „Mehr wissen“, dort stehen die Quelle und die Einwände.
+
+| Wo und bei wem | Das Kind … | Darum geht es |
+|---|---|---|
+| Muschelinsel, Tarik, sobald es Muscheln als Geld gibt: **Die Fischwette** | plant fünf Tage (ab 10 sieben): Mit der Hand gibt es einen Fisch am Tag, und den isst man abends auf. Wer einen Tag hungert, hat danach eine Angel und fängt drei. Ab 10 wird aus zwei gesparten Fischen ein Netz für zehn | Werkzeug entsteht, wenn jemand heute verzichtet. Das heißt Kapital. Ab 15 dazu der Einwand: Sparen kann nur, wer mehr hat, als er zum Leben braucht |
+| Papageieninsel, Lin, ab Kapitel 10: **Die leichten Münzen** | findet mit einer Waage die Münze, der Silber fehlt: drei Münzen und einmal wiegen, ab 10 neun Münzen und zweimal wiegen. Raten geht immer | Münzen beschneiden, Rillen am Rand, verdünntes Geld im alten Rom, schlechtes Geld verdrängt gutes |
+| Schildkröteninsel, Frau Taler, ab Kapitel 17: **Das Fest auf Pump** | sortiert Wünsche des Inselrats: leihen für Leuchtturm, Schule und Deich ja, für Feuerwerk, Eis und Zinsen nein. Danach drei Wege, die Schulden zu bezahlen | Staatsschulden: Wofür ist das Geld und wer zahlt es zurück? Beim Bezahlen gibt es keine richtige Antwort |
+| Sternenwelt, Blip, ab Kapitel 26: **Der große Geldvergleich** | ordnet sechs (ab 10 zehn) Aussagen Gold, Euro oder Bitcoin zu, sieht eine Tabelle mit sechs Maßstäben und wählt, was ihm am wichtigsten ist | Kein Geld hat überall drei Punkte. Welches passt, hängt davon ab, was man damit vorhat |
+
+Im freien Spiel gibt es jede Nebenaufgabe sofort. Das Spiel sagt einmal Bescheid, an der Person steht ein Ausrufezeichen und im Gespräch gibt es eine Antwort mehr. Als Lohn gibt es vier bis fünf Münzen der jeweiligen Welt, bei der Fischwette dazu eine Angel. Alles steht danach in den Notizen. Gemerkt wird in `D().neben`: 1 angefangen, 2 geschafft.
+
+**Die Tabelle im Geldvergleich ist eine Wertung,** keine Messung. Gold 9, Euro 14 und Bitcoin 12 Punkte, jedes gewinnt in mindestens einer Zeile und verliert in mindestens einer. Wer eine Zeile ändert, sollte das im Blick behalten, das Prüfprogramm achtet darauf. Die Zeile „Nicht zu verbieten“ hieß zuerst „Nicht zu sperren“. Mit dem neuen Maßstab hat Gold dort zwei statt drei Punkte, denn privater Goldbesitz war zum Beispiel in den USA von 1933 bis 1974 verboten.
+
 ### Kämpfe in der Fassung 15 bis 99
 
 | Boss | Kapitel | Wofür er steht |
@@ -210,7 +240,9 @@ Das Prüfprogramm baut das Spiel neu und braucht sechs bis sieben Minuten. Die w
 - **Affen:** tippen, graben, verkaufen und werfen weg, wie sie wollen. Danach muss die Geschichte trotzdem noch zu schaffen sein.
 - **Kind:** kennt keine Lösungen und tippt nur auf das, was zu sehen ist. Bleibt es hängen, fehlt an dieser Stelle ein Hinweis. Dieser Teil hat die meisten echten Schwächen gefunden.
 - **Abbruch:** schließt die Seite mittendrin, wie es ein Handy tut, und lädt sie neu. Bei jedem Schritt der Geschichte einmal im letzten Augenblick, dazu an zufälligen Stellen. Danach muss man trotzdem bis zum Ende kommen.
-- **Handy:** öffnet Rucksack, Museum, Inselbuch und den Lebensbalken auf vier Bildschirmgrößen und schaut, ob man sofort sieht, was man tun kann.
+- **Handy:** öffnet Rucksack, Museum, Inselbuch, Lebensbalken, die kaputte Brücke und die Sammelkasse auf vier Bildschirmgrößen und schaut, ob man sofort sieht, was man tun kann.
+- **Neben:** spielt die vier Nebenaufgaben in allen Altersstufen auf zwei Handygrößen: erst falsch, dann richtig, mit Lohn, Notizen und Laden. Am Ende muss auch der Roboter aus den anderen Teilen hindurchkommen.
+- **Drehen:** Drehknopf, zwei Finger, Vollbild, Warnung zur Dämmerung, Möbel und Betten drehen, alte Spielstände ohne Drehung.
 - **Kinderseite:** öffnet beide fertigen Dateien und stellt sicher, dass auf der Kinderseite nirgends ein Kampf vorkommt.
 - **Vorlesen:** prüft jede Tondatei, spielt alles durch und zählt, zu welchen Sätzen eine Aufnahme fehlt. Dazu das Spiel ohne Stimmenordner und die Musik.
 - **Klicks:** tippt in allen vier Welten wahllos herum. Bleibt ein einziger Tipp ohne Wirkung und ohne Erklärung, ist das ein Fehler.
@@ -237,6 +269,7 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 | **Geschichte der Papageieninsel** | `kapitel2.js` |
 | **Geschichte der Schildkröteninsel** | `kapitel3.js` |
 | **Rakete und Geschichte der Sternenwelt** | `kapitel4.js` |
+| **Nebenaufgaben: Fischwette, Münzwaage, Fest auf Pump, Geldvergleich** | `neben.js` |
 | **Fassung 15 bis 99: Kampfszenen, Hintergrundtexte, Meisterfragen** | `erwachsen.js` |
 | Kampf: Gegner, Waffen, Rüstung, Leben, Bosse | `kampf.js` |
 | Besondere Fenster der Papageieninsel: Saftstand, Geheimschrift, Kaufhaus, Rat, Geldscheine, Leihen, Angeln | `spiele2.js` |
@@ -276,7 +309,9 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 - **An einer Insel nachträglich nichts verschieben.** Spielstände merken sich nur, was das Kind verändert hat. Rückt ein Haus, steht der eigene Turm auf einmal mitten darin.
 - **Sprache** wie bisher: du-Form, sehr kurze Sätze, „…“ als Anführungszeichen, keine Gedankenstriche, kein Komma vor „und“ zwischen zwei Hauptsätzen. Der vierte Wert einer Gesprächszeile erscheint erst ab 10.
 - **Haltung** wie bisher: Vorteile und Nachteile nennen, niemanden überreden. Auf den drei Inseln kommt Bitcoin in der Geschichte erst ab 10 vor: als Fundstück, auf Lernkarten und im Vergleich mit Bankkonto und Zentralbank. In der Sternenwelt heißt das Geld Sternengeld und ist ausgedacht. Dort steht Bitcoin auch bei 6 bis 9 auf einigen Karten, vor allem als Warnung: starke Schwankungen, verlorene Schlüssel, Stromverbrauch, leere Versprechen.
-- **An vier Stellen gibt es absichtlich keine richtige Antwort:** beim Rat in Kapitel 11, beim Lohn in Kapitel 15, bei der Frage, wer am Hebel sitzen soll, in Kapitel 19 und bei der eigenen Meinung in Kapitel 26. Das Spiel zeigt nur die Folgen. Das sollte so bleiben.
+- **An sechs Stellen gibt es absichtlich keine richtige Antwort:** beim Rat in Kapitel 11, beim Lohn in Kapitel 15, bei der Frage, wer am Hebel sitzen soll, in Kapitel 19 und bei der eigenen Meinung in Kapitel 26. Dazu in den Nebenaufgaben: Wer bezahlt die Schulden und was ist dir bei Geld am wichtigsten? Das Spiel zeigt nur die Folgen. Das sollte so bleiben.
+- **Nebenaufgaben gehören in `neben.js`, nie in die Kapitel.** Eine neue hängt man an die Liste `NEBEN` an: Welt, Person, ab welchem Kapitel, ein Satz zum Merken je Altersstufe und eine Funktion, die sie startet. Ihre Fenster brauchen einen Knopf, den der Roboter findet (`.w-haupt` oder `.w-antworten button`), sonst bleiben die Prüfläufe darin hängen.
+- **Drehbare Möbel** bekommen in `bloecke.js` ganz hinten das Kennzeichen `dreht`. Die Richtung steht nicht in der Blocknummer, sondern daneben in `drehung`. So bleiben alte Spielstände gültig.
 - **Bei 6 bis 14 keine Kämpfe, keine Waffen, keine Gegner.** Das Prüfprogramm achtet darauf.
 - **Ab 15 nur harmlose Kämpfe:** Comicfiguren, kein Blut, niemand stirbt. Besiegte Gegner zerfallen zu Funken. Menschen und Tiere der Inseln kann man nicht angreifen.
 - **Auf die Kinderseite kommt nur `fertig/kinderseite/`.** Der einzige Unterschied im Spiel ist der Schalter `MIT_KAMPF` in `grund.js`. Das Bauskript setzt ihn, von Hand ändert man dort nichts.

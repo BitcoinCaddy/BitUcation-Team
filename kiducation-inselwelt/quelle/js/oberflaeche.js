@@ -46,8 +46,9 @@ function hudBauen() {
   ui.oben = el('div.w-oben', {}, [ui.ziel, el('div.w-rechts', {}, [el('div.w-werte', {}, [ui.muscheln, ui.uhr]), el('div.w-knoepfe', {}, [ui.kn.karte, ui.kn.rucksack, ui.kn.menue])])]);
   ui.leiste = el('div.w-leiste', { role: 'toolbar', 'aria-label': 'Bauleiste' }); ui.tun = el('button.w-tun', { type: 'button', klick: function () { vorneTun(); } }, [el('span.w-tunbild'), el('span.w-tuntext')]);
   ui.blick = el('div.w-blick', { 'aria-hidden': 'true' }); ui.meldungen = el('div.w-meldungen', { role: 'status' }); ui.rede = el('div.w-rede', { role: 'dialog', 'aria-live': 'polite' }); ui.fenster = el('div.w-fensterplatz'); ui.ring = el('div.w-ring'); ui.schwarz = el('div.w-schwarz', { 'aria-hidden': 'true' }); ui.regen = el('div.w-regen', { 'aria-hidden': 'true' }); ui.kasse = el('div.w-kasse', { role: 'status' });
+  ui.dreh = el('button.w-dreh', { type: 'button', 'aria-label': 'Ansicht drehen', title: 'Ansicht drehen (Taste Q)', klick: function () { ton('tipp'); kameraDrehen(1); bild.focus({ preventScroll: true }); } }, bildEl('ansicht'));
   ui.leben = el('button.w-leben', { type: 'button', klick: function () { if (!spielSteht()) { schnellEssen(); } } }); ui.leben.style.display = 'none'; ui.boss = el('div.w-boss', { 'aria-hidden': 'true' }); ui.rot = el('div.w-rot', { 'aria-hidden': 'true' }); ui.tafel4 = el('div.w-tafel4');
-  [ui.regen, ui.rot, ui.boss, ui.leben, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.kasse, ui.tafel4, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
+  [ui.regen, ui.rot, ui.boss, ui.leben, ui.dreh, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.kasse, ui.tafel4, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
 }
 function hudKnopf(bild, name, fn) { return el('button.w-hud', { type: 'button', 'aria-label': name, title: name, klick: function () { ton('tipp'); fn(); } }, [bildEl(bild), el('span.w-hudname', {}, name)]); }
 function spielSteht() { return !!(fensterOffen || redeOffen || spiel.pause || karteAn || schlaeft || verkauf || fahrt); }
@@ -59,7 +60,7 @@ function hudTick() {
   var z, n, s, t, i, h, v;
   if (taschenNeu) { taschenNeu = false; leisteMalen(); if (fensterOffen && fensterOffen.neu) { fensterOffen.neu(); } hudStand.geld = null; }
   lebenMalen(); n = geldAnzeige(); if (hudStand.geld !== n) { hudStand.geld = n; leer(ui.muscheln); ui.muscheln.style.display = n ? '' : 'none'; if (n) { ui.muscheln.appendChild(dingBild(n.split('|')[0])); ui.muscheln.appendChild(el('b', {}, n.split('|')[1])); } }
-  h = Math.floor(spiel.uhr); s = spiel.tag + '|' + (istNacht() ? 'n' : h < 11 ? 'm' : h < 17 ? 't' : 'a'); if (hudStand.uhr !== s) { hudStand.uhr = s; leer(ui.uhr); ui.uhr.appendChild(bildEl(istNacht() ? 'mond' : 'sonne')); ui.uhr.appendChild(el('b', {}, 'Tag ' + spiel.tag)); }
+  h = Math.floor(spiel.uhr); s = spiel.tag + '|' + (istNacht() ? 'n' : istAbend() ? 'd' : h < 11 ? 'm' : h < 17 ? 't' : 'a'); if (hudStand.uhr !== s) { hudStand.uhr = s; leer(ui.uhr); ui.uhr.classList.toggle('w-abend', istAbend()); ui.uhr.setAttribute('aria-label', 'Tag ' + spiel.tag + (istNacht() ? ', Nacht' : istAbend() ? ', Abend' : '')); ui.uhr.appendChild(bildEl(istNacht() ? 'mond' : istAbend() ? 'abend' : 'sonne')); ui.uhr.appendChild(el('b', {}, 'Tag ' + spiel.tag)); }
   i = spielSteht() ? 'w-ruhig' : ''; if (hudStand.ruhig !== i) { hudStand.ruhig = i; document.getElementById('welt').classList.toggle('w-ruhig', !!i); }
   if (fensterOffen || redeOffen) { return; }
   z = zielJetzt(); ui.ziel.style.display = z ? '' : 'none';
@@ -178,9 +179,10 @@ function notizenMalen(inhalt) {
   var z = spiel.daten.zettel || {}, k = Object.keys(z);
   if (k.length && !geld.art) { inhalt.appendChild(el('h3', {}, 'Wer hat was?')); inhalt.appendChild(el('div.w-zettel', {}, k.map(function (w) { return el('div.w-zettelzeile', {}, [el('span.w-kopf', { html: gesicht(w) }), el('b', {}, LEUTE[w].name), el('span', {}, 'hat'), dingBild(z[w][0]), el('span', {}, 'und braucht'), dingBild(z[w][1])]); }))); }
   if (bittenListe()) { inhalt.appendChild(el('h3', {}, 'Wer braucht heute Hilfe?')); inhalt.appendChild(bittenListe()); }
+  if (nebenListe()) { inhalt.appendChild(el('h3', {}, 'Nebenaufgaben')); inhalt.appendChild(nebenListe()); }
   if (kaempft() && codexListe()) { inhalt.appendChild(el('h3', {}, 'Gegner, die du kennst')); inhalt.appendChild(codexListe()); }
   if (spiel.gelernt.length) { inhalt.appendChild(el('h3', {}, 'Das weißt du jetzt')); spiel.gelernt.forEach(function (i) { var l = LERNKARTEN[i]; inhalt.appendChild(el('div.w-wissen', {}, [dingBild(l.bild), el('div', {}, [el('b', {}, l.titel), el('p', {}, kartenText(i)), erwachsen() && WISSEN[i] ? el('div.w-reihe', {}, [knopf('Mehr wissen', function () { mehrZeigen(i); }, 'hell', 'lupe'), (D().meister || {})[i] ? null : knopf('Meisterfrage', function () { fensterZu(true); meisterfrage(i); }, 'hell', 'stern')]) : null])])); }); }
-  if (!k.length && !spiel.gelernt.length && !bittenListe()) { inhalt.appendChild(el('p.w-leise', {}, 'Noch steht hier nichts. Sprich mit den Leuten auf der Insel!')); }
+  if (!k.length && !spiel.gelernt.length && !bittenListe() && !nebenListe()) { inhalt.appendChild(el('p.w-leise', {}, 'Noch steht hier nichts. Sprich mit den Leuten auf der Insel!')); }
 }
 
 /* Menü */
@@ -190,7 +192,7 @@ function menueZeigen() {
   l.appendChild(knopf('Ton und Vorlesen', tonZeigen, 'hell', 'ton'));
   l.appendChild(knopf('Speichern', function () { var ok = speichern(); fensterZu(); melde(ok ? 'Gespeichert, nur auf diesem Gerät.' : 'Speichern geht hier leider nicht.', 'buch'); }, 'hell', 'buch'));
   if (erwachsen() && MIT_KAMPF) { l.appendChild(knopf(D().friedlich ? 'Kämpfe einschalten' : 'Kämpfe ausschalten', function () { D().friedlich = D().friedlich ? 0 : 1; gegnerWeg(); fensterZu(); hudStand = {}; melde(D().friedlich ? 'Friedlich: Es kommen keine Gegner mehr.' : 'Achtung: Nachts und im Dunkeln kommen Gegner.', 'herz'); }, 'hell', 'herz')); }
-  l.appendChild(knopf('Kamera drehen', function () { fensterZu(); kameraDrehen(1); }, 'hell', 'dreh'));
+  if (vollbildKann()) { l.appendChild(knopf(vollbildAn() ? 'Vollbild beenden' : 'Vollbild', function () { var an = !vollbildAn(); merken('voll', an ? 1 : 0); fensterZu(); vollbild(an); }, 'hell', 'vollbild')); }
   l.appendChild(knopf('So wird gespielt', hilfeZeigen, 'hell', 'fragekiste'));
   l.appendChild(knopf('Ich stecke fest!', function () { fensterZu(); befreien(); }, 'hell', 'krebs'));
   l.appendChild(knopf('Zum Anfang', function () { speichern(); zumAnfang(); }, 'hell', 'floss'));
@@ -219,9 +221,10 @@ function hilfeZeigen() {
   fenster('So wird gespielt', [el('div.w-hilfe', {}, [
     ['fuesse', 'Laufen', 'Tippe auf den Boden. Oder drück auf den Bildschirm und zieh dorthin, wohin du willst. Am Computer: Pfeiltasten oder W, A, S, D.'],
     ['hand', 'Machen', 'Tippe auf Leute, Äpfel, Bäume oder Muscheln. Am Computer: Leertaste für das, was vor dir ist.'],
-    ['hammer', 'Bauen', 'Wähle unten einen Block und tippe dorthin, wo er hin soll.'],
+    ['hammer', 'Bauen', 'Wähle unten einen Block und tippe dorthin, wo er hin soll. Möbel schauen zu dir. Mit „Drehen“ drehst du sie um.'],
     ['hacke', 'Abbauen', 'Halte den Finger lange auf einem Block. Am Computer geht auch die Taste X.'],
     ['schatzkarte', 'Karte', 'Zeigt die ganze Insel. Mit zwei Fingern oder dem Mausrad kommst du näher heran.'],
+    ['ansicht', 'Ansicht drehen', 'Der Würfel mit dem Pfeil am Rand dreht die Ansicht. Es geht auch mit zwei Fingern. Am Computer: Taste Q.'],
     kaempft() ? [waffe()[0] || 'steinschwert', 'Kämpfen', 'Tippe einen Gegner an, dann schlägst du von selbst zu. Beim roten Ausrufezeichen gehst du schnell einen Schritt weg. Nachts und in der Höhle hilft Licht. Am Computer: Leertaste.'] : null,
     kaempft() ? ['herz', 'Leben', 'Tippe auf den Balken mit dem Herz, dann isst du etwas. In Ruhe erholst du dich auch von selbst.'] : null,
     kannVorlesen() ? ['ton', 'Vorlesen', 'Tippe auf den Lautsprecher, dann liest dir jemand den Text vor.'] : null,

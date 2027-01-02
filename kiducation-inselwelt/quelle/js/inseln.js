@@ -65,15 +65,15 @@ function falter(p, i) { return { tier: 'falter', px: p[0], py: 13, pz: p[1], mx:
 function INSEL() { return INSELN[spiel.insel || 0]; }
 /* Alles, was es nur einmal gibt, zeigt auf die geladene Insel */
 function inselEinrichten() { var i = INSEL(); ORT = i.ort; BAUPLATZ = i.bauplatz; TAGPLATZ = i.tag; NACHTPLATZ = i.nacht; LADEN = i.laden; KARTENNAMEN = i.namen; LEUCHTFEUER = null; SOCKEL.length = 0; suchStand = {}; imAll = !!i.all; dinge3d = []; if (bild) { bild.setAttribute('aria-label', 'Die ' + i.name); } }
-function weltNeu() { weltFertig = false; geaendert = {}; inselEinrichten(); INSEL().bauen(); weltFertig = true; tuerenSuchen(); }
+function weltNeu() { weltFertig = false; geaendert = {}; leeren(drehung); inselEinrichten(); INSEL().bauen(); weltFertig = true; tuerenSuchen(); }
 
 /* In der Geschichte gehören Brücke und Saftstand den Leuten. Im freien Spiel darf man auch dort bauen */
 function schutzSetzen() { if (spiel.insel === 1 && !spiel.frei) { besitz('Dorf', BRUECKE[0], BRUECKE[1], BRUECKE[2], BRUECKE[3]); besitz('Noa', STANDORT[0] - 1, STANDORT[1] - 2, STANDORT[0] + 4, STANDORT[1] + 1); } if (spiel.insel === 2 && !spiel.frei && spiel.kapitel < 17) { beeteGehoeren('Yara'); } }
 
 /* ---------- Was auf den anderen Inseln gerade ist ---------- */
 var andere = {};
-function weltPacken() { var l = 0; return Object.keys(geaendert).map(Number).sort(function (a, b) { return a - b; }).map(function (p) { var s = (p - l).toString(36) + '.' + geaendert[p].toString(36); l = p; return s; }).join(','); }
-function weltAuspacken(s) { var p = 0; if (s) { s.split(',').forEach(function (e) { var t = e.split('.'); p += parseInt(t[0], 36); welt[p] = parseInt(t[1], 36); geaendert[p] = welt[p]; }); tuerenSuchen(); } }
+function weltPacken() { var l = 0; return Object.keys(geaendert).map(Number).sort(function (a, b) { return a - b; }).map(function (p) { var s = (p - l).toString(36) + '.' + geaendert[p].toString(36) + (drehung[p] ? '.' + drehung[p] : ''); l = p; return s; }).join(','); }
+function weltAuspacken(s) { var p = 0; if (s) { s.split(',').forEach(function (e) { var t = e.split('.'); p += parseInt(t[0], 36); welt[p] = parseInt(t[1], 36); geaendert[p] = welt[p]; drehung[p] = +t[2] & 3; }); tuerenSuchen(); } }
 /* Neue Insel, neue Kassen: Dort bekommt man für seine Muscheln erst einmal den normalen Preis */
 function geldFrisch() { geld = { art: INSEL().geld || 'muschel', basis: 100, kassen: {}, stufe: 1, verlauf: [], glas: 0, buch: 0 }; INSEL().leute.forEach(function (k) { geld.kassen[k] = 14; }); geld.basis = geldmenge(); geld.verlauf = [[spiel.tag, brotPreis()]]; }
 function inselWechseln(n) {

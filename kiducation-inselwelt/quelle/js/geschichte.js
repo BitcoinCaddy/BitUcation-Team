@@ -46,7 +46,7 @@ function geschichteLos(neu) {
 function sprich(id) {
   var s = jetzt(), f = s && s.spricht && s.spricht[id], l = leuteFinden(id); schauZu(ich, l.px, l.pz); if (szene && gegner.length) { melde('Erst müssen die Gegner weg!', 'herz'); ton('nein'); return; } if (f) { f(); return; }
   var a = [], g = angebot(id), h; if (g) { a.push(['Tauschen', function () { tauschen(id); }, 'tausch']); } if (geldDa() && LADEN[id] && LADEN[id].verkauft.concat(LADEN[id].kauft).length) { a.push(['Einkaufen', function () { ladenZeigen(id); }, muenze()]); } if (DIENST[id] && spiel.insel === 2) { a.unshift(DIENST[id]()); }
-  h = bitteAntwort(id); if (h) { a.unshift(h); } a.push(['Erzähl mir etwas!', function () { erzaehl(id); }, 'sprechblase']); a.push(['Tschüss!', function () { }, 'hand']); frage(id, 'froh', istNacht() ? 'Huch, so spät noch unterwegs?' : (h = jeInsel([HALLO, HALLO2, HALLO3, HALLO4], id))[(spiel.tag + spiel.schritte) % h.length], a);
+  h = bitteAntwort(id); if (h) { a.unshift(h); } h = nebenAntwort(id); if (h) { a.unshift(h); } a.push(['Erzähl mir etwas!', function () { erzaehl(id); }, 'sprechblase']); a.push(['Tschüss!', function () { }, 'hand']); frage(id, 'froh', istNacht() ? 'Huch, so spät noch unterwegs?' : (h = jeInsel([HALLO, HALLO2, HALLO3, HALLO4], id))[(spiel.tag + spiel.schritte) % h.length], a);
 }
 /* Texte, die auf jeder Insel anders sind. Fehlt etwas, gilt der Text der ersten Insel */
 function jeInsel(l, id) { return l[spiel.insel][id] || l[0][id] || l[1][id] || l[3][id]; }

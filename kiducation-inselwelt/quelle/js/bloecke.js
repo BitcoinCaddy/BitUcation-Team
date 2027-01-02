@@ -320,4 +320,5 @@ modell('wortstein', 'Wortstein', [[3, 0, 5, 13, 11, 11, 'mondfels'], [2, 0, 4, 1
 modell('limostand', 'Limostand', [[0, 0, 1, 16, 12, 14, '', '#FFC93C'], [0, 12, 0, 16, 14, 16, '', '#FFFFFF'], [2, 14, 5, 5.500, 20, 8.500, '', '#FFD24D'], [2, 20, 5, 5.500, 21, 8.500, '', '#EAF7FB'], [9, 14, 4, 13, 18, 8, '', '#D9412F'], [2, 3, 14, 14, 9, 14.500, '', '#F58A1F']], { fest: 1, tun: 'limo' });
 modell('hundehuette', 'Krümels Hütte', [[1, 0, 2, 15, 9, 15, 'bretter'], [0, 9, 1, 16, 11, 16, 'dach_rot'], [2, 11, 1, 14, 13, 16, 'dach_rot'], [5, 13, 1, 11, 15, 16, 'dach_rot'], [5, 0, 14.500, 11, 7, 15.200, '', '#3A2A25']], { fest: 1 });
 modell('bodenluke', 'Landeplatz', [[0, 0, 0, 16, 1, 16, 'metall'], [2, 1, 2, 14, 1.300, 14, 'leuchte']], { licht: 9, schnell: 1 });
-
+/* Diese Möbel haben eine Vorderseite und lassen sich drehen. Wie herum sie stehen, merkt sich die Welt in drehung */
+['truhe', 'ofen', 'bettkopf', 'bettfuss', 'schild', 'bank', 'vogelscheuche', 'schuessel', 'stoffweiss', 'stoffrot', 'stoffsee', 'stoffgelb', 'stofflila'].forEach(function (id) { BLOCK[B[id]].dreht = 1; });

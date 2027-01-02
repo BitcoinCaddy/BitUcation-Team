@@ -136,8 +136,8 @@ function abbauen(x, y, z) {
   return true;
 }
 function blockWeg(x, y, z, d) {
-  setze(x, y, z, 0);
-  if (d.id === 'bettkopf') { if (hol(x, y, z + 1) === B.bettfuss) { setze(x, y, z + 1, 0); } } if (d.id === 'bettfuss') { if (hol(x, y, z - 1) === B.bettkopf) { setze(x, y, z - 1, 0); } }
+  var k = VORNE[drehung[platz(x, y, z)]]; setze(x, y, z, 0);
+  if (d.id === 'bettkopf') { if (hol(x + k[0], y, z + k[1]) === B.bettfuss) { setze(x + k[0], y, z + k[1], 0); } } if (d.id === 'bettfuss') { if (hol(x - k[0], y, z - k[1]) === B.bettkopf) { setze(x - k[0], y, z - k[1], 0); } }
   if (d.id === 'tuer') { if (hol(x, y + 1, z) === B.tueroben) { setze(x, y + 1, z, 0); } tuerenSuchen(); } if (d.id === 'tueroben') { if (hol(x, y - 1, z) === B.tuer) { setze(x, y - 1, z, 0); } tuerenSuchen(); }
   if (d.id === 'truhe') { truheLeeren(x, y, z); }
   /* Was darauf stand und nicht schweben kann */
@@ -148,6 +148,28 @@ function blockFarbe(d) { var t = d.s !== undefined ? d.s : d.kaesten ? d.kaesten
 function liegtHerum(d) { return !!d.nimm && !d.haengt && !!DING[d.nimm[0]]; }
 function ersetzbar(x, y, z) { var d = info(x, y, z); return d.leer || d.wasser || d.id === 'halme' || d.id === 'farn' || d.id === 'setzling'; }
 /* Einen Block aus dem Rucksack hinstellen */
+/* ---------- Möbel drehen ----------
+   Truhe, Ofen, Bank, Bett und ein paar andere haben eine Vorderseite. Beim Hinstellen schaut sie zum Kind. Danach dreht „Drehen“ sie um eine Vierteldrehung weiter.
+   VORNE: wohin die Vorderseite bei 0 bis 3 Vierteldrehungen zeigt. Beim Bett liegt in dieser Richtung das Fußende */
+var VORNE = [[0, 1], [1, 0], [0, -1], [-1, 0]], neuMoebel = null;
+function dreheAuf(x, y, z, r) { var p = platz(x, y, z); drehung[p] = r & 3; geaendert[p] = welt[p]; netzMerken(x - 1, x + 1, z - 1, z + 1); }
+function zuMir(x, z) { var a = ich.x - x, b = ich.z - z, v; if (!a && !b) { v = gedreht(0, 1); a = v[0]; b = v[1]; } return Math.abs(b) >= Math.abs(a) ? (b > 0 ? 0 : 2) : a > 0 ? 1 : 3; }
+function darfDrehen(x, y, z) { var d = info(x, y, z); return !!d.dreht && (endlos() || !gehoert(x, z)); }
+function bettFrei(x, y, z) { return x > 1 && z > 1 && x < W - 2 && z < T - 2 && ersetzbar(x, y, z) && !info(x, y, z).wasser && istFest(x, y - 1, z) && !(ich.x === x && ich.z === z) && (endlos() || !gehoert(x, z)) && !leute.some(function (l) { return l.x === x && l.z === z && Math.abs(l.y - y) < 2; }); }
+function moebelDrehen(x, y, z) {
+  var d = info(x, y, z), r = drehung[platz(x, y, z)], k = VORNE[r], i, n, f;
+  if (!darfDrehen(x, y, z) || arbeit) { return false; }
+  if (d.id === 'bettfuss') { x -= k[0]; z -= k[1]; d = info(x, y, z); if (d.id !== 'bettkopf') { return false; } }
+  if (d.id === 'bettkopf') { /* Das Kopfende bleibt stehen, das Fußende wandert ringsum an die nächste freie Stelle */
+    for (i = 1, f = null; i < 4 && !f; i++) { n = (r + i) & 3; if (bettFrei(x + VORNE[n][0], y, z + VORNE[n][1])) { f = [x + VORNE[n][0], z + VORNE[n][1]]; } }
+    if (!f) { melde('Zum Drehen ist hier kein Platz. Ein Bett braucht zwei freie Felder.', 'bett'); ton('nein'); return false; }
+    if (hol(x + k[0], y, z + k[1]) === B.bettfuss) { setze(x + k[0], y, z + k[1], 0); } setze(f[0], y, f[1], B.bettfuss); dreheAuf(x, y, z, n); dreheAuf(f[0], y, f[1], n);
+  } else { dreheAuf(x, y, z, r + 1); }
+  ton('setz'); schauZu(ich, x + 0.5, z + 0.5); funken(x + 0.5, y + 0.6, z + 0.5, '#FFF7E6', 4, 1); if (neuMoebel) { neuMoebel.t = zeit; } return true;
+}
+/* Gerade hingestellt: Ein paar Sekunden lang heißt der Knopf unten „Drehen“ */
+function moebelGesetzt(x, y, z) { neuMoebel = { x: x, y: y, z: z, t: zeit }; if (!D().drehhilfe) { D().drehhilfe = 1; melde('Steht es falsch herum? Dann tippe auf „Drehen“.', 'dreh'); } }
+function moebelNeu() { var m = neuMoebel; return m && zeit - m.t < 14 && zeit >= m.t && abstand(m.x, m.z) < 4 && darfDrehen(m.x, m.y, m.z) ? m : null; }
 /* Ein Bett braucht zwei Felder hintereinander. Passt es dort nicht, wo das Kind hintippt, rückt es an den nächsten freien Platz, am liebsten unter ein Dach */
 function bettGeht(x, y, z) {
   function frei(b) { return x > 1 && b > 1 && x < W - 2 && b < T - 2 && ersetzbar(x, y, b) && !info(x, y, b).wasser && istFest(x, y - 1, b) && !(ich.x === x && ich.z === b) && (endlos() || !gehoert(x, b)) && !leute.some(function (l) { return l.x === x && l.z === b && Math.abs(l.y - y) < 2; }); }
@@ -170,7 +192,7 @@ function hinsetzen(x, y, z, id) {
   for (i = 0; i < leute.length; i++) { e = leute[i]; if (e.x === x && e.z === z && (y === e.y || y === e.y + 1)) { melde('Da steht gerade ' + leuteName(e.id) + '. Warte kurz oder bau daneben.', 'sprechblase'); return false; } }
   if (hier && (y === ich.y || y === ich.y + 1)) { if (y !== ich.y || !d.fest || istFest(x, ich.y + 2, z) || istFest(x, ich.y + 1, z)) { melde('Da stehst du selbst. Geh einen Schritt zur Seite!', 'fuesse'); ton('nein'); return false; } hinstellen(ich, x, z, y + 1); }
   if (d.id === 'werkbank' && Math.abs(y - ich.y) > 1 && !endlos()) { melde('Da oben kommst du nicht an die Werkbank. Stell sie neben dich auf den Boden!', 'werkbank'); ton('nein'); return false; }
-  if (d.id === 'tuer') { if (!ersetzbar(x, y + 1, z)) { melde('Eine Tür braucht zwei Felder Platz nach oben.', 'haus'); return false; } setze(x, y, z, B.tuer); setze(x, y + 1, z, B.tueroben); tuerenSuchen(); } else if (d.id === 'bettkopf') { if (Math.abs(y - ich.y) > 1 && !endlos()) { melde('Da oben kommst du nicht ins Bett. Stell es neben dich auf den Boden!', 'bett'); return false; } if (ersetzbar(x, y, z + 1) && istFest(x, y - 1, z + 1) && !(ich.x === x && ich.z === z + 1)) { setze(x, y, z, B.bettkopf); setze(x, y, z + 1, B.bettfuss); } else if (ersetzbar(x, y, z - 1) && istFest(x, y - 1, z - 1) && !(ich.x === x && ich.z === z - 1)) { setze(x, y, z - 1, B.bettkopf); setze(x, y, z, B.bettfuss); } else { melde('Ein Bett braucht zwei freie Felder.', 'bett'); return false; } } else { setze(x, y, z, nr); }
+  if (d.id === 'tuer') { if (!ersetzbar(x, y + 1, z)) { melde('Eine Tür braucht zwei Felder Platz nach oben.', 'haus'); return false; } setze(x, y, z, B.tuer); setze(x, y + 1, z, B.tueroben); tuerenSuchen(); } else if (d.id === 'bettkopf') { if (Math.abs(y - ich.y) > 1 && !endlos()) { melde('Da oben kommst du nicht ins Bett. Stell es neben dich auf den Boden!', 'bett'); return false; } if (ersetzbar(x, y, z + 1) && istFest(x, y - 1, z + 1) && !(ich.x === x && ich.z === z + 1)) { setze(x, y, z, B.bettkopf); setze(x, y, z + 1, B.bettfuss); moebelGesetzt(x, y, z); } else if (ersetzbar(x, y, z - 1) && istFest(x, y - 1, z - 1) && !(ich.x === x && ich.z === z - 1)) { setze(x, y, z - 1, B.bettkopf); setze(x, y, z, B.bettfuss); moebelGesetzt(x, y, z - 1); } else if (bettFrei(x + 1, y, z)) { setze(x, y, z, B.bettkopf); setze(x + 1, y, z, B.bettfuss); dreheAuf(x, y, z, 1); dreheAuf(x + 1, y, z, 1); moebelGesetzt(x, y, z); } else if (bettFrei(x - 1, y, z)) { setze(x, y, z, B.bettkopf); setze(x - 1, y, z, B.bettfuss); dreheAuf(x, y, z, 3); dreheAuf(x - 1, y, z, 3); moebelGesetzt(x, y, z); } else { melde('Ein Bett braucht zwei freie Felder.', 'bett'); return false; } } else { setze(x, y, z, nr); if (d.dreht) { dreheAuf(x, y, z, zuMir(x, z)); moebelGesetzt(x, y, z); } }
   platzMachen(x, y, z); if (!endlos()) { gibWeg(id, 1); } spiel.gesetzt++; ton('setz'); schauZu(ich, x + 0.5, z + 0.5); funken(x + 0.5, y + 0.1, z + 0.5, '#FFF7E6', 4, 1); arbeite('baut', 0.14, function () { }); passiert('setzt', id, 1, x, y, z); return true;
 }
 
@@ -178,6 +200,10 @@ function hinsetzen(x, y, z, id) {
 var LICHTPLAN = [[0, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0], [5, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0], [6.5, [0.46, 0.44, 0.54], [0.44, 0.30, 0.20], 0.6], [8, [0.56, 0.60, 0.70], [0.44, 0.39, 0.27], 1], [17.5, [0.56, 0.60, 0.70], [0.44, 0.39, 0.27], 1], [19.5, [0.49, 0.45, 0.56], [0.47, 0.29, 0.17], 0.6], [21, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0], [24, [0.17, 0.21, 0.38], [0.05, 0.07, 0.13], 0]];
 var wetter = { sturm: 0, ziel: 0, blitz: 0 };
 function istNacht() { return spiel.uhr >= 20.5 || spiel.uhr < 5.5; }
+/* Die Stunde davor: Die Sonne steht tief, oben wird die Uhr orange und Zwick sagt Bescheid */
+var ABEND = 19;
+function istAbend() { return spiel.uhr >= ABEND && spiel.uhr < 20.5; }
+function abendMelden() { var d = D(); if (d.abendTag === spiel.tag || !istAbend() || (!spiel.frei && spiel.kapitel < 2)) { return; } d.abendTag = spiel.tag; ton('glocke'); melde(kaempft() ? 'Die Sonne geht unter. Bald ist es Nacht, dann kommen Gegner! Such dir Licht oder geh in dein Haus.' : 'Die Sonne geht unter. Bald ist es Nacht.', 'abend'); }
 function lichtTick() {
   var i = 0, a, b, t, k, w = wetter.sturm; while (i < LICHTPLAN.length - 2 && LICHTPLAN[i + 1][0] <= spiel.uhr) { i++; } a = LICHTPLAN[i]; b = LICHTPLAN[i + 1]; t = klemme((spiel.uhr - a[0]) / (b[0] - a[0]), 0, 1);
   for (k = 0; k < 3; k++) { licht.grund[k] = mitte(mitte(a[1][k], b[1][k], t), [0.25, 0.31, 0.44][k], w * 0.85) + wetter.blitz * 0.8; licht.sonne[k] = mitte(a[2][k], b[2][k], t) * (1 - w); }
@@ -187,6 +213,7 @@ function lichtTick() {
 }
 function uhrTick(dt) {
   if (spiel.uhrSteht) { return; } spiel.uhr += dt / 20;                  /* eine Stunde dauert 20 Sekunden */
+  if (istAbend()) { abendMelden(); }
   if (spiel.uhr >= 24) { spiel.uhr -= 24; spiel.nachMitternacht = true; }
   if (spiel.nachMitternacht && spiel.uhr >= 6) { spiel.nachMitternacht = false; neuerTag(); }
 }
