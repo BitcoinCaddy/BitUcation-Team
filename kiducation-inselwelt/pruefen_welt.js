@@ -1094,7 +1094,7 @@ async function vorschau() {
 /* ---------- weglegen: Was man aus dem Rucksack weglegt, liegt einen Tag lang als Bündel am Boden ---------- */
 async function weglegen() {
   let n = 0; const soll = (gut, t) => { n++; if (!gut) { melde('Weglegen: ' + t); } }, zu2 = 'while(redeOffen){redeOffen.antworten[0][1]()}fensterZu(true);1', takt = (s) => `for(var q=0;q<${Math.round(s * 20)};q++){simuliere(0.05)}`;
-  const lage = "JSON.stringify({holz:habe('holz'),apfel:habe('apfel'),alt:(tasche.apfel||[]).map(function(q){return q[1]}),liegt:spiel.liegt,inhalt:spiel.liegt.map(function(e){return truhen[platz(e[0],e[1],e[2])]||null}),block:spiel.liegt.map(function(e){return info(e[0],e[1],e[2]).id}),truhen:Object.keys(truhen).length,uhr:+spiel.uhr.toFixed(2),tag:spiel.tag})";
+  const lage = "JSON.stringify({holz:habe('holz'),apfel:habe('apfel'),alt:(tasche.apfel||[]).map(function(q){return q[0]+'x'+q[1]}),liegt:spiel.liegt,inhalt:spiel.liegt.map(function(e){return truhen[platz(e[0],e[1],e[2])]||null}),block:spiel.liegt.map(function(e){return info(e[0],e[1],e[2]).id}),truhen:Object.keys(truhen).length,uhr:+spiel.uhr.toFixed(2),tag:spiel.tag})";
   await Promise.all([[390, 844, 'g'], [320, 568, 'k'], [1100, 760, 'e']].map(async ([b, h, s]) => {
     const p = await seite(b, h, { finger: b < 1000 }), wo = b + 'x' + h + ' ' + s + ': ', L = async () => JSON.parse(await ev(p, lage));
     await p.click('text=Freies Spiel'); await p.click('.w-frei-2'); await p.click('.w-alter-' + s); await p.click('text=Los geht'); await ev(p, zu2);
@@ -1116,7 +1116,7 @@ async function weglegen() {
     await p.click('.w-tun'); await ev(p, `${takt(0.5)}1`); l = await L(); soll(l.holz === 5 && !l.liegt.length && l.truhen === t0 && await ev(p, `hol(${ort})`) === 0, wo + '„Nehmen“ gibt nicht alles zurück oder lässt etwas liegen: ' + JSON.stringify(l));
     /* Essen wird am Boden nicht frischer: Der alte Apfel ist nach dem Aufheben immer noch der alte */
     await ev(p, "weglegen('apfel',1);1"); l = await L(); soll(l.apfel === 2 && l.liegt.length === 1 && l.liegt[0].length === 5 && l.liegt[0][4].apfel === tag - 1, wo + 'Beim Weglegen merkt sich das Bündel nicht, wie alt der Apfel ist: ' + JSON.stringify(l));
-    await ev(p, `aufheben(${l.liegt[0].slice(0, 3)});1`); l = await L(); soll(l.apfel === 3 && l.alt.join() === (tag - 1) + ',' + tag && !l.liegt.length, wo + 'Ein weggelegter Apfel ist nach dem Aufheben frischer als vorher: ' + JSON.stringify(l));
+    await ev(p, `aufheben(${l.liegt[0].slice(0, 3)});1`); l = await L(); soll(l.apfel === 3 && l.alt.join() === '2x' + (tag - 1) + ',1x' + tag && !l.liegt.length, wo + 'Ein weggelegter Apfel ist nach dem Aufheben frischer als vorher: ' + JSON.stringify(l));
     /* Ein Tag mit laufender Uhr, über Mitternacht und den neuen Morgen hinweg: Kurz vorher liegt es noch da, kurz danach ist es weg und das Spiel sagt es */
     await ev(p, `spiel.uhr=18;weglegen('holz',2);ui.meldungen.innerHTML='';spiel.uhrSteht=false;1`); if (b === 390) { for (let i = 0; i < 8; i++) { await ev(p, `${takt(2.95 * 20)}1`); } } else { await ev(p, `${takt(5.9 * 20)}spiel.uhr=${23.9 + 5.9 - 24};spiel.nachMitternacht=true;${takt(5.9 * 20)}spiel.uhr=${5.8 + 5.9};${takt(5.9 * 20)}1`); } l = await L();
     soll(l.liegt.length === 1 && l.block[0] === 'buendel' && l.tag === tag + 1 && l.uhr > 17.4 && l.uhr < 17.8, wo + 'Nach 23 Stunden und 36 Minuten ist das Bündel schon weg oder die Uhr stimmt nicht: ' + JSON.stringify(l));
