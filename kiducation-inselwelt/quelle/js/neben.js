@@ -6,7 +6,7 @@
    Münzen, denen heimlich Silber fehlt, und Schulden, die andere später bezahlen. Beide Bücher haben eine klare Meinung. Deshalb stehen hier auch die Einwände. */
 var NEBEN = [
   { id: 'fisch', insel: 0, wer: 'tarik', ab: 3, titel: 'Die Fischwette', frage: 'Was ist das für eine Wette?', bild: 'netz', ruf: 'Tarik hat eine Wette für dich. Du findest ihn am Steg.', lohn: 4, los: fischwette,
-    merke: ['Erst sparen, dann bauen, dann ernten', 'Wer alles sofort aufisst, fängt jeden Tag von vorn an. Wer etwas aufhebt, kann sich Werkzeug bauen. Damit geht es später viel schneller.', 'Mit der Hand gab es einen Fisch am Tag, mit der Angel drei und mit dem Netz zehn. Dafür musstest du erst verzichten und von deinem Vorrat leben. Werkzeug, das dir morgen hilft, heißt Kapital.'],
+    merke: ['Erst sparen, dann bauen, dann ernten', 'Wer alles sofort aufisst, fängt jeden Tag von vorn an. Wer etwas aufhebt, kann sich Werkzeug bauen. Damit geht es später viel schneller.', 'Mit den Händen gab es einen Fisch am Tag. Jedes Werkzeug fing doppelt so viel wie das davor. Dafür musstest du erst verzichten und Zeit ins Bauen stecken. Werkzeug, das dir morgen hilft, heißt Kapital.'],
     mehr: 'Die Geschichte vom Fischer steht so ähnlich im Buch „Der Bitcoin-Standard“. Dass Kapital durch Verzicht entsteht, sehen fast alle Ökonomen so. Das Buch folgert daraus: Nur Geld, das seinen Wert behält, belohnt das Sparen. Hier gibt es Einwände. Sparen kann nur, wer mehr hat, als er zum Leben braucht. Klunker konnte keinen Tag aussetzen, weil abends nie ein Fisch übrig war. Aus dieser Falle hilft oft erst ein Kredit oder ein Nachbar, der einen Fisch abgibt. Und sparen alle gleichzeitig, fehlen den Händlern die Kunden. Wie gern jemand wartet, nennen Fachleute übrigens Zeitpräferenz.' },
   { id: 'waage', insel: 1, wer: 'lin', ab: 9, titel: 'Die leichten Münzen', frage: 'Was sind das für Münzen?', bild: 'waage', ruf: 'Lin hat alte Münzen gefunden. Mit einer stimmt etwas nicht. Besuch sie an ihrem Zelt!', lohn: 5, los: muenzwaage,
     merke: ['Wenn Geld heimlich leichter wird', 'Fehlt einer Münze Silber, ist sie weniger wert. Wer das merkt, gibt sie schnell weiter und behält die guten. Darum haben Münzen Rillen am Rand.', 'Wer Münzen Silber wegnimmt, macht aus wenig Metall mehr Geld. Gewonnen hat nur der Betrüger. Alle anderen bekommen für ihre Münzen weniger. Die guten Münzen verschwinden, weil jeder sie behält.'],
@@ -44,48 +44,89 @@ function nebenListe() {
 }
 
 /* ---------- Muschelinsel: Die Fischwette ----------
-   Mit der Hand gibt es einen Fisch am Tag, und den isst man abends auf. Wer einen Tag hungert, hat danach eine Angel. Wer vom Vorrat lebt, kann ein Netz knüpfen.
-   tage: so lange läuft die Wette, ziel: so viele Fische müssen am Ende im Korb liegen, netz: Es gibt auch das Netz */
-var FISCH = { k: { tage: 5, ziel: 6, netz: 0 }, g: { tage: 7, ziel: 12, netz: 1 }, e: { tage: 7, ziel: 15, netz: 1 } };
+   Man fischt selbst und tippt dafür ins Wasser. Ein Tag hat sechs Stunden und jedes Tippen kostet zwei. Das sind drei Züge am Tag: fischen oder am nächsten Werkzeug bauen.
+   Mit den Händen sitzt erst jeder dritte Griff, das ist ein Fisch am Tag. Jedes Werkzeug braucht zwei Züge und fängt doppelt so viel wie das davor.
+   Abends isst man einen Fisch. Wer hungrig aufwacht, muss erst fischen, bevor er weiterbauen darf. So kommt von selbst heraus, was im Buch steht:
+   erst verzichten, dann vom Vorrat leben, dann immer größeres Werkzeug.
+   zuege: so viele Züge hat ein Tag, bau: so viele Züge braucht ein Werkzeug. tage: so lange läuft die Wette, ziel: so viele Fische müssen am Ende im Korb liegen,
+   zeug: die Werkzeuge der Reihe nach. FISCHZEUG: Name, Bild und Knopf zum Bauen.
+   Durchgerechnet mit allen Wegen: Mit den Händen bleibt der Korb leer. Wer am ersten Tag nur ausprobiert und danach baut, gewinnt trotzdem.
+   Bei 10 bis 14 reicht auch der zweite Tag noch, ab 15 braucht man Netz oder Boot. Wer nur abends baut, verliert. Das Beste sind 40, 148 und 148 Fische */
+var FISCHZEUG = { hand: ['Hände', 'hand', ''], speer: ['Speer', 'speer', 'Speer schnitzen'], angel: ['Angel', 'angel', 'Angel bauen'], grossangel: ['Große Angel', 'grossangel', 'Große Angel bauen'], netz: ['Netz', 'netz', 'Netz knüpfen'], boot: ['Boot', 'boot', 'Boot bauen'] };
+var FISCH = { zuege: 3, bau: 2, k: { tage: 6, ziel: 12, zeug: ['hand', 'speer', 'angel', 'netz'] }, g: { tage: 7, ziel: 50, zeug: ['hand', 'speer', 'angel', 'grossangel', 'netz', 'boot'] }, e: { tage: 7, ziel: 90, zeug: ['hand', 'speer', 'angel', 'grossangel', 'netz', 'boot'] } };
+/* Plätze für die Fische im Wasser, in Prozent von Breite und Höhe. Unten in der Ecke liegt das Werkzeug, dort schwimmt keiner */
+var FISCHPLATZ = [[14, 20], [32, 14], [50, 22], [68, 15], [86, 21], [23, 44], [41, 48], [59, 42], [77, 48], [92, 56], [38, 72], [56, 68], [74, 74], [90, 84], [48, 88], [66, 90]];
 var FISCHWORT = {
-  los: 'Jeden Tag darfst du eins tun. Abends isst du einen Fisch. Am Ende zählt, was im Korb liegt.', hand: 'Ein Fisch gefangen, ein Fisch gegessen. Genau wie ich!', angelbau: 'Heute gab es nichts zu essen und dein Magen knurrt. Aber die Angel ist fertig!',
-  angel: 'Drei Fische an einem Tag! Einen isst du, zwei bleiben übrig.', vorrat: 'Ein Netz knüpfen dauert zwei Tage. Dafür brauchst du zwei Fische im Korb, sonst hast du nichts zu essen.', spaet: 'Für ein Netz reicht die Zeit nicht mehr.', netzbau: 'Zwei Tage hast du geknüpft und von deinem Vorrat gelebt. Jetzt hast du ein Netz!',
-  netz: 'Zehn Fische auf einen Streich! So viele fängt Klunker in einer ganzen Woche nicht.', sieg: 'Was? So viele Fische? Und ich stand jeden Tag im kalten Wasser!', knapp: 'Das reicht noch nicht. Versuch es noch einmal und bau dein Werkzeug früher!', knappNetz: 'Das reicht noch nicht. Mit einem Netz fängst du viel mehr. Fang früh damit an!'
+  los: 'Tippe ins Wasser und fang Fische! Abends isst du einen davon.', weg1: 'Entwischt! Mit den Händen ist das gar nicht so leicht.', weg2: 'Wieder weg! Beim dritten Griff klappt es.', hand: 'Ein Fisch! Dafür stehe ich auch den ganzen Tag im Wasser.',
+  bau: 'Gut so! Solange du baust, fängst du aber nichts.', speer: 'Der Speer ist fertig! Damit triffst du bei jedem Wurf.', angel: 'Die Angel ist fertig! Sie fängt doppelt so viel wie der Speer.', grossangel: 'Die große Angel ist fertig! Sie hat gleich mehrere Haken.', netz: 'Das Netz ist fertig! Jetzt holst du ganze Schwärme heraus.', boot: 'Das Boot ist fertig! Weit draußen sind die Schwärme am größten.',
+  morgen: 'Guten Morgen! Du bist satt. Fischen oder bauen?', wieklunker: 'Ein Fisch gefangen, ein Fisch gegessen. Genau wie ich!', hungrig: 'Dein Magen knurrt. Fang erst einen Fisch, dann kannst du bauen!', wieder: 'Das reicht für heute Abend. Jetzt kannst du weiterbauen.', spaet: 'Dafür reicht die Zeit nicht mehr. Fisch lieber!',
+  sieg: 'Was? So viele Fische? Und ich stand jeden Tag im kalten Wasser!', knappHand: 'Mit den Händen bleibt nie etwas übrig. Bau dir zuerst einen Speer!', knappWenig: 'Das reicht noch nicht. Jedes Werkzeug fängt doppelt so viel. Bau weiter!', knapp: 'Das reicht noch nicht. Versuch es noch einmal und bau dein Werkzeug früher!'
 };
-var FISCHWAHL = { hand: ['Mit der Hand: ein Fisch', 'hand'], angelbau: ['Angel bauen: heute kein Fisch', 'hammer'], angel: ['Angeln: drei Fische', 'angel'], netzbau: ['Netz knüpfen: zwei Tage kein Fisch', 'hammer'], netz: ['Mit dem Netz: zehn Fische', 'netz'] };
 function fischwette(erst) {
-  rede(erst ? [['tarik', 'froh', 'Käpt’n Klunker fängt seine Fische mit der Hand. Jeden Morgen steht er bis zum Bauch im Wasser.'], ['tarik', 'denkt', 'Einen ganzen Tag braucht er für einen einzigen Fisch. Abends isst er ihn auf. Am nächsten Morgen fängt er von vorn an.'], ['tarik', 'froh', 'Ich habe ihm geraten: Bau dir eine Angel! Da hat er nur gelacht. Dafür hat er keine Zeit, sagt er. Sonst bleibt abends der Teller leer.'], ['tarik', 'zeigt', 'Jetzt haben wir gewettet: Wer hat nach ein paar Tagen mehr Fische im Korb? Hilfst du mir?', 'Ich warne dich: Erst einmal knurrt dir der Magen.']] : [['tarik', 'froh', 'Noch ein Versuch? Dann los!']], fischSpiel);
+  rede(erst ? [['tarik', 'froh', 'Käpt’n Klunker fängt seine Fische mit der Hand. Jeden Morgen steht er bis zum Bauch im Wasser.'], ['tarik', 'denkt', 'Einen ganzen Tag braucht er für einen einzigen Fisch. Abends isst er ihn auf. Am nächsten Morgen fängt er von vorn an.'], ['tarik', 'froh', 'Ich habe ihm geraten: Bau dir einen Speer! Da hat er nur gelacht. Dafür hat er keine Zeit, sagt er. Sonst bleibt abends der Teller leer.'], ['tarik', 'zeigt', 'Jetzt haben wir gewettet: Wer hat nach ein paar Tagen mehr Fische im Korb? Hilfst du mir?', 'Ich warne dich: Erst einmal knurrt dir der Magen.']] : [['tarik', 'froh', 'Noch ein Versuch? Dann los!']], fischSpiel);
 }
 function fischSpiel() {
-  var R = nachStufe(FISCH), inhalt = el('div.w-neben'), tag, korb, werk, hungrig, lauf, ende, wer, laune, text;
-  function neu() { tag = 0; korb = 0; werk = 0; hungrig = false; lauf = []; ende = 0; wer = 'tarik'; laune = 'froh'; text = FISCHWORT.los; }
-  function abend(was, fang) { korb += fang; hungrig = korb < 1; if (!hungrig) { korb--; } lauf.push([was, fang, hungrig]); tag++; }
+  var R = nachStufe(FISCH), inhalt = el('div.w-neben.w-fischen'), tag, zug, korb, stufe, bau, hungrig, griff, abend, ende, wer, laune, text, fische, zeichen;
   function sag(w, l, t) { wer = w; laune = l; text = t; }
-  function tun(was) {
-    if (ende) { return; }
-    if (was === 'hand') { abend('hand', 1); sag('klunker', 'frech', FISCHWORT.hand); ton('platsch'); }
-    else if (was === 'angelbau') { abend('hammer', 0); werk = 1; sag('tarik', 'denkt', FISCHWORT.angelbau); ton('holz'); }
-    else if (was === 'angel') { abend('angel', 3); sag('tarik', 'froh', FISCHWORT.angel); ton('platsch'); }
-    else if (was === 'netzbau') { if (tag > R.tage - 2) { sag('tarik', 'denkt', FISCHWORT.spaet); ton('nein'); male(); return; } if (korb < 2) { sag('tarik', 'denkt', FISCHWORT.vorrat); ton('nein'); male(); return; } abend('hammer', 0); abend('hammer', 0); werk = 2; sag('tarik', 'strahlt', FISCHWORT.netzbau); ton('holz'); }
-    else { abend('netz', 10); sag('tarik', 'strahlt', FISCHWORT.netz); ton('platsch'); }
-    if (tag >= R.tage) { ende = korb >= R.ziel ? 1 : 2; if (ende === 1) { ton('fest'); sag('klunker', 'staunt', FISCHWORT.sieg); } else { sag('tarik', 'denkt', R.netz && werk < 2 ? FISCHWORT.knappNetz : FISCHWORT.knapp); } }
-    male();
+  function fang() { return stufe ? 1 << (stufe - 1) : 1; }
+  function anzahl() { return R.zeug[stufe] === 'boot' ? 7 : 5; }
+  /* Fische nachsetzen, bis wieder genug schwimmen. Wo gerade einer herausgezogen wird, taucht kein neuer auf */
+  function setzen() { var l; while (fische.filter(function (f) { return !f.raus; }).length < anzahl()) { l = FISCHPLATZ.filter(function (p) { return !fische.some(function (f) { return f.p === p; }); }); if (!l.length) { return; } fische.push({ p: l[Math.floor(Math.random() * l.length)], k: Math.random() < 0.5, neu: 1 }); } }
+  function aufraeumen() { fische = fische.filter(function (f) { return !f.raus; }); fische.forEach(function (f) { f.neu = 0; f.weg = 0; }); zeichen = null; }
+  function neu() { tag = 0; zug = 0; korb = 0; stufe = 0; bau = 0; hungrig = false; griff = 0; abend = false; ende = 0; fische = []; setzen(); aufraeumen(); sag('tarik', 'froh', FISCHWORT.los); }
+  function nachZug() { if (zug >= FISCH.zuege) { abend = true; } male(); }
+  /* Ins Wasser getippt: Der nächste Fisch ist gemeint. Mit Werkzeug kommen so viele heraus, wie es fängt */
+  function fischen(e) {
+    var r, x = 50, y = 50, n, nah, knurrt = hungrig && korb < 1;
+    if (ende || abend) { return; } aufraeumen();
+    if (e && (e.clientX || e.clientY)) { r = e.currentTarget.lastChild.getBoundingClientRect(); if (r.width && r.height) { x = Math.max(12, Math.min(88, (e.clientX - r.left) / r.width * 100)); y = Math.max(30, Math.min(90, (e.clientY - r.top) / r.height * 100)); } }
+    nah = fische.slice().sort(function (a, b) { return Math.pow(a.p[0] - x, 2) + Math.pow(a.p[1] - y, 2) - Math.pow(b.p[0] - x, 2) - Math.pow(b.p[1] - y, 2); }); ton('platsch'); zug++;
+    if (!stufe && ++griff < 3) { nah[0].weg = 1; zeichen = [x, y, 'Entwischt!', 1]; sag('klunker', 'frech', griff === 1 ? FISCHWORT.weg1 : FISCHWORT.weg2); nachZug(); return; }
+    n = fang(); griff = 0; korb += n; nah.slice(0, Math.min(n, 5)).forEach(function (f) { f.raus = 1; }); zeichen = [x, y, '+' + n, 0]; setzen();
+    if (knurrt && R.zeug[stufe + 1]) { sag('tarik', 'froh', FISCHWORT.wieder); } else if (!stufe) { sag('klunker', 'froh', FISCHWORT.hand); }
+    nachZug();
+  }
+  /* Am nächsten Werkzeug bauen. Hungrig geht das nicht, und kurz vor Schluss lohnt es sich nicht mehr */
+  function bauen() {
+    var rest = FISCH.zuege - zug + (R.tage - tag - 1) * FISCH.zuege;
+    if (ende || abend || !R.zeug[stufe + 1]) { return; } aufraeumen();
+    if (hungrig && korb < 1) { sag('tarik', 'denkt', FISCHWORT.hungrig); ton('nein'); male(); return; }
+    if (FISCH.bau - bau >= rest) { sag('tarik', 'denkt', FISCHWORT.spaet); ton('nein'); male(); return; }
+    ton('holz'); bau++; zug++;
+    if (bau >= FISCH.bau) { bau = 0; stufe++; sag('tarik', 'strahlt', FISCHWORT[R.zeug[stufe]]); setzen(); } else { sag('tarik', 'froh', FISCHWORT.bau); }
+    nachZug();
+  }
+  /* Abend: ein Fisch wird gegessen. Nach dem letzten Tag wird gezählt */
+  function nacht() {
+    var satt = korb > 0; aufraeumen(); if (satt) { korb--; } hungrig = !satt;
+    if (tag >= R.tage - 1) { ende = korb >= R.ziel ? 1 : 2; if (ende === 1) { ton('fest'); sag('klunker', 'staunt', FISCHWORT.sieg); } else { sag('tarik', 'denkt', !stufe ? FISCHWORT.knappHand : R.zeug[stufe + 1] ? FISCHWORT.knappWenig : FISCHWORT.knapp); } male(); return; }
+    tag++; zug = 0; abend = false; if (hungrig) { sag('tarik', 'denkt', FISCHWORT.hungrig); } else if (!stufe && !korb) { sag('klunker', 'frech', FISCHWORT.wieklunker); } else { sag('tarik', 'froh', FISCHWORT.morgen); } male();
   }
   function male() {
-    var i, l = [], wahl = werk === 0 ? ['hand', 'angelbau'] : werk === 1 ? (R.netz ? ['angel', 'netzbau'] : ['angel']) : ['netz'];
+    var zeug = R.zeug, naechst = zeug[stufe + 1], dunkel = abend || ende, kinder = [], sonnen = [], unten, b, i;
     leer(inhalt); inhalt.appendChild(kopfzeile(wer, laune, text, ende === 1));
-    for (i = 0; i < R.tage; i++) { l.push(el('div.w-fischtag' + (i < lauf.length ? '.w-war' + (lauf[i][2] ? '.w-hunger' : '') : i === tag && !ende ? '.w-heute' : ''), {}, [el('small', {}, [el('span.w-tagwort', {}, 'Tag '), String(i + 1)]), i < lauf.length ? bildEl(lauf[i][0]) : el('span.w-bild'), el('b', {}, i < lauf.length ? (lauf[i][1] ? '+' + lauf[i][1] : '0') : '')])); }
-    inhalt.appendChild(el('div.w-fischtage', { style: 'grid-template-columns:repeat(' + R.tage + ',1fr)', 'aria-label': 'Tag ' + Math.min(tag + 1, R.tage) + ' von ' + R.tage }, l));
+    inhalt.appendChild(el('div.w-buchtkopf', {}, [el('b', {}, 'Tag ' + (tag + 1) + ' von ' + R.tage), el('small', {}, dunkel ? 'Abend' : 'noch ' + (FISCH.zuege - zug) * 2 + ' Stunden'), el('small.w-fangregel', {}, stufe ? FISCHZEUG[zeug[stufe]][0] + ': ' + fang() + (fang() === 1 ? ' Fisch' : ' Fische') + ' je Wurf' : 'Hände: Erst der dritte Griff sitzt')]));
+    for (i = 0; i < FISCH.zuege; i++) { sonnen.push(el('i' + (i < FISCH.zuege - zug ? '.w-an' : ''))); }
+    fische.forEach(function (f) { kinder.push(el('span.w-schwimmer' + (f.raus ? '.w-raus' : f.weg ? '.w-flieht' : f.neu ? '.w-frisch' : '') + (f.k ? '.w-kehrt' : ''), { style: 'left:' + f.p[0] + '%;top:' + f.p[1] + '%' }, bildEl('fisch'))); });
+    if (zeug[stufe] === 'boot') { kinder.push(el('span.w-kahn', {}, bildEl('boot'))); }
+    kinder.push(el('span.w-geraet' + (zeichen ? '.w-zuckt' : ''), {}, bildEl(FISCHZEUG[zeug[stufe]][1])));
+    if (zeichen) { kinder.push(el('b.w-fangzahl' + (zeichen[3] ? '.w-daneben' : ''), { style: 'left:' + zeichen[0] + '%;top:' + zeichen[1] + '%' }, zeichen[2])); }
+    inhalt.appendChild(el('button.w-bucht' + (dunkel ? '.w-abend' : ''), { type: 'button', 'aria-label': 'Ins Wasser tippen und fischen', disabled: !!dunkel, klick: fischen }, [el('span.w-himmel', {}, dunkel ? bildEl('mond') : sonnen), el('span.w-wasser', {}, kinder)]));
     inhalt.appendChild(el('div.w-koerbe', {}, [el('div.w-korb' + (korb >= R.ziel ? '.w-voll' : ''), { 'aria-label': 'Dein Korb: ' + korb + ' von ' + R.ziel }, [el('span.w-kopf', { html: meinGesicht(hungrig ? 'traurig' : 'froh') }), bildEl('fisch'), el('b', {}, String(korb)), el('small', {}, 'von ' + R.ziel)]), el('div.w-korb', { 'aria-label': 'Klunkers Korb: 0' }, [el('span.w-kopf', { html: gesicht('klunker', 'frech') }), bildEl('fisch'), el('b', {}, '0')])]));
-    if (ende === 1) { inhalt.appendChild(knopf('Wette gewonnen!', function () { fensterZu(true); fischEnde(korb); }, 'haupt')); return; }
-    if (ende === 2) { inhalt.appendChild(el('div.w-reihe', {}, [knopf('Noch einmal', function () { neu(); male(); }, 'haupt'), knopf('Später', function () { fensterZu(); }, 'hell')])); return; }
-    inhalt.appendChild(el('div.w-antworten.w-wahl', {}, wahl.map(function (w) { return knopf(FISCHWAHL[w][0], function () { tun(w); }, 'hell', FISCHWAHL[w][1]); })));
+    inhalt.appendChild(el('div.w-zeugreihe', { role: 'img', 'aria-label': 'Dein Werkzeug: ' + FISCHZEUG[zeug[stufe]][0] }, zeug.map(function (z, n) { return el('span.w-zeug' + (n === stufe ? '.w-jetzt' : n < stufe ? '.w-alt' : n === stufe + 1 ? '.w-dran' : ''), {}, [bildEl(FISCHZEUG[z][1]), el('small', {}, n ? '+' + (1 << (n - 1)) : '')]); })));
+    /* Der Platz für den Knopf ist immer gleich hoch, damit beim Tippen nichts verrutscht */
+    unten = el('div.w-fischknopf'); inhalt.appendChild(unten);
+    if (ende === 1) { unten.appendChild(knopf('Wette gewonnen!', function () { fensterZu(true); fischEnde(zeug.indexOf('netz') <= stufe); }, 'haupt')); }
+    else if (ende === 2) { unten.appendChild(el('div.w-reihe', {}, [knopf('Noch einmal', function () { neu(); male(); }, 'haupt'), knopf('Später', function () { fensterZu(); }, 'hell')])); }
+    else if (abend) { unten.appendChild(knopf(tag >= R.tage - 1 ? 'Fische zählen' : 'Schlafen gehen', nacht, 'haupt', 'mond')); }
+    else if (naechst) { b = knopf(FISCHZEUG[naechst][2], bauen, 'hell', 'hammer'); if (hungrig && korb < 1) { b.classList.add('w-zu'); } b.appendChild(el('span.w-bauschritte', { 'aria-hidden': 'true' }, [el('i' + (bau ? '.w-an' : '')), el('i')])); unten.appendChild(el('div.w-antworten.w-wahl', {}, [b])); }
+    else { unten.appendChild(el('small', {}, 'Mehr Werkzeug gibt es nicht. Jetzt wird gefischt!')); }
   }
   neu(); male(); fenster('Die Fischwette', [inhalt]);
 }
-function fischEnde(korb) {
+function fischEnde(mitNetz) {
   var neu = !habe('angel');
-  rede([['tarik', 'strahlt', 'Gewonnen! In Klunkers Korb liegt kein einziger Fisch. Satt war er trotzdem jeden Abend, das muss man ihm lassen.'], ['tarik', 'froh', 'Du hast einen Tag gehungert und dir dafür eine Angel gebaut. Danach ging alles leichter.', 'Solches Werkzeug nennt man Kapital. Es entsteht, wenn jemand heute auf etwas verzichtet.'], korb >= 20 ? ['tarik', 'strahlt', 'Und dein Netz hat sich richtig gelohnt. So viele Fische hatte hier noch keiner!'] : null, ['tarik', 'zeigt', 'Hier sind vier Muscheln für dich. Die hast du dir verdient!'], neu ? ['tarik', 'froh', 'Und meine alte Angel schenke ich dir. Stell dich an tiefes Wasser und tippe auf „Angeln“.'] : null], function () { if (neu) { nimmAuf('angel', 1); plus('angel', 1); } nebenGeschafft('fisch'); });
+  rede([['tarik', 'strahlt', 'Gewonnen! In Klunkers Korb liegt kein einziger Fisch. Satt war er trotzdem jeden Abend, das muss man ihm lassen.'], ['tarik', 'froh', 'Du hast erst verzichtet und dir Werkzeug gebaut. Danach ging alles leichter.', 'Solches Werkzeug nennt man Kapital. Es entsteht, wenn jemand heute auf etwas verzichtet.'], mitNetz ? ['tarik', 'strahlt', 'Und dein Netz hat sich richtig gelohnt. So viele Fische hatte hier noch keiner!'] : null, ['tarik', 'zeigt', 'Hier sind vier Muscheln für dich. Die hast du dir verdient!'], neu ? ['tarik', 'froh', 'Und meine alte Angel schenke ich dir. Stell dich an tiefes Wasser und tippe auf „Angeln“.'] : null], function () { if (neu) { nimmAuf('angel', 1); plus('angel', 1); } nebenGeschafft('fisch'); });
 }
 
 /* ---------- Papageieninsel: Die leichten Münzen ----------
