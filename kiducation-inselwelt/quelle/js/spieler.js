@@ -168,7 +168,7 @@ function moebelDrehen(x, y, z) {
   ton('setz'); schauZu(ich, x + 0.5, z + 0.5); funken(x + 0.5, y + 0.6, z + 0.5, '#FFF7E6', 4, 1); if (neuMoebel) { neuMoebel.t = zeit; } return true;
 }
 /* Gerade hingestellt: Ein paar Sekunden lang heißt der Knopf unten „Drehen“ */
-function moebelGesetzt(x, y, z) { neuMoebel = { x: x, y: y, z: z, t: zeit }; if (!D().drehhilfe) { D().drehhilfe = 1; melde('Steht es falsch herum? Dann tippe auf „Drehen“.', 'dreh'); } }
+function moebelGesetzt(x, y, z) { neuMoebel = { x: x, y: y, z: z, t: zeit }; if (!D().drehhilfe) { D().drehhilfe = 1; melde('Steht es falsch herum? Dann tippe auf „Drehen“.', 'hammer'); } }
 function moebelNeu() { var m = neuMoebel; return m && zeit - m.t < 14 && zeit >= m.t && abstand(m.x, m.z) < 4 && darfDrehen(m.x, m.y, m.z) ? m : null; }
 /* Ein Bett braucht zwei Felder hintereinander. Passt es dort nicht, wo das Kind hintippt, rückt es an den nächsten freien Platz, am liebsten unter ein Dach */
 function bettGeht(x, y, z) {
