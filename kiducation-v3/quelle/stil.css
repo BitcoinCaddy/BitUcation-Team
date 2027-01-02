@@ -1,0 +1,459 @@
+#bitu-kid-wrap, #bitu-kid-wrap * { box-sizing: border-box !important }
+#bitu-kid-wrap { --tinte: #12303A; --see: #1C8C94; --see-tief: #136A70; --sand: #F7E0AC; --papier: #FFFBF3; --orange: #ED7807; --rost: #CD550F; --blatt: #4E8F3A; position: relative !important; max-width: 960px !important; margin: 1.2rem auto !important; padding: 0 !important; background: #FFFBF3 !important; color: #12303A !important; border-radius: 24px !important; overflow: hidden !important; font-family: 'Space Grotesk', system-ui, sans-serif !important; font-size: 18px !important; line-height: 1.5 !important; text-align: left !important; -webkit-font-smoothing: antialiased !important }
+#bitu-kid-wrap p, #bitu-kid-wrap ul, #bitu-kid-wrap ol, #bitu-kid-wrap h2, #bitu-kid-wrap h3, #bitu-kid-wrap h4 { margin: 0 !important; padding: 0 !important; font-family: inherit !important; color: inherit !important; letter-spacing: normal !important; text-transform: none !important }
+#bitu-kid-wrap button, #bitu-kid-wrap input { font-family: inherit !important }
+#bitu-kid-wrap svg { display: block !important; max-width: none !important }
+#bitu-kid-wrap .kid-weg { display: none !important }
+#bitu-kid-wrap .kid-nurvorlesen { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important }
+#bitu-kid-wrap .kid-kopf { padding: 1.4rem 1.4rem 1.1rem !important; background: #1C8C94 !important; color: #fff !important }
+#bitu-kid-wrap .kid-kopf h2 { font-size: clamp(1.7rem, 6.2vw, 2.7rem) !important; line-height: 1.08 !important; font-weight: 700 !important; letter-spacing: -0.02em !important; color: #fff !important; text-wrap: balance !important }
+#bitu-kid-wrap .kid-kopf p { margin-top: 0.5rem !important; max-width: 46ch !important; color: #fff !important; font-size: 1.02rem !important }
+#bitu-kid-wrap .kid-formel { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 0.5em 0.34em !important; margin-bottom: 1rem !important; font-size: clamp(15px, 4vw, 1.2rem) !important; line-height: 1 !important; letter-spacing: normal !important }
+#bitu-kid-wrap .kid-formel i { font-style: normal !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-gleich { display: inline-flex !important; align-items: center !important; gap: 0.34em !important }
+#bitu-kid-wrap .kid-f-kids, #bitu-kid-wrap .kid-f-bit, #bitu-kid-wrap .kid-f-kid { border-radius: 0.55em !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-f-kids { padding: 0.38em 0.5em 0.46em !important; background: #FFE27A !important; color: #12303A !important; transform: rotate(-3deg) !important }
+#bitu-kid-wrap .kid-f-bit { padding: 0.24em 0.5em 0.34em !important; background: #fff !important; color: #0d0d0d !important }
+#bitu-kid-wrap .kid-f-kid { padding: 0.24em 0.5em 0.34em !important; background: #12303A !important; color: #fff !important; transform: rotate(2deg) !important }
+#bitu-kid-wrap .kid-f-bit svg, #bitu-kid-wrap .kid-f-kid svg { height: 1.15em !important; width: auto !important; max-width: none !important }
+#bitu-kid-wrap .kid-titel { display: block !important }
+#bitu-kid-wrap .kid-leiste { display: flex !important; flex-wrap: wrap !important; gap: 0.5rem !important; padding: 0.7rem 1rem !important; background: #136A70 !important; align-items: center !important }
+#bitu-kid-wrap .kid-leiste-luft { flex: 1 1 auto !important }
+#bitu-kid-wrap .kid-klein { display: inline-flex !important; align-items: center !important; gap: 0.4rem !important; min-height: 44px !important; min-width: 44px !important; padding: 0.35rem 0.85rem !important; border: 0 !important; border-radius: 12px !important; background: #0E5257 !important; color: #fff !important; font-size: 0.95rem !important; font-weight: 600 !important; line-height: 1.2 !important; cursor: pointer !important; text-align: left !important; text-transform: none !important; letter-spacing: normal !important; box-shadow: none !important }
+#bitu-kid-wrap .kid-klein:hover { background: #0A4145 !important; color: #fff !important }
+#bitu-kid-wrap .kid-klein[aria-pressed="true"] { background: #FFE27A !important; color: #12303A !important }
+#bitu-kid-wrap button:focus-visible, #bitu-kid-wrap a:focus-visible, #bitu-kid-wrap input:focus-visible, #bitu-kid-wrap summary:focus-visible, #bitu-kid-wrap .kid-fokus:focus-visible { outline: 4px solid #2C3E70 !important; outline-offset: 2px !important }
+#bitu-kid-wrap .kid-kopf button:focus-visible, #bitu-kid-wrap .kid-leiste button:focus-visible { outline-color: #FFE27A !important }
+#bitu-kid-wrap .kid-fokus:focus { outline: none !important }
+#bitu-kid-wrap p, #bitu-kid-wrap h2, #bitu-kid-wrap h3, #bitu-kid-wrap h4, #bitu-kid-wrap li, #bitu-kid-wrap button, #bitu-kid-wrap summary, #bitu-kid-wrap b, #bitu-kid-wrap span { overflow-wrap: break-word !important }
+#bitu-kid-wrap .kid-nurstimme { display: none !important }
+#bitu-kid-wrap.kid-kannlesen .kid-nurstimme { display: grid !important }
+#bitu-kid-wrap.kid-drin .kid-kopf { padding: 0.7rem 1.4rem !important }
+#bitu-kid-wrap.kid-drin .kid-kopf h2 { font-size: 1.15rem !important }
+#bitu-kid-wrap.kid-drin .kid-kopf p { display: none !important }
+#bitu-kid-wrap.kid-drin .kid-kopf h2 { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 0.2rem 0.6rem !important }
+#bitu-kid-wrap.kid-drin .kid-formel { margin: 0 !important }
+#bitu-kid-wrap.kid-drin .kid-formel i, #bitu-kid-wrap.kid-drin .kid-f-kids, #bitu-kid-wrap.kid-drin .kid-f-bit { display: none !important }
+#bitu-kid-wrap.kid-drin .kid-f-kid { transform: none !important }
+#bitu-kid-wrap.kid-drin .kid-formel { font-size: 1.05rem !important }
+#bitu-kid-wrap.kid-drin .kid-titel { font-size: 0.92em !important; font-weight: 600 !important }
+#bitu-kid-wrap.kid-drin .kid-gross { display: none !important }
+#bitu-kid-wrap.kid-amstart .kid-leiste { display: none !important }
+#bitu-kid-wrap .kid-start { padding-bottom: 2.2rem !important; background: #DDF0F1 !important }
+#bitu-kid-wrap .kid-startfrage { display: flex !important; align-items: center !important; justify-content: center !important; gap: 0.8rem !important; margin: 0.6rem 0 1.2rem !important }
+#bitu-kid-wrap .kid-startfrage h3 { font-size: clamp(1.7rem, 6.5vw, 2.5rem) !important }
+#bitu-kid-wrap .kid-alterwahl { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 1rem !important; max-width: 760px !important; margin: 0 auto 0.6rem !important }
+#bitu-kid-wrap .kid-alter { display: flex !important; flex-direction: column !important; align-items: center !important; min-width: 0 !important; padding: 1.1rem 0.8rem 1.2rem !important; border: 0 !important; border-radius: 24px !important; color: #12303A !important; font-size: 1.02rem !important; font-weight: 500 !important; line-height: 1.3 !important; text-align: center !important; text-transform: none !important; letter-spacing: normal !important; cursor: pointer !important; transition: transform 0.15s ease !important }
+#bitu-kid-wrap .kid-alter:hover { transform: translateY(-4px) !important; color: #12303A !important }
+#bitu-kid-wrap .kid-alter:active { transform: translateY(3px) !important }
+#bitu-kid-wrap .kid-alter-k, #bitu-kid-wrap .kid-alter-k:hover { background: #FFE27A !important; box-shadow: 0 7px 0 #D9B133 !important }
+#bitu-kid-wrap .kid-alter-g, #bitu-kid-wrap .kid-alter-g:hover { background: #F9B169 !important; box-shadow: 0 7px 0 #CD7A2A !important }
+#bitu-kid-wrap .kid-alter.kid-gewaehlt { outline: 4px solid #12303A !important; outline-offset: 3px !important }
+#bitu-kid-wrap .kid-alter-bild { display: flex !important; justify-content: center !important; align-items: flex-end !important; width: 100% !important; height: clamp(130px, 30vw, 210px) !important }
+#bitu-kid-wrap .kid-alter-bild .kid-figur { height: 88% !important; width: auto !important }
+#bitu-kid-wrap .kid-alter-bild .kid-figur:last-child { height: 100% !important }
+#bitu-kid-wrap .kid-alter-k .kid-alter-bild .kid-figur { height: 90% !important }
+#bitu-kid-wrap .kid-alter strong { margin: 0.6rem 0 0.2rem !important; font-size: clamp(1.15rem, 4.8vw, 1.6rem) !important; font-weight: 700 !important; line-height: 1.15 !important }
+#bitu-kid-wrap .kid-karte { position: relative !important; background: #5FBAC0 !important }
+#bitu-kid-wrap .kid-karte-bild svg { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-breit { display: block !important }
+#bitu-kid-wrap .kid-hoch { display: none !important }
+#bitu-kid-wrap .kid-ort { position: absolute !important; width: 19% !important; transform: translate(-50%, -50%) !important; display: flex !important; flex-direction: column !important; align-items: center !important; padding: 0 !important; border: 0 !important; background: transparent !important; cursor: pointer !important; color: #12303A !important; box-shadow: none !important; text-transform: none !important; letter-spacing: normal !important }
+#bitu-kid-wrap .kid-ort-bild { width: 72% !important; transition: transform 0.18s ease !important }
+#bitu-kid-wrap .kid-ort-bild svg { width: 100% !important; height: auto !important; overflow: visible !important }
+#bitu-kid-wrap .kid-ort:hover, #bitu-kid-wrap .kid-ort:focus { background: transparent !important; color: #12303A !important }
+#bitu-kid-wrap .kid-ort:hover .kid-ort-bild, #bitu-kid-wrap .kid-ort:focus-visible .kid-ort-bild { transform: translateY(-6px) scale(1.05) !important }
+#bitu-kid-wrap .kid-ort-name { display: flex !important; align-items: center !important; gap: 0.35rem !important; margin-top: -0.2rem !important; padding: 0.3rem 0.65rem 0.3rem 0.35rem !important; background: #FFFBF3 !important; border-radius: 12px !important; font-size: clamp(0.78rem, 1.9vw, 0.98rem) !important; font-weight: 700 !important; line-height: 1.15 !important; text-align: left !important; box-shadow: 0 3px 0 rgba(18,48,58,0.25) !important }
+#bitu-kid-wrap .kid-ort-zahl { flex: 0 0 auto !important; display: grid !important; place-items: center !important; width: 1.65rem !important; height: 1.65rem !important; border-radius: 50% !important; background: #ED7807 !important; color: #12303A !important; font-size: 0.95rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-ort.kid-fertig .kid-ort-zahl { background: #FFE9D6 !important }
+#bitu-kid-wrap .kid-ort-zahl svg { width: 1.45rem !important; height: 1.45rem !important }
+#bitu-kid-wrap .kid-naechster .kid-ort-bild { animation: kid-huepf 1.8s ease-in-out infinite !important }
+#bitu-kid-wrap .kid-extra { width: 15% !important }
+#bitu-kid-wrap .kid-extra .kid-ort-bild { width: 60% !important }
+#bitu-kid-wrap .kid-extra .kid-ort-bild .kid-ic { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-extra .kid-ort-name { padding: 0.35rem 0.6rem !important; background: #12303A !important; color: #fff !important; white-space: nowrap !important }
+#bitu-kid-wrap .kid-karte.kid-vonrechts .kid-karte-bild { animation: kid-fahrt 0.7s ease-out both !important }
+#bitu-kid-wrap .kid-karte.kid-vonlinks .kid-karte-bild { animation: kid-fahrtlinks 0.7s ease-out both !important }
+#bitu-kid-wrap .kid-karte { overflow: hidden !important }
+@keyframes kid-fahrt { from { transform: translateX(22%); opacity: 0.2; } to { transform: none; opacity: 1; } }
+@keyframes kid-fahrtlinks { from { transform: translateX(-22%); opacity: 0.2; } to { transform: none; opacity: 1; } }
+@keyframes kid-huepf { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-9px); } }
+#bitu-kid-wrap .kid-tipp { display: flex !important; align-items: center !important; gap: 0.8rem !important; padding: 0.9rem 1.2rem !important; background: #FFF1D6 !important }
+#bitu-kid-wrap .kid-tipp .kid-ic { width: 58px !important; height: 58px !important; flex: 0 0 auto !important }
+#bitu-kid-wrap .kid-tipp p { font-size: 1.05rem !important; font-weight: 600 !important }
+#bitu-kid-wrap .kid-seite { padding: 1.1rem 1.4rem 1.8rem !important }
+#bitu-kid-wrap .kid-seite h3 { font-size: clamp(1.45rem, 5vw, 2.1rem) !important; line-height: 1.12 !important; font-weight: 700 !important; letter-spacing: -0.015em !important; text-wrap: balance !important }
+#bitu-kid-wrap .kid-seite h4 { font-size: 1.2rem !important; line-height: 1.25 !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-schritte { display: flex !important; gap: 6px !important; margin: 0.8rem 0 1.1rem !important }
+#bitu-kid-wrap .kid-schritte button { flex: 1 1 0 !important; min-width: 0 !important; min-height: 44px !important; padding: 0.3rem 0.2rem !important; border: 0 !important; border-bottom: 5px solid #E2D9C6 !important; border-radius: 10px 10px 0 0 !important; background: transparent !important; color: #4A626A !important; font-size: clamp(0.8rem, 3.2vw, 0.98rem) !important; font-weight: 600 !important; line-height: 1.15 !important; cursor: pointer !important; text-transform: none !important; letter-spacing: normal !important }
+#bitu-kid-wrap .kid-schritte button:disabled { cursor: default !important; color: #6B7F86 !important }
+#bitu-kid-wrap .kid-schritte button.kid-da { border-bottom-color: #1C8C94 !important; color: #12303A !important }
+#bitu-kid-wrap .kid-schritte button[aria-current="step"] { background: #FFF1D6 !important; border-bottom-color: #ED7807 !important; color: #12303A !important }
+#bitu-kid-wrap .kid-buehne { width: 100% !important; max-width: max(300px, 92vh) !important; margin: 0 auto !important; border-radius: 18px !important; overflow: hidden !important; background: #E9F3F3 !important }
+#bitu-kid-wrap .kid-szene { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-text { display: flex !important; gap: 0.8rem !important; align-items: flex-start !important; margin: 1rem 0 !important }
+#bitu-kid-wrap .kid-text p { font-size: clamp(1.12rem, 3.6vw, 1.32rem) !important; line-height: 1.45 !important; max-width: 58ch !important }
+#bitu-kid-wrap .kid-text p + p { margin-top: 0.5rem !important }
+#bitu-kid-wrap .kid-sagt { font-weight: 600 !important }
+#bitu-kid-wrap .kid-sagt b { display: block !important; font-size: 0.95rem !important; font-weight: 700 !important; color: #A8420A !important }
+#bitu-kid-wrap .kid-hoeren { flex: 0 0 auto !important; display: grid !important; place-items: center !important; width: 48px !important; height: 48px !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: #1C8C94 !important; cursor: pointer !important }
+#bitu-kid-wrap .kid-hoeren:hover { background: #136A70 !important }
+#bitu-kid-wrap .kid-hoeren svg { width: 26px !important; height: 26px !important }
+#bitu-kid-wrap .kid-knopf { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 0.5rem !important; min-height: 54px !important; padding: 0.7rem 1.5rem !important; border: 0 !important; border-radius: 16px !important; background: #ED7807 !important; color: #12303A !important; font-size: 1.1rem !important; font-weight: 700 !important; line-height: 1.2 !important; cursor: pointer !important; box-shadow: 0 5px 0 #B9500B !important; text-transform: none !important; letter-spacing: normal !important; text-align: center !important; text-decoration: none !important }
+#bitu-kid-wrap .kid-knopf:hover { background: #F68A20 !important; color: #12303A !important }
+#bitu-kid-wrap .kid-knopf:active { transform: translateY(4px) !important; box-shadow: 0 1px 0 #B9500B !important }
+#bitu-kid-wrap .kid-knopf:disabled { background: #E5DFD2 !important; color: #5F7177 !important; box-shadow: none !important; cursor: default !important }
+#bitu-kid-wrap .kid-knopf .kid-ic { flex: none !important; width: 30px !important; height: 30px !important }
+#bitu-kid-wrap .kid-knopf.kid-hell { background: #fff !important; box-shadow: 0 5px 0 #CFC6B3, inset 0 0 0 2px #CFC6B3 !important }
+#bitu-kid-wrap .kid-knopf.kid-hell:hover { background: #FFF1D6 !important }
+#bitu-kid-wrap .kid-reihe { display: flex !important; flex-wrap: wrap !important; gap: 0.8rem !important; align-items: center !important; margin-top: 1.1rem !important }
+#bitu-kid-wrap .kid-reihe.kid-auseinander { justify-content: space-between !important }
+#bitu-kid-wrap .kid-punkte { display: flex !important; gap: 8px !important }
+#bitu-kid-wrap .kid-punkte i { width: 12px !important; height: 12px !important; border-radius: 50% !important; background: #DCD3BF !important }
+#bitu-kid-wrap .kid-punkte i.kid-an { background: #ED7807 !important }
+#bitu-kid-wrap .kid-antwort { display: flex !important; gap: 0.8rem !important; align-items: flex-start !important; margin-top: 1rem !important; padding: 0.9rem 1.1rem !important; border-radius: 14px !important; background: #E9F3F3 !important; font-size: 1.08rem !important }
+#bitu-kid-wrap .kid-antwort > div { min-width: 0 !important }
+#bitu-kid-wrap .kid-antwort .kid-hoeren, #bitu-kid-wrap .kid-auftrag .kid-hoeren { width: 44px !important; height: 44px !important }
+#bitu-kid-wrap .kid-antwort.kid-gut { background: #E2F2DA !important }
+#bitu-kid-wrap .kid-antwort.kid-hinweis { background: #FFF1D6 !important }
+#bitu-kid-wrap .kid-antwort p + p { margin-top: 0.4rem !important }
+#bitu-kid-wrap .kid-aufgabe { margin: 0.3rem 0 1rem !important; font-size: 1.12rem !important; max-width: 60ch !important }
+#bitu-kid-wrap .kid-auftrag { display: flex !important; gap: 0.8rem !important; align-items: center !important; margin: 0.3rem 0 1rem !important }
+#bitu-kid-wrap .kid-auftrag .kid-aufgabe { margin: 0 !important }
+#bitu-kid-wrap .kid-traegt { display: flex !important; align-items: center !important; gap: 0.7rem !important; padding: 0.6rem 1rem !important; border-radius: 14px !important; background: #FFF1D6 !important; font-weight: 600 !important; flex-wrap: wrap !important }
+#bitu-kid-wrap .kid-traegt .kid-ic { width: 48px !important; height: 48px !important }
+#bitu-kid-wrap .kid-traegt .kid-luft { flex: 1 1 auto !important }
+#bitu-kid-wrap .kid-leute { display: grid !important; grid-template-columns: repeat(var(--sp, 4), minmax(0, 1fr)) !important; gap: 0.7rem !important; margin-top: 0.9rem !important }
+#bitu-kid-wrap .kid-person { position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; min-width: 0 !important; padding: 0.6rem 0.4rem 0.7rem !important; border: 0 !important; border-radius: 16px !important; background: #DDF0E3 !important; cursor: pointer !important; color: #12303A !important; font-size: 0.98rem !important; font-weight: 700 !important; line-height: 1.2 !important; text-transform: none !important; letter-spacing: normal !important }
+#bitu-kid-wrap .kid-person:hover { background: #CBE7D4 !important; color: #12303A !important }
+#bitu-kid-wrap .kid-person .kid-figur { width: 68% !important; max-width: 110px !important; height: auto !important }
+#bitu-kid-wrap .kid-schild { display: grid !important; gap: 4px !important; width: 100% !important; margin-top: 0.45rem !important }
+#bitu-kid-wrap .kid-zeile { display: flex !important; align-items: center !important; gap: 0.3rem !important; min-width: 0 !important; padding: 0.15rem 0.45rem !important; border-radius: 10px !important; background: #fff !important; font-size: 0.92rem !important; font-weight: 700 !important; text-align: left !important; line-height: 1.15 !important }
+#bitu-kid-wrap .kid-zeile i { flex: 0 0 2.75rem !important; font-style: normal !important; font-weight: 600 !important; font-size: 0.85rem !important; color: #2F4A53 !important }
+#bitu-kid-wrap .kid-zeile .kid-ic { width: 32px !important; height: 32px !important; flex: 0 0 auto !important }
+#bitu-kid-wrap .kid-zeile.kid-sucht { background: #FFE9C7 !important }
+#bitu-kid-wrap .kid-zufrieden { margin-top: 0.4rem !important; font-size: 0.95rem !important; font-weight: 600 !important }
+#bitu-kid-wrap .kid-gelaufen { display: inline-flex !important; align-items: center !important; gap: 0.35rem !important }
+#bitu-kid-wrap .kid-traegt .kid-gelaufen .kid-ic { width: 30px !important; height: 30px !important }
+#bitu-kid-wrap .kid-person.kid-wackelt { animation: kid-wackel 0.35s ease !important }
+#bitu-kid-wrap .kid-person.kid-getauscht { background: #FFE27A !important }
+@keyframes kid-wackel { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+#bitu-kid-wrap .kid-vergleich { display: grid !important; gap: 0.6rem !important; margin-top: 0.8rem !important }
+#bitu-kid-wrap .kid-balken { display: grid !important; grid-template-columns: 8.5rem 1fr !important; gap: 0.6rem !important; align-items: center !important; font-weight: 600 !important; font-size: 1rem !important }
+#bitu-kid-wrap .kid-balken i { display: flex !important; align-items: center !important; min-width: 9rem !important; white-space: nowrap !important; height: 36px !important; padding: 0 0.7rem !important; border-radius: 10px !important; background: #1C8C94 !important; color: #fff !important; font-style: normal !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-balken i.kid-o { background: #ED7807 !important; color: #12303A !important }
+#bitu-kid-wrap .kid-auswahl { display: flex !important; flex-wrap: wrap !important; gap: 0.6rem !important }
+#bitu-kid-wrap .kid-ding { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.1rem !important; min-width: 84px !important; padding: 0.5rem !important; border: 3px solid transparent !important; border-radius: 16px !important; background: #EAF1F2 !important; cursor: pointer !important; color: #12303A !important; font-size: 0.95rem !important; font-weight: 600 !important; line-height: 1.2 !important; text-transform: none !important; letter-spacing: normal !important }
+#bitu-kid-wrap .kid-ding:hover { background: #DCE9EA !important; color: #12303A !important }
+#bitu-kid-wrap .kid-ding .kid-ic { width: 54px !important; height: 54px !important }
+#bitu-kid-wrap .kid-ding[aria-pressed="true"] { border-color: #ED7807 !important; background: #FFF1D6 !important }
+#bitu-kid-wrap .kid-maschinen { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 0.7rem !important; margin-top: 1rem !important }
+#bitu-kid-wrap .kid-maschine { min-width: 0 !important; padding: 0.8rem 0.6rem !important; border-radius: 16px !important; background: #F4E7D3 !important; text-align: center !important }
+#bitu-kid-wrap .kid-maschine .kid-ic { width: 52px !important; height: 52px !important; margin: 0 auto !important }
+#bitu-kid-wrap .kid-maschine b { display: block !important; margin: 0.2rem 0 0.5rem !important; font-size: 1rem !important; line-height: 1.2 !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-janein { display: flex !important; gap: 6px !important; justify-content: center !important }
+#bitu-kid-wrap .kid-janein button { min-height: 46px !important; min-width: 56px !important; padding: 0.3rem 0.6rem !important; border: 0 !important; border-radius: 12px !important; background: #fff !important; color: #12303A !important; font-size: 1rem !important; font-weight: 700 !important; cursor: pointer !important; text-transform: none !important; letter-spacing: normal !important }
+#bitu-kid-wrap .kid-janein button:hover { background: #FFE27A !important; color: #12303A !important }
+#bitu-kid-wrap .kid-befund { font-size: 0.98rem !important; line-height: 1.35 !important }
+#bitu-kid-wrap .kid-befund strong { display: block !important; font-size: 1.15rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-befund .kid-j { color: #2F6B22 !important }
+#bitu-kid-wrap .kid-befund .kid-n { color: #A8321F !important }
+#bitu-kid-wrap .kid-rolle { overflow-x: auto !important; margin-top: 1.1rem !important }
+#bitu-kid-wrap table { width: 100% !important; border-collapse: collapse !important; font-size: 1rem !important; background: transparent !important; margin: 0 !important }
+#bitu-kid-wrap th, #bitu-kid-wrap td { padding: 0.5rem 0.4rem !important; border: 0 !important; border-bottom: 2px solid #EDE3CF !important; text-align: center !important; font-weight: 600 !important; background: transparent !important; color: #12303A !important; vertical-align: middle !important; line-height: 1.2 !important }
+#bitu-kid-wrap th:first-child, #bitu-kid-wrap td:first-child { text-align: left !important }
+#bitu-kid-wrap td .kid-ic { width: 34px !important; height: 34px !important; display: inline-block !important; vertical-align: middle !important; margin-right: 0.3rem !important }
+#bitu-kid-wrap .kid-pfad { display: grid !important; gap: 0.5rem !important; margin: 0 0 1rem !important; list-style: none !important }
+#bitu-kid-wrap .kid-pfad li { display: flex !important; gap: 0.8rem !important; align-items: center !important; padding: 0.6rem 0.8rem !important; border-radius: 14px !important; background: #4A3A4A !important; color: #FFF3DC !important }
+#bitu-kid-wrap .kid-pfad li .kid-ic { width: 50px !important; height: 50px !important; flex: 0 0 auto !important }
+#bitu-kid-wrap .kid-pfad b { display: block !important; color: #FFC93C !important; font-size: 0.98rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-pfad li.kid-leer { min-height: 60px !important; background: transparent !important; border: 3px dashed #BDA9BD !important; color: #5D4A5D !important; font-weight: 600 !important; justify-content: center !important; text-align: center !important }
+#bitu-kid-wrap .kid-marktplatz { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0.8rem !important }
+#bitu-kid-wrap .kid-haufen { min-width: 0 !important; padding: 0.8rem !important; border-radius: 16px !important; background: #FCE9CE !important }
+#bitu-kid-wrap .kid-haufen b { display: block !important; margin-bottom: 0.4rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-menge { display: flex !important; flex-wrap: wrap !important; align-content: flex-start !important; gap: 2px !important; min-height: 122px !important }
+#bitu-kid-wrap .kid-menge .kid-ic { width: 20px !important; height: 20px !important; animation: kid-fall 0.35s ease both !important }
+#bitu-kid-wrap .kid-menge.kid-brote .kid-ic { width: 28px !important; height: 28px !important }
+@keyframes kid-fall { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+#bitu-kid-wrap .kid-preis { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-items: center !important; gap: 0.3rem 0.9rem !important; margin: 0.8rem 0 !important; padding: 0.7rem 1rem !important; border-radius: 16px !important; background: #12303A !important; color: #fff !important; text-align: center !important; font-size: 1.1rem !important; font-weight: 600 !important }
+#bitu-kid-wrap .kid-preis strong { font-size: clamp(1.5rem, 6vw, 2.1rem) !important; font-weight: 700 !important; color: #FFE27A !important; line-height: 1.1 !important }
+#bitu-kid-wrap .kid-regler { display: flex !important; align-items: center !important; justify-content: center !important; gap: 0.7rem !important; margin-top: 0.6rem !important }
+#bitu-kid-wrap .kid-regler button { width: 52px !important; height: 52px !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: #ED7807 !important; color: #12303A !important; font-size: 1.7rem !important; font-weight: 700 !important; line-height: 1 !important; cursor: pointer !important }
+#bitu-kid-wrap .kid-regler button:hover { background: #F68A20 !important; color: #12303A !important }
+#bitu-kid-wrap .kid-regler button:disabled { background: #E5DFD2 !important; color: #8A989C !important; cursor: default !important }
+#bitu-kid-wrap .kid-regler span { min-width: 3.2rem !important; text-align: center !important; font-size: 1.35rem !important; font-weight: 700 !important; font-variant-numeric: tabular-nums !important }
+#bitu-kid-wrap .kid-sparglas { display: flex !important; align-items: center !important; gap: 0.9rem !important; padding: 0.7rem 1rem !important; border-radius: 16px !important; background: #F6E3EF !important; font-weight: 600 !important }
+#bitu-kid-wrap .kid-sparglas .kid-figur { width: 62px !important; height: auto !important; flex: 0 0 auto !important }
+#bitu-kid-wrap .kid-buecher { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 0.6rem !important }
+#bitu-kid-wrap .kid-buch { min-width: 0 !important; padding: 0.7rem 0.6rem 0.8rem !important; border: 3px solid #CD550F !important; border-radius: 6px 14px 14px 6px !important; border-left-width: 10px !important; background: #FFF8EC !important; color: #12303A !important; cursor: pointer !important; text-align: left !important; font-size: 0.98rem !important; line-height: 1.25 !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: normal !important }
+#bitu-kid-wrap .kid-buch:hover { background: #FFF1D6 !important; color: #12303A !important }
+#bitu-kid-wrap .kid-buch.kid-echt { border-color: #4E8F3A !important }
+#bitu-kid-wrap .kid-buch.kid-falsch { border-color: #D9412F !important; background: #FBE3DE !important }
+#bitu-kid-wrap .kid-buch b { display: block !important; margin-bottom: 0.35rem !important; font-size: 0.88rem !important; color: #5C4A3C !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-buch span { display: flex !important; justify-content: space-between !important; gap: 0.3rem !important; padding: 0.16rem 0 !important; border-bottom: 1px solid #E8D9BF !important }
+#bitu-kid-wrap .kid-buch em { font-style: normal !important; font-weight: 700 !important; font-variant-numeric: tabular-nums !important }
+#bitu-kid-wrap .kid-wuerfel { display: flex !important; gap: 0.7rem !important; justify-content: center !important; margin: 0.8rem 0 !important }
+#bitu-kid-wrap .kid-wuerfel svg { width: 74px !important; height: 74px !important }
+#bitu-kid-wrap .kid-zaehler { text-align: center !important; font-size: 1.1rem !important; font-weight: 600 !important }
+#bitu-kid-wrap .kid-halb { display: flex !important; align-items: flex-end !important; gap: 0.6rem !important; height: 170px !important; margin-top: 0.6rem !important }
+#bitu-kid-wrap .kid-halb div { flex: 1 1 0 !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; align-items: center !important; height: 100% !important; font-size: 0.88rem !important; font-weight: 600 !important; text-align: center !important; line-height: 1.15 !important }
+#bitu-kid-wrap .kid-halb i { display: block !important; width: 100% !important; margin: 0.2rem 0 !important; border-radius: 8px 8px 0 0 !important; background: #ED7807 !important }
+#bitu-kid-wrap .kid-sortier { display: grid !important; justify-items: center !important; gap: 0.9rem !important }
+#bitu-kid-wrap .kid-sortkarte { width: 100% !important; max-width: 440px !important; min-height: 150px !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 0.4rem !important; padding: 1rem !important; border-radius: 20px !important; background: #fff !important; box-shadow: 0 6px 0 #E5DCC8, inset 0 0 0 2px #E5DCC8 !important; text-align: center !important; font-size: 1.2rem !important; font-weight: 600 !important; line-height: 1.3 !important }
+#bitu-kid-wrap .kid-sortkarte .kid-ic { width: 84px !important; height: 84px !important }
+#bitu-kid-wrap .kid-toepfe { display: flex !important; flex-wrap: wrap !important; gap: 0.7rem !important; justify-content: center !important; width: 100% !important }
+#bitu-kid-wrap .kid-toepfe button { flex: 1 1 150px !important; max-width: 240px !important }
+#bitu-kid-wrap .kid-glasreihe { display: grid !important; grid-template-columns: 200px minmax(0, 1fr) !important; gap: 1.1rem !important; align-items: start !important }
+#bitu-kid-wrap .kid-glas svg { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-ereignis { padding: 1rem !important; border-radius: 16px !important; background: #E9F3F3 !important; font-size: 1.12rem !important; font-weight: 600 !important }
+#bitu-kid-wrap .kid-ereignis .kid-ic { width: 64px !important; height: 64px !important }
+#bitu-kid-wrap .kid-ereignis b { display: block !important; color: #A8420A !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-ereignis.kid-post { display: flex !important; align-items: center !important; gap: 0.9rem !important; margin-top: 0.7rem !important; background: #FFF1D6 !important }
+#bitu-kid-wrap .kid-ereignis.kid-post .kid-ic { flex: 0 0 auto !important }
+#bitu-kid-wrap .kid-ereignisfigur { display: block !important; flex: 0 0 auto !important; width: 58px !important }
+#bitu-kid-wrap .kid-ereignisfigur svg { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-rechnung { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 0.3rem 0.5rem !important; margin-top: 0.35rem !important; font-size: 1.45rem !important; font-weight: 600 !important; line-height: 1.2 !important; font-variant-numeric: tabular-nums !important }
+#bitu-kid-wrap .kid-rechnung i { font-style: normal !important; color: #4A626A !important }
+#bitu-kid-wrap .kid-rechnung strong { font-size: 1.75rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-ereignis .kid-rechnung .kid-ic { width: 34px !important; height: 34px !important }
+#bitu-kid-wrap .kid-imglas.kid-neu { animation: kid-insglas 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both !important }
+@keyframes kid-insglas { from { transform: translateY(-120px); opacity: 0; } to { transform: none; opacity: 1; } }
+#bitu-kid-wrap .kid-tag { margin: 0 0 0.3rem !important; color: #A8420A !important }
+#bitu-kid-wrap .kid-luftig { margin-top: 1rem !important }
+#bitu-kid-wrap .kid-haufen > b { text-align: center !important }
+#bitu-kid-wrap .kid-info { margin-top: 0.8rem !important; font-size: 1.08rem !important; font-weight: 600 !important; max-width: 60ch !important }
+#bitu-kid-wrap .kid-info.kid-zuviel { color: #A8321F !important }
+#bitu-kid-wrap .kid-bilanz { display: grid !important; gap: 0.4rem !important; margin-top: 1rem !important }
+#bitu-kid-wrap .kid-posten { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 0.8rem !important; padding: 0.5rem 1rem !important; border-radius: 14px !important; background: #F3ECDD !important }
+#bitu-kid-wrap .kid-posten b { display: block !important; font-size: 1.08rem !important; font-weight: 700 !important; line-height: 1.25 !important }
+#bitu-kid-wrap .kid-posten i { display: block !important; font-style: normal !important; font-size: 0.98rem !important; color: #3E565F !important; line-height: 1.25 !important }
+#bitu-kid-wrap .kid-posten strong { display: inline-flex !important; align-items: center !important; gap: 0.3rem !important; font-size: 1.6rem !important; font-weight: 700 !important; font-variant-numeric: tabular-nums !important }
+#bitu-kid-wrap .kid-posten .kid-ic { width: 32px !important; height: 32px !important }
+#bitu-kid-wrap .kid-posten.kid-plus { background: #CFE9C2 !important }
+#bitu-kid-wrap .kid-posten.kid-minus { background: #F8D5CC !important }
+#bitu-kid-wrap .kid-geheim { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 1.4rem !important; align-items: start !important }
+#bitu-kid-wrap .kid-scheibe { width: 100% !important; max-width: 380px !important; margin: 0 auto !important; touch-action: none !important; cursor: grab !important; user-select: none !important; -webkit-user-select: none !important }
+#bitu-kid-wrap .kid-scheibe.kid-zieht { cursor: grabbing !important }
+#bitu-kid-wrap .kid-drehscheibe { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-innen { transform-origin: 0 0 !important; transition: transform 0.18s ease !important }
+#bitu-kid-wrap .kid-zieht .kid-innen { transition: none !important }
+#bitu-kid-wrap .kid-scheibenfeld .kid-regler span { min-width: 11.5rem !important; font-size: 1.1rem !important }
+#bitu-kid-wrap .kid-scheibenfeld .kid-regler b { display: inline-grid !important; place-items: center !important; min-width: 2rem !important; height: 2rem !important; border-radius: 8px !important; background: #1C8C94 !important; color: #fff !important; font-size: 1.25rem !important }
+#bitu-kid-wrap .kid-zettel { display: flex !important; flex-wrap: wrap !important; gap: 0.6rem 0.9rem !important; margin: 0.7rem 0 0 !important; padding: 1rem !important; border-radius: 14px !important; background: #F3ECDD !important }
+#bitu-kid-wrap .kid-zettelwort { display: flex !important; flex-wrap: wrap !important; gap: 4px 2px !important; min-width: 0 !important; max-width: 100% !important }
+#bitu-kid-wrap .kid-zettelwort span { display: grid !important; width: min(2.05rem, 6.6vw) !important; text-align: center !important; line-height: 1.5 !important }
+#bitu-kid-wrap .kid-zettelwort b { border-radius: 7px 7px 0 0 !important; background: #FFE27A !important; font-size: 1.3rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-zettelwort i { border-radius: 0 0 7px 7px !important; background: #fff !important; color: #136A70 !important; font-style: normal !important; font-size: 1.05rem !important; font-weight: 600 !important }
+#bitu-kid-wrap .kid-probier { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0.35rem !important; margin-top: 1rem !important }
+#bitu-kid-wrap .kid-probier button { display: flex !important; align-items: center !important; gap: 0.6rem !important; min-width: 0 !important; min-height: 46px !important; padding: 0.3rem 0.7rem !important; border: 0 !important; border-radius: 10px !important; background: #EAF1F2 !important; color: #12303A !important; font-size: 0.92rem !important; font-weight: 600 !important; text-align: left !important; cursor: pointer !important; text-transform: none !important; letter-spacing: 0.02em !important }
+#bitu-kid-wrap .kid-probier button:hover { background: #DCE9EA !important; color: #12303A !important }
+#bitu-kid-wrap .kid-probier button.kid-richtig { background: #CFE9C2 !important }
+#bitu-kid-wrap .kid-probier button:disabled { opacity: 0.55 !important; cursor: default !important }
+#bitu-kid-wrap .kid-probier button.kid-richtig:disabled { opacity: 1 !important }
+#bitu-kid-wrap .kid-probier.kid-treffer { grid-template-columns: 1fr !important }
+#bitu-kid-wrap .kid-probier i { flex: 0 0 1.6rem !important; color: #136A70 !important; font-style: normal !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-riesenzahl { margin-top: 0.8rem !important; padding: 0.9rem 1rem !important; border-radius: 14px !important; background: #12303A !important; color: #FFE27A !important; font-size: 1.15rem !important; font-weight: 700 !important; line-height: 1.5 !important; font-variant-numeric: tabular-nums !important; overflow-wrap: anywhere !important }
+#bitu-kid-wrap .kid-regal { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important; gap: 0.8rem !important }
+#bitu-kid-wrap .kid-ware { position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; min-width: 0 !important; padding: 0.9rem 0.6rem 1rem !important; border: 0 !important; border-bottom: 10px solid #A9744F !important; border-radius: 16px 16px 6px 6px !important; background: #E9E2F5 !important; color: #12303A !important; font-size: 1rem !important; font-weight: 600 !important; line-height: 1.25 !important; text-align: center !important; text-transform: none !important; letter-spacing: normal !important }
+#bitu-kid-wrap button.kid-ware { cursor: pointer !important }
+#bitu-kid-wrap button.kid-ware:hover { background: #DCD2EF !important; color: #12303A !important }
+#bitu-kid-wrap button.kid-ware:disabled { background: #F1EDF8 !important; cursor: default !important; color: #12303A !important }
+#bitu-kid-wrap .kid-ware .kid-ic { width: 84px !important; height: 84px !important }
+#bitu-kid-wrap .kid-ware > b { margin: 0.2rem 0 0.4rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-werbung { padding: 0.35rem 0.8rem !important; border-radius: 10px !important; background: #D9412F !important; color: #fff !important; font-size: 1.08rem !important; font-weight: 700 !important; transform: rotate(-2deg) !important }
+#bitu-kid-wrap .kid-kleingedruckt { margin-top: 0.4rem !important; font-size: 0.8rem !important; font-weight: 500 !important }
+#bitu-kid-wrap .kid-geprueft .kid-ic { opacity: 0.55 !important }
+#bitu-kid-wrap .kid-befundzettel { position: absolute !important; top: 0.5rem !important; right: 0.5rem !important; padding: 0.15rem 0.6rem !important; border-radius: 8px !important; background: #12303A !important; color: #fff !important; font-size: 0.9rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-befundzettel.kid-ehrlich { background: #2F6B22 !important }
+#bitu-kid-wrap .kid-grossesschild { max-width: 420px !important; margin: 0 auto !important }
+#bitu-kid-wrap .kid-grossesschild .kid-ic { width: 130px !important; height: 130px !important }
+#bitu-kid-wrap .kid-grossesschild > b { font-size: 1.3rem !important }
+#bitu-kid-wrap .kid-grossesschild .kid-werbung { font-size: 1.45rem !important; line-height: 1.2 !important }
+#bitu-kid-wrap .kid-grossesschild .kid-kleingedruckt { font-size: 0.9rem !important }
+#bitu-kid-wrap .kid-werbefeld { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 1.1rem !important; align-items: start !important }
+#bitu-kid-wrap .kid-scheinbild { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-ding:disabled { opacity: 0.45 !important; cursor: default !important }
+#bitu-kid-wrap .kid-ding.kid-gefunden:disabled { opacity: 1 !important; border-color: #4E8F3A !important; background: #E2F2DA !important }
+#bitu-kid-wrap .kid-rat { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 0.6rem !important; margin-top: 0.8rem !important }
+#bitu-kid-wrap .kid-kopfkarte { display: flex !important; flex-direction: column !important; align-items: center !important; min-width: 0 !important; padding: 0.6rem 0.3rem !important; border-radius: 16px !important; background: #EAF1F2 !important; font-size: 0.95rem !important; font-weight: 600 !important; line-height: 1.25 !important; text-align: center !important }
+#bitu-kid-wrap .kid-kopfkarte.kid-an { background: #FFF1D6 !important }
+#bitu-kid-wrap .kid-kopfkarte .kid-figur { width: 62% !important; height: auto !important }
+#bitu-kid-wrap .kid-kopfkarte b { margin-top: 0.3rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-kopfkarte strong { font-size: 1.15rem !important; font-weight: 700 !important; color: #A8420A !important }
+#bitu-kid-wrap .kid-kassenbalken { position: relative !important; height: 44px !important; border-radius: 14px !important; background: #E5DFD2 !important; overflow: hidden !important }
+#bitu-kid-wrap .kid-kassenbalken i { display: block !important; height: 100% !important; background: #F9A04B !important }
+#bitu-kid-wrap .kid-kassenbalken span { position: absolute !important; left: 0.9rem !important; top: 0 !important; line-height: 44px !important; font-size: 1.1rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-regeln { grid-template-columns: repeat(3, minmax(0, 1fr)) !important }
+#bitu-kid-wrap .kid-regeln button b { display: block !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-regeln button span { display: block !important; font-size: 1rem !important; font-weight: 500 !important }
+#bitu-kid-wrap .kid-regeln button.kid-dran, #bitu-kid-wrap .kid-regeln button.kid-dran:hover { border-color: #ED7807 !important; background: #FFF1D6 !important }
+#bitu-kid-wrap .kid-steuer .kid-zahlt { background: #FFF1D6 !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-steuer .kid-nichts { color: #A8321F !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-ding.kid-wunsch { flex: 1 1 28% !important; max-width: 32% !important }
+#bitu-kid-wrap .kid-wunsch b { font-size: 1.25rem !important; font-weight: 700 !important; color: #A8420A !important }
+#bitu-kid-wrap .kid-schein { max-width: 560px !important; margin: 0 auto !important; padding: 1.1rem !important; border-radius: 18px !important; background: #DCE9EA !important; transition: background 0.3s ease !important }
+#bitu-kid-wrap .kid-schein.kid-dunkel { background: #2C3E70 !important }
+#bitu-kid-wrap .kid-schein .kid-scheinbild { transition: transform 0.35s ease !important }
+#bitu-kid-wrap .kid-schein.kid-gekippt .kid-scheinbild { transform: perspective(700px) rotateY(24deg) !important }
+#bitu-kid-wrap .kid-pruefer { justify-content: center !important; margin-top: 1rem !important }
+#bitu-kid-wrap .kid-pruefer .kid-ding { flex: 1 1 0 !important; max-width: 190px !important }
+#bitu-kid-wrap .kid-werkbank { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 1.2rem !important; align-items: start !important }
+#bitu-kid-wrap .kid-werkbank > .kid-schein { position: sticky !important; top: 0.5rem !important; width: 100% !important; z-index: 2 !important }
+#bitu-kid-wrap .kid-gruppe + .kid-gruppe { margin-top: 0.8rem !important }
+#bitu-kid-wrap .kid-gruppe > b, #bitu-kid-wrap .kid-gruppe > label { display: block !important; margin-bottom: 0.3rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-flach .kid-ding { flex: 0 0 auto !important; min-width: 48px !important; min-height: 48px !important; justify-content: center !important; padding: 0.2rem 0.6rem !important }
+#bitu-kid-wrap .kid-flach .kid-ding .kid-ic { width: 38px !important; height: 38px !important }
+#bitu-kid-wrap .kid-flach .kid-ding strong { font-size: 1.15rem !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-farbe { display: block !important; width: 32px !important; height: 32px !important; border-radius: 50% !important }
+#bitu-kid-wrap .kid-schulden { max-width: 380px !important; margin: 0 auto 0.8rem !important }
+#bitu-kid-wrap .kid-schuldenbild { width: 100% !important; height: auto !important }
+#bitu-kid-wrap .kid-werftfeld { display: grid !important; grid-template-columns: 220px minmax(0, 1fr) !important; gap: 1.1rem !important; align-items: start !important }
+#bitu-kid-wrap .kid-schuldzettel { padding: 0.9rem !important; border-radius: 16px !important; background: #FCE9CE !important }
+#bitu-kid-wrap .kid-schuldzettel b { display: block !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-schuldzettel strong { display: block !important; font-size: 2rem !important; line-height: 1.2 !important; font-weight: 700 !important; color: #A8420A !important }
+#bitu-kid-wrap .kid-schuldzettel .kid-ic { width: 26px !important; height: 26px !important }
+#bitu-kid-wrap .kid-schlossreihe { display: flex !important; gap: 0.6rem !important; margin: 0 0 1.2rem !important }
+#bitu-kid-wrap .kid-schlossreihe span { display: grid !important; place-items: center !important; width: 58px !important; height: 58px !important; border-radius: 16px !important; background: #EAF1F2 !important }
+#bitu-kid-wrap .kid-schlossreihe span.kid-an { background: #FFE27A !important }
+#bitu-kid-wrap .kid-schlossreihe .kid-ic { width: 40px !important; height: 40px !important }
+#bitu-kid-wrap .kid-truhenbild .kid-ic { width: min(240px, 60vw) !important; height: auto !important; margin: 0 auto !important }
+#bitu-kid-wrap .kid-truhenbild { animation: kid-auftauchen 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both !important }
+@keyframes kid-auftauchen { from { transform: translateY(24px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+#bitu-kid-wrap .kid-witz { margin-top: 1rem !important; padding: 1.1rem 1.2rem !important; border-radius: 18px !important; background: #FFF1D6 !important }
+#bitu-kid-wrap .kid-witz .kid-aufgabe { font-size: 1.3rem !important; font-weight: 700 !important; line-height: 1.3 !important }
+#bitu-kid-wrap .kid-witz .kid-antwort { font-size: 1.25rem !important; font-weight: 700 !important; align-items: center !important }
+#bitu-kid-wrap .kid-frage { margin-bottom: 0.9rem !important; font-size: clamp(1.2rem, 4vw, 1.45rem) !important; line-height: 1.3 !important; font-weight: 700 !important; max-width: 40ch !important }
+#bitu-kid-wrap .kid-wahl { display: grid !important; gap: 0.6rem !important }
+#bitu-kid-wrap .kid-wahl button { min-height: 56px !important; padding: 0.7rem 1.1rem !important; border: 3px solid #DCE6E7 !important; border-radius: 16px !important; background: #fff !important; color: #12303A !important; font-size: 1.1rem !important; font-weight: 600 !important; line-height: 1.3 !important; text-align: left !important; cursor: pointer !important; text-transform: none !important; letter-spacing: normal !important }
+#bitu-kid-wrap .kid-wahl button:hover { border-color: #1C8C94 !important; background: #fff !important; color: #12303A !important }
+#bitu-kid-wrap .kid-wahl button.kid-richtig { border-color: #4E8F3A !important; background: #E2F2DA !important }
+#bitu-kid-wrap .kid-wahl button.kid-daneben { border-color: #E9C9C2 !important; background: #FBF1EE !important; color: #5F7177 !important }
+#bitu-kid-wrap .kid-wahl button:disabled { cursor: default !important }
+#bitu-kid-wrap .kid-zwei { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 1rem !important }
+#bitu-kid-wrap .kid-feld { min-width: 0 !important; padding: 1.1rem 1.2rem !important; border-radius: 18px !important; background: #E9F3F3 !important }
+#bitu-kid-wrap .kid-feld.kid-sand { background: #FFF1D6 !important }
+#bitu-kid-wrap .kid-feld h4 { margin-bottom: 0.5rem !important }
+#bitu-kid-wrap .kid-feld ul { list-style: none !important; display: grid !important; gap: 0.6rem !important }
+#bitu-kid-wrap .kid-feld li { padding-left: 1.5rem !important; position: relative !important; font-size: 1.05rem !important }
+#bitu-kid-wrap .kid-feld li::before { content: '' !important; position: absolute !important; left: 0.2rem !important; top: 0.55em !important; width: 0.6rem !important; height: 0.6rem !important; border-radius: 50% !important; background: #ED7807 !important }
+#bitu-kid-wrap .kid-stempel { display: flex !important; align-items: center !important; gap: 1rem !important; margin: 1.2rem 0 0 !important; padding: 1rem 1.2rem !important; border-radius: 18px !important; background: #E2F2DA !important; font-size: 1.12rem !important; font-weight: 600 !important }
+#bitu-kid-wrap .kid-stempel .kid-ic { width: 72px !important; height: 72px !important; flex: 0 0 auto !important; animation: kid-stempeln 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both !important }
+@keyframes kid-stempeln { from { transform: scale(2.2) rotate(-24deg); opacity: 0; } to { transform: none; opacity: 1; } }
+#bitu-kid-wrap .kid-pass { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 0.7rem !important; margin: 1rem 0 !important }
+#bitu-kid-wrap .kid-pass div { min-width: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.3rem !important; padding: 0.7rem 0.3rem !important; border-radius: 16px !important; background: #F3ECDD !important; font-size: 0.92rem !important; font-weight: 600 !important; text-align: center !important; line-height: 1.2 !important; color: #4A626A !important }
+#bitu-kid-wrap .kid-pass div .kid-ic { width: 52px !important; height: 52px !important; opacity: 0.18 !important }
+#bitu-kid-wrap .kid-pass div.kid-an { background: #FFE27A !important; color: #12303A !important }
+#bitu-kid-wrap .kid-pass div.kid-an .kid-ic { opacity: 1 !important }
+#bitu-kid-wrap .kid-passname { display: flex !important; justify-content: space-between !important; gap: 1rem !important; margin-top: 1rem !important }
+#bitu-kid-wrap .kid-passname span { font-weight: 600 !important; color: #4A626A !important }
+#bitu-kid-wrap .kid-code.kid-tasten { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)) !important; max-width: 540px !important }
+#bitu-kid-wrap .kid-code.kid-tasten button { width: 100% !important }
+#bitu-kid-wrap .kid-code { display: flex !important; flex-wrap: wrap !important; gap: 0.5rem !important; margin: 0.7rem 0 !important }
+#bitu-kid-wrap .kid-code .kid-ic { width: 58px !important; height: 58px !important; padding: 5px !important; border-radius: 14px !important; background: #fff !important }
+#bitu-kid-wrap .kid-code button { width: 60px !important; height: 60px !important; padding: 5px !important; border: 0 !important; border-radius: 14px !important; background: #fff !important; cursor: pointer !important }
+#bitu-kid-wrap .kid-code button:hover { background: #FFE27A !important }
+#bitu-kid-wrap .kid-code button .kid-ic { width: 100% !important; height: 100% !important; padding: 0 !important; background: transparent !important }
+#bitu-kid-wrap .kid-code .kid-platz { width: 58px !important; height: 58px !important; border: 3px dashed #A9B9BD !important; border-radius: 14px !important }
+#bitu-kid-wrap .kid-eingabe { width: 100% !important; max-width: 340px !important; min-height: 52px !important; padding: 0.5rem 0.9rem !important; border: 3px solid #CFC6B3 !important; border-radius: 14px !important; background: #fff !important; color: #12303A !important; font-size: 1.1rem !important }
+#bitu-kid-wrap .kid-woerter { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0.7rem !important; margin-top: 1rem !important }
+#bitu-kid-wrap .kid-woerter details { min-width: 0 !important; padding: 0.2rem 1rem !important; border-radius: 14px !important; background: #E9F3F3 !important }
+#bitu-kid-wrap .kid-woerter summary { min-height: 48px !important; display: flex !important; align-items: center !important; font-weight: 700 !important; font-size: 1.08rem !important; cursor: pointer !important; list-style: none !important; color: #12303A !important }
+#bitu-kid-wrap .kid-woerter summary::-webkit-details-marker { display: none !important }
+#bitu-kid-wrap .kid-woerter summary::after { content: '+' !important; margin-left: auto !important; padding-left: 0.6rem !important; font-size: 1.4rem !important; font-weight: 700 !important; color: #A8420A !important }
+#bitu-kid-wrap .kid-woerter details[open] summary::after { content: '\2212' !important }
+#bitu-kid-wrap .kid-woerter p { padding-bottom: 0.8rem !important; font-size: 1.02rem !important }
+#bitu-kid-wrap .kid-gross { padding: 1.6rem 1.4rem !important; background: #F1ECE1 !important }
+#bitu-kid-wrap .kid-gross h3 { font-size: 1.5rem !important; line-height: 1.2 !important; font-weight: 700 !important; margin-bottom: 0.5rem !important }
+#bitu-kid-wrap .kid-gross p { font-size: 1rem !important; max-width: 68ch !important }
+#bitu-kid-wrap .kid-gross p + p { margin-top: 0.6rem !important }
+#bitu-kid-wrap .kid-gross > p { margin-bottom: 0.8rem !important }
+#bitu-kid-wrap .kid-gross details { margin-top: 0.5rem !important; border-radius: 12px !important; background: #fff !important }
+#bitu-kid-wrap .kid-gross summary { min-height: 50px !important; display: flex !important; align-items: center !important; gap: 0.6rem !important; padding: 0.5rem 1rem !important; font-weight: 700 !important; cursor: pointer !important; list-style: none !important; color: #12303A !important; line-height: 1.25 !important }
+#bitu-kid-wrap .kid-gross summary::-webkit-details-marker { display: none !important }
+#bitu-kid-wrap .kid-gross summary::after { content: '+' !important; margin-left: auto !important; font-size: 1.4rem !important; color: #A8420A !important; font-weight: 700 !important }
+#bitu-kid-wrap .kid-gross details[open] summary::after { content: '\2212' !important }
+#bitu-kid-wrap .kid-gross details > div { padding: 0 1rem 1rem !important }
+#bitu-kid-wrap .kid-gross strong { font-weight: 700 !important }
+#bitu-kid-wrap .kid-fuss { padding: 0.9rem 1.2rem !important; text-align: center !important; font-size: 0.85rem !important; color: #4A626A !important; background: #F1ECE1 !important; border-top: 2px solid #E2D9C6 !important }
+#bitu-kid-wrap .kid-fuss a, #bitu-kid-wrap .kid-gross a { color: #A8420A !important; text-decoration: underline !important }
+@media (max-width: 900px) {
+#bitu-kid-wrap .kid-leiste { gap: 0.4rem !important; padding: 0.6rem 0.8rem !important }
+#bitu-kid-wrap .kid-klein { padding: 0.35rem 0.6rem !important }
+}
+@media (max-width: 700px) {
+#bitu-kid-wrap { font-size: 17px !important; border-radius: 18px !important; margin: 0.6rem auto !important }
+#bitu-kid-wrap.kid-drin .kid-kopf { padding: 0.55rem 0.9rem !important }
+#bitu-kid-wrap.kid-drin .kid-kopf h2 { font-size: 0.92rem !important }
+#bitu-kid-wrap .kid-kopf p { font-size: 0.98rem !important; margin-top: 0.35rem !important }
+#bitu-kid-wrap .kid-seite { padding: 0.9rem 0.9rem 1.5rem !important }
+#bitu-kid-wrap .kid-kopf { padding: 1.1rem 1rem 0.9rem !important }
+#bitu-kid-wrap .kid-leiste { padding: 0.6rem 0.7rem !important; gap: 0.4rem !important }
+#bitu-kid-wrap .kid-leiste-luft { display: none !important }
+#bitu-kid-wrap .kid-klein { font-size: 0.86rem !important; padding: 0.3rem 0.55rem !important }
+#bitu-kid-wrap .kid-breit { display: none !important }
+#bitu-kid-wrap .kid-hoch { display: block !important }
+#bitu-kid-wrap .kid-ort { width: 42% !important }
+#bitu-kid-wrap .kid-ort-bild { width: 64% !important }
+#bitu-kid-wrap .kid-ort-name { font-size: 0.92rem !important }
+#bitu-kid-wrap .kid-extra { width: 32% !important }
+#bitu-kid-wrap .kid-extra .kid-ort-bild { width: 46% !important }
+#bitu-kid-wrap .kid-extra .kid-ort-name { font-size: 0.84rem !important }
+#bitu-kid-wrap .kid-leute { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.5rem !important }
+#bitu-kid-wrap .kid-person .kid-figur { width: 42% !important }
+#bitu-kid-wrap .kid-alterwahl { gap: 0.7rem !important }
+#bitu-kid-wrap .kid-alter { padding: 0.9rem 0.5rem 1rem !important; font-size: 0.95rem !important }
+#bitu-kid-wrap .kid-maschinen { grid-template-columns: 1fr 1fr !important; gap: 0.5rem !important }
+#bitu-kid-wrap .kid-buecher { grid-template-columns: 1fr 1fr !important }
+#bitu-kid-wrap .kid-zwei, #bitu-kid-wrap .kid-woerter, #bitu-kid-wrap .kid-geheim, #bitu-kid-wrap .kid-werbefeld, #bitu-kid-wrap .kid-werkbank, #bitu-kid-wrap .kid-probier, #bitu-kid-wrap .kid-regeln { grid-template-columns: 1fr !important }
+#bitu-kid-wrap .kid-auftrag { align-items: flex-start !important; gap: 0.6rem !important }
+#bitu-kid-wrap .kid-geheim { gap: 1rem !important }
+#bitu-kid-wrap .kid-scheibe { max-width: 290px !important }
+#bitu-kid-wrap .kid-regal { grid-template-columns: 1fr 1fr !important; gap: 0.6rem !important }
+#bitu-kid-wrap .kid-ware { padding: 0.6rem 0.4rem 0.7rem !important; font-size: 0.95rem !important }
+#bitu-kid-wrap .kid-regal .kid-ic { width: 62px !important; height: 62px !important }
+#bitu-kid-wrap .kid-regal .kid-werbung { font-size: 0.95rem !important; padding: 0.3rem 0.5rem !important }
+#bitu-kid-wrap .kid-rat { grid-template-columns: repeat(3, minmax(0, 1fr)) !important }
+#bitu-kid-wrap .kid-schein { padding: 0.7rem !important }
+#bitu-kid-wrap .kid-werftfeld { grid-template-columns: 1fr !important; gap: 0.7rem !important }
+#bitu-kid-wrap .kid-schuldzettel { padding: 0.7rem 0.9rem !important }
+#bitu-kid-wrap .kid-schuldzettel .kid-menge { min-height: 44px !important }
+#bitu-kid-wrap .kid-ding.kid-wunsch { flex: 1 1 44% !important; max-width: 48% !important }
+#bitu-kid-wrap .kid-antwort { padding: 0.8rem 0.9rem !important; gap: 0.6rem !important }
+#bitu-kid-wrap .kid-posten { padding: 0.45rem 0.8rem !important }
+#bitu-kid-wrap .kid-pass { grid-template-columns: repeat(3, minmax(0, 1fr)) !important }
+#bitu-kid-wrap .kid-glasreihe { grid-template-columns: 112px minmax(0, 1fr) !important; gap: 0.6rem !important }
+#bitu-kid-wrap .kid-ereignis { padding: 0.8rem 0.85rem !important; font-size: 1.05rem !important }
+#bitu-kid-wrap .kid-ereignis.kid-post { flex-direction: column !important; align-items: flex-start !important; gap: 0.35rem !important }
+#bitu-kid-wrap .kid-ereignis .kid-ic { width: 52px !important; height: 52px !important }
+#bitu-kid-wrap .kid-ereignisfigur { width: 46px !important }
+#bitu-kid-wrap .kid-rechnung { font-size: 1.25rem !important; gap: 0.2rem 0.35rem !important }
+#bitu-kid-wrap .kid-rechnung strong { font-size: 1.5rem !important }
+#bitu-kid-wrap .kid-ereignis .kid-rechnung .kid-ic { width: 26px !important; height: 26px !important }
+#bitu-kid-wrap .kid-gross { padding: 1.2rem 0.9rem !important }
+#bitu-kid-wrap .kid-ding { min-width: 0 !important; flex: 0 1 calc(33.33% - 0.4rem) !important; font-size: 0.88rem !important }
+#bitu-kid-wrap .kid-menge .kid-ic { width: 16px !important; height: 16px !important }
+#bitu-kid-wrap .kid-menge.kid-brote .kid-ic { width: 22px !important; height: 22px !important }
+#bitu-kid-wrap .kid-haufen { padding: 0.6rem !important }
+#bitu-kid-wrap .kid-text { gap: 0.6rem !important }
+}
+@media (max-width: 400px) {
+#bitu-kid-wrap .kid-balken { grid-template-columns: 6rem 1fr !important; gap: 0.4rem !important; font-size: 0.92rem !important }
+#bitu-kid-wrap .kid-zeile { padding: 0.1rem 0.3rem !important; gap: 0.2rem !important; font-size: 0.84rem !important }
+#bitu-kid-wrap .kid-zeile i { flex-basis: 2.35rem !important; font-size: 0.78rem !important }
+#bitu-kid-wrap .kid-zeile .kid-ic { width: 26px !important; height: 26px !important }
+#bitu-kid-wrap .kid-ort { width: 46% !important }
+#bitu-kid-wrap .kid-leiste { padding: 0.5rem !important; gap: 0.3rem !important }
+#bitu-kid-wrap .kid-klein { padding: 0.3rem 0.45rem !important }
+#bitu-kid-wrap .kid-schritte { gap: 4px !important }
+#bitu-kid-wrap .kid-schritte button { flex: 1 1 auto !important; font-size: 0.78rem !important; padding: 0.3rem 0.1rem !important; white-space: nowrap !important }
+#bitu-kid-wrap .kid-marktplatz { gap: 0.4rem !important }
+#bitu-kid-wrap .kid-haufen { padding: 0.5rem 0.3rem !important }
+#bitu-kid-wrap .kid-regler { gap: 0.15rem !important }
+#bitu-kid-wrap .kid-regler button { flex: 0 0 44px !important; width: 44px !important; height: 44px !important }
+#bitu-kid-wrap .kid-regler span { min-width: 1.7rem !important; font-size: 1.15rem !important }
+#bitu-kid-wrap .kid-scheibenfeld .kid-regler { gap: 0.3rem !important }
+#bitu-kid-wrap .kid-scheibenfeld .kid-regler span { min-width: 10.5rem !important; font-size: 1rem !important }
+}
+@media (prefers-reduced-motion: reduce) {
+#bitu-kid-wrap, #bitu-kid-wrap * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important }
+}
