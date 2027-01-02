@@ -244,7 +244,7 @@ Im freien Spiel gibt es zwei Arten: „Alles ist da“ mit Blöcken ohne Ende un
 
 | Pfad | Inhalt |
 |---|---|
-| `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.117 KB, komprimiert 354 KB) |
+| `fertig/kinderseite/index.html` | Fassung für die Kinderseite, eine einzige Datei ohne externe Aufrufe (1.145 KB, komprimiert 361 KB) |
 | `fertig/bitucation/index.html` | volle Fassung für bitucation.com, ebenso groß |
 | `fertig/bitucation-insel.zip` | WordPress-Plugin mit der vollen Fassung und der Kachel |
 | `stimmen/` | gesprochene Sätze für alle, 42 MB in 132 Paketen, dazu `liste.json` und die Lizenz |
@@ -448,6 +448,7 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 ## Geprüft
 
 - **Chromium, Firefox 162 und WebKit 2.52** (die Technik von Safari): In Chromium alle 26 Kapitel in allen drei Altersstufen, in den beiden anderen die ganze Sternenwelt. Stimmen und Musik laufen in allen dreien.
+- **Version 4.7:** der ganze Prüflauf mit allen Teilen, dabei 464 Prüfungen an den Nebenaufgaben. Die Fischwette ist in allen drei Altersstufen auf zwei Handygrößen mit echten Fingertipps gespielt: jeder Zug, Hunger, gesperrtes Bauen, „zu spät“, nur mit den Händen (0 Fische), nur bis zur Angel (22 und 27) und der beste Weg (148). Die Ergebnisse stimmen mit dem Löser überein. Kein Fenster der Fischwette braucht auf 320, 360, 375, 390 und 412 Pixeln Breite das Wischen und die Bucht verrutscht beim Tippen nicht. Alle 46 neuen Sätze hat die Spracherkennung verstanden.
 - **Version 4.6:** der ganze Prüflauf mit allen Teilen, dabei 175 Prüfungen an der Sicherung mit echten Dateien in beiden Fassungen: herunterladen, löschen, laden, weiterspielen, volle Plätze, 25 kaputte und bösartige Dateien. Dazu über 2.000 zufällig verfälschte Dateien: Keine bringt die Prüfung zum Absturz, keine schmuggelt etwas in die Seite, keine hält das Spiel an. In allen Teilen zusammen hat die Prüfung jeden echten Spielstand angenommen. Die Vorschau für Claude ist mit 30 Prüfungen und nachgestellter Plattform geprüft.
 - **Version 4.5:** der ganze Prüflauf mit allen Teilen, dazu 348 Prüfungen an den Nebenaufgaben (jede in drei Altersstufen auf zwei Handygrößen, erst falsch, dann richtig), 89 am Drehen von Ansicht und Möbeln und 248 im Teil fürs Handy. Die Nachtgegner sind vorher und nachher gezählt, die Stärke bei Steinriese und Nebelkönig ist gleich geblieben. Alle 353 neuen Sätze hat die Spracherkennung verstanden. Das Plugin ist in WordPress 7.2 von 4.4 auf 4.5 aktualisiert: Es meldet neue Stimmen, holt nur die 17 MB geänderten Pakete und ein wiederkehrender Besucher bekommt sie sofort.
 - **Was die letzten Prüfläufe von 4.5 noch gefunden haben:** die Sackgasse bei den verfaulten Äpfeln (siehe oben, behoben) und eine Schwäche des Prüf-Roboters. Hatte ein Affe im Museum ein Stück auf einen falschen Sockel gestellt, wusste der Roboter nicht, dass man es durch Antippen zurücknimmt. Das war kein Fehler im Spiel, der Roboter kann es jetzt. Danach lief der ganze Prüflauf ohne Fehler durch, dazu ein Härtetest nur fürs Schließen der Seite: 24 Durchläufe mit zusammen 1.975 Abbrüchen, alle kommen ans Ende.
