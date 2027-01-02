@@ -41,11 +41,19 @@ function lochTick(dt) {
 var tafeln = {}, pfeilOrt = null;
 function tafel(k, kl) { var t = tafeln[k]; if (!t) { t = tafeln[k] = { e: el('div.' + kl), an: true, x: 0, y: 0 }; ui.schilder.appendChild(t.e); } t.neu = true; return t; }
 function stellTafel(t, x, y, z, inhalt) { var p = aufSchirm(x, y, z), s = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; if (t.pos !== s) { t.pos = s; t.e.style.transform = s; } if (t.inhalt !== inhalt) { t.inhalt = inhalt; t.e.innerHTML = inhalt; } }
+/* Ein kleines Bett über dem Dach: Hier darfst du schlafen. Drinnen braucht es das nicht, da sieht man das Bett selbst */
+var BETTMARKE = '<i>' + icon('bett') + '</i>';
+function bettSchilder() { if (schnitt.modus) { return; } freieBetten().forEach(function (o, n) { if (Math.abs(o[0] - ich.px) < 26 && Math.abs(o[2] - ich.pz) < 26) { stellTafel(tafel('b' + n, 'w-bettschild'), o[0] + 0.5, o[1] + 3.2, o[2] + 1, BETTMARKE); } }); }
 /* Ortsnamen auf der Karte: nie über den Rand hinaus. „Du bist hier“ rutscht unter einen Namen, der im Weg ist */
 function kartenNamen() {
   var b = bild.clientWidth, l = [], p, i, y;
   function leg(k, kl, text, x, y, halb) { var t = tafel(k, kl), s = 'translate(' + klemme(x, halb, b - halb).toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; if (t.pos !== s) { t.pos = s; t.e.style.transform = s; } if (t.inhalt !== text) { t.inhalt = text; t.e.innerHTML = text; } return klemme(x, halb, b - halb); }
   KARTENNAMEN.forEach(function (n) { if (!n[3] && (aufBauplatz(4) || spiel.frei)) { return; } p = aufSchirm(n[1], n[0] === 'Leuchtturm' ? 13 : 16, n[2] + (n[0] === 'Leuchtturm' ? 4 : -1)); i = n[0].length * (b < 421 ? 3.6 : 4.5) + 6; l.push([leg('k' + n[0], 'w-ortsname', n[0], p[0], p[1], i), p[1], i]); });
+  /* Das Bett: Steht dort schon „Deine Hütte“, kommt das Bild einfach darüber. Sonst steht „Dein Bett“ dabei */
+  freieBetten().forEach(function (o, n) {
+    var name = null; KARTENNAMEN.forEach(function (m) { if (/^Dein/.test(m[0]) && Math.abs(m[1] - o[0]) < 6 && Math.abs(m[2] - o[2]) < 6 && tafeln['k' + m[0]] && tafeln['k' + m[0]].neu) { name = m; } });
+    if (name) { p = aufSchirm(name[1], 16, name[2] - 1); leg('b' + n, 'w-bettschild', BETTMARKE, p[0], p[1] - 11, 22); } else { p = aufSchirm(o[0] + 0.5, o[1] + 4.5, o[2] + 1); l.push([leg('b' + n, 'w-bettschild', BETTMARKE + '<b>Dein Bett</b>', p[0], p[1], 40), p[1] - 8, 40]); }
+  });
   p = aufSchirm(ich.px, ich.py + 2, ich.pz); y = p[1]; l.sort(function (a, c) { return a[1] - c[1]; }).forEach(function (n) { if (Math.abs(n[0] - p[0]) < n[2] + 48 && Math.abs(n[1] - y + 18) < 17) { y = n[1] + 36; } }); leg('ich', 'w-bisthier', 'Du bist hier', p[0], y, 54);
 }
 function schilderTick(dt) {
@@ -55,7 +63,7 @@ function schilderTick(dt) {
   if (z && z.wo && !startAn) { ort = zielOrt(z.wo); } if (ort) { p = aufSchirm(ort[0], ort[1], ort[2]); sicht = p[0] > 30 && p[0] < b - 30 && p[1] > oben - 24 && p[1] < h - (kaempft() ? 138 : 88); }
   if (offen) {
     if (karteAn) { if (Math.abs(kamera.weit - kartenWeite() * (INSEL().karte || [0, 0, 0, 1])[3]) < 22) { kartenNamen(); } }
-    else { leute.forEach(function (l) { if (Math.abs(l.px - ich.px) < 8 && Math.abs(l.pz - ich.pz) < 7 && !redeOffen && !(schnitt.modus === 2)) { stellTafel(tafel('n' + l.id, 'w-namensschild'), l.px, l.py + (l.wer.gross ? 2.35 : 2.1), l.pz, l.wer.name + (bitteVon(l.id) || nebenVon(l.id) ? '<em>!</em>' : '')); } }); }
+    else { bettSchilder(); leute.forEach(function (l) { if (Math.abs(l.px - ich.px) < 8 && Math.abs(l.pz - ich.pz) < 7 && !redeOffen && !(schnitt.modus === 2)) { stellTafel(tafel('n' + l.id, 'w-namensschild'), l.px, l.py + (l.wer.gross ? 2.35 : 2.1), l.pz, l.wer.name + (bitteVon(l.id) || nebenVon(l.id) ? '<em>!</em>' : '')); } }); }
     if (kaempft()) { gegnerTafeln(); } spiele4Tafeln();
     gaeste.forEach(function (g) { if (g.blase) { stellTafel(tafel('g' + g.nr, 'w-blase'), g.px, g.py + 2.3, g.pz, g.blase); } });
     if (ort && !redeOffen && !verkauf) { if (karteAn || sicht) { t = tafel('ziel', 'w-hier'); stellTafel(t, ort[0], ort[1], ort[2], '<i></i>'); i = typeof z.wo === 'string' && tafeln['n' + z.wo] && tafeln['n' + z.wo].neu; if (t.hoch !== !!i) { t.hoch = !!i; t.e.className = i ? 'w-hier w-hoch' : 'w-hier'; /* sonst verdeckt die Nadel den Namen */ } } }
@@ -108,7 +116,7 @@ function weltLicht() { leeren(sonnig); lichtOffen = null; lichtRechnen(0, W - 1,
 function spielNeu(n) {
   kamera.fahrt = null; szene = null; gegnerWeg(); spiel.insel = n || 0;
   weltNeu(); tasche = {}; leiste = []; gewaehlt = null; truhen = INSEL().truhen(); andere = {}; wecker = []; teilchen = []; arbeit = null; vorhaben = null; flott = 0; geld.art = null; geld.kassen = {}; geld.stufe = 1; geld.verlauf = []; geld.glas = 0; geld.buch = 0; wetter.ziel = wetter.sturm = 0;
-  spiel.tag = 1; spiel.uhr = 8.5; spiel.frei = false; spiel.kapitel = 0; spiel.schritt = 0; spiel.daten = {}; spiel.schritte = 0; spiel.wegschritte = 0; spiel.tausche = 0; spiel.kaeufe = 0; spiel.gesetzt = 0; spiel.wuchs = []; spiel.nachwuchs = []; spiel.liegt = []; spiel.gelernt = []; spiel.entdeckt = {}; spiel.uhrSteht = false; spiel.nachMitternacht = false;
+  spiel.tag = 1; spiel.uhr = 8.5; spiel.frei = false; spiel.kapitel = 0; spiel.schritt = 0; spiel.daten = {}; spiel.schritte = 0; spiel.wegschritte = 0; spiel.tausche = 0; spiel.kaeufe = 0; spiel.gesetzt = 0; spiel.wuchs = []; spiel.nachwuchs = []; spiel.liegt = []; bettenStand = null; spiel.gelernt = []; spiel.entdeckt = {}; spiel.uhrSteht = false; spiel.nachMitternacht = false;
   raketenflug = null; ich.unsichtbar = 0; fracht = suche = blitzlauf = netzSturm = fahrt = null; dinge3d = []; reitenAus(); hinstellen(ich, INSEL().start[0], INSEL().start[1]); ich.dreh = ich.zielDreh = 0; ich.hand = ''; schnitt.modus = 0; schnittStand = ''; taschenNeu = true;
 }
 function losSpielen(neu) {

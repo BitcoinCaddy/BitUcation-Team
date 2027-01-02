@@ -47,8 +47,9 @@ function hudBauen() {
   ui.leiste = el('div.w-leiste', { role: 'toolbar', 'aria-label': 'Bauleiste' }); ui.tun = el('button.w-tun', { type: 'button', klick: function () { vorneTun(); } }, [el('span.w-tunbild'), el('span.w-tuntext')]);
   ui.blick = el('div.w-blick', { 'aria-hidden': 'true' }); ui.meldungen = el('div.w-meldungen', { role: 'status' }); ui.rede = el('div.w-rede', { role: 'dialog', 'aria-live': 'polite' }); ui.fenster = el('div.w-fensterplatz'); ui.ring = el('div.w-ring'); ui.schwarz = el('div.w-schwarz', { 'aria-hidden': 'true' }); ui.regen = el('div.w-regen', { 'aria-hidden': 'true' }); ui.kasse = el('div.w-kasse', { role: 'status' });
   ui.dreh = el('button.w-dreh', { type: 'button', 'aria-label': 'Ansicht drehen', title: 'Ansicht drehen (Taste Q)', klick: function () { ton('tipp'); kameraDrehen(1); bild.focus({ preventScroll: true }); } }, bildEl('ansicht'));
+  ui.bett = el('button.w-zumbett', { type: 'button', klick: function () { ton('tipp'); zumBett(); bild.focus({ preventScroll: true }); } }, [bildEl('bett'), el('span', {}, 'Zum Bett')]); ui.bett.style.display = 'none';
   ui.leben = el('button.w-leben', { type: 'button', klick: function () { if (!spielSteht()) { schnellEssen(); } } }); ui.leben.style.display = 'none'; ui.boss = el('div.w-boss', { 'aria-hidden': 'true' }); ui.rot = el('div.w-rot', { 'aria-hidden': 'true' }); ui.tafel4 = el('div.w-tafel4');
-  [ui.regen, ui.rot, ui.boss, ui.leben, ui.dreh, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.kasse, ui.tafel4, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
+  [ui.regen, ui.rot, ui.boss, ui.leben, ui.dreh, ui.bett, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.kasse, ui.tafel4, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
 }
 function hudKnopf(bild, name, fn) { return el('button.w-hud', { type: 'button', 'aria-label': name, title: name, klick: function () { ton('tipp'); fn(); } }, [bildEl(bild), el('span.w-hudname', {}, name)]); }
 function spielSteht() { return !!(fensterOffen || redeOffen || spiel.pause || karteAn || schlaeft || verkauf || fahrt); }
@@ -66,6 +67,7 @@ function hudTick() {
   z = zielJetzt(); ui.ziel.style.display = z ? '' : 'none';
   if (z) { t = z.text + '|' + (z.bild || ''); if (hudStand.ziel !== t) { hudStand.ziel = t; ui.zielText.textContent = z.text; leer(ui.zielBild); ui.zielBild.innerHTML = LEUTE[z.bild] || z.bild === 'zwick' || z.bild === 'plapper' ? gesicht(z.bild) : ''; if (!ui.zielBild.innerHTML) { ui.zielBild.appendChild(dingBild(z.bild || 'stern')); } ui.ziel.classList.remove('w-neu'); void ui.ziel.offsetWidth; ui.ziel.classList.add('w-neu'); }
     t = z.stand ? Math.min(z.stand[0], z.stand[1]) + ' von ' + z.stand[1] : ''; if (hudStand.stand !== t) { hudStand.stand = t; ui.zielStand.textContent = t; ui.zielStand.style.display = t ? '' : 'none'; } }
+  t = bettKnopf(); if (hudStand.bett !== t) { if (t === 'n' && hudStand.bett === '') { bettKnopfNeu(); } hudStand.bett = t; ui.bett.style.display = t ? '' : 'none'; ui.bett.className = 'w-zumbett' + (t === 'k' ? ' w-aufkarte' : ''); ui.bett.lastChild.textContent = t === 'k' ? 'Zum Bett laufen' : 'Zum Bett'; }
   v = spielSteht() ? null : vorneWas(); t = v ? v.text + '|' + v.bild : ''; if (hudStand.tun !== t) { hudStand.tun = t; ui.tun.style.display = v ? '' : 'none'; if (v) { leer(ui.tun.firstChild).appendChild(dingBild(v.bild)); ui.tun.lastChild.textContent = v.text; } }
 }
 function leisteMalen() {

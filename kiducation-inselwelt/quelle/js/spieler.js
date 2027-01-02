@@ -54,7 +54,8 @@ function spielerTick(dt) {
 function gehe(dx, dz, tief) {
   if (!dx && !dz) { return false; } schwimmt = !!ich.reitet; tief = schritt(ich, dx, dz, tempo(), tief); schwimmt = false; if (!tief) { return false; }
   spiel.schritte++; spiel.wegschritte = (spiel.wegschritte || 0) + 1; if (hol(ich.x, ich.y, ich.z) === B.wasser) { ton('platsch'); funken(ich.x + 0.5, ich.y + 0.8, ich.z + 0.5, '#DFF6F8', 5, 1.6); } else if (spiel.schritte % 2) { ton('schritt'); }
-  if (BLOCK[hol(ich.x, ich.y, ich.z)].nimm) { aufheben(ich.x, ich.y, ich.z); }
+  /* Was herumliegt, nimmt man im Vorbeigehen mit. Nur das eigene Bündel nicht: Das hat man ja gerade erst weggelegt */
+  if (BLOCK[hol(ich.x, ich.y, ich.z)].nimm && hol(ich.x, ich.y, ich.z) !== B.buendel) { aufheben(ich.x, ich.y, ich.z); }
   return true;
 }
 function arbeite(tut, dauer, treffer, danach) { arbeit = { t: 0, dauer: dauer, tut: tut, treffer: treffer, danach: danach }; }

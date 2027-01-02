@@ -14,7 +14,7 @@ var TAGPLATZ4 = { blip: [49, 39], quibu: [14, 25], mila: [58, 41], ada: [41, 39]
 var NACHTPLATZ4 = { blip: [47, 39], quibu: [18, 24, 14], mila: [58, 36, 13], ada: [41, 35, 13], ben: [88, 54], noa: [18, 49, 12], lin: [74, 25], wolle: [42, 36, 13], tarik: [15, 58], klunker: [46, 12] };
 INSELN.push({ name: 'Sternenwelt', all: 1, geld: 'stern', bauen: inselBauen4, ort: ORT4, bauplatz: BAUPLATZ4, start: [14, 59], frei: [16, 57], karte: [48, 9, 36, 1.13], steg: [13, 59], boot: [-99, 0, -99], einstieg: [0, 0, 0, 0], bootWo: [LANDEPLATZ[0], 12, LANDEPLATZ[1], 11], bettWo: [41, 13, 45, 2],
   leute: ['blip', 'quibu', 'mila', 'ada', 'ben', 'noa', 'lin', 'wolle', 'tarik', 'klunker'], tag: TAGPLATZ4, nacht: NACHTPLATZ4, laden: LADEN4,
-  namen: [['Raketenhafen', 19, 58, '-'], ['Funkstation', 48, 37, '-'], ['Schlüsselmond', 14, 21, '-'], ['Wackelplanet', 45, 9, '-'], ['Kristallplanet', 80, 18, '-'], ['Blitzplanet', 76, 55, '-']],
+  namen: [['Raketenhafen', 19, 58, '-'], ['Funkstation', 48, 37, '-'], ['Deine Kapsel', 41, 47, '-'], ['Schlüsselmond', 14, 21, '-'], ['Wackelplanet', 45, 9, '-'], ['Kristallplanet', 80, 18, '-'], ['Blitzplanet', 76, 55, '-']],
   fern: function () { return false; },
   truhen: function () { var t = {}; t[truheBei(4, 21)] = { splitter: 6, kristall: 4, keks: 2 }; t[truheBei(92, 17)] = { goldblock: 1, kristall: 6, solar: 2 }; t[truheBei(43, 46)] = { laterne: 2, keks: 3 }; return t; },
   tiere: function () {

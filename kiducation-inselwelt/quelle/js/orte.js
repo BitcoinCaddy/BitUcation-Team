@@ -43,6 +43,32 @@ function schlafen(danach) {
     warte(1300, function () { schlaeft = false; ui.schwarz.classList.remove('w-da'); aufwachen(); speichern(); });
   });
 }
+/* ---------- Der Schlafplatz ----------
+   In welchem Bett darf man schlafen? Auf der Muschelinsel im eigenen Haus. Auf den anderen Inseln und im Weltraum steht eine Hütte bereit.
+   Ein kleines Bett über dem Dach und auf der Karte zeigt, wo das ist. Der Knopf „Zum Bett“ lässt die Figur hinlaufen: immer auf der Karte, draußen von der Dämmerung bis zum Morgen */
+var bettenStand = null;
+function freieBetten() {
+  var s = bettenStand, l, x, y, z, p; if (s && s.insel === spiel.insel && zeit >= s.t && zeit - s.t < 2) { return s.l; }
+  l = []; for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { p = x + z * W; for (y = 9; y < 22; y++) { if (welt[p + y * LAGE] === B.bettkopf && !gehoert(x, z)) { l.push([x, y, z]); } } } }
+  bettenStand = { insel: spiel.insel, t: zeit, l: l }; return l;
+}
+function amBett() { return freieBetten().some(function (o) { return Math.max(Math.abs(o[0] - ich.x), Math.abs(o[2] - ich.z)) <= 2 && Math.abs(o[1] - ich.y) < 3; }); }
+/* '' kein Knopf, 'k' auf der Karte, 'n' draußen am Abend und in der Nacht */
+function bettKnopf() {
+  if (startAn || !spiel.an || fensterOffen || redeOffen || schlaeft || spiel.pause || verkauf || fahrt || szene || kamera.fahrt) { return ''; }
+  if (karteAn) { return freieBetten().length ? 'k' : ''; }
+  return (istAbend() || istNacht()) && freieBetten().length && !amBett() ? 'n' : '';
+}
+/* Der Weg kann weit sein. Reicht die Wegsuche nicht bis ans Ziel, geht es vom nächsten Punkt aus weiter */
+function zumBett() {
+  var o, rest = 8; if (karteAn) { karteUm(); } if (spielSteht() || arbeit || ich.t < 1) { return; } o = bettOrt() || freieBetten()[0]; if (!o) { return; }
+  function da(a, b, c) { return Math.max(Math.abs(a - o[0]), Math.abs(c - o[2])) <= 1 && Math.abs(b - o[1]) < 2; }
+  function angekommen() { schauZu(ich, o[0] + 0.5, o[2] + 0.5); }
+  function los() { if (da(ich.x, ich.y, ich.z)) { ich.weg = null; vorhaben = null; angekommen(); return; } geheNach(da, o[0], o[2], angekommen, function () { if (--rest > 0 && !spielSteht()) { los(); } else { nichtHin(); } }); }
+  if (gewaehlt) { waehle(null); } zielFleck = { x: o[0], z: o[2], t: 0.5 }; los();
+}
+/* Beim ersten und zweiten Mal erklärt eine Meldung, wozu der neue Knopf da ist */
+function bettKnopfNeu() { var d = D(); if ((d.bettTipp || 0) < 2) { d.bettTipp = (d.bettTipp || 0) + 1; melde('Tipp auf „Zum Bett“, dann läufst du von selbst hin.', 'bett'); } }
 /* Wer die Seite genau in diesem Augenblick schließt, wacht beim Weiterspielen auf. Sonst käme die Nacht der Geschichte zweimal */
 function aufwachen() { D().wachtAuf = 0; passiert('wacht_auf', spiel.tag, 1); }
 function truheZeigen(x, y, z) {

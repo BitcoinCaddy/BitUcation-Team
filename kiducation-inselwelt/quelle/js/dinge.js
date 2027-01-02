@@ -156,7 +156,8 @@ function gibWeg(id, n) { /* das Älteste zuerst */
 var taschenNeu = true;
 /* ---------- Weglegen ----------
    Was man aus dem Rucksack weglegt, liegt als Bündel neben einem am Boden und bleibt einen Tag lang dort. Was darin steckt, steht wie bei einer Truhe in truhen.
-   Wann es verschwindet, steht in spiel.liegt: [x, y, z, Stunde]. Die Stunden zählen ab sechs Uhr morgens, denn dann beginnt der neue Tag */
+   Wann es verschwindet, steht in spiel.liegt: [x, y, z, Stunde]. Die Stunden zählen ab sechs Uhr morgens, denn dann beginnt der neue Tag.
+   Essen wird am Boden nicht frischer: Dahinter steht dann noch, von welchem Tag es ist, zum Beispiel { apfel: 3 } */
 function spielzeit() { return spiel.tag * 24 + (spiel.uhr + 18) % 24; }
 /* Wohin damit? Liegt schon ein Bündel neben einem, kommt es dort dazu. Sonst auf den nächsten freien Fleck am Boden, am liebsten direkt vor die Füße.
    Wo gerade nach Plan gebaut wird, bleibt frei, sonst stünde das Bündel dem Haus im Weg */
@@ -168,16 +169,19 @@ function buendelPlatz() {
   return null;
 }
 function weglegen(id, n) {
-  var p = habe(id) >= n ? buendelPlatz() : null, k, t, e;
-  if (!p) { if (habe(id) >= n) { melde('Hier ist kein Platz zum Weglegen. Geh ein Stück weiter!', 'buendel'); ton('nein'); } return false; }
+  var p = habe(id) >= n ? buendelPlatz() : null, k, t, e, alt;
+  if (!p) { ton('nein'); return false; }
+  alt = DING[id].tage ? tasche[id][0][1] : null;   /* das Älteste geht zuerst aus dem Rucksack */
   gibWeg(id, n); k = platz(p[0], p[1], p[2]); if (hol(p[0], p[1], p[2]) !== B.buendel) { setze(p[0], p[1], p[2], B.buendel); delete truhen[k]; }
   t = truhen[k] || (truhen[k] = {}); t[id] = (t[id] || 0) + n;
   e = (spiel.liegt || (spiel.liegt = [])).filter(function (q) { return q[0] === p[0] && q[1] === p[1] && q[2] === p[2]; })[0]; if (!e) { e = [p[0], p[1], p[2], 0]; spiel.liegt.push(e); } e[3] = spielzeit() + 24;
+  if (alt !== null) { if (!e[4]) { e[4] = {}; } e[4][id] = e[4][id] === undefined ? alt : Math.min(e[4][id], alt); }
   ton('nimm'); buendelNeu = true; return true;
 }
 function buendelNehmen(x, y, z) {
-  var k = platz(x, y, z), t = truhen[k], d; setze(x, y, z, 0); spiel.liegt = (spiel.liegt || []).filter(function (e) { return !(e[0] === x && e[1] === y && e[2] === z); });
-  if (t) { for (d in t) { if (DING[d] && t[d] > 0) { nimmAuf(d, t[d]); plus(d, t[d]); } } delete truhen[k]; } ton('nimm');
+  var k = platz(x, y, z), t = truhen[k], von = {}, d; setze(x, y, z, 0);
+  spiel.liegt = (spiel.liegt || []).filter(function (e) { if (e[0] === x && e[1] === y && e[2] === z) { von = e[4] || {}; return false; } return true; });
+  if (t) { for (d in t) { if (DING[d] && t[d] > 0) { nimmAuf(d, t[d], von[d]); plus(d, t[d]); } } delete truhen[k]; } ton('nimm');
 }
 /* Nach einem Tag ist das Bündel weg. sagen: Das Kind ist dabei und erfährt es */
 function buendelAufraeumen(sagen) {
@@ -191,8 +195,8 @@ function buendelAufraeumen(sagen) {
 var buendelNeu = false, liegtZeit = 0;
 function liegtTick(dt) {
   liegtZeit += dt; if (liegtZeit < 1) { return; } liegtZeit = 0; buendelAufraeumen(true);
-  /* Der Hinweis kommt erst, wenn der Rucksack wieder zu ist. Vorher läge er hinter dem Fenster */
-  if (buendelNeu && !spielSteht()) { buendelNeu = false; melde('Das liegt jetzt neben dir am Boden. Einen Tag lang kannst du es wieder aufheben.', 'buendel'); }
+  /* Der Hinweis kommt erst, wenn der Rucksack wieder zu ist. Vorher läge er hinter dem Fenster. Nach dem dritten Mal weiß man es */
+  if (buendelNeu && !spielSteht()) { buendelNeu = false; if ((D().liegtTipp || 0) < 3) { D().liegtTipp = (D().liegtTipp || 0) + 1; melde('Das liegt jetzt neben dir am Boden. Einen Tag lang kannst du es wieder aufheben.', 'buendel'); } }
 }
 /* Wolle zählt in jeder Farbe */
 function wolleGesamt() { var k, n = 0; for (k in tasche) { if (DING[k].wolle) { n += habe(k); } } return n; }

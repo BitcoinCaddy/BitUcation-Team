@@ -14,7 +14,7 @@ function freierPlatz() { var s = staende(), i; for (i = 1; i < 4; i++) { if (!s.
 function laden2(s) {
   var k; spielNeu(s.spiel.insel); platzNr = s.nr; for (k in s.spiel) { spiel[k] = s.spiel[k]; } for (k in s.aussehen) { aussehen[k] = s.aussehen[k]; } if (!s.aussehen.rolli) { delete aussehen.rolli; }
   tasche = s.tasche; leiste = s.leiste; if (!s.spiel.entdeckt) { spiel.entdeckt = {}; for (k in tasche) { spiel.entdeckt[k] = 1; } } for (k in s.geld) { geld[k] = s.geld[k]; } truhen = s.truhen || {}; andere = s.andere || {};
-  weltAuspacken(s.welt);
+  weltAuspacken(s.welt); bettenStand = null;
   hinstellen(ich, s.ich[0], s.ich[2], s.ich[1]); ich.reitet = D().reitet ? 1 : 0; taschenNeu = true; spiel.vorlesen = leseWunsch(spiel.vorlesen);
 }
 /* Töne, Musik und Vorlesen merkt sich das Gerät getrennt vom Spielstand. Beim Vorlesen nur, was jemand selbst gewählt hat, sonst gilt je nach Alter etwas anderes */
@@ -62,8 +62,13 @@ function weltGueltig(s) {
   for (i = 0; i < l.length; i++) { t = l[i].split('.'); if (t.length < 2 || t.length > 3 || !/^[0-9a-z]{1,6}$/.test(t[0]) || !/^[0-9a-z]{1,3}$/.test(t[1]) || (t.length === 3 && !/^[0-3]$/.test(t[2]))) { return false; } p += parseInt(t[0], 36); n = parseInt(t[1], 36); if (p >= LAGE * H || (n && !BLOCK[n])) { return false; } } return true;
 }
 function dingeGueltig(o) { var k; if (!istObjekt(o)) { return false; } for (k in o) { if (!DING[k] || typeof o[k] !== 'number' || o[k] < 0) { return false; } } return true; }
-/* Was am Boden liegt: Ort und die Stunde, zu der es verschwindet */
-function liegtGueltig(o) { return fehlt(o) || (Array.isArray(o) && o.length < 500 && o.every(function (q) { return Array.isArray(q) && q.length === 4 && istGanz(q[0], 0, W - 1) && istGanz(q[1], 0, H - 1) && istGanz(q[2], 0, T - 1) && typeof q[3] === 'number' && q[3] >= 0 && q[3] < 1e9; })); }
+/* Was am Boden liegt: Ort und die Stunde, zu der es verschwindet. Bei Essen steht dahinter, von welchem Tag es ist */
+function liegtGueltig(o) {
+  return fehlt(o) || (Array.isArray(o) && o.length < 500 && o.every(function (q) {
+    var k; if (!Array.isArray(q) || (q.length !== 4 && q.length !== 5) || !istGanz(q[0], 0, W - 1) || !istGanz(q[1], 0, H - 1) || !istGanz(q[2], 0, T - 1) || typeof q[3] !== 'number' || !(q[3] >= 0 && q[3] < 1e9)) { return false; }
+    if (q.length === 5) { if (!istObjekt(q[4])) { return false; } for (k in q[4]) { if (!Object.prototype.hasOwnProperty.call(DING, k) || !istGanz(q[4][k], 0, 1e7)) { return false; } } } return true;
+  }));
+}
 function truhenGueltig(o) { var k; if (fehlt(o)) { return true; } if (!istObjekt(o)) { return false; } for (k in o) { if (!/^\d{1,7}$/.test(k) || !dingeGueltig(o[k])) { return false; } } return true; }
 function taschenGueltig(o) { var k, i, l; if (!istObjekt(o)) { return false; } for (k in o) { l = o[k]; if (!DING[k] || !Array.isArray(l)) { return false; } for (i = 0; i < l.length; i++) { if (!Array.isArray(l[i]) || typeof l[i][0] !== 'number' || l[i][0] < 0 || typeof l[i][1] !== 'number') { return false; } } } return true; }
 function zahlenListen(o) { return fehlt(o) || (Array.isArray(o) && o.every(function (q) { return Array.isArray(q) && q.every(function (n) { return typeof n === 'number'; }); })); }

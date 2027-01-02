@@ -107,7 +107,7 @@ function planOffen() { return planListe().filter(function (p) { return p[3] && !
 /* Plan mit fertigem Material: je Tippen vier Blöcke */
 function planSetzen(viele) {
   var o = planOffen(), n = 0; function frei(p) { return !(p[0] === ich.x && p[2] === ich.z && (p[1] === ich.y || p[1] === ich.y + 1)) && !leute.some(function (l) { return l.x === p[0] && l.z === p[2] && (l.y === p[1] || l.y + 1 === p[1]); }); }
-  function eins() { var i = 0, p, alt; while (i < o.length && !frei(o[i])) { i++; } p = o[i]; if (!p) { if (o.length) { beiseite(); } return; } o.splice(i, 1); alt = info(p[0], p[1], p[2]); if (alt.gibt && alt.kreuz === undefined) { nimmAuf(alt.gibt[0], alt.gibt[1]); } setze(p[0], p[1], p[2], B[p[3]]); spiel.gesetzt++; ton('setz'); schauZu(ich, p[0] + 0.5, p[2] + 0.5); funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#D9A468', 4, 1.2); if (++n < viele && o.length) { arbeite('baut', 0.12, eins); } }
+  function eins() { var i = 0, p, alt; while (i < o.length && !frei(o[i])) { i++; } p = o[i]; if (!p) { if (o.length) { beiseite(); } return; } o.splice(i, 1); alt = info(p[0], p[1], p[2]); if (alt.id === 'buendel') { buendelNehmen(p[0], p[1], p[2]); } if (alt.gibt && alt.kreuz === undefined) { nimmAuf(alt.gibt[0], alt.gibt[1]); } setze(p[0], p[1], p[2], B[p[3]]); spiel.gesetzt++; ton('setz'); schauZu(ich, p[0] + 0.5, p[2] + 0.5); funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#D9A468', 4, 1.2); if (++n < viele && o.length) { arbeite('baut', 0.12, eins); } }
   arbeite('baut', 0.12, eins);
 }
 /* Steht das Kind genau dort, wo noch etwas hinsoll, tritt es ein Stück zur Seite */
@@ -117,7 +117,7 @@ function beiseite() {
 }
 function planBauen() {
   if (jetzt() && jetzt().plan) { planSetzen(jetzt().viele || 4); return; }
-  var o = planOffen(), n = 0, id; function eins() { var i, p; for (i = 0; i < o.length; i++) { p = o[i]; if (!(p[0] === ich.x && p[2] === ich.z && p[1] < ich.y + 2) && !leute.some(function (l) { return l.x === p[0] && l.z === p[2]; })) { break; } } p = o[i]; id = 'bretter'; if (!p || !habe(id)) { return; } o.splice(i, 1); if (!ersetzbar(p[0], p[1], p[2])) { return; } setze(p[0], p[1], p[2], B.bretter); gibWeg(id, 1); spiel.gesetzt++; ton('setz'); schauZu(ich, p[0] + 0.5, p[2] + 0.5); funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#D9A468', 4, 1.2); passiert('setzt', id, 1, p[0], p[1], p[2]); if (++n < 3 && o.length) { arbeite('baut', 0.13, eins); } }
+  var o = planOffen(), n = 0, id; function eins() { var i, p; for (i = 0; i < o.length; i++) { p = o[i]; if (!(p[0] === ich.x && p[2] === ich.z && p[1] < ich.y + 2) && !leute.some(function (l) { return l.x === p[0] && l.z === p[2]; })) { break; } } p = o[i]; id = 'bretter'; if (!p || !habe(id)) { return; } o.splice(i, 1); if (hol(p[0], p[1], p[2]) === B.buendel) { buendelNehmen(p[0], p[1], p[2]); } if (!ersetzbar(p[0], p[1], p[2])) { return; } setze(p[0], p[1], p[2], B.bretter); gibWeg(id, 1); spiel.gesetzt++; ton('setz'); schauZu(ich, p[0] + 0.5, p[2] + 0.5); funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#D9A468', 4, 1.2); passiert('setzt', id, 1, p[0], p[1], p[2]); if (++n < 3 && o.length) { arbeite('baut', 0.13, eins); } }
   if (!habe('bretter')) { melde('Du brauchst mehr Bretter.', 'bretter'); ton('nein'); return; } arbeite('baut', 0.13, eins);
 }
 function planAn() { var s = jetzt(); return !!s && (!!s.plan || (spiel.kapitel === 1 && spiel.schritt === 2 && !!D().nachPlan)); }
