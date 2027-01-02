@@ -74,13 +74,13 @@ function hoehlenTag() { var d = D(), h = d.hoehle; if (!h || h[0] !== spiel.inse
 function hoehleLeerer(g) { var h; if (!g.hoehle) { return; } h = hoehlenTag(); if (h[2] > 0 && !--h[2]) { warte(1200, function () { if (!schlaeft) { ton('fest'); zahlZeigen(ich.px, ich.py + 2.2, ich.pz, '+25 Erfahrung', 'w-xp'); melde('Geschafft! In der Höhle ist es jetzt ruhig. Neue Gegner kommen erst morgen wieder.', 'herz'); erfahrung(25); } }); } }
 function brutTick(dt) {
   var s = kampfStand, h = schnitt.modus === 2, n, i, a, r, x, z, y, art, w; s.spawn -= dt; if (s.spawn > 0) { return; } s.spawn = 2.6; if (!(istNacht() || h) || szene || D().abfahrt || (!spiel.frei && spiel.kapitel < 1)) { return; }
-  /* Nachts draußen: höchstens zwei bis vier auf einmal, und nach jedem neuen Gegner ist kurz Ruhe (siehe unten). So kommen auf jeder Stufe rund ein Drittel weniger als bis Version 4.4.
-     Eine Grenze für die ganze Nacht gibt es bewusst nicht */
-  n = gegner.filter(function (g) { return !g.geschichte; }).length; if (n >= (h ? Math.min(2, hoehlenTag()[2]) : Math.min(2 + Math.floor(meineStufe() / 3), 4))) { return; }
+  /* Nachts draußen: höchstens zwei auf einmal, ab Stufe 4 drei. Nach jedem neuen Gegner ist je nach Stufe 9,5 bis 15 Sekunden Ruhe (siehe unten), bis Version 4.7 waren es 3,7 bis 7.
+     So kommen in einer Nacht rund 12 bis 19 statt 26 bis 49 und dazwischen bleibt Zeit für die Aufgaben. Eine Grenze für die ganze Nacht gibt es bewusst nicht */
+  n = gegner.filter(function (g) { return !g.geschichte; }).length; if (n >= (h ? Math.min(2, hoehlenTag()[2]) : Math.min(2 + Math.floor(meineStufe() / 4), 3))) { return; }
   for (i = 0; i < 14; i++) {
     a = Math.random() * 6.283; r = h ? 5 + Math.random() * 5 : 8 + Math.random() * 5; x = Math.round(ich.x + Math.cos(a) * r); z = Math.round(ich.z + Math.sin(a) * r); if (x < 3 || z < 3 || x > W - 4 || z > T - 4 || gehoert(x, z)) { continue; } y = platzHoehe(x, z, ich.y); if (y < 0 || !finster(x, y, z)) { continue; }
     if (!h && [B.gras, B.sand, B.erde, B.weg, B.moos, B.mond, B.mondfels, B.kristallboden, B.wackel].indexOf(hol(x, y - 1, z)) < 0) { continue; } if (h) { w = wegSuchen(ich.x, ich.y, ich.z, x, z, function (p, q, t) { return p === x && t === z && q === y; }, 300); if (!w || !w.da) { continue; } }
-    art = brutArt(h); gegnerSetzen(art, x, z, y, { hoehle: h ? 1 : 0 }); n = meineStufe(); s.spawn = h ? 12 : n < 2 ? 7 : n < 4 ? 5 : 3.7; return;
+    art = brutArt(h); gegnerSetzen(art, x, z, y, { hoehle: h ? 1 : 0 }); n = meineStufe(); s.spawn = h ? 12 : n < 2 ? 15 : n < 4 ? 12 : 9.5; return;
   }
 }
 function brutArt(h) {

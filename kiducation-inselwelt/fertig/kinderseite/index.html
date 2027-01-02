@@ -43,6 +43,12 @@ h1, h2, h3, p { margin: 0; } h1 { font-size: clamp(1.7rem, 6vw, 2.5rem); line-he
 .w-rechts { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; } .w-knoepfe { display: flex; gap: 8px; } .w-werte { display: flex; gap: 8px; }
 .w-hud { position: relative; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 16px; background: var(--papier); box-shadow: 0 4px 0 rgba(18, 48, 58, 0.28); display: grid; place-items: center; cursor: pointer; } .w-hud:active { transform: translateY(3px); } .w-hud.w-an { background: var(--gelb); } .w-hudname { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .w-uhr.w-abend { background: #A84300; } /* Knopf zum Drehen der Ansicht, immer am linken Rand */ .w-dreh { position: absolute; left: 12px; bottom: calc(14px + var(--unten)); width: 50px; height: 50px; padding: 8px; border: 0; border-radius: 50%; background: var(--papier); box-shadow: 0 4px 0 rgba(18, 48, 58, 0.28); cursor: pointer; } .w-dreh:active { transform: translateY(3px); } .w-dreh .w-bild { width: 100%; height: 100%; } .w-ruhig .w-dreh, .w-amstart .w-dreh, .w-verkauf .w-dreh { display: none !important; }
+/* Zum Bett laufen: über dem Knopf zum Drehen. Ist die Karte offen, liegt er groß unten in der Mitte */
+.w-zumbett { position: absolute; left: 12px; bottom: calc(74px + var(--unten)); display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 4px 16px 4px 8px; border: 0; border-radius: 999px; background: var(--papier); color: var(--tinte); font: inherit; font-weight: 700; font-size: 0.95rem; white-space: nowrap; box-shadow: 0 4px 0 rgba(18, 48, 58, 0.28); cursor: pointer; } .w-zumbett:active { transform: translateY(3px); } .w-zumbett .w-bild { width: 36px; height: 36px; }
+.w-zumbett.w-aufkarte { left: 50% !important; bottom: calc(26px + var(--unten)) !important; transform: translateX(-50%); min-height: 58px; padding: 6px 24px 6px 14px; background: var(--orange); box-shadow: 0 5px 0 var(--rost); font-size: 1.08rem; } .w-zumbett.w-aufkarte:active { transform: translateX(-50%) translateY(4px); } .w-zumbett.w-aufkarte .w-bild { width: 44px; height: 44px; } .w-amstart .w-zumbett, .w-verkauf .w-zumbett { display: none !important; }
+/* Das kleine Bett über dem Dach und auf der Karte */
+.w-schilder .w-bettschild { width: 0; height: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; white-space: nowrap; } .w-bettschild i { flex: none; display: block; width: 38px; height: 38px; padding: 5px; border-radius: 50%; background: var(--papier); border: 3px solid var(--orange); box-shadow: 0 3px 8px rgba(18, 48, 58, 0.4); } .w-bettschild i svg { display: block; width: 100%; height: 100%; }
+.w-bettschild b { flex: none; margin-top: 1px; color: #fff; font-size: 0.9rem; text-shadow: 0 0 4px var(--tinte), 0 0 4px var(--tinte), 0 1px 3px var(--tinte), 0 0 8px var(--tinte); }
 .w-geld, .w-uhr { display: flex; align-items: center; gap: 0.35rem; height: 38px; padding: 0 0.8rem 0 0.4rem; border-radius: 999px; background: rgba(18, 48, 58, 0.82); color: #fff; white-space: nowrap; } .w-geld .w-bild, .w-uhr .w-bild { width: 26px; height: 26px; }
 
 /* Unten: Bauleiste und Tun-Knopf */
@@ -222,7 +228,7 @@ h1, h2, h3, p { margin: 0; } h1 { font-size: clamp(1.7rem, 6vw, 2.5rem); line-he
 }
 @media (max-width: 560px) { .w-alter.w-inselwahl { grid-template-columns: 1fr; gap: 0.6rem; } .w-inselwahl .w-alterknopf { display: grid; grid-template-columns: 56px 1fr; column-gap: 0.7rem; padding: 0.6rem 0.8rem 0.7rem; text-align: left; align-items: center; justify-items: start; } .w-inselwahl .w-alterknopf .w-riesig { grid-row: 1 / 3; width: 56px; height: 56px; }  }
 @media (min-width: 1100px) { .w-boss { top: calc(10px + var(--oben)); } .w-boss.w-da ~ .w-meldungen { top: calc(84px + var(--oben)); } }
-@media (max-width: 640px) { .w-dreh { left: 10px; bottom: calc(88px + var(--unten)); width: 46px; height: 46px; } .w-mitleben .w-dreh { bottom: calc(142px + var(--unten)); } .w-hungrig .w-lebensbalken { width: 23vw; } .w-inselbuch { padding: 0.6rem 0.5rem; } .w-nebeneinander { gap: 0.5rem; } .w-nebeneinander .w-buchzeile { padding: 0.3rem; font-size: 1rem; } .w-nebeneinander .w-inselbuch > b { min-height: 2.6em; padding: 0 0.3rem; line-height: 1.3; } .w-nebeneinander .w-buchknopf { padding: 0.6rem 0.3rem; line-height: 1.25; } .w-leben { left: 10px; transform: none; } .w-boss { top: calc(128px + var(--oben)); } .w-boss.w-da ~ .w-meldungen { top: calc(190px + var(--oben)); } }
+@media (max-width: 640px) { .w-dreh { left: 10px; bottom: calc(88px + var(--unten)); width: 46px; height: 46px; } .w-mitleben .w-dreh { bottom: calc(142px + var(--unten)); } .w-zumbett { left: 10px; bottom: calc(144px + var(--unten)); } .w-mitleben .w-zumbett { bottom: calc(198px + var(--unten)); } .w-hungrig .w-lebensbalken { width: 23vw; } .w-inselbuch { padding: 0.6rem 0.5rem; } .w-nebeneinander { gap: 0.5rem; } .w-nebeneinander .w-buchzeile { padding: 0.3rem; font-size: 1rem; } .w-nebeneinander .w-inselbuch > b { min-height: 2.6em; padding: 0 0.3rem; line-height: 1.3; } .w-nebeneinander .w-buchknopf { padding: 0.6rem 0.3rem; line-height: 1.25; } .w-leben { left: 10px; transform: none; } .w-boss { top: calc(128px + var(--oben)); } .w-boss.w-da ~ .w-meldungen { top: calc(190px + var(--oben)); } }
 @media (max-width: 345px) { .w-kassenliste { grid-template-columns: 1fr 1fr; gap: 0.15rem 0.5rem; margin: 0.5rem 0; font-size: 0.9rem; line-height: 1.1; } .w-kassenliste .w-ratszeile { gap: 0.3rem; min-width: 0; } .w-kassenliste .w-kopf { width: 30px; height: 30px; flex: none; } .w-kassenliste .w-ratszeile > b { min-width: 1.1rem; font-size: 1.1rem; } .w-kassenliste + .w-topf { margin-bottom: 0.6rem; } }
 @media (max-height: 700px) { .w-bucht { height: 124px; } .w-himmel { height: 28px; } .w-wasser { top: 28px; } .w-himmel i { width: 16px; height: 16px; } .w-schwimmer { width: 32px; height: 32px; margin: -16px 0 0 -16px; } .w-geraet { width: 38px; height: 38px; left: 4px; bottom: 4px; } .w-kahn { width: 42px; height: 42px; top: -25px; } .w-fischen .w-koerbe { margin: 0.35rem 0; } .w-buchtkopf { margin-top: 0.4rem; } .w-fischknopf { margin-top: 0.35rem; } }
 @media (max-width: 400px) { .w-fischen .w-spruch { min-height: calc(5.4em + 1.5rem + 4px); } }
@@ -237,7 +243,7 @@ h1, h2, h3, p { margin: 0; } h1 { font-size: clamp(1.7rem, 6vw, 2.5rem); line-he
 @media (max-width: 345px) { .w-weit .w-inselwahl strong { font-size: 1rem; } .w-inselwahl .w-alterknopf { padding-left: 0.5rem; padding-right: 0.4rem; column-gap: 0.5rem; } .w-reiterknopf { font-size: 0.72rem; } .w-hud { width: 44px; height: 44px; } .w-geld, .w-uhr { height: 34px; padding: 0 0.55rem 0 0.25rem; font-size: 0.9rem; } .w-geld .w-bild, .w-uhr .w-bild { width: 22px; height: 22px; } .w-ware { gap: 0.3rem; } .w-ware > .w-bild { width: 32px; height: 32px; } .w-preis { font-size: 1rem; } .w-preis .w-bild { width: 22px; height: 22px; } }
 /* Handy quer: wenig Höhe */
 @media (max-height: 460px) {
-  .w-dreh, .w-mitleben .w-dreh { left: 10px; bottom: calc(12px + var(--unten)); width: 46px; height: 46px; } .w-leben { left: 10px; transform: none; bottom: calc(82px + var(--unten)); min-height: 44px; } .w-leben .w-bild { width: 30px; height: 30px; } .w-lebensbalken { width: 130px; } .w-boss { top: calc(64px + var(--oben)); } .w-boss.w-da ~ .w-meldungen { top: calc(126px + var(--oben)); }
+  .w-dreh, .w-mitleben .w-dreh { left: 10px; bottom: calc(12px + var(--unten)); width: 46px; height: 46px; } .w-zumbett { left: 10px; bottom: calc(66px + var(--unten)); min-height: 44px; } .w-mitleben .w-zumbett { bottom: calc(134px + var(--unten)); } .w-leben { left: 10px; transform: none; bottom: calc(82px + var(--unten)); min-height: 44px; } .w-leben .w-bild { width: 30px; height: 30px; } .w-lebensbalken { width: 130px; } .w-boss { top: calc(64px + var(--oben)); } .w-boss.w-da ~ .w-meldungen { top: calc(126px + var(--oben)); }
   .w-tafel4 { top: calc(62px + var(--oben)); display: none; } .w-tafel4.w-da { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: center; width: min(620px, calc(100vw - 20px)); padding: 0.4rem 0.6rem; } .w-frachtzeile { margin: 0; } .w-tafel4.w-da ~ .w-meldungen { top: calc(130px + var(--oben)); }
   .w-kasse { top: calc(8px + var(--oben)); } .w-preisuhr { max-width: 130px; } .w-turm { height: 64px; } .w-angebot .w-grosskopf { width: 44px; height: 44px; } .w-angebot small { min-height: 0; } .w-scheibenbild { width: 190px; } .w-schein { max-width: 190px; margin: 0.4rem auto; }
   .w-ziel { min-height: 48px; } .w-zielbild { width: 38px; height: 38px; } .w-hud { width: 46px; height: 46px; } .w-rechts { flex-direction: row-reverse; align-items: center; } .w-fach { width: 46px; height: 46px; } .w-fach .w-bild { width: 36px; height: 36px; } .w-tun { bottom: calc(12px + var(--unten)); width: 84px; min-height: 84px; } .w-leiste { max-width: calc(100vw - 220px); } .w-redekasten { padding: 0.7rem 0.9rem; } .w-gesicht { width: 66px; height: 66px; } .w-redetext p { font-size: 1.02rem; line-height: 1.3; } .w-antworten { margin-top: 0.5rem; } .w-knopf { min-height: 44px; padding: 0.3rem 1rem; } .w-meldungen { top: calc(66px + var(--oben)); } .w-start { place-items: start center; } .w-startkasten { padding: 1rem 1.2rem; } .w-alterknopf > span:first-child { width: 70px; } .w-start.w-figur { place-items: start end; } .w-figurwahl { max-width: 400px; } .w-fensterkopf { min-height: 52px; padding: 0.35rem 0.6rem 0.35rem 1.1rem; }
@@ -656,6 +662,7 @@ var BILD = {
   sprechblase: '<path d="M8 8h48c3 0 5 2 5 5v26c0 3-2 5-5 5H30L17 57V44H8c-3 0-5-2-5-5V13c0-3 2-5 5-5z" fill="#fff" stroke="#12303A" stroke-width="3.500" stroke-linejoin="round"/><path d="M15 20h34M15 31h22" stroke="#8A9BA1" stroke-width="4" stroke-linecap="round"/>',
   stift: '<g transform="rotate(45 32 32)"><rect x="26" y="2" width="12" height="8" rx="3" fill="#E8837A"/><path d="M26 9h12v4H26z" fill="#A9BCC4"/><path d="M26 13h12v32H26z" fill="#FFC93C"/><path d="M30 13h4v32h-4z" fill="#E5A91F"/><path d="M26 45h12l-6 15z" fill="#F6D3A8"/><path d="M30 55h4l-2 5z" fill="#12303A"/></g>',
   sparschwein: '<path d="M17 46h9v11h-9zM40 46h9v11h-9z" fill="#E07A97"/><path d="M12 24L9 11l12 6z" fill="#E07A97"/><ellipse cx="33" cy="35" rx="23" ry="18" fill="#F4A3B8"/><path d="M54 30c6-2 8 2 6 6" stroke="#E07A97" stroke-width="3.500" fill="none" stroke-linecap="round"/><rect x="3" y="31" width="13" height="13" rx="5" fill="#E07A97"/><circle cx="7.500" cy="37.500" r="1.800" fill="#8A3350"/><circle cx="12" cy="37.500" r="1.800" fill="#8A3350"/><circle cx="20" cy="29" r="2.600" fill="#12303A"/><path d="M29 20h14" stroke="#8A3350" stroke-width="4" stroke-linecap="round"/><circle cx="36" cy="9" r="7" fill="#5B53B5"/><circle cx="36" cy="9" r="3.500" fill="#FFE27A"/>',
+  buendel: '<path d="M21 27c-9 7-13 16-11 24 1 6 6 8 22 8s21-2 22-8c2-8-2-17-11-24z" fill="#C9A06B"/><path d="M22 27h20l5-10c-4 3-7 0-10 2-2-3-6-3-8 0-3-2-6 1-10-2z" fill="#A8703F"/><path d="M21 26h22" stroke="#D9412F" stroke-width="5" stroke-linecap="round"/><path d="M23 42c5 4 13 4 18 0" stroke="#A8703F" stroke-width="2.500" fill="none" stroke-linecap="round"/>',
   speer: '<path d="M8 58L44 20" stroke="#8A5A3C" stroke-width="5" stroke-linecap="round"/><path d="M38 14L58 5l-9 21z" fill="#B8C4C9" stroke="#5B7780" stroke-width="2.500" stroke-linejoin="round"/><path d="M39 18l7 7" stroke="#E9D9A6" stroke-width="4" stroke-linecap="round"/>',
   grossangel: '<path d="M5 60L40 5" stroke="#8A5A3C" stroke-width="6" stroke-linecap="round"/><path d="M40 5c12 8 16 20 14 33" stroke="#6E7F86" stroke-width="2" fill="none"/><path d="M54 38c1 7-7 8-7 2" stroke="#6E7F86" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 5c4 12 2 24-3 35" stroke="#6E7F86" stroke-width="2" fill="none"/><path d="M37 40c1 7-7 8-7 2" stroke="#6E7F86" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="15" cy="45" r="6" fill="#D9412F"/><circle cx="15" cy="45" r="2" fill="#fff"/>',
   angel: '<path d="M8 58L48 8" stroke="#8A5A3C" stroke-width="5" stroke-linecap="round"/><path d="M48 8c6 14 6 24 4 34" stroke="#6E7F86" stroke-width="2" fill="none"/><path d="M52 42c1 7-7 8-7 2" stroke="#6E7F86" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="18" cy="45" r="5" fill="#D9412F"/>',
@@ -1251,6 +1258,8 @@ modell('hundehuette', 'Kr\u00FCmels H\u00FCtte', [[1, 0, 2, 15, 9, 15, 'bretter'
 modell('bodenluke', 'Landeplatz', [[0, 0, 0, 16, 1, 16, 'metall'], [2, 1, 2, 14, 1.300, 14, 'leuchte']], { licht: 9, schnell: 1 });
 /* Diese M\u00F6bel haben eine Vorderseite und lassen sich drehen. Wie herum sie stehen, merkt sich die Welt in drehung */
 ['truhe', 'ofen', 'bettkopf', 'bettfuss', 'schild', 'bank', 'vogelscheuche', 'schuessel', 'stoffweiss', 'stoffrot', 'stoffsee', 'stoffgelb', 'stofflila'].forEach(function (id) { BLOCK[B[id]].dreht = 1; });
+/* Was man aus dem Rucksack weglegt, liegt als B\u00FCndel am Boden. Was darin steckt, steht wie bei einer Truhe in truhen. Seit Version 4.8, deshalb ganz hinten */
+modell('buendel', 'B\u00FCndel', [[4, 0, 4, 12, 5.500, 12, '', '#C9A06B'], [5, 5.500, 5, 11, 7.500, 11, '', '#B98D5A'], [6.500, 7.500, 6.500, 9.500, 10, 9.500, '', '#A8703F'], [4.800, 6.500, 4.800, 11.200, 7.400, 11.200, '', '#D9412F']], { nimm: ['buendel', 1] });
 /* ---------- Die Welt als gro\u00DFer Kasten voller Bl\u00F6cke ---------- */
 var LAGE = W * T;                          /* so viele Bl\u00F6cke hat eine Schicht */
 var welt = new Uint8Array(LAGE * H);       /* welcher Block */
@@ -1663,15 +1672,26 @@ function zeichne() {
 
 /* ---------- Dach und Berg aufschneiden ---------- */
 function dachUeber(x, y, z) { for (var i = y + 2; i < H; i++) { var d = info(x, i, z); if (d.dicht && !d.blatt && !d.baum) { return d; } } return null; }
+/* Eine H\u00F6hle ist nur, wo der Berg dick \u00FCber einem liegt: harter Fels und Erz oder mindestens zwei Bl\u00F6cke aus der Natur \u00FCber dem Kopf.
+   Ein einzelner Stein ist keine H\u00F6hle, auch nicht der Sturz \u00FCber einer T\u00FCr oder ein Findling auf einer Baumkrone. Sonst wird dort alles schwarz */
+function hoehleUeber(x, y, z) {
+  var i, d, erster = null, n = 0;
+  for (i = y + 2; i < H; i++) {
+    d = info(x, i, z); if (!d.dicht || d.blatt || d.baum) { continue; }
+    if (!erster) { erster = d; if (d.id === 'tief' || d.id === 'kohle' || d.id === 'glitzer' || d.id === 'geroell') { return true; } if (!d.ton) { return false; } }
+    if (d.ton && ++n > 1) { return true; }
+  }
+  return false;
+}
 /* Unter einem Dachvorsprung bleibt das Haus zu: Drinnen ist nur, wer in mindestens drei Richtungen vor einer Wand steht */
 function schnittDach(x, y, z) {
-  var d = dachUeber(x, y, z), i, k, a, b, n = 0; if (!d || d.ton || d.id === 'tief') { return d; }
+  var d = dachUeber(x, y, z), i, k, a, b, n = 0; if (!d || hoehleUeber(x, y, z)) { return d; }
   for (i = 0; i < 4; i++) { for (k = 1; k < 12; k++) { a = x + [1, -1, 0, 0][i] * k; b = z + [0, 0, 1, -1][i] * k; if (istFest(a, y, b) && istFest(a, y + 1, b) || info(a, y, b).tuer) { n++; break; } if (!dachUeber(a, y, b)) { break; } } }
   return n > 2 ? d : null;
 }
 var schnittStand = '';
 function schnittPruefen(px, py, pz, sofort) {
-  var d = schnittDach(px, py, pz), modus = d ? (d.ton || d.id === 'tief' || d.id === 'kohle' || d.id === 'glitzer' || d.id === 'geroell' ? 2 : 1) : 0, stand = modus ? modus + '/' + px + '/' + py + '/' + pz : '', liste, gesehen, i, j, x, y, z, a, b, c, m = schnitt.maske, grenze;
+  var d = schnittDach(px, py, pz), modus = d ? (hoehleUeber(px, py, pz) ? 2 : 1) : 0, stand = modus ? modus + '/' + px + '/' + py + '/' + pz : '', liste, gesehen, i, j, x, y, z, a, b, c, m = schnitt.maske, grenze;
   if (stand === schnittStand && !sofort) { return; } schnittStand = stand;
   if (!modus) { if (schnitt.modus) { schnitt.modus = 0; schnitt.hoehe = 99; } return; }
   for (i = 0; i < m.length; i++) { m[i] = 0; }
@@ -2175,7 +2195,7 @@ function inselBauen() {
     if (y === 11 && hol(x, 10, z) === B.sand && !hol(x, 11, z) && !geschuetzt[x + z * W] && rauschen(x / 5, z / 5, 22) > 0.42 && palmenFrei(x, z) && !(x < 15 && z > 59)) { baumBauen(x, z, 'palme', z1); }
   }
   /* Einzelne Felsen auf der Wiese */
-  [[30, 27], [66, 27], [34, 58], [70, 30], [15, 38], [57, 48], [84, 42], [28, 21]].forEach(function (q) { var k, a, b, e = boden(q[0], q[1]); if (geschuetzt[q[0] + q[1] * W]) { return; } for (k = 0; k < 7; k++) { a = q[0] + Math.floor(z1() * 3) - 1; b = q[1] + Math.floor(z1() * 3) - 1; if (!geschuetzt[a + b * W] && hol(a, e - 1, b) && !BLOCK[hol(a, e - 1, b)].wasser && !BLOCK[hol(a, e, b)].baum) { setze(a, e, b, B.stein); if (k > 4 && istFest(a, e, b)) { setze(a, e + 1, b, B.stein); } } } });
+  [[30, 27], [66, 27], [34, 58], [70, 30], [15, 38], [57, 48], [84, 42], [28, 21]].forEach(function (q) { var k, a, b, e = boden(q[0], q[1]); if (geschuetzt[q[0] + q[1] * W]) { return; } for (k = 0; k < 7; k++) { a = q[0] + Math.floor(z1() * 3) - 1; b = q[1] + Math.floor(z1() * 3) - 1; if (!geschuetzt[a + b * W] && hol(a, e - 1, b) && !BLOCK[hol(a, e - 1, b)].wasser && !BLOCK[hol(a, e - 1, b)].blatt /* nicht auf eine Baumkrone */ && !BLOCK[hol(a, e, b)].baum) { setze(a, e, b, B.stein); if (k > 4 && istFest(a, e, b)) { setze(a, e + 1, b, B.stein); } } } });
   for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) {
     y = boden(x, z); if (hol(x, y, z) || y >= H - 2) { continue; } r = z1(); d = hol(x, y - 1, z);
     if (d === B.gras && !(x >= BAUPLATZ[0] && x <= BAUPLATZ[2] && z >= BAUPLATZ[1] && z <= BAUPLATZ[3])) { if (r < 0.05 + rauschen(x / 5, z / 5, 31) * 0.12) { setze(x, y, z, B.halme); } else if (r > 0.955 && rauschen(x / 6, z / 6, 32) > 0.4) { setze(x, y, z, B[['blumerot', 'blumegelb', 'blumeblau'][Math.floor(rauschen(x / 4, z / 4, 33) * 2.99)]]); } else if (r > 0.942 && r < 0.948 && !geschuetzt[x + z * W]) { setze(x, y, z, B.beeren); } else if (r > 0.93 && r < 0.942) { setze(x, y, z, B.stock); } }
@@ -2782,6 +2802,50 @@ function gibWeg(id, n) { /* das \u00C4lteste zuerst */
   taschenNeu = true; return true;
 }
 var taschenNeu = true;
+/* ---------- Weglegen ----------
+   Was man aus dem Rucksack weglegt, liegt als B\u00FCndel neben einem am Boden und bleibt einen Tag lang dort. Was darin steckt, steht wie bei einer Truhe in truhen.
+   Wann es verschwindet, steht in spiel.liegt: [x, y, z, Stunde]. Die Stunden z\u00E4hlen ab sechs Uhr morgens, denn dann beginnt der neue Tag.
+   Essen wird am Boden nicht frischer: Dahinter steht dann noch, von welchem Tag es ist, zum Beispiel { apfel: 3 } */
+function spielzeit() { return spiel.tag * 24 + (spiel.uhr + 18) % 24; }
+/* Wohin damit? Liegt schon ein B\u00FCndel neben einem, kommt es dort dazu. Sonst auf den n\u00E4chsten freien Fleck am Boden, am liebsten direkt vor die F\u00FC\u00DFe.
+   Wo gerade nach Plan gebaut wird, bleibt frei, sonst st\u00FCnde das B\u00FCndel dem Haus im Weg */
+function buendelPlatz() {
+  var v = vorne(), reihe = [[v[0], v[1]], [0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]], plan = planAn() ? planOffen() : [], i, j, x, y, z;
+  function bauplatz(a, b, c) { return plan.some(function (p) { return p[0] === a && p[1] === b && p[2] === c; }); }
+  for (j = 0; j < 3; j++) { for (i = 0; i < reihe.length; i++) { x = ich.x + reihe[i][0]; z = ich.z + reihe[i][1]; y = ich.y + [0, 1, -1][j]; if (hol(x, y, z) === B.buendel) { return [x, y, z]; } } }
+  for (j = 0; j < 3; j++) { for (i = 0; i < reihe.length; i++) { x = ich.x + reihe[i][0]; z = ich.z + reihe[i][1]; y = ich.y + [0, 1, -1][j]; if (x > 1 && z > 1 && x < W - 2 && z < T - 2 && drin(x, y, z) && hol(x, y, z) === 0 && istFest(x, y - 1, z) && !info(x, y - 1, z).wasser && !bauplatz(x, y, z)) { return [x, y, z]; } } }
+  return null;
+}
+function weglegen(id, n) {
+  var p = habe(id) >= n ? buendelPlatz() : null, k, t, e, alt;
+  if (!p) { ton('nein'); return false; }
+  alt = DING[id].tage ? tasche[id][0][1] : null;   /* das \u00C4lteste geht zuerst aus dem Rucksack */
+  gibWeg(id, n); k = platz(p[0], p[1], p[2]); if (hol(p[0], p[1], p[2]) !== B.buendel) { setze(p[0], p[1], p[2], B.buendel); delete truhen[k]; }
+  t = truhen[k] || (truhen[k] = {}); t[id] = (t[id] || 0) + n;
+  e = (spiel.liegt || (spiel.liegt = [])).filter(function (q) { return q[0] === p[0] && q[1] === p[1] && q[2] === p[2]; })[0]; if (!e) { e = [p[0], p[1], p[2], 0]; spiel.liegt.push(e); } e[3] = spielzeit() + 24;
+  if (alt !== null) { if (!e[4]) { e[4] = {}; } e[4][id] = e[4][id] === undefined ? alt : Math.min(e[4][id], alt); }
+  ton('nimm'); buendelNeu = true; return true;
+}
+function buendelNehmen(x, y, z) {
+  var k = platz(x, y, z), t = truhen[k], von = {}, d; setze(x, y, z, 0);
+  spiel.liegt = (spiel.liegt || []).filter(function (e) { if (e[0] === x && e[1] === y && e[2] === z) { von = e[4] || {}; return false; } return true; });
+  if (t) { for (d in t) { if (DING[d] && t[d] > 0) { nimmAuf(d, t[d], von[d]); plus(d, t[d]); } } delete truhen[k]; } ton('nimm');
+}
+/* Nach einem Tag ist das B\u00FCndel weg. sagen: Das Kind ist dabei und erf\u00E4hrt es */
+function buendelAufraeumen(sagen) {
+  var t = spielzeit(), weg = 0; if (!spiel.liegt || !spiel.liegt.length) { return; }
+  spiel.liegt = spiel.liegt.filter(function (e) {
+    var da = hol(e[0], e[1], e[2]) === B.buendel; if (da && t < e[3]) { return true; }
+    if (da) { setze(e[0], e[1], e[2], 0); funken(e[0] + 0.5, e[1] + 0.3, e[2] + 0.5, '#C9A06B', 6, 1.2); weg++; } if (hol(e[0], e[1], e[2]) !== B.truhe) { delete truhen[platz(e[0], e[1], e[2])]; } return false;
+  });
+  if (weg && sagen) { melde('Dein B\u00FCndel lag einen Tag lang am Boden. Jetzt ist es weg.', 'buendel'); }
+}
+var buendelNeu = false, liegtZeit = 0;
+function liegtTick(dt) {
+  liegtZeit += dt; if (liegtZeit < 1) { return; } liegtZeit = 0; buendelAufraeumen(true);
+  /* Der Hinweis kommt erst, wenn der Rucksack wieder zu ist. Vorher l\u00E4ge er hinter dem Fenster. Nach dem dritten Mal wei\u00DF man es */
+  if (buendelNeu && !spielSteht()) { buendelNeu = false; if ((D().liegtTipp || 0) < 3) { D().liegtTipp = (D().liegtTipp || 0) + 1; melde('Das liegt jetzt neben dir am Boden. Einen Tag lang kannst du es wieder aufheben.', 'buendel'); } }
+}
 /* Wolle z\u00E4hlt in jeder Farbe */
 function wolleGesamt() { var k, n = 0; for (k in tasche) { if (DING[k].wolle) { n += habe(k); } } return n; }
 function gibWolle(n) { var k, w; for (k in tasche) { if (DING[k] && DING[k].wolle && n > 0) { w = Math.min(n, habe(k)); gibWeg(k, w); n -= w; } } }
@@ -2911,7 +2975,7 @@ function freierPlatz() { var s = staende(), i; for (i = 1; i < 4; i++) { if (!s.
 function laden2(s) {
   var k; spielNeu(s.spiel.insel); platzNr = s.nr; for (k in s.spiel) { spiel[k] = s.spiel[k]; } for (k in s.aussehen) { aussehen[k] = s.aussehen[k]; } if (!s.aussehen.rolli) { delete aussehen.rolli; }
   tasche = s.tasche; leiste = s.leiste; if (!s.spiel.entdeckt) { spiel.entdeckt = {}; for (k in tasche) { spiel.entdeckt[k] = 1; } } for (k in s.geld) { geld[k] = s.geld[k]; } truhen = s.truhen || {}; andere = s.andere || {};
-  weltAuspacken(s.welt);
+  weltAuspacken(s.welt); bettenStand = null;
   hinstellen(ich, s.ich[0], s.ich[2], s.ich[1]); ich.reitet = D().reitet ? 1 : 0; taschenNeu = true; spiel.vorlesen = leseWunsch(spiel.vorlesen);
 }
 /* T\u00F6ne, Musik und Vorlesen merkt sich das Ger\u00E4t getrennt vom Spielstand. Beim Vorlesen nur, was jemand selbst gew\u00E4hlt hat, sonst gilt je nach Alter etwas anderes */
@@ -2959,6 +3023,13 @@ function weltGueltig(s) {
   for (i = 0; i < l.length; i++) { t = l[i].split('.'); if (t.length < 2 || t.length > 3 || !/^[0-9a-z]{1,6}$/.test(t[0]) || !/^[0-9a-z]{1,3}$/.test(t[1]) || (t.length === 3 && !/^[0-3]$/.test(t[2]))) { return false; } p += parseInt(t[0], 36); n = parseInt(t[1], 36); if (p >= LAGE * H || (n && !BLOCK[n])) { return false; } } return true;
 }
 function dingeGueltig(o) { var k; if (!istObjekt(o)) { return false; } for (k in o) { if (!DING[k] || typeof o[k] !== 'number' || o[k] < 0) { return false; } } return true; }
+/* Was am Boden liegt: Ort und die Stunde, zu der es verschwindet. Bei Essen steht dahinter, von welchem Tag es ist */
+function liegtGueltig(o) {
+  return fehlt(o) || (Array.isArray(o) && o.length < 500 && o.every(function (q) {
+    var k; if (!Array.isArray(q) || (q.length !== 4 && q.length !== 5) || !istGanz(q[0], 0, W - 1) || !istGanz(q[1], 0, H - 1) || !istGanz(q[2], 0, T - 1) || typeof q[3] !== 'number' || !(q[3] >= 0 && q[3] < 1e9)) { return false; }
+    if (q.length === 5) { if (!istObjekt(q[4])) { return false; } for (k in q[4]) { if (!Object.prototype.hasOwnProperty.call(DING, k) || !istGanz(q[4][k], 0, 1e7)) { return false; } } } return true;
+  }));
+}
 function truhenGueltig(o) { var k; if (fehlt(o)) { return true; } if (!istObjekt(o)) { return false; } for (k in o) { if (!/^\d{1,7}$/.test(k) || !dingeGueltig(o[k])) { return false; } } return true; }
 function taschenGueltig(o) { var k, i, l; if (!istObjekt(o)) { return false; } for (k in o) { l = o[k]; if (!DING[k] || !Array.isArray(l)) { return false; } for (i = 0; i < l.length; i++) { if (!Array.isArray(l[i]) || typeof l[i][0] !== 'number' || l[i][0] < 0 || typeof l[i][1] !== 'number') { return false; } } } return true; }
 function zahlenListen(o) { return fehlt(o) || (Array.isArray(o) && o.every(function (q) { return Array.isArray(q) && q.every(function (n) { return typeof n === 'number'; }); })); }
@@ -2970,7 +3041,7 @@ function geldGueltig(g) {
 }
 function andereGueltig(o) {
   var k, a; if (fehlt(o)) { return true; } if (!istObjekt(o)) { return false; }
-  for (k in o) { a = o[k]; if (!INSELN[+k] || !/^\d$/.test(k) || !istObjekt(a) || !weltGueltig(a.welt) || !truhenGueltig(a.truhen) || (!fehlt(a.geld) && !geldGueltig(a.geld)) || !wuchsGueltig(a.wuchs) || !wuchsGueltig(a.nachwuchs) || (!fehlt(a.tag) && typeof a.tag !== 'number')) { return false; } } return true;
+  for (k in o) { a = o[k]; if (!INSELN[+k] || !/^\d$/.test(k) || !istObjekt(a) || !weltGueltig(a.welt) || !truhenGueltig(a.truhen) || (!fehlt(a.geld) && !geldGueltig(a.geld)) || !wuchsGueltig(a.wuchs) || !wuchsGueltig(a.nachwuchs) || !liegtGueltig(a.liegt) || (!fehlt(a.tag) && typeof a.tag !== 'number')) { return false; } } return true;
 }
 /* Stimmt die Form eines Spielstands? Gibt '' zur\u00FCck oder den Namen des Fehlers */
 function standFehler(s) {
@@ -2978,7 +3049,7 @@ function standFehler(s) {
   if (!istObjekt(s) || s.v !== VERSION || typeof s.wann !== 'number' || !sicherSauber(s, 0, { n: 0 }) || !istObjekt(p) || !istObjekt(a)) { return 'kaputt'; }
   if (!istGanz(p.tag, 1, 1e7) || !istGanz(p.kapitel, 0, KAPITEL.length) || !istGanz(p.schritt, 0, 60) || !istGanz(p.insel, 0, INSELN.length - 1) || typeof p.uhr !== 'number' || p.uhr < 0 || p.uhr > 24.5 || ['k', 'g', 'e'].indexOf(p.stufe) < 0 || !istObjekt(p.daten)) { return 'kaputt'; }
   if (p.stufe === 'e' && !MIT_KAMPF) { return 'ab15'; }
-  if ((!fehlt(p.frei) && typeof p.frei !== 'boolean' && !istGanz(p.frei, 0, 2)) || (!fehlt(p.gelernt) && !(Array.isArray(p.gelernt) && p.gelernt.every(function (n) { return istGanz(n, 0, LERNKARTEN.length - 1); }))) || !wuchsGueltig(p.wuchs) || !wuchsGueltig(p.nachwuchs) || (!fehlt(p.entdeckt) && !istObjekt(p.entdeckt))) { return 'kaputt'; }
+  if ((!fehlt(p.frei) && typeof p.frei !== 'boolean' && !istGanz(p.frei, 0, 2)) || (!fehlt(p.gelernt) && !(Array.isArray(p.gelernt) && p.gelernt.every(function (n) { return istGanz(n, 0, LERNKARTEN.length - 1); }))) || !wuchsGueltig(p.wuchs) || !wuchsGueltig(p.nachwuchs) || !liegtGueltig(p.liegt) || (!fehlt(p.entdeckt) && !istObjekt(p.entdeckt))) { return 'kaputt'; }
   for (k in p.entdeckt || {}) { if (!DING[k]) { return 'kaputt'; } }
   if (!Array.isArray(s.ich) || s.ich.length !== 3 || !istGanz(s.ich[0], 0, W - 1) || !istGanz(s.ich[1], 0, H - 1) || !istGanz(s.ich[2], 0, T - 1)) { return 'kaputt'; }
   if (['haut', 'haar', 'kleid', 'rand', 'hose', 'kappe'].some(function (q) { return !FARBWERT.test(a[q]); }) || !ARTNAME[a.art] || (!fehlt(a.rolli) && typeof a.rolli !== 'boolean' && !istGanz(a.rolli, 0, 1))) { return 'kaputt'; }
@@ -3043,8 +3114,9 @@ function hudBauen() {
   ui.leiste = el('div.w-leiste', { role: 'toolbar', 'aria-label': 'Bauleiste' }); ui.tun = el('button.w-tun', { type: 'button', klick: function () { vorneTun(); } }, [el('span.w-tunbild'), el('span.w-tuntext')]);
   ui.blick = el('div.w-blick', { 'aria-hidden': 'true' }); ui.meldungen = el('div.w-meldungen', { role: 'status' }); ui.rede = el('div.w-rede', { role: 'dialog', 'aria-live': 'polite' }); ui.fenster = el('div.w-fensterplatz'); ui.ring = el('div.w-ring'); ui.schwarz = el('div.w-schwarz', { 'aria-hidden': 'true' }); ui.regen = el('div.w-regen', { 'aria-hidden': 'true' }); ui.kasse = el('div.w-kasse', { role: 'status' });
   ui.dreh = el('button.w-dreh', { type: 'button', 'aria-label': 'Ansicht drehen', title: 'Ansicht drehen (Taste Q)', klick: function () { ton('tipp'); kameraDrehen(1); bild.focus({ preventScroll: true }); } }, bildEl('ansicht'));
+  ui.bett = el('button.w-zumbett', { type: 'button', klick: function () { ton('tipp'); zumBett(); bild.focus({ preventScroll: true }); } }, [bildEl('bett'), el('span', {}, 'Zum Bett')]); ui.bett.style.display = 'none';
   ui.leben = el('button.w-leben', { type: 'button', klick: function () { if (!spielSteht()) { schnellEssen(); } } }); ui.leben.style.display = 'none'; ui.boss = el('div.w-boss', { 'aria-hidden': 'true' }); ui.rot = el('div.w-rot', { 'aria-hidden': 'true' }); ui.tafel4 = el('div.w-tafel4');
-  [ui.regen, ui.rot, ui.boss, ui.leben, ui.dreh, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.kasse, ui.tafel4, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
+  [ui.regen, ui.rot, ui.boss, ui.leben, ui.dreh, ui.bett, ui.schilder, ui.blick, ui.wegweiser, ui.oben, ui.kasse, ui.tafel4, ui.ring, ui.leiste, ui.tun, ui.meldungen, ui.rede, ui.fenster, ui.schwarz].forEach(function (e) { w.appendChild(e); });
 }
 function hudKnopf(bild, name, fn) { return el('button.w-hud', { type: 'button', 'aria-label': name, title: name, klick: function () { ton('tipp'); fn(); } }, [bildEl(bild), el('span.w-hudname', {}, name)]); }
 function spielSteht() { return !!(fensterOffen || redeOffen || spiel.pause || karteAn || schlaeft || verkauf || fahrt); }
@@ -3062,6 +3134,7 @@ function hudTick() {
   z = zielJetzt(); ui.ziel.style.display = z ? '' : 'none';
   if (z) { t = z.text + '|' + (z.bild || ''); if (hudStand.ziel !== t) { hudStand.ziel = t; ui.zielText.textContent = z.text; leer(ui.zielBild); ui.zielBild.innerHTML = LEUTE[z.bild] || z.bild === 'zwick' || z.bild === 'plapper' ? gesicht(z.bild) : ''; if (!ui.zielBild.innerHTML) { ui.zielBild.appendChild(dingBild(z.bild || 'stern')); } ui.ziel.classList.remove('w-neu'); void ui.ziel.offsetWidth; ui.ziel.classList.add('w-neu'); }
     t = z.stand ? Math.min(z.stand[0], z.stand[1]) + ' von ' + z.stand[1] : ''; if (hudStand.stand !== t) { hudStand.stand = t; ui.zielStand.textContent = t; ui.zielStand.style.display = t ? '' : 'none'; } }
+  t = bettKnopf(); if (hudStand.bett !== t) { if (t === 'n' && hudStand.bett === '') { bettKnopfNeu(); } hudStand.bett = t; ui.bett.style.display = t ? '' : 'none'; ui.bett.className = 'w-zumbett' + (t === 'k' ? ' w-aufkarte' : ''); ui.bett.lastChild.textContent = t === 'k' ? 'Zum Bett laufen' : 'Zum Bett'; }
   v = spielSteht() ? null : vorneWas(); t = v ? v.text + '|' + v.bild : ''; if (hudStand.tun !== t) { hudStand.tun = t; ui.tun.style.display = v ? '' : 'none'; if (v) { leer(ui.tun.firstChild).appendChild(dingBild(v.bild)); ui.tun.lastChild.textContent = v.text; } }
 }
 function leisteMalen() {
@@ -3148,7 +3221,7 @@ function dingZeigen(id, stelle) {
       d.block ? knopf('Zum Bauen nehmen', function () { waehle(id); ganzZu(); }, 'haupt') : null,
       id === 'drachen' ? knopf(D().fliegt ? 'Drachen einholen' : 'Steigen lassen', function () { if (D().fliegt) { drachenAus(); } else { drachenAn(); } ganzZu(); }, 'haupt') : null,
       knopf(isst ? 'Aufheben' : 'Zur\u00FCck', zurueck, satt && isst ? 'haupt' : 'hell'),
-      d.fund || d.werkzeug || d.fest || /^(bauplan|segel|wunschglas|bett|buch)$/.test(id) ? null : knopf('Eins weglegen', function () { gibWeg(id, 1); spruch = ''; if (habe(id)) { male(); } else { zurueck(); } }, 'hell')
+      d.fund || d.werkzeug || d.fest || /^(bauplan|segel|wunschglas|bett|buch)$/.test(id) ? null : knopf('Eins weglegen', function () { if (!weglegen(id, 1)) { spruch = 'Hier ist kein Platz zum Weglegen.'; male(); return; } spruch = 'Das liegt jetzt neben dir am Boden.'; if (habe(id)) { male(); } else { zurueck(); } }, 'hell')
     ]));
   }
   male(); fenster(isst ? name + (id === 'limo' ? ' trinken?' : ' essen?') : name, [inhalt], { leise: 1, neu: male, zu: function () { rucksackZeigen('rucksack', [id, stelle]); } });
@@ -3377,6 +3450,32 @@ function schlafen(danach) {
     warte(1300, function () { schlaeft = false; ui.schwarz.classList.remove('w-da'); aufwachen(); speichern(); });
   });
 }
+/* ---------- Der Schlafplatz ----------
+   In welchem Bett darf man schlafen? Auf der Muschelinsel im eigenen Haus. Auf den anderen Inseln und im Weltraum steht eine H\u00FCtte bereit.
+   Ein kleines Bett \u00FCber dem Dach und auf der Karte zeigt, wo das ist. Der Knopf \u201EZum Bett\u201C l\u00E4sst die Figur hinlaufen: immer auf der Karte, drau\u00DFen von der D\u00E4mmerung bis zum Morgen */
+var bettenStand = null;
+function freieBetten() {
+  var s = bettenStand, l, x, y, z, p; if (s && s.insel === spiel.insel && zeit >= s.t && zeit - s.t < 2) { return s.l; }
+  l = []; for (z = 1; z < T - 1; z++) { for (x = 1; x < W - 1; x++) { p = x + z * W; for (y = 9; y < 22; y++) { if (welt[p + y * LAGE] === B.bettkopf && !gehoert(x, z)) { l.push([x, y, z]); } } } }
+  bettenStand = { insel: spiel.insel, t: zeit, l: l }; return l;
+}
+function amBett() { return freieBetten().some(function (o) { return Math.max(Math.abs(o[0] - ich.x), Math.abs(o[2] - ich.z)) <= 2 && Math.abs(o[1] - ich.y) < 3; }); }
+/* '' kein Knopf, 'k' auf der Karte, 'n' drau\u00DFen am Abend und in der Nacht */
+function bettKnopf() {
+  if (startAn || !spiel.an || fensterOffen || redeOffen || schlaeft || spiel.pause || verkauf || fahrt || szene || kamera.fahrt) { return ''; }
+  if (karteAn) { return freieBetten().length ? 'k' : ''; }
+  return (istAbend() || istNacht()) && freieBetten().length && !amBett() ? 'n' : '';
+}
+/* Der Weg kann weit sein. Reicht die Wegsuche nicht bis ans Ziel, geht es vom n\u00E4chsten Punkt aus weiter */
+function zumBett() {
+  var o, rest = 8; if (karteAn) { karteUm(); } if (spielSteht() || arbeit || ich.t < 1) { return; } o = bettOrt() || freieBetten()[0]; if (!o) { return; }
+  function da(a, b, c) { return Math.max(Math.abs(a - o[0]), Math.abs(c - o[2])) <= 1 && Math.abs(b - o[1]) < 2; }
+  function angekommen() { schauZu(ich, o[0] + 0.5, o[2] + 0.5); }
+  function los() { if (da(ich.x, ich.y, ich.z)) { ich.weg = null; vorhaben = null; angekommen(); return; } geheNach(da, o[0], o[2], angekommen, function () { if (--rest > 0 && !spielSteht()) { los(); } else { nichtHin(); } }); }
+  if (gewaehlt) { waehle(null); } zielFleck = { x: o[0], z: o[2], t: 0.5 }; los();
+}
+/* Beim ersten und zweiten Mal erkl\u00E4rt eine Meldung, wozu der neue Knopf da ist */
+function bettKnopfNeu() { var d = D(); if ((d.bettTipp || 0) < 2) { d.bettTipp = (d.bettTipp || 0) + 1; melde('Tipp auf \u201EZum Bett\u201C, dann l\u00E4ufst du von selbst hin.', 'bett'); } }
 /* Wer die Seite genau in diesem Augenblick schlie\u00DFt, wacht beim Weiterspielen auf. Sonst k\u00E4me die Nacht der Geschichte zweimal */
 function aufwachen() { D().wachtAuf = 0; passiert('wacht_auf', spiel.tag, 1); }
 function truheZeigen(x, y, z) {
@@ -3450,7 +3549,8 @@ function spielerTick(dt) {
 function gehe(dx, dz, tief) {
   if (!dx && !dz) { return false; } schwimmt = !!ich.reitet; tief = schritt(ich, dx, dz, tempo(), tief); schwimmt = false; if (!tief) { return false; }
   spiel.schritte++; spiel.wegschritte = (spiel.wegschritte || 0) + 1; if (hol(ich.x, ich.y, ich.z) === B.wasser) { ton('platsch'); funken(ich.x + 0.5, ich.y + 0.8, ich.z + 0.5, '#DFF6F8', 5, 1.6); } else if (spiel.schritte % 2) { ton('schritt'); }
-  if (BLOCK[hol(ich.x, ich.y, ich.z)].nimm) { aufheben(ich.x, ich.y, ich.z); }
+  /* Was herumliegt, nimmt man im Vorbeigehen mit. Nur das eigene B\u00FCndel nicht: Das hat man ja gerade erst weggelegt */
+  if (BLOCK[hol(ich.x, ich.y, ich.z)].nimm && hol(ich.x, ich.y, ich.z) !== B.buendel) { aufheben(ich.x, ich.y, ich.z); }
   return true;
 }
 function arbeite(tut, dauer, treffer, danach) { arbeit = { t: 0, dauer: dauer, tut: tut, treffer: treffer, danach: danach }; }
@@ -3464,7 +3564,7 @@ function darfHier(x, y, z, laut) {
 }
 function aufheben(x, y, z) {
   var d = info(x, y, z), n; if (!d.nimm) { return false; }
-  if (d.id === 'geldbeutel') { setze(x, y, z, 0); beutelHolen(); return true; } if (d.id === 'flasche') { setze(x, y, z, 0); ton('fund'); flascheOeffnen(); return true; } if (d.id === 'spur') { setze(x, y, z, 0); ton('nimm'); funken(x + 0.5, y + 0.2, z + 0.5, '#8B6FC0', 6, 1.2); passiert('spur', 'spur', 1, x, y, z); return true; }
+  if (d.id === 'buendel') { buendelNehmen(x, y, z); return true; } if (d.id === 'geldbeutel') { setze(x, y, z, 0); beutelHolen(); return true; } if (d.id === 'flasche') { setze(x, y, z, 0); ton('fund'); flascheOeffnen(); return true; } if (d.id === 'spur') { setze(x, y, z, 0); ton('nimm'); funken(x + 0.5, y + 0.2, z + 0.5, '#8B6FC0', 6, 1.2); passiert('spur', 'spur', 1, x, y, z); return true; }
   if (jetzt() && jetzt().beeternte && beetNr(x, z) >= 0 && y === GRUND + 1) { beetErnten(beetNr(x, z)); return true; }
   n = d.nimm; setze(x, y, z, 0); nimmAuf(n[0], n[1]); plus(n[0], n[1]); ton(n[0] === 'muschel' ? 'muschel' : 'nimm');
   if (n[0] === 'muschel') { spiel.daten.strandmuscheln = (spiel.daten.strandmuscheln || 0) + 1; geldRein(1); }
@@ -3863,13 +3963,13 @@ function hoehlenTag() { var d = D(), h = d.hoehle; if (!h || h[0] !== spiel.inse
 function hoehleLeerer(g) { var h; if (!g.hoehle) { return; } h = hoehlenTag(); if (h[2] > 0 && !--h[2]) { warte(1200, function () { if (!schlaeft) { ton('fest'); zahlZeigen(ich.px, ich.py + 2.2, ich.pz, '+25 Erfahrung', 'w-xp'); melde('Geschafft! In der H\u00F6hle ist es jetzt ruhig. Neue Gegner kommen erst morgen wieder.', 'herz'); erfahrung(25); } }); } }
 function brutTick(dt) {
   var s = kampfStand, h = schnitt.modus === 2, n, i, a, r, x, z, y, art, w; s.spawn -= dt; if (s.spawn > 0) { return; } s.spawn = 2.6; if (!(istNacht() || h) || szene || D().abfahrt || (!spiel.frei && spiel.kapitel < 1)) { return; }
-  /* Nachts drau\u00DFen: h\u00F6chstens zwei bis vier auf einmal, und nach jedem neuen Gegner ist kurz Ruhe (siehe unten). So kommen auf jeder Stufe rund ein Drittel weniger als bis Version 4.4.
-     Eine Grenze f\u00FCr die ganze Nacht gibt es bewusst nicht */
-  n = gegner.filter(function (g) { return !g.geschichte; }).length; if (n >= (h ? Math.min(2, hoehlenTag()[2]) : Math.min(2 + Math.floor(meineStufe() / 3), 4))) { return; }
+  /* Nachts drau\u00DFen: h\u00F6chstens zwei auf einmal, ab Stufe 4 drei. Nach jedem neuen Gegner ist je nach Stufe 9,5 bis 15 Sekunden Ruhe (siehe unten), bis Version 4.7 waren es 3,7 bis 7.
+     So kommen in einer Nacht rund 12 bis 19 statt 26 bis 49 und dazwischen bleibt Zeit f\u00FCr die Aufgaben. Eine Grenze f\u00FCr die ganze Nacht gibt es bewusst nicht */
+  n = gegner.filter(function (g) { return !g.geschichte; }).length; if (n >= (h ? Math.min(2, hoehlenTag()[2]) : Math.min(2 + Math.floor(meineStufe() / 4), 3))) { return; }
   for (i = 0; i < 14; i++) {
     a = Math.random() * 6.283; r = h ? 5 + Math.random() * 5 : 8 + Math.random() * 5; x = Math.round(ich.x + Math.cos(a) * r); z = Math.round(ich.z + Math.sin(a) * r); if (x < 3 || z < 3 || x > W - 4 || z > T - 4 || gehoert(x, z)) { continue; } y = platzHoehe(x, z, ich.y); if (y < 0 || !finster(x, y, z)) { continue; }
     if (!h && [B.gras, B.sand, B.erde, B.weg, B.moos, B.mond, B.mondfels, B.kristallboden, B.wackel].indexOf(hol(x, y - 1, z)) < 0) { continue; } if (h) { w = wegSuchen(ich.x, ich.y, ich.z, x, z, function (p, q, t) { return p === x && t === z && q === y; }, 300); if (!w || !w.da) { continue; } }
-    art = brutArt(h); gegnerSetzen(art, x, z, y, { hoehle: h ? 1 : 0 }); n = meineStufe(); s.spawn = h ? 12 : n < 2 ? 7 : n < 4 ? 5 : 3.7; return;
+    art = brutArt(h); gegnerSetzen(art, x, z, y, { hoehle: h ? 1 : 0 }); n = meineStufe(); s.spawn = h ? 12 : n < 2 ? 15 : n < 4 ? 12 : 9.5; return;
   }
 }
 function brutArt(h) {
@@ -4135,11 +4235,11 @@ function weltAuspacken(s) { var p = 0; if (s) { s.split(',').forEach(function (e
 /* Neue Insel, neue Kassen: Dort bekommt man f\u00FCr seine Muscheln erst einmal den normalen Preis */
 function geldFrisch() { geld = { art: INSEL().geld || 'muschel', basis: 100, kassen: {}, stufe: 1, verlauf: [], glas: 0, buch: 0 }; INSEL().leute.forEach(function (k) { geld.kassen[k] = 14; }); geld.basis = geldmenge(); geld.verlauf = [[spiel.tag, brotPreis()]]; }
 function inselWechseln(n) {
-  var a; andere[spiel.insel] = { welt: weltPacken(), truhen: truhen, geld: geld, wuchs: spiel.wuchs, nachwuchs: spiel.nachwuchs, heim: D().heim, tag: spiel.tag };
+  var a; andere[spiel.insel] = { welt: weltPacken(), truhen: truhen, geld: geld, wuchs: spiel.wuchs, nachwuchs: spiel.nachwuchs, liegt: spiel.liegt, heim: D().heim, tag: spiel.tag };
   reitenAus(); D().tilda = null; spiel.insel = n; weltNeu(); a = andere[n]; delete andere[n]; D().plaetze = null; vorhaben = null; arbeit = null; teilchen = []; wetter.ziel = wetter.sturm = 0;
   if (n === 3 && spiel.frei) { sternGeschenk(20); }
-  if (a) { weltAuspacken(a.welt); truhen = a.truhen; geld = a.geld; spiel.wuchs = a.wuchs; spiel.nachwuchs = a.nachwuchs; D().heim = a.heim; if (spiel.tag > a.tag) { nachwachsen(); } if (!geld.art && (spiel.frei || spiel.kapitel > 6)) { geldFrisch(); } } else { truhen = INSEL().truhen(); spiel.wuchs = []; spiel.nachwuchs = []; D().heim = null; geldFrisch(); if (n === 1 && spiel.frei) { standPlan().forEach(function (p) { setze(p[0], p[1], p[2], B[p[3]]); }); } if (n === 2 && spiel.frei) { tresorStellen(20); } }
-  gaeste = []; werkstatt = null; flieger = null; gegnerWeg(); schutzSetzen(); raketeAufstellen();
+  if (a) { weltAuspacken(a.welt); truhen = a.truhen; geld = a.geld; spiel.wuchs = a.wuchs; spiel.nachwuchs = a.nachwuchs; spiel.liegt = a.liegt || []; D().heim = a.heim; buendelAufraeumen(false); if (spiel.tag > a.tag) { nachwachsen(); } if (!geld.art && (spiel.frei || spiel.kapitel > 6)) { geldFrisch(); } } else { truhen = INSEL().truhen(); spiel.wuchs = []; spiel.nachwuchs = []; spiel.liegt = []; D().heim = null; geldFrisch(); if (n === 1 && spiel.frei) { standPlan().forEach(function (p) { setze(p[0], p[1], p[2], B[p[3]]); }); } if (n === 2 && spiel.frei) { tresorStellen(20); } }
+  gaeste = []; werkstatt = null; flieger = null; bettenStand = null; gegnerWeg(); schutzSetzen(); raketeAufstellen();
   hinstellen(ich, INSEL().steg[0], INSEL().steg[1]); ich.zielDreh = ich.dreh = 0; leuteBauen(); leute.forEach(function (l) { var p = platzFuer(l); hinstellen(l, p[0], p[1], p[2]); }); schnitt.modus = 0; schnittStand = ''; weltLicht(); sofortBild = true; anzeigeNeu();
 }
 
@@ -4228,7 +4328,7 @@ var TAGPLATZ4 = { blip: [49, 39], quibu: [14, 25], mila: [58, 41], ada: [41, 39]
 var NACHTPLATZ4 = { blip: [47, 39], quibu: [18, 24, 14], mila: [58, 36, 13], ada: [41, 35, 13], ben: [88, 54], noa: [18, 49, 12], lin: [74, 25], wolle: [42, 36, 13], tarik: [15, 58], klunker: [46, 12] };
 INSELN.push({ name: 'Sternenwelt', all: 1, geld: 'stern', bauen: inselBauen4, ort: ORT4, bauplatz: BAUPLATZ4, start: [14, 59], frei: [16, 57], karte: [48, 9, 36, 1.13], steg: [13, 59], boot: [-99, 0, -99], einstieg: [0, 0, 0, 0], bootWo: [LANDEPLATZ[0], 12, LANDEPLATZ[1], 11], bettWo: [41, 13, 45, 2],
   leute: ['blip', 'quibu', 'mila', 'ada', 'ben', 'noa', 'lin', 'wolle', 'tarik', 'klunker'], tag: TAGPLATZ4, nacht: NACHTPLATZ4, laden: LADEN4,
-  namen: [['Raketenhafen', 19, 58, '-'], ['Funkstation', 48, 37, '-'], ['Schl\u00FCsselmond', 14, 21, '-'], ['Wackelplanet', 45, 9, '-'], ['Kristallplanet', 80, 18, '-'], ['Blitzplanet', 76, 55, '-']],
+  namen: [['Raketenhafen', 19, 58, '-'], ['Funkstation', 48, 37, '-'], ['Deine Kapsel', 41, 47, '-'], ['Schl\u00FCsselmond', 14, 21, '-'], ['Wackelplanet', 45, 9, '-'], ['Kristallplanet', 80, 18, '-'], ['Blitzplanet', 76, 55, '-']],
   fern: function () { return false; },
   truhen: function () { var t = {}; t[truheBei(4, 21)] = { splitter: 6, kristall: 4, keks: 2 }; t[truheBei(92, 17)] = { goldblock: 1, kristall: 6, solar: 2 }; t[truheBei(43, 46)] = { laterne: 2, keks: 3 }; return t; },
   tiere: function () {
@@ -4602,7 +4702,7 @@ function planOffen() { return planListe().filter(function (p) { return p[3] && !
 /* Plan mit fertigem Material: je Tippen vier Bl\u00F6cke */
 function planSetzen(viele) {
   var o = planOffen(), n = 0; function frei(p) { return !(p[0] === ich.x && p[2] === ich.z && (p[1] === ich.y || p[1] === ich.y + 1)) && !leute.some(function (l) { return l.x === p[0] && l.z === p[2] && (l.y === p[1] || l.y + 1 === p[1]); }); }
-  function eins() { var i = 0, p, alt; while (i < o.length && !frei(o[i])) { i++; } p = o[i]; if (!p) { if (o.length) { beiseite(); } return; } o.splice(i, 1); alt = info(p[0], p[1], p[2]); if (alt.gibt && alt.kreuz === undefined) { nimmAuf(alt.gibt[0], alt.gibt[1]); } setze(p[0], p[1], p[2], B[p[3]]); spiel.gesetzt++; ton('setz'); schauZu(ich, p[0] + 0.5, p[2] + 0.5); funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#D9A468', 4, 1.2); if (++n < viele && o.length) { arbeite('baut', 0.12, eins); } }
+  function eins() { var i = 0, p, alt; while (i < o.length && !frei(o[i])) { i++; } p = o[i]; if (!p) { if (o.length) { beiseite(); } return; } o.splice(i, 1); alt = info(p[0], p[1], p[2]); if (alt.id === 'buendel') { buendelNehmen(p[0], p[1], p[2]); } if (alt.gibt && alt.kreuz === undefined) { nimmAuf(alt.gibt[0], alt.gibt[1]); } setze(p[0], p[1], p[2], B[p[3]]); spiel.gesetzt++; ton('setz'); schauZu(ich, p[0] + 0.5, p[2] + 0.5); funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#D9A468', 4, 1.2); if (++n < viele && o.length) { arbeite('baut', 0.12, eins); } }
   arbeite('baut', 0.12, eins);
 }
 /* Steht das Kind genau dort, wo noch etwas hinsoll, tritt es ein St\u00FCck zur Seite */
@@ -4612,7 +4712,7 @@ function beiseite() {
 }
 function planBauen() {
   if (jetzt() && jetzt().plan) { planSetzen(jetzt().viele || 4); return; }
-  var o = planOffen(), n = 0, id; function eins() { var i, p; for (i = 0; i < o.length; i++) { p = o[i]; if (!(p[0] === ich.x && p[2] === ich.z && p[1] < ich.y + 2) && !leute.some(function (l) { return l.x === p[0] && l.z === p[2]; })) { break; } } p = o[i]; id = 'bretter'; if (!p || !habe(id)) { return; } o.splice(i, 1); if (!ersetzbar(p[0], p[1], p[2])) { return; } setze(p[0], p[1], p[2], B.bretter); gibWeg(id, 1); spiel.gesetzt++; ton('setz'); schauZu(ich, p[0] + 0.5, p[2] + 0.5); funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#D9A468', 4, 1.2); passiert('setzt', id, 1, p[0], p[1], p[2]); if (++n < 3 && o.length) { arbeite('baut', 0.13, eins); } }
+  var o = planOffen(), n = 0, id; function eins() { var i, p; for (i = 0; i < o.length; i++) { p = o[i]; if (!(p[0] === ich.x && p[2] === ich.z && p[1] < ich.y + 2) && !leute.some(function (l) { return l.x === p[0] && l.z === p[2]; })) { break; } } p = o[i]; id = 'bretter'; if (!p || !habe(id)) { return; } o.splice(i, 1); if (hol(p[0], p[1], p[2]) === B.buendel) { buendelNehmen(p[0], p[1], p[2]); } if (!ersetzbar(p[0], p[1], p[2])) { return; } setze(p[0], p[1], p[2], B.bretter); gibWeg(id, 1); spiel.gesetzt++; ton('setz'); schauZu(ich, p[0] + 0.5, p[2] + 0.5); funken(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, '#D9A468', 4, 1.2); passiert('setzt', id, 1, p[0], p[1], p[2]); if (++n < 3 && o.length) { arbeite('baut', 0.13, eins); } }
   if (!habe('bretter')) { melde('Du brauchst mehr Bretter.', 'bretter'); ton('nein'); return; } arbeite('baut', 0.13, eins);
 }
 function planAn() { var s = jetzt(); return !!s && (!!s.plan || (spiel.kapitel === 1 && spiel.schritt === 2 && !!D().nachPlan)); }
@@ -6984,11 +7084,19 @@ function lochTick(dt) {
 var tafeln = {}, pfeilOrt = null;
 function tafel(k, kl) { var t = tafeln[k]; if (!t) { t = tafeln[k] = { e: el('div.' + kl), an: true, x: 0, y: 0 }; ui.schilder.appendChild(t.e); } t.neu = true; return t; }
 function stellTafel(t, x, y, z, inhalt) { var p = aufSchirm(x, y, z), s = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; if (t.pos !== s) { t.pos = s; t.e.style.transform = s; } if (t.inhalt !== inhalt) { t.inhalt = inhalt; t.e.innerHTML = inhalt; } }
+/* Ein kleines Bett \u00FCber dem Dach: Hier darfst du schlafen. Drinnen braucht es das nicht, da sieht man das Bett selbst */
+var BETTMARKE = '<i>' + icon('bett') + '</i>';
+function bettSchilder() { if (schnitt.modus) { return; } freieBetten().forEach(function (o, n) { if (Math.abs(o[0] - ich.px) < 26 && Math.abs(o[2] - ich.pz) < 26) { stellTafel(tafel('b' + n, 'w-bettschild'), o[0] + 0.5, o[1] + 3.2, o[2] + 1, BETTMARKE); } }); }
 /* Ortsnamen auf der Karte: nie \u00FCber den Rand hinaus. \u201EDu bist hier\u201C rutscht unter einen Namen, der im Weg ist */
 function kartenNamen() {
   var b = bild.clientWidth, l = [], p, i, y;
   function leg(k, kl, text, x, y, halb) { var t = tafel(k, kl), s = 'translate(' + klemme(x, halb, b - halb).toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; if (t.pos !== s) { t.pos = s; t.e.style.transform = s; } if (t.inhalt !== text) { t.inhalt = text; t.e.innerHTML = text; } return klemme(x, halb, b - halb); }
   KARTENNAMEN.forEach(function (n) { if (!n[3] && (aufBauplatz(4) || spiel.frei)) { return; } p = aufSchirm(n[1], n[0] === 'Leuchtturm' ? 13 : 16, n[2] + (n[0] === 'Leuchtturm' ? 4 : -1)); i = n[0].length * (b < 421 ? 3.6 : 4.5) + 6; l.push([leg('k' + n[0], 'w-ortsname', n[0], p[0], p[1], i), p[1], i]); });
+  /* Das Bett: Steht dort schon \u201EDeine H\u00FCtte\u201C, kommt das Bild einfach dar\u00FCber. Sonst steht \u201EDein Bett\u201C dabei */
+  freieBetten().forEach(function (o, n) {
+    var name = null; KARTENNAMEN.forEach(function (m) { if (/^Dein/.test(m[0]) && Math.abs(m[1] - o[0]) < 6 && Math.abs(m[2] - o[2]) < 6 && tafeln['k' + m[0]] && tafeln['k' + m[0]].neu) { name = m; } });
+    if (name) { p = aufSchirm(name[1], 16, name[2] - 1); leg('b' + n, 'w-bettschild', BETTMARKE, p[0], p[1] - 11, 22); } else { p = aufSchirm(o[0] + 0.5, o[1] + 4.5, o[2] + 1); l.push([leg('b' + n, 'w-bettschild', BETTMARKE + '<b>Dein Bett</b>', p[0], p[1], 40), p[1] - 8, 40]); }
+  });
   p = aufSchirm(ich.px, ich.py + 2, ich.pz); y = p[1]; l.sort(function (a, c) { return a[1] - c[1]; }).forEach(function (n) { if (Math.abs(n[0] - p[0]) < n[2] + 48 && Math.abs(n[1] - y + 18) < 17) { y = n[1] + 36; } }); leg('ich', 'w-bisthier', 'Du bist hier', p[0], y, 54);
 }
 function schilderTick(dt) {
@@ -6998,7 +7106,7 @@ function schilderTick(dt) {
   if (z && z.wo && !startAn) { ort = zielOrt(z.wo); } if (ort) { p = aufSchirm(ort[0], ort[1], ort[2]); sicht = p[0] > 30 && p[0] < b - 30 && p[1] > oben - 24 && p[1] < h - (kaempft() ? 138 : 88); }
   if (offen) {
     if (karteAn) { if (Math.abs(kamera.weit - kartenWeite() * (INSEL().karte || [0, 0, 0, 1])[3]) < 22) { kartenNamen(); } }
-    else { leute.forEach(function (l) { if (Math.abs(l.px - ich.px) < 8 && Math.abs(l.pz - ich.pz) < 7 && !redeOffen && !(schnitt.modus === 2)) { stellTafel(tafel('n' + l.id, 'w-namensschild'), l.px, l.py + (l.wer.gross ? 2.35 : 2.1), l.pz, l.wer.name + (bitteVon(l.id) || nebenVon(l.id) ? '<em>!</em>' : '')); } }); }
+    else { bettSchilder(); leute.forEach(function (l) { if (Math.abs(l.px - ich.px) < 8 && Math.abs(l.pz - ich.pz) < 7 && !redeOffen && !(schnitt.modus === 2)) { stellTafel(tafel('n' + l.id, 'w-namensschild'), l.px, l.py + (l.wer.gross ? 2.35 : 2.1), l.pz, l.wer.name + (bitteVon(l.id) || nebenVon(l.id) ? '<em>!</em>' : '')); } }); }
     if (kaempft()) { gegnerTafeln(); } spiele4Tafeln();
     gaeste.forEach(function (g) { if (g.blase) { stellTafel(tafel('g' + g.nr, 'w-blase'), g.px, g.py + 2.3, g.pz, g.blase); } });
     if (ort && !redeOffen && !verkauf) { if (karteAn || sicht) { t = tafel('ziel', 'w-hier'); stellTafel(t, ort[0], ort[1], ort[2], '<i></i>'); i = typeof z.wo === 'string' && tafeln['n' + z.wo] && tafeln['n' + z.wo].neu; if (t.hoch !== !!i) { t.hoch = !!i; t.e.className = i ? 'w-hier w-hoch' : 'w-hier'; /* sonst verdeckt die Nadel den Namen */ } } }
@@ -7033,7 +7141,7 @@ function beweglichesMalen() {
 var letzteZeit = 0;
 function simuliere(dt) {
   zeit += dt; weckerTick(dt); wetterTick(dt); funkenTick(dt);
-  if (!startAn) { if (!spielSteht()) { uhrTick(dt); druckTick(dt); geldTick(dt); } if (!spiel.pause) { spielerTick(dt); leuteTick(dt); kampfTick(dt); if (!schlaeft) { geschichteTick(dt); } spieleTick(dt); nebenTick(dt); } schnittPruefen(ich.vx !== ich.x && ich.t < 0.5 ? ich.vx : ich.x, ich.t < 0.5 ? ich.vy : ich.y, ich.vz !== ich.z && ich.t < 0.5 ? ich.vz : ich.z); } else { bewege(ich, dt); leuteTick(dt); }
+  if (!startAn) { if (!spielSteht()) { uhrTick(dt); druckTick(dt); geldTick(dt); } if (!spiel.pause) { spielerTick(dt); leuteTick(dt); kampfTick(dt); if (!schlaeft) { geschichteTick(dt); } spieleTick(dt); nebenTick(dt); liegtTick(dt); } schnittPruefen(ich.vx !== ich.x && ich.t < 0.5 ? ich.vx : ich.x, ich.t < 0.5 ? ich.vy : ich.y, ich.vz !== ich.z && ich.t < 0.5 ? ich.vz : ich.z); } else { bewege(ich, dt); leuteTick(dt); }
   if (karteAn && schnitt.modus) { schnitt.modus = 0; schnittStand = ''; }
 }
 function zeige(dt) { lichtTick(); lichtNachholen(); netzeNachbauen(false); kameraTick(dt); groesse(); kameraRechnen(); lochTick(dt); beweglichesMalen(); zeichne(); schilderTick(dt); kampfSchilder(dt); if (!startAn) { hudTick(); blickTick(dt); } }
@@ -7051,7 +7159,7 @@ function weltLicht() { leeren(sonnig); lichtOffen = null; lichtRechnen(0, W - 1,
 function spielNeu(n) {
   kamera.fahrt = null; szene = null; gegnerWeg(); spiel.insel = n || 0;
   weltNeu(); tasche = {}; leiste = []; gewaehlt = null; truhen = INSEL().truhen(); andere = {}; wecker = []; teilchen = []; arbeit = null; vorhaben = null; flott = 0; geld.art = null; geld.kassen = {}; geld.stufe = 1; geld.verlauf = []; geld.glas = 0; geld.buch = 0; wetter.ziel = wetter.sturm = 0;
-  spiel.tag = 1; spiel.uhr = 8.5; spiel.frei = false; spiel.kapitel = 0; spiel.schritt = 0; spiel.daten = {}; spiel.schritte = 0; spiel.wegschritte = 0; spiel.tausche = 0; spiel.kaeufe = 0; spiel.gesetzt = 0; spiel.wuchs = []; spiel.nachwuchs = []; spiel.gelernt = []; spiel.entdeckt = {}; spiel.uhrSteht = false; spiel.nachMitternacht = false;
+  spiel.tag = 1; spiel.uhr = 8.5; spiel.frei = false; spiel.kapitel = 0; spiel.schritt = 0; spiel.daten = {}; spiel.schritte = 0; spiel.wegschritte = 0; spiel.tausche = 0; spiel.kaeufe = 0; spiel.gesetzt = 0; spiel.wuchs = []; spiel.nachwuchs = []; spiel.liegt = []; bettenStand = null; spiel.gelernt = []; spiel.entdeckt = {}; spiel.uhrSteht = false; spiel.nachMitternacht = false;
   raketenflug = null; ich.unsichtbar = 0; fracht = suche = blitzlauf = netzSturm = fahrt = null; dinge3d = []; reitenAus(); hinstellen(ich, INSEL().start[0], INSEL().start[1]); ich.dreh = ich.zielDreh = 0; ich.hand = ''; schnitt.modus = 0; schnittStand = ''; taschenNeu = true;
 }
 function losSpielen(neu) {

@@ -27,6 +27,8 @@
      drehen      Ansicht drehen mit Knopf und zwei Fingern, Vollbild, Warnung zur Dämmerung, Möbel und Betten drehen
      sicherung   Spielstand als Datei: herunterladen, löschen, wieder laden, volle Plätze, beide Fassungen. Dazu kaputte, böse und hundertfach verfälschte Dateien
      vorschau    Die Vorschau für ein Artefakt bei Claude aus werkzeug/vorschau.py: Kopf, Stimmen und das Sichern über die nachgestellte Plattform, ob sie speichert, fehlt, ablehnt oder spät antwortet
+     weglegen    Was man aus dem Rucksack weglegt, liegt einen Tag lang als Bündel am Boden: aufheben, ablaufen, speichern, andere Insel, Essen wird nicht frischer
+     nacht       Schlafplatz auf Karte und Dach, Knopf „Zum Bett“ auf fünf Bildschirmgrößen, ruhigere Nächte ab 15, kein falsches Dunkel unter Bäumen
 
    Braucht python3 und Playwright mit Chromium. */
 'use strict';
@@ -1089,8 +1091,147 @@ async function vorschau() {
   console.log(`vorschau: ${n} Prüfungen an beiden Vorschauen, die Plattform von Claude ist nachgestellt`);
 }
 
+/* ---------- weglegen: Was man aus dem Rucksack weglegt, liegt einen Tag lang als Bündel am Boden ---------- */
+async function weglegen() {
+  let n = 0; const soll = (gut, t) => { n++; if (!gut) { melde('Weglegen: ' + t); } }, zu2 = 'while(redeOffen){redeOffen.antworten[0][1]()}fensterZu(true);1', takt = (s) => `for(var q=0;q<${Math.round(s * 20)};q++){simuliere(0.05)}`;
+  const lage = "JSON.stringify({holz:habe('holz'),apfel:habe('apfel'),alt:(tasche.apfel||[]).map(function(q){return q[1]}),liegt:spiel.liegt,inhalt:spiel.liegt.map(function(e){return truhen[platz(e[0],e[1],e[2])]||null}),block:spiel.liegt.map(function(e){return info(e[0],e[1],e[2]).id}),truhen:Object.keys(truhen).length,uhr:+spiel.uhr.toFixed(2),tag:spiel.tag})";
+  await Promise.all([[390, 844, 'g'], [320, 568, 'k'], [1100, 760, 'e']].map(async ([b, h, s]) => {
+    const p = await seite(b, h, { finger: b < 1000 }), wo = b + 'x' + h + ' ' + s + ': ', L = async () => JSON.parse(await ev(p, lage));
+    await p.click('text=Freies Spiel'); await p.click('.w-frei-2'); await p.click('.w-alter-' + s); await p.click('text=Los geht'); await ev(p, zu2);
+    await ev(p, "spiel.uhr=10;spiel.uhrSteht=true;D().friedlich=1;gegnerWeg();hinstellen(ich,30,32);hinstellen(zwick,35,36);zwick.pause=99;gibWeg('holz',habe('holz'));gibWeg('apfel',habe('apfel'));nimmAuf('holz',5);nimmAuf('apfel',2,spiel.tag-1);nimmAuf('apfel',1);ui.meldungen.innerHTML='';hudStand={};zeige(0.03);1");
+    const t0 = (await L()).truhen, tag = await ev(p, 'spiel.tag');
+    /* Über den Rucksack, so wie ein Kind: Der Knopf ist ohne Wischen zu sehen. Das Stück liegt danach als Bündel neben der Figur, das zweite kommt dazu */
+    await p.click('[aria-label="Rucksack"]'); await p.locator('.w-fenster button:has-text("Baumst")').first().click();
+    const knopf = p.locator('.w-fenster button:has-text("Eins weglegen")'), kasten = await knopf.boundingBox(); soll(!!kasten && kasten.y >= 0 && kasten.y + kasten.height <= h && kasten.x >= 0 && kasten.x + kasten.width <= b && kasten.height >= 40, wo + 'Der Knopf „Eins weglegen“ liegt nicht im Bild oder ist zu klein: ' + JSON.stringify(kasten));
+    await knopf.click(); let l = await L(); soll(l.holz === 4 && l.liegt.length === 1 && l.block[0] === 'buendel' && !!l.inhalt[0] && l.inhalt[0].holz === 1, wo + 'Nach „Eins weglegen“ liegt kein Bündel mit einem Baumstamm am Boden: ' + JSON.stringify(l));
+    soll(/liegt jetzt neben dir am Boden/.test(await p.locator('.w-fenster').innerText()), wo + 'Das Fenster sagt nicht, wo der Baumstamm geblieben ist');
+    await p.locator('.w-fenster button:has-text("Eins weglegen")').click(); l = await L(); soll(l.holz === 3 && l.liegt.length === 1 && l.inhalt[0].holz === 2, wo + 'Das zweite Stück kommt nicht ins selbe Bündel: ' + JSON.stringify(l));
+    const ort = l.liegt[0].slice(0, 3); soll(Math.max(Math.abs(ort[0] - 30), Math.abs(ort[2] - 32)) <= 1 && Math.abs(ort[1] - 12) <= 1, wo + 'Das Bündel liegt nicht neben der Figur: ' + ort);
+    soll(Math.abs(l.liegt[0][3] - (tag * 24 + 4 + 24)) < 0.01, wo + 'Das Bündel soll genau einen Tag liegen bleiben: ' + l.liegt[0][3]);
+    await ev(p, `fensterZu(true);${takt(1.5)}1`); soll(/Einen Tag lang kannst du es wieder aufheben/.test(await ev(p, 'ui.meldungen.textContent')), wo + 'Nach dem Zumachen fehlt der Hinweis, dass das Bündel einen Tag liegen bleibt');
+    /* Wer darüber läuft, hebt es nicht auf. Der Knopf „Nehmen“ gibt alles zurück */
+    const drueber = await ev(p, `(function(){var war=0,i;hinstellen(ich,${ort[0]},${ort[2] - 2},${ort[1]});laufeZu(${ort[0]},${ort[2] + 2});for(i=0;i<160;i++){simuliere(0.05);if(ich.x===${ort[0]}&&ich.z===${ort[2]}){war=1}}return war+':'+ich.x+','+ich.z})()`); l = await L();
+    soll(drueber === '1:' + ort[0] + ',' + (ort[2] + 2) && l.liegt.length === 1 && l.block[0] === 'buendel' && l.holz === 3, wo + 'Wer über das Bündel läuft, hebt es auf oder kommt nicht darüber: ' + drueber + ' ' + JSON.stringify(l));
+    await ev(p, `hinstellen(ich,${ort[0]},${ort[2] - 1},${ort[1]});ich.zielDreh=ich.dreh=0;${takt(1.2)}hudStand={};zeige(0.03);1`); soll(await ev(p, "(vorneWas()||{}).text") === 'Nehmen' && /Nehmen/.test(await p.locator('.w-tun').innerText()), wo + 'Vor dem Bündel fehlt der Knopf „Nehmen“');
+    await p.click('.w-tun'); await ev(p, `${takt(0.5)}1`); l = await L(); soll(l.holz === 5 && !l.liegt.length && l.truhen === t0 && await ev(p, `hol(${ort})`) === 0, wo + '„Nehmen“ gibt nicht alles zurück oder lässt etwas liegen: ' + JSON.stringify(l));
+    /* Essen wird am Boden nicht frischer: Der alte Apfel ist nach dem Aufheben immer noch der alte */
+    await ev(p, "weglegen('apfel',1);1"); l = await L(); soll(l.apfel === 2 && l.liegt.length === 1 && l.liegt[0].length === 5 && l.liegt[0][4].apfel === tag - 1, wo + 'Beim Weglegen merkt sich das Bündel nicht, wie alt der Apfel ist: ' + JSON.stringify(l));
+    await ev(p, `aufheben(${l.liegt[0].slice(0, 3)});1`); l = await L(); soll(l.apfel === 3 && l.alt.join() === (tag - 1) + ',' + tag && !l.liegt.length, wo + 'Ein weggelegter Apfel ist nach dem Aufheben frischer als vorher: ' + JSON.stringify(l));
+    /* Ein Tag mit laufender Uhr, über Mitternacht und den neuen Morgen hinweg: Kurz vorher liegt es noch da, kurz danach ist es weg und das Spiel sagt es */
+    await ev(p, `spiel.uhr=18;weglegen('holz',2);ui.meldungen.innerHTML='';spiel.uhrSteht=false;1`); if (b === 390) { for (let i = 0; i < 8; i++) { await ev(p, `${takt(2.95 * 20)}1`); } } else { await ev(p, `${takt(5.9 * 20)}spiel.uhr=${23.9 + 5.9 - 24};spiel.nachMitternacht=true;${takt(5.9 * 20)}spiel.uhr=${5.8 + 5.9};${takt(5.9 * 20)}1`); } l = await L();
+    soll(l.liegt.length === 1 && l.block[0] === 'buendel' && l.tag === tag + 1 && l.uhr > 17.4 && l.uhr < 17.8, wo + 'Nach 23 Stunden und 36 Minuten ist das Bündel schon weg oder die Uhr stimmt nicht: ' + JSON.stringify(l));
+    await ev(p, `ui.meldungen.innerHTML='';${takt(0.6 * 20 + 2)}1`); l = await L(); soll(!l.liegt.length && l.holz === 3 && l.truhen === t0 && /Jetzt ist es weg/.test(await ev(p, 'ui.meldungen.textContent')), wo + 'Nach einem Tag liegt das Bündel noch da, etwas kam zurück oder die Meldung fehlt: ' + JSON.stringify(l) + ' ' + await ev(p, 'ui.meldungen.textContent'));
+    /* Schlafen zählt die Stunden mit: abends weggelegt, am nächsten Abend weg */
+    await ev(p, `spiel.uhrSteht=true;spiel.uhr=20;hinstellen(ich,30,32);weglegen('holz',1);schlafen();${takt(8)}1`); l = await L(); soll(l.liegt.length === 1 && l.tag === tag + 2 && Math.abs(l.uhr - 7) < 0.01, wo + 'Nach dem Schlafen ist das Bündel weg oder es ist nicht Morgen: ' + JSON.stringify(l));
+    await ev(p, `spiel.uhrSteht=false;spiel.uhr=19.9;${takt(1.2)}1`); soll((await L()).liegt.length === 1, wo + 'Nach dem Schlafen verschwindet das Bündel zu früh'); await ev(p, `spiel.uhr=20.05;${takt(1.2)}spiel.uhrSteht=true;1`); soll(!(await L()).liegt.length, wo + 'Nach dem Schlafen bleibt das Bündel länger als einen Tag');
+    /* Speichern und Laden: Das Bündel liegt noch da, mit Inhalt und Frist. Die Prüfung der Spielstände kennt die neue Liste */
+    await ev(p, "spiel.uhr=10;hinstellen(ich,30,32);weglegen('holz',1);weglegen('apfel',1);1"); const vor = await L();
+    await ev(p, 'speichern();zumAnfang();laden2(staende()[0]);losSpielen(false);redeZu();fensterZu(true);1'); l = await L();
+    soll(vor.liegt.length === 1 && JSON.stringify(l.liegt) === JSON.stringify(vor.liegt) && l.block[0] === 'buendel' && JSON.stringify(l.inhalt) === JSON.stringify(vor.inhalt), wo + 'Nach dem Laden liegt das Bündel nicht mehr so da wie vorher: ' + JSON.stringify(l));
+    const pruef = await ev(p, `(function(){var s=JSON.parse(JSON.stringify(staende()[0])),f=[],gut=[null,[],[[30,12,33,52]],[[30,12,33,52.5,{apfel:3}]]],schlecht=['x',{},[[1,2]],[[999,1,1,5]],[[1,1,1,-5]],[[1,1,1,'5']],[[1,1,1,5,{nix:1}]],[[1,1,1,5,{apfel:'x'}]],[[1,1,1,5,[1]]],[[1.5,1,1,5]],[[1,1,1,5,{apfel:1},1]],[[1,1,1,5,{toString:1}]]];
+      if(standFehler(s)){f.push('echt')}gut.forEach(function(q,i){if(q===null){delete s.spiel.liegt}else{s.spiel.liegt=q}if(standFehler(s)){f.push('gut'+i)}});schlecht.forEach(function(q,i){s.spiel.liegt=q;if(!standFehler(s)){f.push('schlecht'+i)}});
+      delete s.spiel.liegt;s.andere={1:{welt:'',truhen:{},liegt:[[30,12,33,52]]}};if(standFehler(s)){f.push('andere gut')}s.andere[1].liegt=[[1,2]];if(!standFehler(s)){f.push('andere schlecht')}return f.join()})()`);
+    soll(pruef === '', wo + 'Die Prüfung der Spielstände nimmt falsche Bündel an oder lehnt richtige ab: ' + pruef);
+    /* Andere Insel: Dort liegt nichts. Zurück auf der ersten liegt das Bündel noch da. Wer erst zwei Tage später zurückkommt, findet es nicht mehr */
+    await ev(p, `inselWechseln(1);${zu2}`); l = await L(); soll(!l.liegt.length, wo + 'Das Bündel reist mit auf die andere Insel: ' + JSON.stringify(l.liegt)); await ev(p, "weglegen('holz',1);1"); const drueben = await L(); soll(drueben.liegt.length === 1 && drueben.block[0] === 'buendel', wo + 'Auf der Papageieninsel lässt sich nichts weglegen: ' + JSON.stringify(drueben));
+    await ev(p, `inselWechseln(0);${zu2}`); l = await L(); soll(JSON.stringify(l.liegt) === JSON.stringify(vor.liegt) && l.block[0] === 'buendel' && JSON.stringify(l.inhalt) === JSON.stringify(vor.inhalt), wo + 'Nach der Rückkehr liegt das Bündel nicht mehr da: ' + JSON.stringify(l));
+    await ev(p, `inselWechseln(1);${zu2}`); soll(JSON.stringify((await L()).liegt) === JSON.stringify(drueben.liegt), wo + 'Das Bündel auf der Papageieninsel ist weg'); await ev(p, `spiel.tag+=2;ui.meldungen.innerHTML='';inselWechseln(0);${zu2}`); l = await L();
+    soll(!l.liegt.length && await ev(p, `hol(${vor.liegt[0].slice(0, 3)})`) === 0 && l.truhen === t0 && !/Bündel/.test(await ev(p, 'ui.meldungen.textContent')), wo + 'Nach zwei Tagen auf einer anderen Insel liegt das alte Bündel noch da: ' + JSON.stringify(l));
+    /* Kein Platz: ringsum wächst Gras. Dann bleibt das Stück im Rucksack und das Fenster sagt warum */
+    await ev(p, "(function(){var a,c,y;nimmAuf('holz',3);hinstellen(ich,30,32);for(a=-1;a<2;a++){for(c=-1;c<2;c++){for(y=ich.y-1;y<ich.y+2;y++){if(hol(ich.x+a,y,ich.z+c)===0){setze(ich.x+a,y,ich.z+c,B.halme)}}}}hudStand={};zeige(0.03)})();1"); const holz = (await L()).holz;
+    await p.click('[aria-label="Rucksack"]'); await p.locator('.w-fenster button:has-text("Baumst")').first().click(); await p.locator('.w-fenster button:has-text("Eins weglegen")').click(); l = await L();
+    soll(l.holz === holz && !l.liegt.length && /kein Platz zum Weglegen/.test(await p.locator('.w-fenster').innerText()), wo + 'Ohne Platz verschwindet das Stück oder das Fenster sagt nichts dazu: ' + JSON.stringify(l)); await ev(p, 'fensterZu(true);1');
+    /* Bauen nach Plan: Das Bündel landet nie dort, wo noch gebaut wird. Liegt doch eins im Weg, kommt der Inhalt zurück in den Rucksack */
+    if (b === 1100) { const plan = await ev(p, `(function(){spiel.stufe='g';startInsel=0;spielNeu(0);spiel.stufe='g';spiel.frei=false;losSpielen(true);fensterZu(true);while(redeOffen){redeOffen.antworten[0][1]()}fensterZu(true);spiel.kapitel=1;spiel.schritt=2;D().bauart=1;D().nachPlan=1;spiel.uhr=10;spiel.uhrSteht=true;
+    var f=[],o=planOffen(),ziel=o[0],i,e;if(!planAn()||o.length<20){return 'kein Plan: '+o.length}nimmAuf('bretter',60);nimmAuf('holz',9);
+    o.forEach(function(c){if(c[1]!==GRUND+1){return}hinstellen(ich,c[0],c[2]);if(!weglegen('holz',1)){return}e=spiel.liegt[spiel.liegt.length-1];if(planOffen().some(function(d){return d[0]===e[0]&&d[1]===e[1]&&d[2]===e[2]})){f.push('liegt im Plan bei '+e.slice(0,3))}aufheben(e[0],e[1],e[2])});
+    hinstellen(ich,ziel[0]+2,ziel[2]+2);setze(ziel[0],ziel[1],ziel[2],B.buendel);truhen[platz(ziel[0],ziel[1],ziel[2])]={holz:2};spiel.liegt.push([ziel[0],ziel[1],ziel[2],spielzeit()+24]);i=habe('holz');planBauen();${takt(3)}
+    if(hol(ziel[0],ziel[1],ziel[2])!==B.bretter){f.push('nicht gebaut: '+info(ziel[0],ziel[1],ziel[2]).id)}if(habe('holz')!==i+2){f.push('Inhalt nicht zurück: '+(habe('holz')-i))}if(spiel.liegt.length||truhen[platz(ziel[0],ziel[1],ziel[2])]){f.push('Eintrag bleibt')}return f.join('; ')})()`);
+      soll(plan === '', 'Bauen nach Plan und Bündel vertragen sich nicht: ' + plan); }
+    await zu(p);
+  }));
+  console.log(`weglegen: ${n} Prüfungen in drei Altersstufen auf drei Bildschirmgrößen`);
+}
+
+/* ---------- nacht: Schlafplatz finden, ruhigere Nächte, kein falsches Dunkel unter Bäumen ---------- */
+async function nacht() {
+  let n = 0; const soll = (gut, t) => { n++; if (!gut) { melde('Nacht: ' + t); } }, zu2 = 'while(redeOffen){redeOffen.antworten[0][1]()}fensterZu(true);1', takt = (s) => `for(var q=0;q<${Math.round(s * 20)};q++){simuliere(0.05)}`, bild = 'sofortBild=true;zeige(0.05);zeige(0.05)';   /* mit sofortBild springt die Kamera gleich an ihren Platz, sonst bräuchte die Karte fünfzig Bilder */
+  /* Wo liegt ein Knopf, und liegt er über etwas anderem? */
+  const KASTEN = `(function(){function r(e){var q=e.getBoundingClientRect();return [Math.round(q.left),Math.round(q.top),Math.round(q.right),Math.round(q.bottom)]}function da(e){return !!e.offsetParent&&getComputedStyle(e).visibility!=='hidden'}var k=ui.bett,d=da(k)?r(k):null,l=[];
+    if(d){[].slice.call(document.querySelectorAll('#welt button, #welt .w-leiste, #welt .w-ziel, #welt .w-werte, #welt .w-meldung')).forEach(function(e){var q;if(e===k||k.contains(e)||!da(e)){return}q=r(e);if(q[0]<d[2]&&q[2]>d[0]&&q[1]<d[3]&&q[3]>d[1]){l.push((e.className||e.tagName)+' '+q)}})}return JSON.stringify({k:d,text:k.textContent,karte:k.classList.contains('w-aufkarte'),ueber:l})})()`;
+  await Promise.all([[390, 844, 'g'], [320, 568, 'k'], [740, 360, 'e'], [1100, 760, 'e'], [360, 640, 'e']].map(async ([b, h, s]) => {
+    const p = await seite(b, h, { finger: b < 1000 }), wo = b + 'x' + h + ' ' + s + ': ', K = async () => JSON.parse(await ev(p, KASTEN)), passt = (k) => !!k.k && k.k[0] >= 0 && k.k[1] >= 0 && k.k[2] <= b && k.k[3] <= h && k.k[3] - k.k[1] >= 44 && !k.ueber.length;
+    await p.click('text=Freies Spiel'); await p.click('.w-frei-2'); await p.click('.w-alter-' + s); await p.click('text=Los geht'); await ev(p, zu2);
+    /* Muschelinsel: Am Anfang gibt es kein eigenes Bett, also auch keinen Knopf, weder am Abend noch auf der Karte */
+    await ev(p, `D().friedlich=1;gegnerWeg();spiel.uhr=19.2;spiel.uhrSteht=true;ui.meldungen.innerHTML='';${bild};1`); soll(await ev(p, 'freieBetten().length') === 0 && !(await K()).k, wo + 'Muschelinsel ohne eigenes Bett: Trotzdem ist der Knopf „Zum Bett“ da');
+    await ev(p, `karteUm();${bild};1`); soll(!(await K()).k && await p.locator('.w-bettschild').count() === 0, wo + 'Muschelinsel ohne eigenes Bett: Auf der Karte steht trotzdem ein Bett'); await ev(p, 'karteUm();1');
+    for (const insel of [1, 2, 3]) {
+      const name = ['', 'Papageieninsel', 'Schildkröteninsel', 'Sternenwelt'][insel] + ': ';
+      await ev(p, `inselWechseln(${insel});${zu2}`); await ev(p, `D().friedlich=1;gegnerWeg();spiel.uhr=12;spiel.uhrSteht=true;ui.meldungen.innerHTML='';${bild};1`);
+      const bett = JSON.parse(await ev(p, 'JSON.stringify(freieBetten())')); soll(bett.length === 1, wo + name + 'Es gibt nicht genau ein Bett für das Kind: ' + JSON.stringify(bett)); if (bett.length !== 1) { continue; }
+      /* Am Tag draußen: kein Knopf. Auf der Karte: das kleine Bett bei der Hütte und groß der Knopf „Zum Bett laufen“ */
+      soll(!(await K()).k, wo + name + 'Mittags ist der Knopf „Zum Bett“ zu sehen'); await ev(p, `karteUm();${bild};1`); let k = await K();
+      soll(passt(k) && k.karte && k.text === 'Zum Bett laufen', wo + name + 'Auf der Karte fehlt der Knopf „Zum Bett laufen“, er ragt hinaus oder liegt über etwas: ' + JSON.stringify(k));
+      const marke = await ev(p, "(function(){var e=document.querySelector('.w-bettschild i'),q,o,n;if(!e||!e.offsetParent){return 'fehlt'}q=e.getBoundingClientRect();if(q.left<0||q.top<0||q.right>bild.clientWidth||q.bottom>bild.clientHeight){return 'draußen '+[q.left,q.top,q.right,q.bottom].map(Math.round)}o=freieBetten()[0];n=aufSchirm(o[0]+0.5,o[1]+2,o[2]+0.5);return Math.abs((q.left+q.right)/2-n[0])<70&&Math.abs((q.top+q.bottom)/2-n[1])<90?'':'weit weg vom Bett: '+[q.left,q.top,n[0],n[1]].map(Math.round)})()");
+      soll(marke === '', wo + name + 'Das kleine Bett auf der Karte: ' + marke);
+      /* Ein Druck: Die Karte geht zu, die Figur läuft los und steht am Ende am Bett. Dort wartet der Knopf „Schlafen“ */
+      await p.click('.w-zumbett'); soll(await ev(p, '!karteAn&&!!ich.weg&&ich.weg.length>3'), wo + name + 'Nach „Zum Bett laufen“ bleibt die Karte offen oder die Figur läuft nicht los');
+      let da = false; for (let i = 0; i < 40 && !da; i++) { da = await ev(p, `${takt(3)}amBett()&&!(ich.weg&&ich.weg.length)&&!vorhaben`); }
+      soll(da && await ev(p, `${takt(0.5)}(vorneWas()||{}).text`) === 'Schlafen', wo + name + 'Die Figur kommt nicht am Bett an oder dort fehlt der Knopf „Schlafen“: ' + await ev(p, 'JSON.stringify([ich.x,ich.y,ich.z,(vorneWas()||{}).text])'));
+      /* Dämmerung am Hafen: Der Knopf taucht auf, mit Hinweis. Er liegt im Bild und über nichts anderem, auch wenn unten „Einsteigen“ steht */
+      await ev(p, `hinstellen(ich,INSEL().steg[0],INSEL().steg[1]);spiel.uhr=18.9;spiel.uhrSteht=false;ui.meldungen.innerHTML='';${takt(0.3)}${bild};1`); soll(!(await K()).k, wo + name + 'Vor der Dämmerung ist der Knopf schon da');
+      await ev(p, `spiel.uhr=19.02;${takt(0.3)}${bild};1`); k = await K(); soll(passt(k) && !k.karte && k.text === 'Zum Bett', wo + name + 'In der Dämmerung fehlt der Knopf „Zum Bett“, er ragt hinaus oder liegt über etwas: ' + JSON.stringify(k));
+      soll(/Tipp auf „Zum Bett“/.test(await ev(p, 'ui.meldungen.textContent')) === (insel < 3), wo + name + 'Der Hinweis zum neuen Knopf kommt nicht genau die ersten beiden Male: ' + await ev(p, 'ui.meldungen.textContent'));
+      /* Mitten in der Nacht und mit Lebensbalken genauso. Am Bett selbst und am Morgen ist er wieder weg */
+      await ev(p, `D().friedlich=0;spiel.uhr=23;spiel.uhrSteht=true;${takt(0.2)}gegnerWeg();${bild};1`); k = await K(); soll(passt(k), wo + name + 'Nachts fehlt der Knopf „Zum Bett“ oder er liegt über etwas (mit Lebensbalken: ' + (s === 'e') + '): ' + JSON.stringify(k));
+      await ev(p, 'D().friedlich=1;gegnerWeg();1'); await p.click('.w-zumbett'); da = false; for (let i = 0; i < 40 && !da; i++) { da = await ev(p, `${takt(3)}amBett()&&!(ich.weg&&ich.weg.length)&&!vorhaben`); }
+      await ev(p, `${bild};1`); soll(da && !(await K()).k, wo + name + 'Vom Hafen kommt die Figur nachts nicht zum Bett oder der Knopf bleibt am Bett stehen');
+      await ev(p, `hinstellen(ich,INSEL().steg[0],INSEL().steg[1]);spiel.uhr=5.6;${takt(0.2)}${bild};1`); soll(!(await K()).k, wo + name + 'Am Morgen ist der Knopf „Zum Bett“ noch da');
+      /* Von überall auf der Insel: Die Figur kommt an, oder das Spiel sagt, dass es von hier nicht geht */
+      if (b === 1100) {
+        const weit = JSON.parse(await ev(p, `(function(){var l=[],x,z,y,i,an;for(z=6;z<T-4;z+=10){for(x=6;x<W-4;x+=10){y=platzHoehe(x,z,GRUND+2);if(y<0||INSEL().fern(x,z)||info(x,y,z).wasser){continue}hinstellen(ich,x,z,y);spiel.uhr=12;ui.meldungen.innerHTML='';an=0;zumBett();for(i=0;i<2400&&!an;i++){simuliere(0.05);an=amBett()&&!(ich.weg&&ich.weg.length)&&!vorhaben}l.push([x,z,an?1:0,/kommst du noch nicht hin|Kommst du hier nicht weg/.test(ui.meldungen.textContent)?1:0,Math.round(i/20)])}}return JSON.stringify(l)})()`));
+        const stumm = weit.filter((q) => !q[2] && !q[3]), an = weit.filter((q) => q[2]).length; console.log('    ' + wo + name + 'von ' + weit.length + ' Orten kommt die Figur ' + an + '-mal am Bett an, längster Weg ' + Math.max(...weit.filter((q) => q[2]).map((q) => q[4])) + ' s, sonst: ' + JSON.stringify(weit.filter((q) => !q[2])));
+        soll(weit.length >= 8 && !stumm.length && an >= weit.length * 0.6, wo + name + 'Von manchen Orten kommt die Figur nicht zum Bett und sagt auch nichts: ' + JSON.stringify(weit.filter((q) => !q[2])));
+      }
+    }
+    await zu(p);
+  }));
+  /* Eigenes Bett auf der Muschelinsel: Sobald es steht, gibt es dort Bett und Knopf wie auf den anderen Inseln. „Dein Bett“ steht dabei, weil hier kein Name auf der Karte steht */
+  const p = await seite(390, 844, { finger: true }); await p.click('text=Freies Spiel'); await p.click('.w-frei-2'); await p.click('.w-alter-g'); await p.click('text=Los geht'); await ev(p, zu2);
+  await ev(p, `spiel.uhr=12;spiel.uhrSteht=true;hinstellen(ich,30,32);nimmAuf('bett',1);hinsetzen(32,ich.y,32,'bett');${takt(1)}bettenStand=null;karteUm();${bild};1`);
+  soll(await ev(p, 'freieBetten().length') === 1 && /Dein Bett/.test(await p.locator('.w-bettschild').first().innerText()) && await p.locator('.w-zumbett.w-aufkarte').isVisible(), 'Muschelinsel: Ein selbst aufgestelltes Bett steht nicht mit „Dein Bett“ auf der Karte: ' + await ev(p, 'JSON.stringify(freieBetten())')); await ev(p, 'karteUm();1');
+  /* Kein falsches Dunkel: Höhle ist nur, wo der Berg dick über einem liegt. Unter keinem Baum auf keiner Insel wird es schwarz */
+  for (const insel of [0, 1, 2, 3]) {
+    if (insel) { await ev(p, `inselWechseln(${insel});${zu2}`); }
+    const r = JSON.parse(await ev(p, `(function(){var x,y,z,i,d,laub,stein=[],baum=[],hoehle=0;for(z=1;z<T-1;z++){for(x=1;x<W-1;x++){for(y=10;y<H-2;y++){d=info(x,y,z);if(d.dicht&&d.ton&&!d.blatt&&!d.baum&&info(x,y-1,z).blatt){stein.push([x,y,z,d.id])}
+      if(y<22&&istFest(x,y-1,z)&&!istFest(x,y,z)&&!istFest(x,y+1,z)){laub=0;for(i=y+2;i<Math.min(H,y+9);i++){if(info(x,i,z).blatt){laub=1}}if(hoehleUeber(x,y,z)){hoehle++;if(laub&&!INSEL().fern(x,z)){baum.push([x,y,z])}}}}}}return JSON.stringify({stein:stein.slice(0,5),baum:baum.slice(0,5),hoehle:hoehle})})()`));
+    soll(!r.stein.length, 'Insel ' + (insel + 1) + ': Auf einer Baumkrone liegt ein Block aus der Natur: ' + JSON.stringify(r.stein)); soll(!r.baum.length, 'Insel ' + (insel + 1) + ': Unter einem Baum gilt es als Höhle, dort würde alles schwarz: ' + JSON.stringify(r.baum));
+    if (insel < 2) { soll(r.hoehle > 20, 'Insel ' + (insel + 1) + ': Die echte Höhle wird nicht mehr als Höhle erkannt: ' + r.hoehle); }
+  }
+  await ev(p, `inselWechseln(0);${zu2}`);
+  const regel = await ev(p, `(function(){var f=[],x,z,y=12,ok=0,a,c;function modus(a,b,c){hinstellen(ich,a,c,b);schnittStand='';schnittPruefen(a,b,c);return schnitt.modus}
+    [[29,12,26],[30,12,26],[31,12,27]].forEach(function(q){if(modus(q[0],q[1],q[2])!==0){f.push('unter dem Baum bei '+q+' Modus '+schnitt.modus)}});
+    for(z=30;z<66&&!ok;z++){for(x=15;x<75&&!ok;x++){ok=1;for(a=-2;a<3;a++){for(c=-2;c<3;c++){for(y=12;y<20;y++){if(hol(x+a,y,z+c)||!istFest(x+a,11,z+c)||gehoert(x+a,z+c)){ok=0}}}}if(ok){a=x;c=z}}}if(!ok){return 'keine freie Wiese'}y=12;
+    setze(a,y+3,c,B.stein);if(hoehleUeber(a,y,c)||modus(a,y,c)===2){f.push('ein einzelner Stein über dem Kopf gilt als Höhle')}setze(a,y+4,c,B.stein);if(!hoehleUeber(a,y,c)){f.push('zwei Steine übereinander gelten nicht als Höhle')}setze(a,y+4,c,0);setze(a,y+3,c,B.tief);if(!hoehleUeber(a,y,c)){f.push('harter Fels über dem Kopf gilt nicht als Höhle')}
+    setze(a,y+3,c,B.bretter);if(hoehleUeber(a,y,c)){f.push('ein Brett über dem Kopf gilt als Höhle')}setze(a,y+3,c,B.laub||B.blatt||0);setze(a,y+4,c,B.stein);if(hoehleUeber(a,y,c)){f.push('ein Stein auf Laub gilt als Höhle')}setze(a,y+3,c,0);setze(a,y+4,c,0);
+    if(modus(46,12,16)!==2){f.push('die Zeithöhle ist keine Höhle mehr: Modus '+schnitt.modus)}return f.join('; ')})()`);
+  soll(regel === '', 'Die Regel für Höhlen stimmt nicht: ' + regel);
+  await ev(p, `inselWechseln(2);${zu2}`); soll(await ev(p, "(function(){hinstellen(ich,65,16,12);schnittStand='';schnittPruefen(65,12,16);return schnitt.modus})()") === 1, 'Schildkröteninsel: Unter dem Türsturz aus Stein gilt Lins Zelt als Höhle'); await zu(p);
+  /* Ruhigere Nächte, nur 15 bis 99: Wer jeden Gegner nach acht Sekunden besiegt, trifft in einer Nacht viel weniger als bis Version 4.7 (dort 26 und 49). Zwischen zwei Gegnern ist mindestens neun Sekunden Ruhe. Wer nur dasteht, hat höchstens zwei oder drei um sich */
+  const q = await seite(700, 500); await q.click('text=Freies Spiel'); await q.click('.w-frei-2'); await q.click('.w-alter-e'); await q.click('text=Los geht'); await ev(q, zu2);
+  for (const [stufe, von, bis, zugleich] of [[1, 9, 14, 2], [6, 15, 22, 3]]) {
+    const r = []; for (const toeten of [8, 0]) { r.push(JSON.parse(await ev(q, `(function(){var alt=gegnerSetzen,echt=meineStufe,erg,toeten=${toeten};meineStufe=function(){return ${stufe}};(function(){var n=0,max=0,i,geboren=[],t=0,letzt=-99,eng=99;D().friedlich=0;gegnerWeg();hinstellen(ich,30,54);spiel.uhrSteht=false;spiel.uhr=20.5;kampfStand.spawn=0;
+      gegnerSetzen=function(){n++;if(t-letzt<eng){eng=t-letzt}letzt=t;var r=alt.apply(null,arguments);geboren.push([gegner[gegner.length-1],t]);return r};
+      for(i=0;i<5400;i++){simuliere(1/30);t+=1/30;D().hp=maxLeben();if(ich.x!==30||ich.z!==54){hinstellen(ich,30,54)}redeZu();fensterZu(true);max=Math.max(max,gegner.length);if(toeten){geboren=geboren.filter(function(q){if(t-q[1]>=toeten){var j=gegner.indexOf(q[0]);if(j>=0){gegner.splice(j,1)}return false}return true})}}
+      gegnerSetzen=alt;gegnerWeg();erg=[n,max,+eng.toFixed(1)]})();meineStufe=echt;spiel.uhr=10;spiel.uhrSteht=true;D().friedlich=1;return JSON.stringify(erg)})()`))); }
+    soll(r[0][0] >= von && r[0][0] <= bis && r[0][2] >= 9, 'Stufe ' + stufe + ': In einer Nacht kommen ' + r[0][0] + ' Gegner (erwartet ' + von + ' bis ' + bis + '), der kürzeste Abstand ist ' + r[0][2] + ' Sekunden'); soll(r[1][1] >= 1 && r[1][1] <= zugleich, 'Stufe ' + stufe + ': Wer nur dasteht, hat ' + r[1][1] + ' Gegner auf einmal um sich (erlaubt sind ' + zugleich + ')');
+  }
+  await zu(q);
+  console.log(`nacht: ${n} Prüfungen an Schlafplatz, Nachtgegnern und Höhlenregel auf fünf Bildschirmgrößen`);
+}
+
 (async () => {
-  const teile = { daten, insel, geschichte, speichern, abbruch, affe, kind, kampf, kinderseite, vorlesen, hausbau, frei, perlen, sterne, klicks, bedienung, groessen, handy, neben, drehen, sicherung, vorschau }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
+  const teile = { daten, insel, geschichte, speichern, abbruch, affe, kind, kampf, kinderseite, vorlesen, hausbau, frei, perlen, sterne, klicks, bedienung, groessen, handy, neben, drehen, sicherung, vorschau, weglegen, nacht }, wunsch = process.argv.slice(2), falsch = wunsch.filter((w) => !teile[w]);
   if (falsch.length) { console.log('Unbekannter Teil: ' + falsch.join(', ') + '. Es gibt: ' + Object.keys(teile).join(', ')); process.exit(2); }
   execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py')]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', PROBE]); execFileSync('python3', [pfad.join(__dirname, 'bauen_welt.py'), '--probe', KINDERPROBE, 'kinderseite']); browser = await chromium.launch();
   const los = wunsch.length ? wunsch : Object.keys(teile), tu = async (t) => { try { await teile[t](); } catch (e) { platzFrei(); melde(t + ' abgebrochen: ' + String(e.message).split('\n').slice(0, 4).join(' ').slice(0, 300) + ' ' + ((String(e.stack).match(/pruefen_welt\.js:\d+/) || [''])[0])); } };
