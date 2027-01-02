@@ -43,6 +43,7 @@ Lies zuerst kiducation-inselwelt/UEBERGABE.md. Danach:
 - **„Speichern“ im Menü** zeigt jetzt ein kleines Fenster „Gespeichert“ statt nur einer Meldung. Die beiden Sätze dazu werden jetzt auch vorgelesen, vorher gab es für sie keine Aufnahme.
 - **Prüfprogramm:** neuer Teil `sicherung` mit echten Dateien in beiden Fassungen, mit 25 kaputten und bösartigen Dateien und 400 zufällig verfälschten. Dazu ein Haken in allen Teilen: Bei jedem Speichern geht der echte Spielstand durch dieselbe Prüfung. So fällt sofort auf, wenn eine spätere Änderung etwas speichert, das die Prüfung ablehnen würde. Genau das ist beim Bauen passiert, die Liste der nachwachsenden Pflanzen war zu streng beurteilt.
 - **24 neue Sätze sind gesprochen.**
+- **Vorschau als Artefakt bei Claude:** Neu ist `werkzeug/vorschau.py`. Es macht aus den gebauten Dateien zwei Ordner, die sich als private Vorschau bei Claude ansehen lassen, mit Stimmen. Ein Artefakt darf nicht selbst herunterladen, deshalb läuft das Sichern dort über die Fähigkeit „downloads“ der Plattform. Der neue Prüfteil `vorschau` stellt die Plattform nach.
 
 ### So sieht eine Sicherung aus
 
@@ -235,7 +236,7 @@ Im freien Spiel gibt es zwei Arten: „Alles ist da“ mit Blöcken ohne Ende un
 | `stimmen-ab15/` | gesprochene Sätze, die es nur ab 15 gibt, 10 MB |
 | `quelle/` | alle Quellen, nur hier etwas ändern |
 | `wordpress/` | Quellen des Plugins |
-| `werkzeug/` | sammelt alle Sätze des Spiels und lässt sie sprechen, in `stimmproben/` liegt die Stimme jeder Figur |
+| `werkzeug/` | sammelt alle Sätze des Spiels und lässt sie sprechen, in `stimmproben/` liegt die Stimme jeder Figur. `vorschau.py` macht die Vorschau für Claude |
 | `webseite/kachel-tools-seite.html` | Kachel für bitucation.com/tools/, ein Schnipsel für ein Elementor-HTML-Widget. Das Bild steckt schon darin und liegt als `kachel-bild.webp` daneben |
 | `bauen_welt.py` | baut beide Fassungen und die Plugins, braucht nur Python 3 |
 | `pruefen_welt.js` | prüft alles, braucht Node und Playwright mit Chromium |
@@ -254,6 +255,14 @@ Einen Ordner, der genau so auf den Webserver kann, schreibt dieser Befehl:
 python3 bauen_welt.py --ordner kinderseite ZIELORDNER
 ```
 
+Eine spielbare Vorschau als Artefakt bei Claude, zum Ansehen vor dem Live-Stellen:
+
+```bash
+python3 werkzeug/vorschau.py ZIELORDNER e
+```
+
+Es entstehen `ZIELORDNER/voll/` und `ZIELORDNER/kinderseite/`. Jeder Ordner wird ein eigenes Artefakt, mit allen seinen Dateien. Für beide muss die Fähigkeit „downloads“ erklärt sein, sonst geht dort das Sichern als Datei nicht. Der Buchstabe steht vor den Namen der Stimmpakete: Ändern sich die Stimmen, den nächsten nehmen und die alten Dateien aus dem Artefakt entfernen. Was die Vorschau von der gebauten Datei unterscheidet, steht am Anfang des Werkzeugs. Die bisherigen Vorschauen gehören zu dem Account, in dem sie angelegt wurden, und ziehen nicht mit um.
+
 Das Prüfprogramm baut das Spiel neu und braucht neun bis zehn Minuten. Die wichtigsten Teile:
 
 - **Roboter:** spielt alle 26 Kapitel in allen drei Altersstufen durch, einmal auch mit Speichern und Laden nach jedem Schritt.
@@ -265,6 +274,7 @@ Das Prüfprogramm baut das Spiel neu und braucht neun bis zehn Minuten. Die wich
 - **Neben:** spielt die vier Nebenaufgaben in allen Altersstufen auf zwei Handygrößen: erst falsch, dann richtig, mit Lohn, Notizen und Laden. Am Ende muss auch der Roboter aus den anderen Teilen hindurchkommen.
 - **Drehen:** Drehknopf, zwei Finger, Vollbild, Warnung zur Dämmerung, Möbel und Betten drehen, alte Spielstände ohne Drehung.
 - **Sicherung:** lädt einen Spielstand als Datei herunter, löscht ihn, lädt ihn wieder und spielt weiter. Dazu volle Plätze, beide Fassungen, kaputte und bösartige Dateien. In allen anderen Teilen prüft ein Haken bei jedem Speichern mit, ob die Sicherung den echten Spielstand annehmen würde.
+- **Vorschau:** baut die Vorschau für Claude und stellt die Plattform nach: Sie speichert, fehlt, lehnt ab oder antwortet spät. Dazu Kopf, Stimmen und das Herunterladen ohne Plattform.
 - **Kinderseite:** öffnet beide fertigen Dateien und stellt sicher, dass auf der Kinderseite nirgends ein Kampf vorkommt.
 - **Vorlesen:** prüft jede Tondatei, spielt alles durch und zählt, zu welchen Sätzen eine Aufnahme fehlt. Dazu das Spiel ohne Stimmenordner und die Musik.
 - **Klicks:** tippt in allen vier Welten wahllos herum. Bleibt ein einziger Tipp ohne Wirkung und ohne Erklärung, ist das ein Fehler.
@@ -320,6 +330,7 @@ Alle Skripte in `quelle/js/` werden in der Reihenfolge aus `bauen_welt.py` anein
 | Vorlesen: Aufnahmen laden, Ersatzstimme, was in Fenstern gelesen wird | `stimmen.js` |
 | Licht, Netze, Zeichnen mit WebGL | `welt.js`, `netz.js`, `zeichner.js` |
 | Spielstände und die Sicherung als Datei | `speichern.js` |
+| Sichern in der Vorschau bei Claude, über die Plattform | `werkzeug/vorschau.py` |
 | Kamera, Karte, Startbildschirm, Hauptschleife | `start.js` |
 | Zeichnungen und Gesichter aus der ersten Kinderwelt | `bilder.js`, für die dritte Insel `bilder3.js`, für Gegner und Sternenwelt `bilder4.js` |
 
@@ -420,7 +431,7 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 ## Geprüft
 
 - **Chromium, Firefox 162 und WebKit 2.52** (die Technik von Safari): In Chromium alle 26 Kapitel in allen drei Altersstufen, in den beiden anderen die ganze Sternenwelt. Stimmen und Musik laufen in allen dreien.
-- **Version 4.6:** der ganze Prüflauf mit allen Teilen, dabei 175 Prüfungen an der Sicherung mit echten Dateien in beiden Fassungen: herunterladen, löschen, laden, weiterspielen, volle Plätze, 25 kaputte und bösartige Dateien. Dazu über 2.000 zufällig verfälschte Dateien: Keine bringt die Prüfung zum Absturz, keine schmuggelt etwas in die Seite, keine hält das Spiel an. In allen Teilen zusammen hat die Prüfung jeden echten Spielstand angenommen.
+- **Version 4.6:** der ganze Prüflauf mit allen Teilen, dabei 175 Prüfungen an der Sicherung mit echten Dateien in beiden Fassungen: herunterladen, löschen, laden, weiterspielen, volle Plätze, 25 kaputte und bösartige Dateien. Dazu über 2.000 zufällig verfälschte Dateien: Keine bringt die Prüfung zum Absturz, keine schmuggelt etwas in die Seite, keine hält das Spiel an. In allen Teilen zusammen hat die Prüfung jeden echten Spielstand angenommen. Die Vorschau für Claude ist mit 30 Prüfungen und nachgestellter Plattform geprüft.
 - **Version 4.5:** der ganze Prüflauf mit allen Teilen, dazu 348 Prüfungen an den Nebenaufgaben (jede in drei Altersstufen auf zwei Handygrößen, erst falsch, dann richtig), 89 am Drehen von Ansicht und Möbeln und 248 im Teil fürs Handy. Die Nachtgegner sind vorher und nachher gezählt, die Stärke bei Steinriese und Nebelkönig ist gleich geblieben. Alle 353 neuen Sätze hat die Spracherkennung verstanden. Das Plugin ist in WordPress 7.2 von 4.4 auf 4.5 aktualisiert: Es meldet neue Stimmen, holt nur die 17 MB geänderten Pakete und ein wiederkehrender Besucher bekommt sie sofort.
 - **Was die letzten Prüfläufe von 4.5 noch gefunden haben:** die Sackgasse bei den verfaulten Äpfeln (siehe oben, behoben) und eine Schwäche des Prüf-Roboters. Hatte ein Affe im Museum ein Stück auf einen falschen Sockel gestellt, wusste der Roboter nicht, dass man es durch Antippen zurücknimmt. Das war kein Fehler im Spiel, der Roboter kann es jetzt. Danach lief der ganze Prüflauf ohne Fehler durch, dazu ein Härtetest nur fürs Schließen der Seite: 24 Durchläufe mit zusammen 1.975 Abbrüchen, alle kommen ans Ende.
 - **Spieler ohne Vorwissen, simuliert:** tippen nur auf das, was zu sehen ist. Bei den letzten 240 zufälligen Durchläufen kam jeder ans Ende, davon 200 ab 15 Jahren mit allen Kämpfen in allen vier Welten.
@@ -447,7 +458,8 @@ Bei Sätzen mit zufälligen Zahlen lohnt sich ein kleiner Trick: runden oder in 
 - **Wie Stimmen und Musik klingen.** Alles ist gemessen und von einer Spracherkennung gegengehört, aber kein Mensch hat es angehört. Ob Zwick niedlich oder nervig klingt und ob die Musik gefällt, kann nur jemand mit Ohren sagen.
 - Das Plugin in eurem echten WordPress mit Elementor, WP Fastest Cache und dem Sicherheits-Plugin. Geprüft ist es in einem frischen WordPress 6.5 und 7.2.
 - Safari auf einem echten iPhone oder iPad. Geprüft ist nur dessen Technik WebKit unter Linux.
-- **Das Herunterladen der Sicherung auf echten Handys.** Geprüft ist es in Chromium mit echten Dateien. Nicht geprüft sind Safari auf dem iPhone, das Spiel vom Home-Bildschirm aus und Browser, die in anderen Apps stecken. Dort kann das Herunterladen anders aussehen oder fehlen. In der privaten Vorschau bei Claude kann der Rahmen um die Seite das Herunterladen sperren.
+- **Das Herunterladen der Sicherung auf echten Handys.** Geprüft ist es in Chromium mit echten Dateien. Nicht geprüft sind Safari auf dem iPhone, das Spiel vom Home-Bildschirm aus und Browser, die in anderen Apps stecken. Dort kann das Herunterladen anders aussehen oder fehlen.
+- **Das Sichern in der Vorschau bei Claude.** Dort speichert nicht das Spiel, sondern die Plattform. Geprüft ist das nur mit nachgestellter Plattform, nicht in der echten App. Laut Anleitung der Plattform können manche Android-Apps von Claude keine Dateien ablegen. Dann sagt das Spiel, dass es nicht geht.
 - **Drehen mit zwei Fingern und Vollbild auf echten Geräten.** Beides ist mit nachgestellten Fingern in Chromium geprüft. Wie es sich anfühlt und ob ein echter Daumen den Drehknopf gut trifft, zeigt nur ein Handy.
 - **Ob die Nebenaufgaben Spaß machen.** Sie sind lösbar und erklären sich, mehr weiß niemand. Die Münzwaage ist mit drei Münzen für 6 bis 9 eher zu leicht, mit neun Münzen für manche Zehnjährige eher knifflig.
 - Die Spieldauer. „Eine halbe bis eine ganze Stunde je Welt“ ist geschätzt.
